@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Embers of Qasira: tile atlas, title backdrop and tile index.
-Writes gfx/tiles.png (2x), gfx/title.png (2x), src/TileIndex.cs, and review images in /tmp/claude-art."""
+Writes gfx/tiles.png (2x), gfx/title.png (2x), src/TileIndex.cs, and review images in /tmp/qasira-art."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -61,7 +61,7 @@ def write_cs(place):
 def main():
     atlas, place, used = build()
     os.makedirs(os.path.join(ROOT, "gfx"), exist_ok=True)
-    os.makedirs("/tmp/claude-art", exist_ok=True)
+    os.makedirs("/tmp/qasira-art", exist_ok=True)
     atlas.im.resize((atlas.w * 2, atlas.h * 2), 0).save(os.path.join(ROOT, "gfx", "tiles.png"))
     write_cs(place)
     title = title_scene.make()
@@ -69,8 +69,8 @@ def main():
     # review images
     bg = Image.new("RGBA", atlas.im.size, (255, 0, 255, 255))
     bg.alpha_composite(atlas.im)
-    bg.resize((atlas.w * 3, atlas.h * 3), 0).save("/tmp/claude-art/tiles_sheet.png")
-    title.im.resize((960, 540), 0).save("/tmp/claude-art/title_3x.png")
+    bg.resize((atlas.w * 3, atlas.h * 3), 0).save("/tmp/qasira-art/tiles_sheet.png")
+    title.im.resize((960, 540), 0).save("/tmp/qasira-art/title_3x.png")
     mockups.make(atlas, place)
     free = sum(1 for r in used for v in r if not v)
     print("tiles:", len(place), "free cells:", free)

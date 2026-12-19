@@ -5,6 +5,13 @@ v32cs, v32cc and v32as. The Great Lamp of a desert town has gone out; Rafi, the 
 and Tik, a clockwork tortoise, go to fetch its ember back. One town, the dunes, a cistern of two
 floors, a beginning and an end: about half an hour.
 
+| | |
+|---|---|
+| ![The title screen](docs/screenshots/title.png) | ![The Elder asks Rafi for help](docs/screenshots/town.png) |
+| The walled town of Qasira, its Great Lamp dark | The town square: people, portraits, a story |
+| ![Choosing a tech against the bandits](docs/screenshots/battle.png) | ![Frost Ring strikes the Shade](docs/screenshots/boss.png) |
+| Battles start where you stand, and gauges fill as you choose | The Shade, with the stolen ember in its chest |
+
 ## How it plays
 
 | | field | battle |
@@ -26,10 +33,12 @@ floors, a beginning and an end: about half an hour.
 
 ## Building
 
-`make` needs v32cs, v32cc (both 20261219-dev or later), v32as and python3, in `PATH` or in folders beside this
-one; `make OPT=-O2` adds v32opt. `tools/pack.py` makes the cartridge; `make packrom` uses the stock
+`make` builds the cartridge, `bin/QASIRA.v32`. It needs v32cs, v32cc, v32opt
+(all three 20261219-dev or later), v32as and python3, in `PATH` or in folders beside this one
+(`../v32cs/bin/v32cs`). `make clean` and `make OPT=` build without v32opt. `tools/pack.py` makes the cartridge; `make packrom` uses the stock
 packrom and MEDIAtoVIRCON instead. `make check` plays test scenes in v32sim, `make wav` renders the
-songs, `make assets` draws and writes everything again.
+songs, `make assets` draws and writes everything again, and `make
+archive` zips the project to `../QASIRA-project-YYYYMMDD.zip`.
 
 ## The files
 
@@ -43,7 +52,9 @@ songs, `make assets` draws and writes everything again.
 | `src/Party.cs` | heroes, techs, items, the save file |
 | `src/Dialog.cs`, `src/Scenes.cs`, `src/Gfx.cs` | windows; title, menus, shop, ending; drawing |
 | `src/Debug.cs` | test scenes (`-DDEBUGSTART`), not in the normal cartridge |
-| `art/`, `music/` | the programs that draw `gfx/` and write `music/qasira.tone` |
+| `art/`, `music/` | the programs that draw `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)) |
+| `tools/`, `tests/` | the cartridge packer and the song previewer; the test player |
+| `docs/ASSETS.md` | what the pictures had to be |
 
 **Scripts are iterators.** A conversation, a cutscene and each battle action is an `IEnumerator<int>`
 method that yields how many frames to wait, or `Wait.Talk`, `Wait.Walk`, `Wait.Fade`:
@@ -56,12 +67,16 @@ yield return Dialog.Say("ELDER", PElder, "You have it. You have it!");
 
 ## What it costs
 
-Measured in v32sim, without v32opt. A frame has 250000 cycles.
+Measured in v32sim. A frame has 250000 cycles; these are averages over a scene.
+
+| | `OPT=` (no v32opt) | `OPT=-O3` (default) |
+|---|---|---|
+| town | 8% of a frame | 7% |
+| dunes | 18% | 13% |
+| last battle | 16% | 13% |
 
 | | |
 |---|---|
-| town | about 12% of a frame |
-| dunes, battles | 15 to 25% |
 | entering a map | about 10 frames, behind a fade |
 | a garbage collection, dunes loaded | 27600 cycles (11% of a frame, under 2 ms) |
 | program | about 520 KB |
@@ -75,3 +90,7 @@ Measured in v32sim, without v32opt. A frame has 250000 cycles.
 ## Credits
 
 The town's music is "dream" from Hullabahue, unchanged. Everything else was made for this game.
+
+## License
+
+BSD 3-Clause: see [LICENSE](LICENSE).

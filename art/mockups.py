@@ -230,5 +230,5 @@ def make(atlas, place):
     out = Image.new("RGBA", (W * 16, H * 16 * 3 + 8), (255, 0, 255, 255))
     for i, sc in enumerate(scenes):
         out.alpha_composite(sc.im, (0, i * (H * 16 + 4)))
-        sc.im.resize((sc.w * 48, sc.h * 48), 0).save(f"/tmp/claude-art/mock_{i}.png")
-    out.resize((out.width * 2, out.height * 2), 0).save("/tmp/claude-art/mockup.png")
+        sc.im.resize((sc.w * 48, sc.h * 48), 0).save(f"/tmp/qasira-art/mock_{i}.png")
+    out.resize((out.width * 2, out.height * 2), 0).save("/tmp/qasira-art/mockup.png")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Embers of Qasira: builds gfx/actors.png, gfx/ui.png and src/SpriteIndex.cs (+ contact sheets in /tmp/claude-art).
+"""Embers of Qasira: builds gfx/actors.png, gfx/ui.png and src/SpriteIndex.cs (+ contact sheets in /tmp/qasira-art).
 
 Atlases are drawn at 1x and saved 2x (nearest). SpriteIndex.cs holds SCREEN pixels (already doubled).
 Run:  python3 art/make_sprites.py
@@ -21,7 +21,7 @@ import ui_portraits
 import logo
 
 ROOT = os.path.dirname(HERE)
-SHEETS = "/tmp/claude-art"
+SHEETS = "/tmp/qasira-art"
 os.makedirs(SHEETS, exist_ok=True)
 os.makedirs(os.path.join(ROOT, "gfx"), exist_ok=True)
 os.makedirs(os.path.join(ROOT, "src"), exist_ok=True)

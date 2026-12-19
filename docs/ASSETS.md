@@ -15,7 +15,7 @@ out and night-creatures creep out of the dunes.
   shadows, readable silhouettes. No noise-speckle "texture": place a few deliberate clusters.
 * Each script also writes C# constants (class names below; `public const int NAME = value;`),
   UTF-8, LF, with a comment line saying that it is generated and by which script.
-* Each script also writes a contact sheet to /tmp/claude-art/ for your own review. LOOK at it at 3x-4x
+* Each script also writes a contact sheet to /tmp/qasira-art/ for your own review. LOOK at it at 3x-4x
   zoom, and fix what is ugly or hard to read. Iterate at least 3 times. Look at tiles in a mock-up
   scene (tiles next to each other), not only alone.
 * Keep the programs tidy: small helpers, pixel maps as strings where that is the clearest way.

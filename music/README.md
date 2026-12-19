@@ -22,15 +22,16 @@ hullabahue.tone, lines unchanged, renamed `town`) is included as it is. Do not e
 | join | D major | 120 | 3 | an ally joins (no loop) |
 | treasure | D major | 120 | 1.75 | chest opened (no loop) |
 
-Sound effects (`synth_sfx`): cursor confirm cancel buzz text slash hit crit hurt bolt fire ice spark heal guard
+Sound effects (`Synth.Sfx`): cursor confirm cancel buzz text slash hit crit hurt bolt fire ice spark heal guard
 poof coin chest door switchon light step ready save roar run. `text` is 3 frames; `ready` is very soft.
 
 Waves (10, one sound each): sine noise triangle marimba epiano flute reed brass strings choir. Music peaks stay
 below 0.45, effects below 0.25, so a song and effects together do not wrap.
 
-Use: `#tone qasira "music/qasira.tone"` then `synth_play( qasira_dunes )`, `synth_sfx( qasira_hit )`.
+Use: `#tone Music "../music/qasira.tone"` (in `src/Main.cs`), then `Synth.Play(Music.dunes)`, `Synth.Sfx(Music.hit)`.
+From C it would be `synth_play( Music_dunes )`.
 
-Preview and checks:
+Preview and checks (`make wav` builds `obj/tonewav` and renders the songs):
 
     python3 compose.py              # rewrite qasira.tone
     python3 compose.py --lint       # strong-beat melody notes against the chords

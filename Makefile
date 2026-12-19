@@ -1,28 +1,34 @@
-# Embers of Qasira -- builds the cartridge bin/qasira.v32
+# Embers of Qasira -- builds the cartridge bin/QASIRA.v32
 #
-#   make            translate, compile, assemble and pack (v32cs, v32cc, v32as, python3)
-#   make OPT=-O2    the same through v32opt
+#   make            translate, compile, assemble and pack (v32cs, v32cc, v32opt, v32as, python3)
+#   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); make clean first
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
 #   make assets     draw the pictures and write the music again (python3, Pillow, numpy)
 #   make check      play test scenes in v32sim (tests/play.sh)
 #   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../v32cc/src)
+#   make archive    zip the project to ../QASIRA-project-YYYYMMDD.zip (today; ARCHDATE= for another date)
+#   make clean      remove what the rules above made
 #
 # The tools come from PATH, or V32CS=, V32CC=, V32AS=, V32OPT=, V32SIM= name them; a v32tools tree
 # beside this folder (../v32cs/bin/v32cs ...) is used when they are not in PATH.
 
 tool = $(or $(shell command -v $(1) 2>/dev/null),$(wildcard $(CURDIR)/../$(1)/bin/$(1)),$(1))
-V32CS ?= $(call tool,v32cs)
+export V32CS ?= $(call tool,v32cs)
 export V32CC ?= $(call tool,v32cc)
 export V32AS ?= $(call tool,v32as)
 export V32OPT ?= $(call tool,v32opt)
 export V32SIM ?= $(call tool,v32sim)
-PYTHON ?= python3
+export PYTHON ?= python3
 PACKROM ?= packrom
 MEDIACONV ?= MEDIAtoVIRCON
 V32CCSRC ?= ../v32cc/src
-OPT ?=
+export OPT ?= -O3
 # garbage collection and exceptions: see README.md, "What it costs"
 CSFLAGS = --alloc=gc --exceptions $(OPT) $(DEFS)
+
+PROJ = QASIRA
+ARCHDATE ?= $(shell date '+%Y%m%d')
+ARCHIVE ?= ../$(PROJ)-project-$(ARCHDATE).zip
 
 SRC = $(wildcard src/*.cs)
 GFX = gfx/tiles.png gfx/actors.png gfx/ui.png gfx/title.png gfx/glow.png
@@ -42,7 +48,7 @@ packrom: obj/qasira.vbin $(GFX)
 	@mkdir -p bin
 	for f in $(GFX); do $(MEDIACONV) $$f -o obj/$$(basename $$f .png).vtex || exit 1; done
 	for f in music/v32synth_*.wav; do $(MEDIACONV) $$f -o obj/$$(basename $$f .wav).vsnd || exit 1; done
-	$(PACKROM) obj/qasira.xml -o bin/qasira.v32
+	$(PACKROM) obj/qasira.xml -o bin/QASIRA.v32
 
 assets:
 	$(PYTHON) art/make_tiles.py
@@ -61,4 +67,12 @@ wav:
 clean:
 	rm -rf obj bin tests/out music/v32synth_*.wav art/__pycache__ music/__pycache__
 
-.PHONY: all packrom assets check wav clean
+# what .gitignore leaves out is left out here too; the cartridge in bin/ is not touched
+archive:
+	@rm -f $(ARCHIVE)
+	@zip -qr $(ARCHIVE) . -x '.git' '.git/*' 'obj/*' 'bin/*' 'build/*' 'out/*' 'tests/out/*' 'music/v32synth_*.wav' \
+	    '__pycache__/*' '*/__pycache__/*' '*.pyc' '*.zip' '*.patch' '*.v32' '*.vbin' '*.vtex' '*.vsnd' '*.asm' \
+	    '*.memc' '*~' '.*.sw[op]' '*.DS_Store' '*.tmp'
+	@echo "wrote $(ARCHIVE)"
+
+.PHONY: all packrom assets check wav archive clean

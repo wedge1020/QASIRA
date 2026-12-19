@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -12,7 +13,9 @@ namespace Qasira
 
     public class Tech
     {
-        public string Name, Help;
+        public string En, Es, HelpEn, HelpEs;   // its name and what it does
+        public string Name => Tr(En, Es);
+        public string Help => Tr(HelpEn, HelpEs);
         public int Mp, Power, Level;
         public Element El;
         public Aim Aim;
@@ -83,30 +86,58 @@ namespace Qasira
     public static class Items
     {
         public const int Count = 4;
-        public static readonly string[] Names = { "Dew Vial", "Royal Honey", "Moon Leaf", "Phoenix Ash" };
-        public static readonly string[] Help = {
-            "Restores 60 HP.", "Restores 200 HP.", "Restores 25 MP.", "Wakes a fallen friend with half the HP."
+        static readonly string[,] names = {
+            { "Dew Vial", "Royal Honey", "Moon Leaf", "Phoenix Ash" },
+            { "Rocío", "Jalea Real", "Hoja Lunar", "Ceniza Fénix" },
         };
-        public static readonly int[] Price = { 12, 45, 40, 60 };
+        static readonly string[,] help = {
+            { "Restores 60 HP to one friend.", "Restores 200 HP to one friend.", "Restores 25 MP to one friend.",
+              "Use it in battle: a fallen friend gets up with half their HP." },
+            { "Un amigo recupera 60 PV.", "Un amigo recupera 200 PV.", "Un amigo recupera 25 PM.",
+              "Úsala en combate: un amigo caído se levanta con la mitad de sus PV." },
+        };
+        public static string Name(int i) => names[Es ? 1 : 0, i];
+        public static string Help(int i) => help[Es ? 1 : 0, i];
+        public static readonly int[] Price = { 10, 40, 35, 50 };
         public static readonly int[] Icon = { 4, 4, 5, 7 };
-        public static readonly string[,] WeaponNames = {
+
+        // gear by hero and tier: a name and a word about it, in both languages
+        static readonly string[,] weapons = {
             { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre" },
             { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod" },
             { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston" },
+            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar" },
+            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera" },
+            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán" },
         };
-        public static readonly string[,] ArmorNames = {
+        static readonly string[,] weaponWords = {
+            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled." },
+            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time." },
+            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these." },
+            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado." },
+            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez." },
+            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto." },
+        };
+        static readonly string[,] armors = {
             { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail" },
             { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe" },
             { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell" },
+            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León" },
+            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna" },
+            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo" },
         };
-        public static readonly int[] GearPrice = { 0, 80, 240, 520 };
+        public static string Weapon(Hero h, int tier) => weapons[h.Id + (Es ? 3 : 0), tier];
+        public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + (Es ? 3 : 0), tier];
+        public static string Armor(Hero h, int tier) => armors[h.Id + (Es ? 3 : 0), tier];
+        public static readonly int[] GearPrice = { 0, 70, 220, 480 };
     }
 
     /// Things that have happened. The numbers are in the save file: add at the end.
     public enum Flag
     {
         MetElder, NoorJoined, KeyTaken, BanditBeaten, GateOpen, TikJoined, Lamps1, Lamps2, ShadeBeaten, LampLit, Ended,
-        Chest0 = 32
+        Chest0 = 32,
+        Spanish = 95            // the language of this adventure
     }
 
     public class SaveException : Exception
@@ -119,40 +150,59 @@ namespace Qasira
         public static Hero[] All;
         public static List<Hero> Members = new List<Hero>();
         public static Role Class;
+        static readonly string[,] classes = { { "Fighter", "Magician", "Saint" }, { "Luchador", "Mago", "Santo" } };
+        public static string ClassName => classes[Es ? 1 : 0, (int)Class];
+        /// Where the party last slept or sat by a lantern: where it wakes after a defeat (an area).
+        public static string Rested = "inn";
         public static int Gold;
         public static int[] Bag;
         static bool[] flags;
         public static string AreaName;          // where the game was saved
         public static List<Tech> Techs = new List<Tech> {
-            new Tech { Name = "Sun Cutter", Help = "A wave of light along a line.", User = 0, Level = 1, Mp = 3, Power = 13,
+            new Tech { En = "Sun Cutter", Es = "Filo Solar", HelpEn = "A wave of light along a line.", HelpEs = "Una onda de luz en línea recta.",
+                       User = 0, Level = 1, Mp = 3, Power = 13,
                        El = Element.Light, Aim = Aim.Line, Anim = Anim.Slash },
-            new Tech { Name = "Whirlwind", Help = "Cuts every foe near the target.", User = 0, Level = 3, Mp = 4, Power = 14,
+            new Tech { En = "Whirlwind", Es = "Torbellino", HelpEn = "Cuts every foe near the target.", HelpEs = "Corta a todos cerca del objetivo.",
+                       User = 0, Level = 3, Mp = 4, Power = 14,
                        Aim = Aim.Circle, Anim = Anim.Spin },
-            new Tech { Name = "Lion Leap", Help = "FIGHTER: one mighty falling blow.", User = 0, Role = 0, Level = 1, Mp = 5, Power = 26,
+            new Tech { En = "Lion Leap", Es = "Salto León", HelpEn = "FIGHTER: one mighty falling blow.", HelpEs = "LUCHADOR: un gran golpe desde lo alto.",
+                       User = 0, Role = 0, Level = 1, Mp = 5, Power = 26,
                        Aim = Aim.Foe, Anim = Anim.Leap },
-            new Tech { Name = "Star Rain", Help = "MAGICIAN: sparks fall on every foe.", User = 0, Role = 1, Level = 1, Mp = 7, Power = 15, Magic = true,
+            new Tech { En = "Star Rain", Es = "Astros", HelpEn = "MAGICIAN: sparks fall on every foe.", HelpEs = "MAGO: caen chispas sobre todos.",
+                       User = 0, Role = 1, Level = 1, Mp = 7, Power = 15, Magic = true,
                        El = Element.Spark, Aim = Aim.AllFoes, Anim = Anim.Spark },
-            new Tech { Name = "Blessing", Help = "SAINT: heals the whole party.", User = 0, Role = 2, Level = 1, Mp = 6, Power = 26, Magic = true,
+            new Tech { En = "Blessing", Es = "Bendición", HelpEn = "SAINT: heals the whole party.", HelpEs = "SANTO: cura a todo el grupo.",
+                       User = 0, Role = 2, Level = 1, Mp = 6, Power = 26, Magic = true,
                        Aim = Aim.Party, Anim = Anim.Heal },
-            new Tech { Name = "Firefly", Help = "Burns one foe.", User = 1, Level = 1, Mp = 3, Power = 18, Magic = true,
+            new Tech { En = "Firefly", Es = "Luciérnaga", HelpEn = "Burns one foe.", HelpEs = "Quema a un enemigo.",
+                       User = 1, Level = 1, Mp = 3, Power = 18, Magic = true,
                        El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Fire },
-            new Tech { Name = "Mend", Help = "Heals one friend.", User = 1, Level = 1, Mp = 3, Power = 30, Magic = true,
+            new Tech { En = "Mend", Es = "Remedio", HelpEn = "Heals one friend.", HelpEs = "Cura a un amigo.",
+                       User = 1, Level = 1, Mp = 3, Power = 30, Magic = true,
                        Aim = Aim.Ally, Anim = Anim.Heal },
-            new Tech { Name = "Frost Ring", Help = "Ice round the target.", User = 1, Level = 3, Mp = 6, Power = 17, Magic = true,
+            new Tech { En = "Frost Ring", Es = "Aro Helado", HelpEn = "Ice hits every foe near the target.", HelpEs = "Hielo alrededor del objetivo.",
+                       User = 1, Level = 3, Mp = 6, Power = 17, Magic = true,
                        El = Element.Ice, Aim = Aim.Circle, Anim = Anim.Ice },
-            new Tech { Name = "Night Storm", Help = "Lightning strikes every foe.", User = 1, Level = 5, Mp = 10, Power = 21, Magic = true,
+            new Tech { En = "Night Storm", Es = "Tormenta", HelpEn = "Lightning strikes every foe.", HelpEs = "Caen rayos sobre todos los enemigos.",
+                       User = 1, Level = 5, Mp = 10, Power = 21, Magic = true,
                        El = Element.Spark, Aim = Aim.AllFoes, Anim = Anim.Spark },
-            new Tech { Name = "Shell Wall", Help = "Halves harm to the party for a while.", User = 2, Level = 1, Mp = 4,
+            new Tech { En = "Shell Wall", Es = "Caparazón", HelpEn = "The party takes half damage for a while.", HelpEs = "El grupo sufre la mitad de daño un rato.",
+                       User = 2, Level = 1, Mp = 4,
                        Aim = Aim.Party, Anim = Anim.Shield },
-            new Tech { Name = "Tremor", Help = "Shakes the ground round the target.", User = 2, Level = 1, Mp = 5, Power = 15,
+            new Tech { En = "Tremor", Es = "Temblor", HelpEn = "Hits every foe near the target.", HelpEs = "Sacude el suelo junto al objetivo.",
+                       User = 2, Level = 1, Mp = 5, Power = 15,
                        Aim = Aim.Circle, Anim = Anim.Quake },
-            new Tech { Name = "Overwind", Help = "One crushing spring-loaded punch.", User = 2, Level = 5, Mp = 8, Power = 34,
+            new Tech { En = "Overwind", Es = "Gran Cuerda", HelpEn = "One crushing spring-loaded punch.", HelpEs = "Un puñetazo de resorte demoledor.",
+                       User = 2, Level = 5, Mp = 8, Power = 34,
                        Aim = Aim.Foe, Anim = Anim.Leap },
-            new Tech { Name = "Ember Blade", Help = "RAFI + NOOR: a sabre wrapped in flame.", User = 0, Partner = 1, Level = 2, Mp = 5, Power = 38,
+            new Tech { En = "Ember Blade", Es = "Filo Ígneo", HelpEn = "RAFI + NOOR: a sabre wrapped in flame.", HelpEs = "RAFI + NOOR: un sable envuelto en llamas.",
+                       User = 0, Partner = 1, Level = 2, Mp = 5, Power = 38,
                        El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Ember },
-            new Tech { Name = "Comet Shell", Help = "RAFI + TIK: Tik flies along a line.", User = 0, Partner = 2, Level = 3, Mp = 5, Power = 30,
+            new Tech { En = "Comet Shell", Es = "Tik Cometa", HelpEn = "RAFI + TIK: Tik flies along a line.", HelpEs = "RAFI + TIK: Tik vuela en línea recta.",
+                       User = 0, Partner = 2, Level = 3, Mp = 5, Power = 30,
                        Aim = Aim.Line, Anim = Anim.Toss },
-            new Tech { Name = "Steam Burst", Help = "NOOR + TIK: scalds every foe.", User = 1, Partner = 2, Level = 4, Mp = 7, Power = 29, Magic = true,
+            new Tech { En = "Steam Burst", Es = "Gran Vapor", HelpEn = "NOOR + TIK: scalds every foe.", HelpEs = "NOOR + TIK: escalda a todos.",
+                       User = 1, Partner = 2, Level = 4, Mp = 7, Power = 29, Magic = true,
                        El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
         };
 
@@ -166,11 +216,12 @@ namespace Qasira
             Members.Clear();
             flags = new bool[96];
             Bag = new int[Items.Count];
-            Bag[0] = 3;
+            Bag[0] = 5;
             Bag[2] = 1;
             Gold = 40;
             Class = Role.Fighter;
             AreaName = "town";
+            Rested = "inn";
             Game.PlayFrames = 0;
             Join(0);
         }
@@ -227,8 +278,11 @@ namespace Qasira
         public static void Save(string area)
         {
             CardState st = MemoryCard.State();
-            if (st == CardState.None) throw new SaveException("There is no memory card in the console.");
-            if (st == CardState.Foreign) throw new SaveException("That memory card belongs to another game.");
+            if (st == CardState.None) throw new SaveException(Tr("There is no memory card in the console.",
+                    "No hay tarjeta de memoria en la consola."));
+            if (st == CardState.Foreign) throw new SaveException(Tr("That memory card belongs to another game.",
+                    "Esa tarjeta de memoria es de otro juego."));
+            flags[(int)Flag.Spanish] = Es;
             var d = new List<int>(160);
             d.Add(Version);
             d.Add(Area.IndexOf(area));
@@ -246,24 +300,35 @@ namespace Qasira
             int[] all = new int[raw.Length + 1];
             Array.Copy(raw, all, raw.Length);
             all[raw.Length] = Sum(raw, raw.Length);
-            if (!MemoryCard.Save(File, all)) throw new SaveException("The memory card is full.");
+            if (!MemoryCard.Save(File, all)) throw new SaveException(Tr("The memory card is full.",
+                    "La tarjeta de memoria está llena."));
             AreaName = area;
         }
 
         public static bool HasSave() => MemoryCard.State() == CardState.Ready && MemoryCard.Exists(File);
+
+        /// The language the saved game was played in (the title starts in it); no save: as it is.
+        public static void PeekLanguage()
+        {
+            int[] d = HasSave() ? MemoryCard.Load(File) : null;
+            if (d != null && d.Length > 8 && d[0] == Version && Sum(d, d.Length - 1) == d[d.Length - 1])
+                Es = d[d.Length - 2] != 0;      // Flag.Spanish is the last flag
+        }
 
         /// Reads the save; throws SaveException when it is missing or damaged, with nothing changed
         /// that NewGame does not set again.
         public static void Load()
         {
             int[] d = MemoryCard.Load(File);
-            if (d == null) throw new SaveException("There is no saved game.");
+            if (d == null) throw new SaveException(Tr("There is no saved game.",
+                    "No hay ninguna partida guardada."));
             if (d.Length < 8 || d[0] != Version || Sum(d, d.Length - 1) != d[d.Length - 1])
-                throw new SaveException("The saved game is damaged.");
+                throw new SaveException(Tr("The saved game is damaged.",
+                    "La partida guardada está dañada."));
             NewGame();
             int at = 1;
             try {
-                AreaName = Area.Names[d[at++]];
+                AreaName = Rested = Area.Names[d[at++]];
                 Gold = d[at++];
                 Class = (Role)d[at++];
                 Game.PlayFrames = d[at++];
@@ -277,7 +342,8 @@ namespace Qasira
                 }
                 for (int i = 0; i < flags.Length; i++) flags[i] = d[at++] != 0;
             } catch (IndexOutOfRangeException) {
-                throw new SaveException("The saved game is from another version.");
+                throw new SaveException(Tr("The saved game is from another version.",
+                    "La partida guardada es de otra versión."));
             }
         }
     }

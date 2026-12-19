@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -10,36 +11,60 @@ namespace Qasira
     {
         const int PRafi = 0, PNoor = 1, PTik = 2, PElder = 3, PKeeper = 4, PMerch = 5, PMaster = 6, PShade = 7;
 
+        // who says it, in both languages
+        static int Rafi(string en, string es) => Dialog.Say("RAFI", PRafi, Tr(en, es));
+        static int Noor(string en, string es) => Dialog.Say("NOOR", PNoor, Tr(en, es));
+        static int Tik(string en, string es) => Dialog.Say("TIK", PTik, Tr(en, es));
+        static int Elder(string en, string es) => Dialog.Say(Tr("ELDER", "ANCIANO"), PElder, Tr(en, es));
+        static int Keeper(string en, string es) => Dialog.Say(Tr("KEEPER", "POSADERA"), PKeeper, Tr(en, es));
+        static int Yusuf(string en, string es) => Dialog.Say("YUSUF", PMerch, Tr(en, es));
+        static int Safa(string en, string es) => Dialog.Say(Tr("MASTER SAFA", "MAESTRA SAFA"), PMaster, Tr(en, es));
+        static int Shade(string en, string es) => Dialog.Say(Tr("SHADE", "SOMBRA"), PShade, Tr(en, es));
+        static int Tell(string en, string es) => Dialog.Tell(Tr(en, es));
+
         // ---- the beginning
         public static IEnumerator<int> Opening(Field f)
         {
             Npc elder = Find(f, "elder"), noor = Find(f, "noor");
             yield return Wait.Fade;
-            yield return Dialog.Tell("For nine hundred years the Great Lamp of Qasira has burned, and no creature of the night has dared cross the dunes.\nThis evening, between one breath and the next, it went out.");
+            yield return Tell("For nine hundred years the Great Lamp of Qasira burned, and nothing that hunts by night dared cross the dunes.\nThis evening, between one breath and the next, it went out.",
+                              "Durante novecientos años ardió la Gran Lámpara de Qasira, y nada de lo que caza de noche se atrevió a cruzar las dunas.\nEsta tarde, entre un suspiro y el siguiente, se apagó.");
             f.Player.WalkTo(f.Player.X, f.Player.Y - 70, 2);
             yield return Wait.Walk;
             elder.Show(0);
             elder.Face(f.Player);
             Synth.Sfx(Music.cursor);
             yield return 50;
-            yield return Dialog.Say("ELDER", PElder, "Rafi! Good. You have young legs and a sabre, and tonight the town needs both.");
-            yield return Dialog.Say("ELDER", PElder, "A thing of smoke came down on the Lamp and bit the ember out of it, as you would bite a date. It fled south, to the old cistern under the dunes.");
+            yield return Elder("Rafi! There you are. Tell me you still have that sabre.",
+                               "¡Rafi! Por fin. Dime que aún tienes ese sable.");
+            yield return Rafi("Right here. What happened to the Lamp?",
+                              "Aquí está. ¿Qué le ha pasado a la Lámpara?");
+            yield return Elder("Something made of smoke came down on it, bit out the ember, and was gone. South, to the old cistern under the dunes. I watched it happen. I could not even shout.",
+                               "Algo hecho de humo cayó sobre ella, le arrancó la brasa de un mordisco y se fue. Al sur, a la vieja cisterna bajo las dunas. Lo vi todo, y no pude ni gritar.");
             noor.Show(3);
             yield return 40;
-            yield return Dialog.Say("NOOR", PNoor, "It was no thing, Grandfather. It was a Shade, a Lamp-Eater. While it holds the ember it only grows.");
-            yield return Dialog.Say("ELDER", PElder, "And without the ember the night will walk in by the gate. Bring it back, Rafi.");
-            yield return Dialog.Ask("NOOR", PNoor, "He can cut smoke all night and only tire his arm. I tend that flame. I am coming too. Well?",
-                                    "Glad to have you.", "It will be dangerous.");
+            yield return Noor("That was a Shade, Grandfather. A lamp-eater. The longer it keeps the ember, the stronger it gets.",
+                              "Eso era una Sombra, abuelo. Una devoralámparas. Cuanto más tiempo tenga la brasa, más fuerte será.");
+            yield return Elder("And the longer we are without it, the bolder the beasts. Someone has to bring it back, Rafi. Tonight.",
+                               "Y cuanto más tiempo estemos sin ella, más osadas serán las bestias. Alguien tiene que traerla, Rafi. Esta noche.");
+            yield return Dialog.Ask("NOOR", PNoor, Tr("You can't cut smoke, you know. Not with just a sabre. But I've tended that flame my whole life, and I know what it does to shadows. Take me with you.",
+                                                      "El humo no se corta, ¿sabes? No con un sable y nada más. Pero llevo toda la vida cuidando esa llama, y sé lo que les hace a las sombras. Llévame contigo."),
+                                    Tr("I'd be glad to.", "Encantado."), Tr("It's dangerous out there.", "Es peligroso."));
             if (Dialog.Picked == 1)
-                yield return Dialog.Say("NOOR", PNoor, "Then you had better stay behind me.");
+                yield return Noor("Then it's lucky you'll have me there.", "Entonces menos mal que estaré yo.");
             noor.WalkTo(f.Player.X + 26, f.Player.Y, 2);
             yield return Wait.Walk;
             f.Map.Npcs.Remove(noor);
             Party.Join(1);
             f.Regroup(noor.X, noor.Y);
             Synth.Play(Music.join);
-            yield return Dialog.Tell("Noor, keeper of the flame, has joined you!");
-            yield return Dialog.Say("ELDER", PElder, "Yusuf sells what travellers need, and at the Guild of Three Roads they can teach you another way to fight. The gate is in the south.");
+            yield return Tell("Noor, keeper of the flame, has joined you!", "¡Noor, guardiana de la llama, se une a ti!");
+            yield return Elder("Before you go: take these rupees and see Yusuf, east of the square. Good steel is worth more than good luck. And the Guild of Three Roads can teach you new ways to fight.",
+                               "Antes de irte: toma estas rupias y visita a Yusuf, al este de la plaza. Más vale buen acero que buena suerte. Y en el Gremio de los Tres Caminos aprenderás otras formas de luchar.");
+            Party.Gold += 60;
+            Synth.Sfx(Music.coin);
+            yield return Tell("Received 60 rupees!\nPress START at any time to see your party, your gear, your techs, and what each item in your bag does.",
+                              "¡Recibes 60 rupias!\nPulsa START cuando quieras para ver tu grupo, tu equipo, tus técnicas y para qué sirve cada objeto de la bolsa.");
             Party.Set(Flag.MetElder);
             Party.Set(Flag.NoorJoined);
             f.PlayMusic();
@@ -55,41 +80,51 @@ namespace Qasira
         public static IEnumerator<int> Town(Field f, Npc n)
         {
             bool lit = Party.Is(Flag.LampLit), key = Party.Is(Flag.KeyTaken), tik = Party.Is(Flag.TikJoined);
+            string who;
             switch (n.Id) {
             case "elder":
-                if (lit) yield return Dialog.Say("ELDER", PElder, "Look at it burn! I have not seen the moths so happy since I was a boy.");
-                else if (key) yield return Dialog.Say("ELDER", PElder, "The cistern was built by lampwrights. Their doors open to light, not to keys. Remember that when you run out of keys.");
-                else yield return Dialog.Say("ELDER", PElder, "The cistern lies south, past the cliffs. A gate of bronze was set in front of it, and Zahir's bandits stole the key years ago. They camp in the east.");
+                if (lit) yield return Elder("Look at it burn! Even the moths are celebrating.", "¡Mira cómo arde! Hasta las polillas están de fiesta.");
+                else if (key) yield return Elder("You have the key? Good. Lampwrights built that cistern, and their doors open to light. If you find one with no keyhole, look for something to set on fire.",
+                                                 "¿Tienes la llave? Bien. Esa cisterna la hicieron los lampareros, y sus puertas se abren con luz. Si encuentras una sin cerradura, busca algo que encender.");
+                else yield return Elder("The cistern is south, past the cliffs, behind a bronze gate. Zahir's bandits stole the key years ago. They camp in the east of the dunes.\nDon't rush at him. Fight a few beasts first, buy some decent gear, and rest at the inn.",
+                                        "La cisterna está al sur, pasados los riscos, tras una puerta de bronce. Los bandidos de Zahir robaron la llave hace años. Acampan al este de las dunas.\nNo te lances a por él. Lucha antes con unas cuantas bestias, compra buen equipo y descansa en la posada.");
                 break;
             case "guard":
-                if (lit) yield return Dialog.Say("GUARD", -1, "Quiet night. I could get used to quiet nights.");
-                else yield return Dialog.Say("GUARD", -1, "Lone beasts you can drive off with a sabre (A) or a spark of your rod (X).\nBut where they gather, they fight together. Strike first and you will have the better of them.");
+                who = Tr("GUARD", "GUARDIA");
+                yield return Dialog.Say(who, -1, lit ? Tr("Quiet night. I could get used to these.", "Noche tranquila. Podría acostumbrarme.") :
+                    Tr("A beast on its own? Use your sabre (A), or a spark from your rod (X) if you'd rather keep your distance.\nA pack is another matter. Hit them before they notice you and you'll get the first move.",
+                       "¿Una bestia sola? Usa el sable (A), o una chispa de la vara (X) si prefieres no acercarte.\nUna manada es otra cosa. Golpea antes de que te vean y tendrás el primer turno."));
                 break;
             case "kid":
-                yield return Dialog.Say("KID", -1, lit ? "When I grow up I will be a lamp!" : "Hold B to run! I am the fastest in all Qasira. Fastest but one camel.");
+                yield return Dialog.Say(Tr("KID", "NIÑO"), -1, lit ? Tr("When I grow up, I'm going to be a lamp!", "¡De mayor quiero ser lámpara!") :
+                    Tr("Hold B to run! I'm the fastest in all Qasira. Except for one camel.", "¡Mantén B para correr! Soy el más rápido de Qasira. Bueno, menos un camello."));
                 n.Show(2);
                 break;
             case "lady":
-                yield return Dialog.Say("LADY", -1, lit ? "I left every shutter open tonight. Let it all in, I said." :
-                    "My grandmother fought beside two friends. They said the blows they struck together were worth ten apart.\nOf course both had to be ready at the same moment.");
+                yield return Dialog.Say(Tr("LADY", "SEÑORA"), -1, lit ? Tr("I've left every shutter open tonight. Let it all in, I say.", "Hoy he dejado abiertas todas las ventanas. Que entre la luz.") :
+                    Tr("My grandmother was an adventurer. She always said two friends striking together are worth ten striking alone.\nYou both have to be ready, though. That was the hard part, she said.",
+                       "Mi abuela fue aventurera. Decía que dos amigos que golpean juntos valen por diez que golpean solos.\nEso sí, los dos tienen que estar listos. Esa era la parte difícil, decía."));
                 break;
             case "seer":
+                who = Tr("SEER", "VIDENTE");
                 n.Show(1);
-                yield return Dialog.Ask("SEER", -1, "I see... I see... five rupees. Then I see more.", "Pay 5 rupees", "Keep walking");
+                yield return Dialog.Ask(who, -1, Tr("I see... I see... five rupees. After that I'll see a lot more.", "Veo... veo... cinco rupias. Después veré mucho más."),
+                                        Tr("Pay 5 rupees", "Pagar 5 rupias"), Tr("No, thanks", "No, gracias"));
                 if (Dialog.Picked == 1) break;
-                if (Party.Gold < 5) { Synth.Sfx(Music.buzz); yield return Dialog.Say("SEER", -1, "I see an empty purse."); break; }
+                if (Party.Gold < 5) { Synth.Sfx(Music.buzz); yield return Dialog.Say(who, -1, Tr("I see an empty purse.", "Veo una bolsa vacía.")); break; }
                 Party.Gold -= 5;
                 Synth.Sfx(Music.coin);
-                yield return Dialog.Say("SEER", -1, lit ? "Nothing! Blessed, boring nothing. Take back your coin, hero. No, I have spent it." :
-                    !key ? "Fangs, and a man with no face. Jackals fear fire. And the man dances twice, so keep someone well enough to heal." :
-                    !tik ? "A friend who has been asleep longer than I have been lying for a living. He is round. He is in the west." :
-                    "Two eyes in black smoke. When the ember in its chest flares, do not strike: guard. All of you.");
+                yield return Dialog.Say(who, -1, lit ? Tr("Nothing! Wonderful, boring nothing. I'd give your money back, but I've already spent it.", "¡Nada! Una nada maravillosa y aburrida. Te devolvería el dinero, pero ya me lo he gastado.") :
+                    !key ? Tr("I see fangs, and a man in a veil. Jackals hate fire. And every so often the man strikes twice, so stay healthy.", "Veo colmillos, y a un hombre con velo. Los chacales odian el fuego. Y el hombre a veces golpea dos veces: no descuides tus heridas.") :
+                    !tik ? Tr("I see a friend you haven't met. He's been asleep for a very long time. He's... round? Look in the west.", "Veo a un amigo que aún no conoces. Lleva muchísimo tiempo dormido. Es... ¿redondo? Busca en el oeste.") :
+                    Tr("Two eyes in black smoke. When the ember in its chest flares up, stop attacking and guard. All of you.", "Dos ojos en humo negro. Cuando la brasa de su pecho se avive, dejad de atacar y defendeos. Todos."));
                 break;
             case "merch":
-                yield return Dialog.Say("FRUIT SELLER", -1, "Figs! Melons! Buy them before they can see each other in the dark!");
+                yield return Dialog.Say(Tr("FRUIT SELLER", "FRUTERO"), -1, Tr("Figs! Melons! In this light you can't even see the bruises!", "¡Higos! ¡Melones! ¡Con esta luz ni se ven los golpes!"));
                 break;
             case "driver":
-                yield return Dialog.Say("CAMEL DRIVER", -1, lit ? "She let me ride her. It must be the light." : "She will not take one step from the square. Camels know. Camels always know, and they never say.");
+                yield return Dialog.Say(Tr("CAMEL DRIVER", "CAMELLERO"), -1, lit ? Tr("She let me ride her today! It must be the light.", "¡Hoy me ha dejado montarla! Debe de ser la luz.") :
+                    Tr("She won't take one step out of the square. Camels know things. They just never tell you what.", "No quiere dar ni un paso fuera de la plaza. Los camellos saben cosas. Lo que pasa es que nunca te las cuentan."));
                 break;
             }
         }
@@ -97,11 +132,13 @@ namespace Qasira
         public static IEnumerator<int> Inn(Field f)
         {
             int price = 4 + Party.All[0].Level * 2;
-            yield return Dialog.Ask("KEEPER", PKeeper, $"Welcome to the Crescent Pillow, dear. A bed and lentil soup for {price} rupees, and I write your story in the house book.",
-                                    "Sleep here", "Only the book (save)", "Not tonight");
+            yield return Dialog.Ask(Tr("KEEPER", "POSADERA"), PKeeper,
+                                    Lang.Es ? $"¡Bienvenido a la Luna Mullida, cielo! Cama y sopa de lentejas por {price} rupias. Y si quieres, anoto tu historia en el libro de la casa."
+                                            : $"Welcome to the Crescent Pillow, dear! A bed and lentil soup is {price} rupees. And I can write your story in the house book, if you like.",
+                                    Tr("Sleep and save", "Dormir y guardar"), Tr("Just save", "Solo guardar"), Tr("Not tonight", "Esta noche no"));
             if (Dialog.Picked == 2) yield break;
             if (Dialog.Picked == 0) {
-                if (Party.Gold < price) { Synth.Sfx(Music.buzz); yield return Dialog.Say("KEEPER", PKeeper, "Oh, dear. Come back when the dunes have been kinder."); yield break; }
+                if (Party.Gold < price) { Synth.Sfx(Music.buzz); yield return Keeper("Oh, dear, that's not quite enough. Come back when you've had better luck out there.", "Ay, cielo, no te llega. Vuelve cuando hayas tenido más suerte ahí fuera."); yield break; }
                 Party.Gold -= price;
                 Synth.Play(Music.rest);
                 Game.Blink(() => Party.RestAll());
@@ -110,35 +147,42 @@ namespace Qasira
                 while (Synth.IsPlaying(Music.rest)) yield return 10;
                 f.PlayMusic();
             }
+            Party.Rested = "inn";
             Party.Save("inn");
             Synth.Sfx(Music.save);
-            yield return Dialog.Say("KEEPER", PKeeper, "There, it is written. Mind the step, and mind the night.");
+            yield return Keeper("There, all written down. Mind the step on your way out!", "Listo, todo anotado. ¡Cuidado con el escalón al salir!");
         }
 
         public static IEnumerator<int> Shop(Field f)
         {
-            yield return Dialog.Ask("YUSUF", PMerch, "Yusuf has everything! And if Yusuf does not have it, you do not need it!", "Buy", "Goodbye");
+            yield return Dialog.Ask("YUSUF", PMerch, Tr("Yusuf has everything! And if Yusuf doesn't have it, you don't need it!", "¡Yusuf lo tiene todo! ¡Y si Yusuf no lo tiene, es que no hace falta!"),
+                                    Tr("Show me", "A ver"), Tr("Goodbye", "Adiós"));
             if (Dialog.Picked == 0) {
                 Game.Current = new ShopMenu(f);
                 yield return 2;
-                yield return Dialog.Say("YUSUF", PMerch, "Come back alive! The dead are terrible customers.");
+                yield return Yusuf("Come back alive! Dead customers never buy anything.", "¡Vuelve con vida! Los muertos no compran nada.");
             }
         }
 
         public static IEnumerator<int> Guild(Field f)
         {
-            yield return Dialog.Say("MASTER SAFA", PMaster, "Three roads leave this hall, and you may walk each as often as you like.\nThe FIGHTER strikes hardest. The MAGICIAN's rod and sparks bite. The SAINT endures, and heals his friends.");
-            yield return Dialog.Ask("MASTER SAFA", PMaster, $"Today you walk as a {Party.Class}. And tomorrow?", "Fighter", "Magician", "Saint", "As I am");
+            yield return Safa("Three roads start in this hall, and you can change from one to another whenever you like.\nThe FIGHTER hits hardest. The MAGICIAN has the strongest magic. The SAINT is tough, and heals everyone.",
+                              "De esta sala salen tres caminos, y puedes cambiar de uno a otro cuando quieras.\nEl LUCHADOR es quien más fuerte pega. El MAGO domina la magia. El SANTO aguanta mucho y cura a todos.");
+            yield return Dialog.Ask(Tr("MASTER SAFA", "MAESTRA SAFA"), PMaster,
+                                    Lang.Es ? $"Ahora mismo eres {Party.ClassName}. ¿Qué camino quieres seguir?" : $"Right now you're a {Party.ClassName}. Which road will you take?",
+                                    Tr("Fighter", "Luchador"), Tr("Magician", "Mago"), Tr("Saint", "Santo"), Tr("Stay as I am", "Me quedo así"));
             int p = Dialog.Picked;
-            if (p > 2 || p == (int)Party.Class) { yield return Dialog.Say("MASTER SAFA", PMaster, "To know where one stands is also a road."); yield break; }
+            if (p > 2 || p == (int)Party.Class) { yield return Safa("Happy where you are? Good. Not everyone can say that.", "¿Contento donde estás? Bien. No todos pueden decirlo."); yield break; }
             Party.Class = (Role)p;
             Synth.Sfx(Music.levelup);
             f.Burst(Gfx.Heal, 4, f.Player.X, f.Player.Y, 8);
             f.Player.Pose = Actor.Cheer;
             yield return 50;
             f.Player.Pose = -1;
-            string tech = p == 0 ? "Lion Leap" : p == 1 ? "Star Rain" : "Blessing";
-            yield return Dialog.Say("MASTER SAFA", PMaster, $"Then go as a {Party.Class}, and use what that road teaches: {tech}.");
+            string tech = "";
+            foreach (Tech k in Party.Techs) if (k.Role == p) tech = k.Name;
+            yield return Dialog.Say(Tr("MASTER SAFA", "MAESTRA SAFA"), PMaster,
+                                    Lang.Es ? $"¡Pues ya eres {Party.ClassName}! Ese camino te enseña una técnica nueva: {tech}." : $"A {Party.ClassName} it is! That road teaches you a new tech: {tech}.");
         }
 
         // ---- small things
@@ -149,34 +193,45 @@ namespace Qasira
             Synth.Sfx(Music.chest);
             yield return 16;
             string what;
-            if (c.Item < 0) { Party.Gold += c.Count; what = $"{c.Count} rupees"; }
-            else { Party.Bag[c.Item] += c.Count; what = c.Count > 1 ? $"{Items.Names[c.Item]} x{c.Count}" : Items.Names[c.Item]; }
+            if (c.Item < 0) { Party.Gold += c.Count; what = $"{c.Count} " + Tr("rupees", "rupias"); }
+            else { Party.Bag[c.Item] += c.Count; what = c.Count > 1 ? $"{Items.Name(c.Item)} x{c.Count}" : Items.Name(c.Item); }
             Synth.Sfx(Music.coin);
             f.Player.Pose = Actor.Cheer;
             f.Player.Dir = Dir.Down;
-            yield return Dialog.Tell($"Found {what}!");
+            yield return Dialog.Tell((Lang.Es ? $"¡Encuentras {what}!" : $"Found {what}!") + (c.Item < 0 ? "" : "\n" + Items.Help(c.Item)));
             f.Player.Pose = -1;
         }
 
         public static IEnumerator<int> SaveLantern(Field f)
         {
-            yield return Dialog.Ask(null, -1, "A little flame that never learned to fear the dark. Its light mends you. Keep your story in it?", "Save", "Not now");
             Party.RestAll();
+            Party.Rested = f.Map.Name;
             Synth.Sfx(Music.heal);
             foreach (Actor a in f.Walkers) f.Burst(Gfx.Heal, 4, a.X, a.Y, 8);
+            yield return Dialog.Ask(null, -1, Tr("A small flame, still burning out here on its own. Its warmth heals everyone.\nSave your story?", "Una pequeña llama que sigue ardiendo aquí sola. Su calor os cura a todos.\n¿Guardar tu historia?"),
+                                    Tr("Save", "Guardar"), Tr("Not now", "Ahora no"));
             if (Dialog.Picked == 1) yield break;
             Party.Save(f.Map.Name);
             Synth.Sfx(Music.save);
-            yield return Dialog.Tell("Your story is kept.");
+            yield return Tell("Your story is saved.", "Tu historia está guardada.");
         }
 
+        /// Everyone is down: they wake where they last rested, a quarter of their rupees lighter.
         public static IEnumerator<int> Fallen(Field f)
         {
             Synth.Play(Music.gameover);
             foreach (Actor a in f.Walkers) { a.Pose = Actor.Down; a.Flash = 0; }
             yield return 90;
-            yield return Dialog.Tell("The night closes over the dunes...");
-            Game.Go(new TitleScene());
+            int lost = Party.Gold / 4;
+            yield return Dialog.Ask(null, -1, Lang.Es ? $"La noche se cierra sobre las dunas... pero aún no ha terminado.\n¿Despertar donde descansaste por última vez? (Pierdes {lost} rupias, nada más.)"
+                                                      : $"The night closes over the dunes... but it isn't over yet.\nWake up where you last rested? (You lose {lost} rupees, nothing else.)",
+                                    Tr("Try again", "Volver a intentarlo"), Tr("To the title", "Ir al título"));
+            if (Dialog.Picked == 1) Game.Go(new TitleScene());
+            else {
+                Party.Gold -= lost;
+                Party.RestAll();
+                Game.Go(Field.Wake(Party.Rested));
+            }
             yield return 600;
         }
 
@@ -186,12 +241,13 @@ namespace Qasira
             f.PlayMusic();
             Party.Set(Flag.BanditBeaten);
             Party.Set(Flag.KeyTaken);
-            yield return Dialog.Say("ZAHIR", -1, "Enough! Enough. My own jackals ran off when the Lamp went out. You think I like this dark? I trip on my tent every night!");
+            yield return Dialog.Say("ZAHIR", -1, Tr("Enough! I give up! You think I like it dark? I trip over my own tent every night!", "¡Basta! ¡Me rindo! ¿Crees que me gusta esta oscuridad? ¡Tropiezo con mi tienda todas las noches!"));
+            yield return Rafi("Then give us the key, and we'll turn the light back on.", "Pues danos la llave y volveremos a encender la luz.");
             Synth.Sfx(Music.treasure);
             f.Player.Pose = Actor.Cheer;
-            yield return Dialog.Tell("Zahir throws down the Bronze Key!");
+            yield return Tell("Zahir hands over the Bronze Key!", "¡Zahir entrega la Llave de Bronce!");
             f.Player.Pose = -1;
-            yield return Dialog.Say("NOOR", PNoor, "The cistern's key. South, then, Rafi, where the road ends.");
+            yield return Noor("That's the key to the cistern. It's at the south end of the road.", "Es la llave de la cisterna. Está al sur, donde acaba el camino.");
         }
 
         // ---- the cistern
@@ -199,8 +255,8 @@ namespace Qasira
         {
             Lamp near = a.Lamps[0];
             if (!near.Lit) {
-                yield return Dialog.Tell("A tortoise of brass, as tall as a man, lies on its back. Between its plates is a wick, quite cold.");
-                yield return Dialog.Say("NOOR", PNoor, "Lampwrights' work. They built helpers that ran on warmth and light... See that brazier? Give it a spark from your rod.");
+                yield return Tell("A brass tortoise as tall as a man is lying on its back. There's a wick between its plates, stone cold.", "Una tortuga de latón, alta como un hombre, yace panza arriba. Entre sus placas hay una mecha, helada.");
+                yield return Noor("The lampwrights made this! Their helpers ran on warmth and light... See that brazier? Try a spark from your rod (X).", "¡Esto lo hicieron los lampareros! Sus ayudantes funcionaban con calor y luz... ¿Ves ese brasero? Prueba con una chispa de la vara (X).");
                 yield break;
             }
             Synth.Sfx(Music.light);
@@ -209,18 +265,19 @@ namespace Qasira
             tik.Pose = -1;
             tik.Show(0);
             yield return 40;
-            yield return Dialog.Say("???", PTik, "Tik. Tik. Tik. Good morning! Is the soup ready?");
-            yield return Dialog.Say("NOOR", PNoor, "It... has been about four hundred years.");
-            yield return Dialog.Say("TIK", PTik, "Then it will be cold. Never mind! Tik is a knight of the cistern. Tik smells smoke where no smoke may be. Are you going to hit it?");
-            yield return Dialog.Say("TIK", PTik, "Tik will also hit it.");
+            yield return Dialog.Say("???", PTik, Tr("Tik. Tik. Tik. Good morning! Is the soup ready?", "Tik. Tik. Tik. ¡Buenos días! ¿Está lista la sopa?"));
+            yield return Noor("Um. I think you've been asleep for about four hundred years.", "Eh... Creo que llevas unos cuatrocientos años dormido.");
+            yield return Tik("Then it's cold. Never mind! Tik is knight of this cistern, and Tik smells smoke where there should be no smoke. Are you here to hit it?", "Entonces estará fría. ¡No importa! Tik es el caballero de esta cisterna, y Tik huele humo donde no debe haber humo. ¿Venís a pegarle?");
+            yield return Rafi("That's the plan.", "Ese es el plan.");
+            yield return Tik("Good plan! Tik will help.", "¡Buen plan! Tik ayuda.");
             a.Npcs.Remove(tik);
             Party.Join(2);
             Party.Set(Flag.TikJoined);
             f.Regroup(tik.X, tik.Y);
             f.FillTrail();
             Synth.Play(Music.join);
-            yield return Dialog.Tell("Tik, knight of the cistern, has joined you!");
-            yield return Dialog.Say("TIK", PTik, "The north door opens when three fires burn. Tik remembers! One is here. One is east. One is... wet.");
+            yield return Tell("Tik, knight of the cistern, has joined you!", "¡Tik, caballero de la cisterna, se une a ti!");
+            yield return Tik("The north gate opens when three fires burn. Tik remembers! One is here. One is east. One is... somewhere wet.", "La puerta norte se abre cuando arden tres fuegos. ¡Tik se acuerda! Uno está aquí. Otro, al este. Y otro... donde hay agua.");
             f.PlayMusic();
         }
 
@@ -233,7 +290,7 @@ namespace Qasira
             a.OpenGate();
             Party.Set(Flag.GateOpen);
             Synth.Sfx(Music.switchon);
-            yield return Dialog.Tell("Three fires burn. Somewhere in the north a gate of bronze remembers what it is for.");
+            yield return Tell("All three fires are burning. Somewhere to the north, a bronze gate grinds open.", "Los tres fuegos arden. En algún lugar del norte, una puerta de bronce se abre con un chirrido.");
         }
 
         public static IEnumerator<int> ShadeSpeaks(Field f, Foe shade)
@@ -243,9 +300,9 @@ namespace Qasira
             f.Shake = 20;
             Synth.Sfx(Music.roar);
             yield return 40;
-            yield return Dialog.Say("SHADE", PShade, "Little wicks... you carry such small lights. I was cold for a thousand years. Do you know what that is?");
-            yield return Dialog.Say("NOOR", PNoor, "Give it back. A whole town is sitting in the dark.");
-            yield return Dialog.Say("SHADE", PShade, "Then they will learn. Come closer. I am still... so... hungry.");
+            yield return Shade("Little wicks... with such little lights. I was cold for a thousand years. Can you imagine that?", "Pequeñas mechas... con luces tan pequeñas. Pasé frío mil años. ¿Os lo podéis imaginar?");
+            yield return Noor("Give it back. There's a whole town sitting in the dark.", "Devuélvela. Hay un pueblo entero a oscuras.");
+            yield return Shade("Then they know how it feels. Come closer. I'm still... so... hungry.", "Entonces ya saben lo que se siente. Acercaos. Aún tengo... tanta... hambre.");
             f.StartFight(shade.Pack, false);
         }
 
@@ -255,7 +312,7 @@ namespace Qasira
             foreach (Foe x in f.Map.Foes) if (x.Kind == FoeKind.Shade) shade = x;
             float sx = f.Player.X, sy = f.Player.Y - 40;
             if (shade != null) { sx = shade.X; sy = shade.Y; shade.Pose = Actor.Hurt; }
-            yield return Dialog.Say("SHADE", PShade, "No... it was warm... for once, I was warm...");
+            yield return Shade("No... I was warm... just this once, I was warm...", "No... Tenía calor... por una vez, tenía calor...");
             for (int i = 0; i < 16; i++) {
                 f.Burst(Gfx.Smoke, 4, sx + Game.Roll(120) - 60, sy - Game.Roll(110), 5).Scale = 2;
                 f.Shake = 6;
@@ -265,9 +322,9 @@ namespace Qasira
             f.Map.Foes.Clear();
             Synth.Play(Music.treasure);
             for (int i = 0; i < 12; i++) { f.Burst(Gfx.Ember, 2, sx, sy - 20, 6); yield return 11; }
-            yield return Dialog.Say("NOOR", PNoor, "The ember! It is hardly singed. Come here, little one.");
-            yield return Dialog.Say("TIK", PTik, "Was it a bad smoke, or only a cold one?");
-            yield return Dialog.Say("NOOR", PNoor, "...Let us go home, Tik.");
+            yield return Noor("The ember! It's still glowing. Come here, little one.", "¡La brasa! Todavía brilla. Ven aquí, pequeña.");
+            yield return Tik("Was it a bad smoke? Or only a cold one?", "¿Era un humo malo? ¿O solo tenía frío?");
+            yield return Noor("...I don't know, Tik. Let's go home.", "...No lo sé, Tik. Vámonos a casa.");
             Party.Set(Flag.ShadeBeaten);
             Party.RestAll();
             Game.Blink(() => f.Enter("town", 21, 10, Dir.Up));
@@ -285,7 +342,7 @@ namespace Qasira
             elder.Face(f.Player);
             elder.Show(0);
             yield return 40;
-            yield return Dialog.Say("ELDER", PElder, "You have it. You have it! Noor, quickly, before I cry on it and put it out.");
+            yield return Elder("You did it. You really did it! Quick, Noor, before I cry on it and put it out.", "Lo habéis logrado. ¡De verdad lo habéis logrado! Rápido, Noor, antes de que llore encima y la apague.");
             float lx = town.LampX * 32 + 48, ly = town.LampY * 32 + 60;
             for (int i = 0; i < 40; i++) {
                 float p = i / 40f;
@@ -305,10 +362,10 @@ namespace Qasira
             yield return Wait.Fade;
             foreach (Actor a in f.Walkers) a.Dir = Dir.Up;
             yield return 60;
-            yield return Dialog.Tell("The Great Lamp of Qasira burned again, and out in the dunes the creatures of the night turned round and went home.");
-            yield return Dialog.Say("TIK", PTik, "It is warm. Is it always warm?");
-            yield return Dialog.Say("NOOR", PNoor, "It is now.");
-            yield return Dialog.Say("ELDER", PElder, "Rafi! You are still standing about? There is a feast. There is dancing. There is, I am told, soup.");
+            yield return Tell("The Great Lamp of Qasira was burning again, and far out in the dunes the beasts of the night turned around and went home.", "La Gran Lámpara de Qasira volvía a arder, y allá en las dunas las bestias de la noche dieron media vuelta y se fueron a casa.");
+            yield return Tik("It's warm. Is it always this warm?", "Qué calorcito. ¿Siempre es así?");
+            yield return Noor("It is now.", "Ahora sí.");
+            yield return Elder("What are you three doing out here? There's a feast! There's dancing! And, Tik, I'm told there is soup.", "¿Qué hacéis los tres aquí fuera? ¡Hay un banquete! ¡Hay baile! Y, Tik, me dicen que hay sopa.");
             foreach (Actor a in f.Walkers) { a.Pose = Actor.Cheer; a.Dir = Dir.Down; }
             f.Walkers[f.Walkers.Count - 1].Show(2);
             yield return 120;

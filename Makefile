@@ -1,7 +1,8 @@
 # Embers of Qasira -- builds the cartridge bin/QASIRA.v32
 #
 #   make            translate, compile, assemble and pack (v32cs, v32cc, v32opt, v32as, python3)
-#   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); make clean first
+#   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
+#   make tools      say which tools a build uses, and their versions
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
 #   make assets     draw the pictures and write the music again (python3, Pillow, numpy)
 #   make check      play test scenes in v32sim (tests/play.sh)
@@ -22,9 +23,10 @@ export PYTHON ?= python3
 PACKROM ?= packrom
 MEDIACONV ?= MEDIAtoVIRCON
 V32CCSRC ?= ../v32cc/src
-export OPT ?= -O3
+# (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
+export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
-CSFLAGS = --alloc=gc --exceptions $(OPT) $(DEFS)
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
 
 PROJ = QASIRA
 ARCHDATE ?= $(shell date '+%Y%m%d')
@@ -36,7 +38,13 @@ SONGS = town title dunes cistern battle boss inn finale
 
 all: bin/QASIRA.v32
 
-obj/qasira.vbin obj/qasira.xml: $(SRC) music/qasira.tone
+# the options and tools of the last build: when they change, so does this file, and make builds again
+obj/options: FORCE
+	@mkdir -p obj
+	@echo '$(V32CS) $(V32CC) $(V32OPT) $(V32AS) $(CSFLAGS)' >$@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+
+obj/qasira.vbin obj/qasira.xml: $(SRC) music/qasira.tone tools/opt.sh obj/options
 	@mkdir -p obj
 	$(V32CS) $(SRC) $(CSFLAGS) -o obj/qasira.vbin --rom-xml=obj/qasira.xml --no-build-scripts
 
@@ -49,6 +57,11 @@ packrom: obj/qasira.vbin $(GFX)
 	for f in $(GFX); do $(MEDIACONV) $$f -o obj/$$(basename $$f .png).vtex || exit 1; done
 	for f in music/v32synth_*.wav; do $(MEDIACONV) $$f -o obj/$$(basename $$f .wav).vsnd || exit 1; done
 	$(PACKROM) obj/qasira.xml -o bin/QASIRA.v32
+
+tools:
+	@for t in "$(V32CS)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
+	    printf '%s: ' "$$t"; "$$t" --version 2>&1 | head -n 1; done
+	@echo "options: $(CSFLAGS)"
 
 assets:
 	$(PYTHON) art/make_tiles.py
@@ -75,4 +88,4 @@ archive:
 	    '*.memc' '*~' '.*.sw[op]' '*.DS_Store' '*.tmp'
 	@echo "wrote $(ARCHIVE)"
 
-.PHONY: all packrom assets check wav archive clean
+.PHONY: FORCE tools all packrom assets check wav archive clean

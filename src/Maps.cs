@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -13,7 +14,7 @@ namespace Qasira
         protected override void Build()
         {
             bool lit = Party.Is(Flag.LampLit);
-            Title = "Qasira, the Lamp Town";
+            Title = Tr("Qasira, the Lamp Town", "Qasira, la Villa de la Lámpara");
             Song = Music.town;
             Tint = lit ? Day : Night;
             Dark = true;
@@ -81,7 +82,8 @@ namespace Qasira
             Warp gate = Warps[Warps.Count - 1];
             gate.Locked = true;
             gate.Needs = Flag.NoorJoined;
-            gate.LockedText = "The dunes are no place to go without a word with the Elder. He stands by the Great Lamp, at the north end of the square.";
+            gate.LockedText = Tr("You should talk to the Elder before heading into the dunes. He's by the Great Lamp, at the north end of the square.",
+                "Antes de salir a las dunas deberías hablar con el Anciano. Está junto a la Gran Lámpara, al norte de la plaza.");
             AddChest(0, 2, 30, (int)Item.Potion, 2);
         }
 
@@ -118,7 +120,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = "The Crescent Pillow";
+            Title = Tr("The Crescent Pillow", "La Luna Mullida");
             Shell(7, 16);
             Rug(6, 5, 3, 3);
             Put(T.BED, 2, 3, 1, 2, 0, 2); Put(T.BED, 4, 3, 1, 2, 0, 2); Put(T.BED, 2, 6, 1, 2, 0, 2);
@@ -134,7 +136,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = "Yusuf's Wares";
+            Title = Tr("Yusuf's Wares", "La Tienda de Yusuf");
             Shell(36, 16);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
             Put(T.COUNTER, 6, 4, 3, 1, 0, 1);
@@ -149,7 +151,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = "The Guild of Three Roads";
+            Title = Tr("The Guild of Three Roads", "El Gremio de los Tres Caminos");
             Shell(29, 28);
             Rug(5, 4, 5, 4);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 11, 2, 2, 2, 0, 1);
@@ -163,7 +165,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = "The Whispering Dunes";
+            Title = Tr("The Whispering Dunes", "Las Dunas Susurrantes");
             Song = Music.dunes;
             Tint = Party.Is(Flag.LampLit) ? Color.White : 0xFFD8B8C0;
             Wild = Dark = true;
@@ -230,7 +232,8 @@ namespace Qasira
             Warp ruin = Warps[1];
             ruin.Locked = true;
             ruin.Needs = Flag.KeyTaken;
-            ruin.LockedText = "A bronze gate bars the sunken cistern. Scratched over the keyhole: ZAHIR WAS HERE. The bandits camp in the east of the dunes.";
+            ruin.LockedText = Tr("A locked bronze gate. Someone has scratched ZAHIR WAS HERE above the keyhole. His bandits camp in the east of the dunes.",
+                "Una puerta de bronce cerrada. Sobre la cerradura alguien ha rayado: AQUÍ ESTUVO ZAHIR. Sus bandidos acampan al este de las dunas.");
         }
 
         void CactusField(int every)
@@ -250,7 +253,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = "The Sunken Cistern";
+            Title = Tr("The Sunken Cistern", "La Cisterna Hundida");
             Song = Music.cistern;
             Tint = 0xFFC8B0A8;
             Wild = Dark = true;
@@ -316,7 +319,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = "Throne of Smoke";
+            Title = Tr("Throne of Smoke", "El Trono de Humo");
             Song = Music.cistern;
             Tint = 0xFFC898A0;
             Wild = Dark = true;

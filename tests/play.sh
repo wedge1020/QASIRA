@@ -1,6 +1,7 @@
 #!/bin/sh
 # play.sh -- plays test scenes of the game in v32sim (src/Debug.cs has the scenes) and checks what is
-# on the text screen at the end. V32CS, V32CC, V32AS, V32SIM: the tools. OPT=-O2 tests that build.
+# on the text screen at the end. V32CS, V32CC, V32AS, V32SIM: the tools. OPT=-O3 tests that build.
+# SCENES="talk fall" plays only those.
 cd "$(dirname "$0")/.." || exit 1
 V32CS=${V32CS:-v32cs}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
 mkdir -p tests/out
@@ -21,6 +22,7 @@ print(','.join(out))" "$@"; }
 # scene NAME FRAMES INPUT WANT [-D...]: the text screen must have WANT, and never an exception
 scene() {
     name=$1; frames=$2; input=$3; want=$4; shift 4
+    case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
     "$V32CS" src/*.cs --alloc=gc --exceptions $OPT -DDEBUGSTART "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
@@ -35,6 +37,10 @@ scene() {
 # an exception nobody catches must be seen by this very script
 rm -f tests/out/crash.txt
 scene crash 60 "" "no area called" -DT_CRASH >/dev/null; grep -q "Unhandled.*no area called" tests/out/crash.txt 2>/dev/null && { fail=0; echo "ok   crash"; } || { echo "FAIL crash"; fail=1; }
+# one press opens a talk, one shows it all, one ends it: and it stays ended
+scene talk 300 "A@40-42,A@80-82,A@120-122" "talks 1, over" -DT_TALK
+# a lost battle ends at the inn, rested, a quarter of the gold poorer
+scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 scene paths 700 "" "paths checked" -DT_PATHS
 # the last battle, the way home and the ending, by a player who tries every tech
 scene boss 16000 "UP@5-60,$(mash a 15500 1)" "the ending was reached" -DT_BOSS -DT_AUTO
@@ -42,5 +48,9 @@ scene boss 16000 "UP@5-60,$(mash a 15500 1)" "the ending was reached" -DT_BOSS -
 for s in TOWN DUNES CISTERN DEEP SHOP; do
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
+for s in TOWN DUNES SHOP; do
+    scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
+done
+scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "the ending was reached" -DT_BOSS -DT_AUTO -DT_SPANISH
 [ $fail = 0 ] && echo "all played"
 exit $fail

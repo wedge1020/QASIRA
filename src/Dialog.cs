@@ -31,7 +31,7 @@ namespace Qasira
         {
             speaker = who;
             Dialog.portrait = portrait;
-            Wrap(text, portrait >= 0 ? 47 : 57);
+            Wrap(text, portrait >= 0 ? 47 : 56);
             top = typed = 0;
             options = null;
             Open = true;
@@ -77,6 +77,9 @@ namespace Qasira
 
         public static void Update()
         {
+#if T_BALANCE
+            if (options == null) { Close(0); return; }
+#endif
             int all = PageLetters();
             if (typed < all) {
                 typed += 2;

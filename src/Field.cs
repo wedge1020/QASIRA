@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -100,6 +101,9 @@ namespace Qasira
             tintNow = Map.Tint;
             PlayMusic();
             Aim(true);
+#if T_FALL
+            if (area == "inn") Debug.Stop($"{area} gold {Party.Gold} hp {Party.All[0].Hp}");
+#endif
             IEnumerator<int> s = Map.Arrive();
             if (s != null) Run(s);
         }
@@ -139,7 +143,13 @@ namespace Qasira
         }
 
         // ---- scripts
-        public void Run(IEnumerator<int> s) { script = s; scriptWait = 0; }
+        public void Run(IEnumerator<int> s)
+        {
+            script = s;
+            scriptWait = 0;
+            Runs++;
+        }
+        public int Runs;                        // scripts begun so far (tests/play.sh counts them)
 
         void StepScript()
         {
@@ -184,9 +194,14 @@ namespace Qasira
         public override void Update()
         {
             Game.PlayFrames++;
+#if T_TALK
+            if (Game.Frame == 240) Debug.Stop($"talks {Runs}, {(Busy ? "still talking" : "over")}");
+#endif
             if (safe > 0) safe--;
             if (banner > 0) banner--;
             if (Shake > 0) Shake--;
+            // the A that ends a talk is spent: it must not begin the talk again in the same frame
+            bool busy = Busy;
             if (Dialog.Open) Dialog.Update();
             if (script != null) {
                 foreach (Actor a in Walkers) a.StepWalk();
@@ -198,7 +213,7 @@ namespace Qasira
             if (Fight != null) {
                 Fight.Update();
                 if (Fight != null && Fight.Over) EndFight();
-            } else if (script == null && !Dialog.Open) Roam();
+            } else if (!busy) Roam();
             StepEffects();
             Aim(false);
         }
@@ -394,13 +409,12 @@ namespace Qasira
             Synth.Sfx(Music.poof);
             Party.Gold += e.Info.Gold;
             Burst(Gfx.Coin, 2, e.X, e.Y - 20, 12).DY = -1;
-            Float($"+{e.Info.Gold} rupees", e.X, e.Y - e.Height + 16, Gfx.GoldInk);
-            // a loner teaches less than a battle
+            Float($"+{e.Info.Gold} {Tr("rupees", "rupias")}", e.X, e.Y - e.Height + 16, Gfx.GoldInk);
             foreach (Hero h in Party.Members) {
                 if (!h.Alive) continue;
-                if (h.Gain(Math.Max(1, e.Info.Xp / 2)) > 0) {
+                if (h.Gain(e.Info.Xp) > 0) {
                     Synth.Sfx(Music.levelup);
-                    Float($"{h.Name}: level {h.Level}!", Player.X, Player.Y - 60 - h.Id * 18, Gfx.GreenInk);
+                    Float($"{h.Name}: {Tr("level", "nivel")} {h.Level}!", Player.X, Player.Y - 60 - h.Id * 18, Gfx.GreenInk);
                 }
             }
         }
@@ -431,7 +445,20 @@ namespace Qasira
                 hurtX = (p.X - e.X) / q * 5; hurtY = (p.Y - e.Y) / q * 5;
                 Synth.Sfx(Music.hurt);
                 Float(n.ToString(), p.X, p.Y - 50, Gfx.RedInk);
-                if (h.Hp <= 0) { h.Hp = 0; Run(Story.Fallen(this)); return; }
+                if (h.Hp > 0) continue;
+                // a friend with a vial to spare catches him
+                if (Party.Bag[(int)Item.Potion] > 0) {
+                    Party.Bag[(int)Item.Potion]--;
+                    h.Hp = Math.Min(60, h.MaxHp);
+                    safe = p.Flash = 120;
+                    Synth.Sfx(Music.heal);
+                    Burst(Gfx.Heal, 4, p.X, p.Y, 8);
+                    Float(Items.Name((int)Item.Potion) + "!", p.X, p.Y - 70, Gfx.GreenInk);
+                    continue;
+                }
+                h.Hp = 0;
+                Run(Story.Fallen(this));
+                return;
             }
         }
 
@@ -475,7 +502,7 @@ namespace Qasira
             if (b.Lost) { Run(Story.Fallen(this)); return; }
             foreach (Actor a in Walkers) { a.Pose = -1; a.Steps = 0; }
             Map.Foes.RemoveAll(f => f.Dead);
-            foreach (Hero h in Party.Members) if (h.Hp <= 0) h.Hp = 1;
+            foreach (Hero h in Party.Members) if (h.Hp <= 0) h.Hp = h.MaxHp / 3;
             safe = 60;
             FillTrail();
             IEnumerator<int> s = Map.PackDone(b.Pack);
@@ -555,6 +582,8 @@ namespace Qasira
             Gfx.Gauge(34, 13, 120, 8, (float)h.Hp / h.MaxHp, h.Hp * 4 < h.MaxHp ? 0xFF4848E8 : 0xFF58C878);
             Gfx.Ui(Gfx.Coin, 20, 38);
             Gfx.Text(34, 28, Party.Gold.ToString(), Gfx.GoldInk);
+            Gfx.Ui(Gfx.Icon + Items.Icon[0], 100, 30);
+            Gfx.Text(120, 28, Party.Bag[0].ToString());
         }
 
         int Sort(Actor a, int n)

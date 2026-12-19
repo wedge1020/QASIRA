@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -62,7 +63,9 @@ namespace Qasira
         string banner, prompt;
         int bannerTime;
 
-        static readonly string[] commands = { "Attack", "Tech", "Item", "Guard" };
+        static readonly string[,] commandNames = { { "Attack", "Tech", "Item", "Guard" }, { "Atacar", "Técnica", "Objeto", "Defender" } };
+        const int Commands = 4;
+        static string Command(int i) => commandNames[Es ? 1 : 0, i];
 
         public Battle(Field f, List<Foe> pack, int packId, bool first)
         {
@@ -95,7 +98,7 @@ namespace Qasira
             foreach (Unit u in party) { u.A.WalkTo(u.HomeX, u.HomeY, 5); u.A.Pose = -1; }
             foreach (Unit u in foes) { u.F.PushX = u.F.PushY = 0; u.F.Stun = 0; u.A.WalkTo(u.HomeX, u.HomeY, 4); }
             Synth.Play(boss ? Music.boss : Music.battle);
-            if (first) Say("First strike!");
+            if (first) Say(Tr("First strike!", "¡Primer golpe!"));
         }
 
         // a place to stand near x, y
@@ -144,9 +147,12 @@ namespace Qasira
             }
             if (act != null) StepAct();
             else {
-                FillGauges(party);
-                FillGauges(foes);
-                if (wall > 0) wall--;
+                // time waits while the player reads a list or picks a target
+                if (menu <= Menu.Command) {
+                    FillGauges(party);
+                    FillGauges(foes);
+                    if (wall > 0) wall--;
+                }
                 foreach (Unit u in foes) if (u.Ready) Decide(u);
             }
             if (act == null) {
@@ -200,14 +206,14 @@ namespace Qasira
             }
             switch (menu) {
             case Menu.Command:
-                at = Pad.Move(at, commands.Length, 1);
+                at = Pad.Move(at, Commands, 1);
                 if (Gamepad.IsPressed(Button.Right) || Gamepad.IsPressed(Button.R)) NextChooser();
                 if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
                 draft = new Order { By = chooser };
                 sub = 0;
                 switch (at) {
-                case 0: Pick(Aim.Foe, "Attack"); break;
+                case 0: Pick(Aim.Foe, Command(0)); break;
                 case 1: techs = Party.Known(chooser.H); menu = Menu.Techs; break;
                 case 2: menu = Menu.Items; break;
                 case 3: draft.Guard = true; Commit(); break;
@@ -226,13 +232,13 @@ namespace Qasira
                 break;
             case Menu.Items:
                 sub = Pad.Move(sub, Items.Count, 1);
-                prompt = Items.Help[sub];
+                prompt = Items.Help(sub);
                 if (Pad.Back) { Back(Menu.Command); return; }
                 if (!Pad.Ok) return;
                 if (Party.Bag[sub] == 0) { Synth.Sfx(Music.buzz); return; }
                 Synth.Sfx(Music.confirm);
                 draft.Item = sub;
-                Pick(Aim.Ally, Items.Names[sub]);
+                Pick(Aim.Ally, Items.Name(sub));
                 break;
             case Menu.Target:
                 StepTarget();
@@ -491,7 +497,7 @@ namespace Qasira
             Unit t = o.Target;
             if (Party.Bag[o.Item] <= 0) yield break;
             Party.Bag[o.Item]--;
-            Say(Items.Names[o.Item]);
+            Say(Items.Name(o.Item));
             o.By.A.Pose = Actor.Cast;
             Synth.Sfx(Music.heal);
             yield return 16;
@@ -706,7 +712,7 @@ namespace Qasira
             u.A.Pose = Actor.Attack;
             switch (u.F.Kind) {
             case FoeKind.Wisp:
-                Say("Blue Fire");
+                Say(Tr("Blue Fire", "Fuego Azul"));
                 yield return 18;
                 Synth.Sfx(Music.fire);
                 field.Burst(Gfx.Fire, 4, t.A.X, t.A.Y + 2, 6).Tint = 0xFFFFB070;
@@ -715,7 +721,7 @@ namespace Qasira
                 yield return 24;
                 break;
             case FoeKind.Cobra:
-                Say("Venom Spit");
+                Say(Tr("Venom Spit", "Veneno"));
                 yield return 14;
                 Synth.Sfx(Music.bolt);
                 field.Burst(Gfx.Smoke, 4, t.A.X, t.A.Y, 5).Tint = 0xFF60E090;
@@ -724,7 +730,7 @@ namespace Qasira
                 yield return 24;
                 break;
             case FoeKind.Bandit:
-                Say("Veil Dance");
+                Say(Tr("Veil Dance", "Danza del Velo"));
                 for (int i = 0; i < 2; i++) {
                     t = FirstAlive(party);
                     if (t == null) break;
@@ -734,7 +740,7 @@ namespace Qasira
                 }
                 break;
             case FoeKind.Mummy:
-                Say("Dry Curse");
+                Say(Tr("Dry Curse", "Maldición Seca"));
                 yield return 20;
                 Synth.Sfx(Music.ice);
                 foreach (Unit p in party) {
@@ -746,7 +752,7 @@ namespace Qasira
                 yield return 28;
                 break;
             case FoeKind.Golem:
-                Say("Landslide");
+                Say(Tr("Landslide", "Avalancha"));
                 yield return 24;
                 field.Shake = 30;
                 Synth.Sfx(Music.roar);
@@ -756,7 +762,7 @@ namespace Qasira
             case FoeKind.Shade:
                 if (u.Charged) {
                     u.Charged = false;
-                    Say("Night Without End");
+                    Say(Tr("Night Without End", "Noche Sin Fin"));
                     Synth.Sfx(Music.roar);
                     for (int i = 0; i < 20; i++) {
                         field.Burst(Gfx.Fire, 4, u.A.X + Game.Roll(360) - 180, u.A.Y + Game.Roll(120) - 40, 5).Tint = 0xFFFF6080;
@@ -767,25 +773,25 @@ namespace Qasira
                     yield return 30;
                 } else if (u.F.Hp * 2 < u.F.Info.Hp && u.Turns % 4 == 0) {
                     u.Charged = true;
-                    Say("The stolen ember flares...");
+                    Say(Tr("The stolen ember flares... Guard!", "La brasa robada se aviva... ¡Defiende!"));
                     Synth.Sfx(Music.light);
                     field.Burst(Gfx.Fire, 4, u.A.X, u.A.Y - 50, 12).Scale = 2;
                     yield return 60;
                 } else if (u.Turns % 6 == 0) {
-                    Say("Drink Light");
+                    Say(Tr("Drink Light", "Beber Luz"));
                     Synth.Sfx(Music.ice);
                     foreach (Unit p in party) {
                         if (!p.Alive) continue;
                         int n = Math.Min(p.H.Mp, 6);
                         p.H.Mp -= n;
-                        field.Float($"-{n} MP", p.A.X, p.A.Y - 50, Gfx.BlueInk);
+                        field.Float($"-{n} {Tr("MP", "PM")}", p.A.X, p.A.Y - 50, Gfx.BlueInk);
                         field.Burst(Gfx.Heal, 4, p.A.X, p.A.Y, 8).Tint = 0xFFFF8080;
                     }
                     u.F.Hp = Math.Min(u.F.Info.Hp, u.F.Hp + 40);
                     field.Float("40", u.A.X, u.A.Y - u.Height, Gfx.GreenInk);
                     yield return 40;
                 } else {
-                    Say("Smoke Wave");
+                    Say(Tr("Smoke Wave", "Ola de Humo"));
                     yield return 16;
                     Synth.Sfx(Music.roar);
                     foreach (Unit p in party) {
@@ -814,7 +820,7 @@ namespace Qasira
                 int d = u.F.Info.Drop;
                 if (d < 0 || Game.Roll(u.F.IsBig ? 1 : 6) != 0) continue;
                 Party.Bag[d]++;
-                found += $"\nFound: {Items.Names[d]}.";
+                found += "\n" + Tr("Found: ", "Encuentras: ") + Items.Name(d) + ".";
             }
             yield return 40;
             string ups = "";
@@ -823,12 +829,12 @@ namespace Qasira
                 if (!u.Alive) continue;
                 if (u.H.Gain(xp) == 0) continue;
                 any = true;
-                ups += $"\n{u.H.Name} is now level {u.H.Level}!";
+                ups += Es ? $"\n¡{u.H.Name} sube al nivel {u.H.Level}!" : $"\n{u.H.Name} is now level {u.H.Level}!";
                 foreach (Tech k in Party.Techs)
-                    if (k.User == u.H.Id && k.Level == u.H.Level && Party.Knows(u.H, k)) ups += $" New tech: {k.Name}!";
+                    if (k.User == u.H.Id && k.Level == u.H.Level && Party.Knows(u.H, k)) ups += Es ? $" ¡Nueva técnica: {k.Name}!" : $" New tech: {k.Name}!";
             }
             if (any) Synth.Sfx(Music.levelup);
-            Dialog.Tell($"Won {xp} experience and {gold} rupees.{found}{ups}");
+            Dialog.Tell((Es ? $"Ganas {xp} de experiencia y {gold} rupias." : $"Won {xp} experience and {gold} rupees.") + found + ups);
             while (Dialog.Open) yield return 0;
             Over = true;
         }
@@ -875,8 +881,8 @@ namespace Qasira
             }
             if (menu == Menu.Command) {
                 Gfx.Window(12, 242, 150, 110);
-                for (int i = 0; i < commands.Length; i++)
-                    Gfx.Text(52, 254 + i * 23, commands[i], i == at ? Gfx.GoldInk : Gfx.Ink);
+                for (int i = 0; i < Commands; i++)
+                    Gfx.Text(52, 254 + i * 23, Command(i), i == at ? Gfx.GoldInk : Gfx.Ink);
                 Gfx.Ui(Gfx.Hand, 46, 264 + at * 23);
             } else if (menu == Menu.Techs) {
                 int n = techs.Count, top = Math.Max(0, Math.Min(sub - 2, n - 5));
@@ -891,7 +897,7 @@ namespace Qasira
             } else if (menu == Menu.Items) {
                 Gfx.Window(12, 232, 230, 120);
                 for (int i = 0; i < Items.Count; i++) {
-                    Gfx.Text(48, 244 + i * 25, Items.Names[i], Party.Bag[i] == 0 ? Gfx.Dim : i == sub ? Gfx.GoldInk : Gfx.Ink);
+                    Gfx.Text(48, 244 + i * 25, Items.Name(i), Party.Bag[i] == 0 ? Gfx.Dim : i == sub ? Gfx.GoldInk : Gfx.Ink);
                     Gfx.Text(202, 244 + i * 25, $"{Party.Bag[i],2}", Gfx.Ink);
                 }
                 Gfx.Ui(Gfx.Hand, 42, 254 + sub * 25);

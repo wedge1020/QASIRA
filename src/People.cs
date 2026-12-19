@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -100,31 +101,32 @@ namespace Qasira
 
     public class FoeInfo
     {
-        public string Name;
+        readonly string en, es;
+        public string Name => Tr(en, es);
         public int Hp, Atk, Mag, Def, Spd, Xp, Gold;
         public Element Weak, Resist;
         public float Speed;                     // walking, in the field
         public int Drop = -1;                   // an item, one time in six
 
-        public FoeInfo(string name, int hp, int atk, int mag, int def, int spd, int xp, int gold, float speed,
+        public FoeInfo(string en, string es, int hp, int atk, int mag, int def, int spd, int xp, int gold, float speed,
                        Element weak, Element resist, int drop)
         {
-            Name = name; Hp = hp; Atk = atk; Mag = mag; Def = def; Spd = spd; Xp = xp; Gold = gold; Speed = speed;
+            this.en = en; this.es = es; Hp = hp; Atk = atk; Mag = mag; Def = def; Spd = spd; Xp = xp; Gold = gold; Speed = speed;
             Weak = weak; Resist = resist; Drop = drop;
         }
 
         public static readonly FoeInfo[] Of = {
-            new FoeInfo("Sand Jelly", 22, 13, 4, 3, 6, 6, 5, 0.8f, Element.Ice, Element.None, 0),
-            new FoeInfo("Scorpion", 30, 17, 4, 7, 8, 9, 8, 1.2f, Element.Ice, Element.None, 0),
-            new FoeInfo("Cave Bat", 26, 18, 6, 4, 14, 10, 7, 1.7f, Element.Light, Element.None, 0),
-            new FoeInfo("Cobra", 44, 22, 8, 6, 10, 15, 12, 1.3f, Element.Ice, Element.None, 2),
-            new FoeInfo("Jackal", 36, 20, 4, 5, 13, 12, 9, 2.0f, Element.Fire, Element.None, 0),
-            new FoeInfo("Night Wisp", 40, 12, 20, 4, 11, 18, 12, 1.0f, Element.Light, Element.Fire, 2),
-            new FoeInfo("Rust Skeleton", 62, 27, 6, 10, 9, 24, 18, 1.1f, Element.Light, Element.Ice, 1),
-            new FoeInfo("Zahir the Veil", 260, 25, 10, 9, 12, 90, 120, 1.0f, Element.None, Element.None, -1),
-            new FoeInfo("Mummy King", 210, 31, 18, 11, 8, 85, 90, 0.8f, Element.Fire, Element.Ice, 1),
-            new FoeInfo("Sand Golem", 250, 35, 6, 18, 6, 95, 80, 0.7f, Element.Spark, Element.Fire, 3),
-            new FoeInfo("Shade, Lamp-Eater", 1400, 52, 38, 13, 14, 900, 500, 0f, Element.Light, Element.None, -1),
+            new FoeInfo("Sand Jelly", "Gelatina", 20, 11, 4, 3, 6, 8, 7, 0.7f, Element.Ice, Element.None, 0),
+            new FoeInfo("Scorpion", "Escorpión", 28, 14, 4, 6, 8, 12, 10, 1.1f, Element.Ice, Element.None, 0),
+            new FoeInfo("Cave Bat", "Murciélago", 26, 17, 6, 4, 13, 14, 9, 1.5f, Element.Light, Element.None, 0),
+            new FoeInfo("Cobra", "Cobra", 40, 18, 7, 6, 9, 18, 14, 1.2f, Element.Ice, Element.None, 2),
+            new FoeInfo("Jackal", "Chacal", 30, 15, 4, 4, 11, 14, 11, 1.6f, Element.Fire, Element.None, 0),
+            new FoeInfo("Night Wisp", "Fuego Fatuo", 40, 12, 18, 4, 10, 22, 14, 1.0f, Element.Light, Element.Fire, 2),
+            new FoeInfo("Rust Skeleton", "Esqueleto", 60, 25, 6, 10, 9, 28, 20, 1.0f, Element.Light, Element.Ice, 1),
+            new FoeInfo("Zahir the Veil", "Zahir el Velado", 190, 18, 10, 7, 10, 110, 130, 1.0f, Element.None, Element.None, -1),
+            new FoeInfo("Mummy King", "Rey Momia", 210, 30, 17, 11, 8, 95, 100, 0.8f, Element.Fire, Element.Ice, 1),
+            new FoeInfo("Sand Golem", "Gólem de Arena", 250, 33, 6, 17, 6, 105, 90, 0.7f, Element.Spark, Element.Fire, 3),
+            new FoeInfo("Shade, Lamp-Eater", "Sombra Devoralámparas", 1150, 46, 33, 12, 12, 900, 500, 0f, Element.Light, Element.None, -1),
         };
     }
 

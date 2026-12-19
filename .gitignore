@@ -1,0 +1,31 @@
+tests/out/
+music/v32synth_*.wav
+__pycache__/
+
+# Final Vircon32 ROM cartridge (publish releases on GitHub Releases instead)
+*.v32
+
+# Intermediate Vircon32 binary, texture, and sound outputs
+*.vbin
+*.vtex
+*.vsnd
+
+# Generated intermediate code from transpiling / compiling
+# (Remove any extension if you hand-write .c or .asm files in this repo)
+build/
+bin/
+out/
+obj/
+*.gen.c
+*.asm
+
+# Emulator saves / memory cards
+*.memc
+
+# Editor & OS clutter
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db
+

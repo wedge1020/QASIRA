@@ -5,6 +5,7 @@
 #saveid "Embers of Qasira"
 #texture TilesTex "../gfx/tiles.png"
 #texture ActorsTex "../gfx/actors.png"
+#texture Actors2Tex "../gfx/actors2.png"
 #texture UiTex "../gfx/ui.png"
 #texture TitleTex "../gfx/title.png"
 #texture GlowTex "../gfx/glow.png"
@@ -71,8 +72,15 @@ namespace Qasira
 #endif
             while (true) {
                 Frame++;
+#if T_BOT
+                Bot.Think();
+#endif
                 StepFade();
                 if (fadeDir <= 0) Current.Update();
+#if T_BOT
+                // nobody is watching: no pictures but one in 64, and no waiting
+                if (Frame % 64 != 0) continue;
+#endif
                 Gfx.Animate();
                 Current.Draw();
                 if (fade > 0)
@@ -95,8 +103,8 @@ namespace Qasira
         public static bool Down => Rep(Gamepad.Down());
         public static bool Left => Rep(Gamepad.Left());
         public static bool Right => Rep(Gamepad.Right());
-        public static bool Ok => Gamepad.IsPressed(Button.A);
-        public static bool Back => Gamepad.IsPressed(Button.B);
+        public static bool Ok => In.IsPressed(Button.A);
+        public static bool Back => In.IsPressed(Button.B);
 
         /// Moves a menu's cursor and plays the sounds; the new position.
         public static int Move(int at, int count, int columns)

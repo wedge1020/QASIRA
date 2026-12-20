@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using Vircon32;
+using static Qasira.Lang;
 
 namespace Qasira
 {
@@ -23,11 +24,25 @@ namespace Qasira
         public int Item = -1, Count = 1;        // an Item, or gold when Item is -1
     }
 
-    /// A brazier that a spark from the rod can light.
+    /// A brazier that a spark from the rod can light, or a crystal that needs the Sun Lens too.
     public class Lamp
     {
         public int X, Y;
-        public bool Lit;
+        public bool Lit, Crystal;
+        public int Order;                       // its turn, 1 and up; 0: any time
+    }
+
+    public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post }
+
+    /// A thing one can do something to: see Field.Act and Area.Remove.
+    public class Prop
+    {
+        public PropKind Kind;
+        public int X, Y, Id;                    // Id: Party.IsDone
+        public bool Gone;
+        public char When;                       // a gate opens for: 'o' plates, 'b' braziers, a digit: that pack
+        public string Text;                     // a tablet's
+        public int Under = -1;                  // a block's: the Deco beneath it
     }
 
     public class Light
@@ -39,7 +54,8 @@ namespace Qasira
 
     public abstract class Area
     {
-        public static readonly string[] Names = { "town", "inn", "shop", "guild", "dunes", "cistern", "deep" };
+        public static readonly string[] Names = { "town", "inn", "shop", "guild", "dunes", "cistern", "deep",
+            "canyon", "tower", "orrery", "marsh", "inn2", "shop2", "shrine", "pool", "palace", "throne" };
         public static int IndexOf(string name)
         {
             int i = Array.IndexOf(Names, name);
@@ -57,6 +73,16 @@ namespace Qasira
                 "dunes" => new Dunes(),
                 "cistern" => new Cistern(),
                 "deep" => new Deep(),
+                "canyon" => new Canyon(),
+                "tower" => new Tower(),
+                "orrery" => new Orrery(),
+                "marsh" => new Marsh(),
+                "inn2" => new Inn(),
+                "shop2" => new Shop(),
+                "shrine" => new Shrine(),
+                "pool" => new Pool(),
+                "palace" => new Palace(),
+                "throne" => new SunThrone(),
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;
@@ -69,6 +95,7 @@ namespace Qasira
         public int W, H;
         public int[] Ground, Deco, Over;
         public bool[] Solid;
+        public bool[] Water;                    // solid, but Tik can carry the party over it
         public Tone Song = Music.town;
         public int Tint = Color.White;
         public bool Wild;                       // foes about: the sabre and the rod may be used
@@ -79,19 +106,31 @@ namespace Qasira
         public List<Lamp> Lamps = new List<Lamp>();
         public List<Warp> Warps = new List<Warp>();
         public List<Light> Lights = new List<Light>();
+        public List<Prop> Props = new List<Prop>();
+        public int Dungeon = -1;                // whose small keys fit here
+        public int Number;                      // of the drawn maps, for Party.IsDone
 
         protected char[] cells;                 // the ground's kinds: see Paint
         protected bool house;                   // '#' is a house's wall, not a dungeon's
+        public bool Indoors => house;
 
         protected abstract void Build();
         /// What someone says; null: nothing.
         public virtual IEnumerator<int> Talk(Npc n) => null;
         /// Runs when the map is entered; null: nothing.
         public virtual IEnumerator<int> Arrive() => null;
+        /// Runs each frame that the player walks; null: nothing.
+        public virtual IEnumerator<int> Step(Field f) => null;
+        /// One brazier was lit; null: nothing but that.
+        public virtual IEnumerator<int> LampLit(Lamp l) => null;
         /// All the braziers burn.
-        public virtual IEnumerator<int> LampsDone() => null;
+        public virtual IEnumerator<int> LampsDone() => OpenGates('b');
+        /// Something rests on every plate.
+        public virtual IEnumerator<int> PlatesDone() => OpenGates('o');
         /// A battle with this pack was won.
-        public virtual IEnumerator<int> PackDone(int pack) => null;
+        public virtual IEnumerator<int> PackDone(int pack) => OpenGates((char)('0' + pack));
+        /// The boss lets the party come near.
+        public virtual IEnumerator<int> BossSpeaks(Foe boss) => null;
 
         // ---- building
         protected void Size(int w, int h, char fill)
@@ -102,6 +141,7 @@ namespace Qasira
             Deco = new int[w * h];
             Over = new int[w * h];
             Solid = new bool[w * h];
+            Water = new bool[w * h];
             Array.Fill(cells, fill);
             Array.Fill(Deco, -1);
             Array.Fill(Over, -1);
@@ -139,6 +179,16 @@ namespace Qasira
             return cells[y * W + x];
         }
 
+        // how many cells of the same kind stand in line with this one
+        int Run(int x, int y, int dx, int dy)
+        {
+            char c = At(x, y);
+            int n = 1;
+            for (int i = 1; i < 8 && At(x + dx * i, y + dy * i) == c; i++) n++;
+            for (int i = 1; i < 8 && At(x - dx * i, y - dy * i) == c; i++) n++;
+            return n;
+        }
+
         int Mask(int x, int y)
         {
             char c = cells[y * W + x];
@@ -164,11 +214,11 @@ namespace Qasira
                         break;
                     }
                     case '"': t = T.GRASS_A + Mask(x, y); break;
-                    case '~': t = T.WATER_A + Mask(x, y); Solid[i] = true; break;
-                    case '=': t = T.DWATER_A + Mask(x, y); Solid[i] = true; break;
+                    case '~': t = T.WATER_A + Mask(x, y); Water[i] = !Solid[i]; Solid[i] = true; break;
+                    case '=': t = T.DWATER_A + Mask(x, y); Water[i] = !Solid[i]; Solid[i] = true; break;
                     case '^': t = T.CLIFF_A + Mask(x, y); Solid[i] = true; break;
                     case '_': t = T.FLOOR + (h % 7 == 0 ? 1 + h / 7 % 3 : 0); break;
-                    case '-': t = T.WOOD + h % 2; break;
+                    case '-': t = house ? T.WOOD + h % 2 : Run(x, y, 0, 1) > Run(x, y, 1, 0) ? T.JETTY_V : T.JETTY; break;
                     case '#': {
                         Solid[i] = true;
                         bool face = y + 1 < H && cells[i + W] != '#' && cells[i + W] != ' ';
@@ -305,8 +355,8 @@ namespace Qasira
         public void LightLamp(Lamp l)
         {
             l.Lit = true;
-            Deco[l.Y * W + l.X] = T.BRAZ_L;
-            Lights.Add(new Light(l.X * 32 + 16, l.Y * 32 + 8, 2.2f, 0xFF184470));
+            Deco[l.Y * W + l.X] = l.Crystal ? T.CRYS_L : T.BRAZ_L;
+            Lights.Add(new Light(l.X * 32 + 16, l.Y * 32 + 8, 2.2f, l.Crystal ? 0xFF706030 : 0xFF184470));
         }
 
         /// Scatters small things on open sand, the same every time.
@@ -322,6 +372,19 @@ namespace Qasira
                 }
         }
 
+        bool Dry(int px, int py)
+        {
+            if (px < 0 || py < 0) return true;
+            int x = px / 32, y = py / 32;
+            return x >= W || y >= H || (Solid[y * W + x] && !Water[y * W + x]);
+        }
+
+        public bool IsWater(float fx, float fy)
+        {
+            int x = (int)fx / 32, y = (int)(fy - 4) / 32;
+            return fx >= 0 && fy >= 0 && x < W && y < H && Water[y * W + x];
+        }
+
         public bool Blocked(int px, int py)
         {
             if (px < 0 || py < 0) return true;
@@ -329,11 +392,193 @@ namespace Qasira
             return x >= W || y >= H || Solid[y * W + x];
         }
 
-        /// Can someone's feet (20 x 10 pixels, hung from the point) be there?
+        /// Can someone's feet (20 x 13 pixels, hung from the point) be there? A sprite reaches three
+        /// pixels below its point, and must not stand over what is solid there.
         public bool Free(float fx, float fy)
         {
             int x = (int)fx, y = (int)fy;
-            return !(Blocked(x - 10, y) || Blocked(x + 9, y) || Blocked(x - 10, y - 10) || Blocked(x + 9, y - 10));
+            return !(Blocked(x - 10, y + 3) || Blocked(x + 9, y + 3) || Blocked(x - 10, y - 10) || Blocked(x + 9, y - 10));
+        }
+
+        /// The same for a party that can ride over water.
+        public bool FreeAfloat(float fx, float fy)
+        {
+            int x = (int)fx, y = (int)fy;
+            return !(Dry(x - 10, y + 3) || Dry(x + 9, y + 3) || Dry(x - 10, y - 10) || Dry(x + 9, y - 10));
+        }
+
+        // ---- things to push, break, burn and open
+        protected Prop AddProp(PropKind k, int x, int y, int id)
+        {
+            var p = new Prop { Kind = k, X = x, Y = y, Id = id };
+            bool lasts = k == PropKind.Rock || k == PropKind.Thorn || k == PropKind.Lock || k == PropKind.Gate || k == PropKind.Door;
+            p.Gone = lasts && Party.IsDone(id);
+            int i = y * W + x;
+            switch (k) {
+            case PropKind.Rock: if (!p.Gone) Put(T.ROCKC, x, y); break;
+            case PropKind.Thorn: if (!p.Gone) Put(T.THORN, x, y); break;
+            case PropKind.Block: p.Under = Deco[i]; Put(T.BLOCK, x, y); break;
+            case PropKind.Plate: Deco[i] = T.PLATE; break;
+            case PropKind.Lock: case PropKind.Gate:
+                Put(p.Gone ? T.GATEO : k == PropKind.Lock ? T.LOCK : T.GATE, x, y, 1, 2, 0, p.Gone ? 0 : 2);
+                break;
+            case PropKind.Tablet: Put(T.TABLET, x, y); break;
+            case PropKind.Post: Put(T.SIGNP, x, y); break;
+            }
+            Props.Add(p);
+            return p;
+        }
+
+        public Prop PropAt(int x, int y)
+        {
+            foreach (Prop p in Props)
+                if (!p.Gone && p.X == x && (p.Y == y || (p.Y + 1 == y && (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate)))) return p;
+            return null;
+        }
+
+        /// A rock is broken, a thorn burnt, a door opened: for good.
+        public void Remove(Prop p)
+        {
+            p.Gone = true;
+            Party.SetDone(p.Id);
+            if (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) {
+                Flat(T.GATEO, p.X, p.Y, 1, 2);
+                Open(p.X, p.Y);
+                Open(p.X, p.Y + 1);
+            } else {
+                Deco[p.Y * W + p.X] = p.Kind == PropKind.Rock && !Wild ? T.RUBBLE : -1;
+                Open(p.X, p.Y);
+            }
+        }
+
+        IEnumerator<int> OpenGates(char when)
+        {
+            foreach (Prop p in Props)
+                if (p.Kind == PropKind.Gate && p.When == when && !p.Gone) return Quest.GateOpens(Field.Now, this, p);
+            return null;
+        }
+
+        /// Do all the plates carry something? (none: no)
+        public bool PlatesDown(int px, int py)
+        {
+            int n = 0;
+            bool all = true;
+            foreach (Prop p in Props) {
+                if (p.Kind != PropKind.Plate) continue;
+                n++;
+                bool down = p.X == px && p.Y == py;
+                foreach (Prop b in Props) if (b.Kind == PropKind.Block && b.X == p.X && b.Y == p.Y) down = true;
+                if (!down) all = false;
+                int i = p.Y * W + p.X;
+                if (Deco[i] == T.PLATE || Deco[i] == T.PLATED) Deco[i] = down ? T.PLATED : T.PLATE;
+            }
+            return n > 0 && all;
+        }
+
+        public void Unlight()
+        {
+            foreach (Lamp l in Lamps) {
+                if (!l.Lit) continue;
+                l.Lit = false;
+                Deco[l.Y * W + l.X] = l.Crystal ? T.CRYS : T.BRAZ;
+                for (int i = Lights.Count - 1; i >= 0; i--)
+                    if (Lights[i].X == l.X * 32 + 16 && Lights[i].Y == l.Y * 32 + 8) Lights.RemoveAt(i);
+            }
+        }
+
+        // ---- maps drawn with letters
+        int nextId;
+
+        /// A map from rows of letters: the kinds of ground of Paint, and things on `floor`:
+        /// t torch, I pillar, u rubble, r rock, s jackal, k cobra, O obelisk, q reeds, w lily, p palm, m mangrove;
+        /// R cracked rock, X thorns, B block, o plate, L lock and G gate (two rows: l, g), b brazier, Y crystal,
+        /// * tablet, C chest, S lantern, 1-9 packs of foes, f loners, n people, &lt; and &gt; stairs up and down.
+        /// The lists say what each letter is, in reading order.
+        protected void Letters(char floor, string[] rows)
+        {
+            Size(rows[0].Length, rows.Length, floor);
+            nextId = Number * Party.PerMap;
+            for (int y = 0; y < H; y++) {
+                string row = rows[y];
+                for (int x = 0; x < W; x++) {
+                    char c = row[x];
+                    if (c == 't') c = '#';
+                    else if (c == 'w') c = '~';
+                    if ("#_.,\"~=^- ".IndexOf(c) >= 0) cells[y * W + x] = c;
+                }
+            }
+            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0;
+            for (int y = 0; y < H; y++) {
+                string row = rows[y];
+                for (int x = 0; x < W; x++) {
+                    char c = row[x];
+                    switch (c) {
+                    case 't': Torch(x, y); break;
+                    case 'I': Put(T.PILLAR, x, y - 1, 1, 2, 1, 1); break;
+                    case 's': Put(T.STATUE, x, y - 1, 1, 2, 1, 1); break;
+                    case 'k': Put(T.SNAKEST, x, y - 1, 1, 2, 1, 1); break;
+                    case 'O': Put(T.OBEL, x, y - 2, 1, 3, 2, 1); break;
+                    case 'u': Put(T.RUBBLE, x, y); break;
+                    case 'r': Put(T.ROCK, x, y); break;
+                    case 'q': Deco[y * W + x] = T.REEDS; break;
+                    case 'w': Deco[y * W + x] = T.LILY; break;
+                    case 'p': Palm(x, y); break;
+                    case 'm': Put(T.MANGRO, x - 1, y - 2, 3, 3, 2, 0); Block(x, y, 1, 1); break;
+                    case 'R': AddProp(PropKind.Rock, x, y, nextId++); break;
+                    case 'X': AddProp(PropKind.Thorn, x, y, nextId++); break;
+                    case 'L': AddProp(PropKind.Lock, x, y, nextId++); break;
+                    case 'G': AddProp(PropKind.Gate, x, y, nextId++).When = GateWhen[gate++]; break;
+                    case 'o': AddProp(PropKind.Plate, x, y, 0); break;
+                    case '*': AddProp(PropKind.Tablet, x, y, 0).Text = Tablets()[tablet++]; break;
+                    case 'S':
+                        Put(T.SAVE, x, y);
+                        Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 1.5f, 0xFF507828));
+                        break;
+                    case 'C': {
+                        int id = nextId++;
+                        AddChest(Party.Drawn + id, x, y, Goods[chest * 2], Goods[chest * 2 + 1]);
+                        chest++;
+                        break;
+                    }
+                    case 'b': case 'Y': {
+                        int n = lamp++;
+                        bool lit = LampsStart();
+                        var l = new Lamp { X = x, Y = y, Lit = lit, Crystal = c == 'Y', Order = LampOrder == null ? 0 : LampOrder[n] };
+                        Lamps.Add(l);
+                        Put(lit ? (l.Crystal ? T.CRYS_L : T.BRAZ_L) : l.Crystal ? T.CRYS : T.BRAZ, x, y);
+                        if (lit) Lights.Add(new Light(x * 32 + 16, y * 32 + 8, 2.2f, l.Crystal ? 0xFF706030 : 0xFF184470));
+                        break;
+                    }
+                    case 'f': AddFoe(Loners[loner++], x, y, 0); break;
+                    case 'n': Person(who++, x, y); break;
+                    case '<': Put(T.STAIRS_U, x, y, 1, 1, 0, 0); Stair(stair++, x, y); break;
+                    case '>': Put(T.STAIRS_D, x, y, 1, 1, 0, 0); Stair(stair++, x, y); break;
+                    default:
+                        if (c >= '1' && c <= '9') AddFoe(Packs[packed++], x, y, c - '0');
+                        break;
+                    }
+                }
+            }
+            // blocks last: they remember what lies beneath
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                    if (rows[y][x] == 'B') AddProp(PropKind.Block, x, y, 0);
+        }
+
+        // what the letters stand for, set before Letters
+        protected string GateWhen = "";
+        protected int[] Goods;                  // chests: item, count
+        protected int[] LampOrder;
+        protected FoeKind[] Loners, Packs;
+        protected virtual string[] Tablets() => null;
+        protected virtual void Person(int n, int x, int y) { }
+        protected virtual void Stair(int n, int x, int y) { }
+
+        // the braziers burn already when the gate they open is open
+        bool LampsStart()
+        {
+            foreach (Prop p in Props) if (p.Kind == PropKind.Gate && p.When == 'b' && p.Gone) return true;
+            return false;
         }
     }
 }

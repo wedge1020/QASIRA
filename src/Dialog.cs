@@ -111,7 +111,7 @@ namespace Qasira
             int x = 20, y = 236, tx = x + 20;
             Gfx.Window(x, y, 600, 112);
             if (portrait >= 0) {
-                Gfx.Ui(Gfx.Port + portrait, x + 8, y + 8);
+                Gfx.Portrait(portrait, x + 8, y + 8);
                 tx = x + 116;
             }
             if (speaker != null) {
@@ -136,8 +136,7 @@ namespace Qasira
                 for (int i = 0; i < options.Length; i++)
                     Gfx.Text(bx + 40, by + 12 + i * 22, options[i], i == at ? Gfx.GoldInk : Gfx.Ink);
                 Gfx.Ui(Gfx.Hand, bx + 34 + (Game.Frame / 12 & 1) * 2, by + 22 + at * 22);
-            } else if ((Game.Frame / 16 & 1) == 0)
-                Gfx.UiZoom(Gfx.Arrow, x + 580, y + 104, 0.7f, 0.7f);
+            } else Gfx.Actor2(Gfx.Btn + (Game.Frame / 24 & 1), x + 576, y + 92);
         }
     }
 }

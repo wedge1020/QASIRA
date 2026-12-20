@@ -500,6 +500,11 @@ instrument growl    wave=reed     vol=0.45 adsr=6,40,0.6,12 vibrato=0.4,13 slide
 instrument rumble   wave=noise    vol=0.24 adsr=4,40,0.4,12
 instrument rasp     wave=reed     vol=0.34 adsr=0,10,0.4,6
 instrument glow     wave=strings  vol=0.22 adsr=20,0,1,20
+
+# ---- voices of the later chapters (canyon wind, the clockwork of the tower) ----------------
+instrument gust     wave=noise    vol=0.07 adsr=40,0,1,40 pitch=g5
+instrument tick     wave=marimba  vol=0.36 adsr=0,2,0,0 pitch=e6
+instrument tock     wave=marimba  vol=0.36 adsr=0,3,0,0 pitch=a5
 """
 
 TITLE_THEME = ("o4 d4. e8 f4 a4 | a2. g8 f8 | g4. a8 b-4 > d4 < | > c+4. d8 e2 < | "
@@ -1041,6 +1046,382 @@ def song_treasure():
                   c3=voice(mel('o3 d2.'), 'bass', 8))
 
 
+
+# ------------------------------------------------------------------------------------------ chapters 2 and 3
+AP = {9, 10, 1, 2, 4, 5, 7}          # A Phrygian dominant
+AH = {9, 11, 0, 2, 4, 5, 8}          # A harmonic minor
+BM = {11, 1, 2, 4, 6, 7, 9}          # B minor / D major
+CH = {0, 2, 3, 5, 7, 8, 11}          # C harmonic minor
+CP = {0, 1, 4, 5, 7, 8, 10}          # C Phrygian dominant
+EP = {4, 5, 8, 9, 11, 0, 2}          # E Phrygian dominant
+
+
+def wind(n, v=4, notes=(72, 67)):
+    """gusts of noise, one for every two bars (the pitch only changes the colour)"""
+    r = Seq(); r.len = n * BAR
+    for k in range(0, n, 2):
+        r.append(Ev(k * BAR, min(2, n - k) * BAR - 6, notes[(k // 2) % len(notes)], v, 'gust', 1.0))
+    return r
+
+
+# ------------------------------------------------------------------------------------------ canyon
+# 108 bpm, A minor with A Phrygian dominant in B. Flute and reed, hand drums, a walking bass, wind.
+CAN_A = ("o4 a4 o5 c4 e4. d8 | o5 c4 o4 b4 a2 | o4 g4 b4 o5 d4. c8 | o4 a4. g8 f2 | "
+         "o5 e4. e8 a4 g8 e8 | o5 f4 e4 d2 | o5 b4. a8 g+4 b4 | o5 e4 o4 b4 o5 e2")
+CAN_B = ("o5 e4. c+8 e4 a4 | o5 f4. d8 b-4 a4 | o5 e4 a4 o6 c+2 | o6 c+4 o5 b4 a4 e4 | "
+         "o5 d4. e8 f4 a4 | o5 g4. a8 b-4 o6 d4 | o6 c4 o5 b-4 f2 | o5 e4. f8 e4 c+4")
+CAN_T = "o5 e4. e8 a4 g8 e8 | o5 f4 e4 d2 | o5 b4. a8 g+4 b4 | o5 a1"
+
+
+def song_canyon():
+    S = Song('canyon', 108)
+    pI, pA, pB, pT = Prog('Am Am F E7'), Prog('Am Am G F Am Dm E7 E7'), Prog('A Bb A A Dm Gm Bb A'), Prog('Am Dm E7 Am')
+    hA, hB, hI, hT = bars(CAN_A, 8), bars(CAN_B, 8), bars("o5 c2 a2 | o5 g+2 b2", 2), bars(CAN_T, 4)
+    dk = [('dum', 'X...x.x.X...x...', 12), ('tomlo', '.......o.......o', 8)]
+    dr = [('rim', '..x...x.....x.x.', 7), ('shaker', 'x.x.x.x.x.x.x.x.', 5)]
+    fk = [('tomhi', 'x.x.x.x.xxxxxxxx', 10), ('dum', 'X...............', 12)]
+    fr = [('shaker', 'xxxxxxxxxxxxxxxx', 6)]
+    bsA = ['1 3 5 3', '1 5 8 a', '1 3 5 a', '1 3 5 a', '1 3 5 3', '1 5 3 a', '1 3 5 3', '1 5 7 a']
+    bsB = ['1 5 3 5', '1 5 8 a', '1 3 5 3', '1 5 3 a', '1 3 5 3', '1 5 3 a', '1 5 3 5', '1 5 8 a']
+    walk = lambda pr, p, v=9: bass(pr, p, 24, 'bass', v=v, g=0.85)
+    pluck = lambda pr, p, v=7: arp(pr, p, 12, 'pluck', 55, v=v)
+    # intro: hand drums and wind, a bass appears, the flute hints at the tune
+    d7, d8 = groove(4, [('dum', 'X...x.x.X...x...', 11)], [('shaker', 'x.x.x.x.x.x.x.x.', 4)], fk, fr)
+    sect(S, pI,
+         c1=voice(cat(rests(2 * BAR), hI), 'flute', 9),
+         c3=pad(pI, 2, 'swell', 55, 70, swell(0, 4 * BAR, 4, 9)),
+         c4=pluck(pI, '. . 0 . . . 2 .', 6),
+         c5=walk(pI, ['1 . . .', '1 . 5 .', '1 3 5 3', '1 5 3 a'], 8),
+         c6=wind(4, 5),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, dk, dr, fk, fr)
+    sect(S, pA,                                          # A: the flute, the walking bass, strings in the wind
+         c1=voice(hA, 'flute', 13),
+         c3=pad(pA, 1, 'strings', 55, 70, 9),
+         c4=pluck(pA, ['0 . 2 . 1 . 2 .', '0 . 2 . 1 . 2 1']),
+         c5=walk(pA, bsA),
+         c6=wind(8, 4),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, dk, dr, fk, fr)
+    sect(S, pB,                                          # B: Phrygian dominant, the oboe, a flute above
+         c1=voice(hB, 'oboe', 12),
+         c2=voice(harm(hB, AP, 2, pB), 'flute', 8),
+         c3=pad(pB, 1, 'strings', 55, 70, 10),
+         c4=pluck(pB, '0 1 2 1 0 1 2 3', 8),
+         c5=walk(pB, bsB),
+         c6=wind(8, 3),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, dk, dr, fk, fr)
+    sect(S, pA,                                          # A again: reed, harmony a third below
+         c1=voice(hA, 'reed', 13),
+         c2=voice(harm(hA, AH, -2, pA), 'flute', 9),
+         c3=pad(pA, 1, 'horn', 55, 70, 8),
+         c4=pluck(pA, ['0 . 2 . 1 . 2 .', '0 . 2 . 1 . 2 1'], 8),
+         c5=walk(pA, bsA),
+         c6=voice(hA, 'chime', 4),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, dk, dr, fk, fr)
+    sect(S, pB,                                          # B again: the flute leads, the oboe below
+         c1=voice(hB, 'flute', 13),
+         c2=voice(harm(hB, AP, -2, pB), 'oboe', 9),
+         c3=pad(pB, 1, 'strings', 55, 70, 11),
+         c4=pluck(pB, '0 1 2 1 0 1 2 3', 8),
+         c5=walk(pB, bsB),
+         c6=wind(8, 4),
+         c7=d7, c8=d8)
+    d7, d8 = groove(4, dk, dr, fk, fr)
+    sect(S, pT,
+         c1=voice(hT, 'reed', 13),
+         c2=voice(harm(hT, AH, -2, pT), 'flute', 9),
+         c3=pad(pT, 1, 'strings', 55, 70, 9),
+         c4=pluck(pT, '0 . 2 . 1 . 2 .', 7),
+         c5=walk(pT, ['1 3 5 3', '1 3 5 3', '1 5 7 a', '1 . 5 .']),
+         c6=wind(4, 4),
+         c7=d7, c8=d8)
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ marsh
+# 72 bpm, every bar is 12/8 (four beats of three triplet eighths): F major, B in D dorian.
+# Marimba arpeggios, flute, water drops.
+MAR_A = ("o5 c2 a12 g12 a12 f4 | o5 e4. d8 c2 | o5 d2 f12 a12 f12 d4 | o5 d4. c8 o4 b-2 | "
+         "o5 c2 a12 b-12 a12 g4 | o5 g4. e8 c2 | o5 d4 g4 b-4 a12 g12 f12 | o5 e2. c4")
+MAR_B = ("o5 a2 f12 a12 f12 d4 | o5 g4 b12 a12 g12 d2 | o5 f4 a4 o6 d4. c8 | o6 c4 o5 g4 e2 | "
+         "o5 f4 a4 o6 c2 | o5 e4 g4 o6 c4 e4 | o6 d2 o5 b12 a12 g12 b4 | o5 a2 g12 f12 e12 f4")
+MAR_I = "o5 c4 e4 g4 e4 | o5 a4 g4 f2"
+
+
+def song_marsh():
+    S = Song('marsh', 72)
+    pI, pA, pB = Prog('F C'), Prog('F C Dm Bb F C Gm C'), Prog('Dm G Dm C F C G Dm')
+    hA, hB, hI = bars(MAR_A, 8), bars(MAR_B, 8), bars(MAR_I, 2)
+    mal = lambda pr, p, v=7: arp(pr, p, 8, 'mallet', 55, v=v, g=0.9)
+    pa = ['0 1 2 3 2 1 0 1 2 3 2 1', '0 2 1 2 3 2 1 2 0 2 1 2']
+    drops = lambda pr, v=5: arp(pr, ['. . . . . 2 . . . . 3 .', '. . 3 . . . . . 2 . . .'], 8, 'drop', 67, v=v, g=1.0)
+    bl = lambda pr, p, v=8: bass(pr, p, 8, 'bass', v=v, g=0.9)
+    bp = ['1 - - 5 - - 8 - - 5 - -', '1 - - 5 - - 3 - - 5 - -']
+
+    def drums(n, vol=8, vs=5):
+        return (perc(n, [('tomlo', 'X.....x.....', vol)], step=8),
+                perc(n, [('shaker', 'x.ox.ox.ox.o', vs)], step=8))
+
+    d7, d8 = drums(2, 6, 3)
+    sect(S, pI,                                          # intro: water drops and the marimba
+         c1=voice(hI, 'flute', 9),
+         c3=pad(pI, 1, 'strings', 53, 69, swell(0, 2 * BAR, 3, 8)),
+         c4=mal(pI, pa, 6),
+         c5=bl(pI, bp, 6),
+         c6=drops(pI, 5),
+         c7=d7, c8=d8)
+    d7, d8 = drums(8)
+    sect(S, pA,                                          # A: the flute sings over the marimba
+         c1=voice(hA, 'flute', 12),
+         c3=pad(pA, 1, 'strings', 53, 69, 8),
+         c4=mal(pA, pa),
+         c5=bl(pA, bp),
+         c6=drops(pA, 5),
+         c7=d7, c8=d8)
+    d7, d8 = drums(8)
+    sect(S, pB,                                          # B: dorian, higher, a clarinet beneath
+         c1=voice(hB, 'flute', 13),
+         c2=voice(harm(hB, FM, -2, pB), 'clarinet', 7),
+         c3=pad(pB, 1, 'strings', 53, 69, 9),
+         c4=mal(pB, pa, 8),
+         c5=bl(pB, bp),
+         c6=voice(hB, 'chime', 4),
+         c7=d7, c8=d8)
+    d7, d8 = drums(8)
+    sect(S, pA,                                          # A again, with the harmony and an epiano
+         c1=voice(hA, 'flute', 13),
+         c2=voice(harm(hA, FM, -2, pA), 'clarinet', 8),
+         c3=pad(pA, 1, 'strings', 53, 69, 9),
+         c4=arp(pA, pa, 8, 'lull', 53, v=5, g=1.0),
+         c5=bl(pA, bp),
+         c6=mal(pA, ['. . . 2 . . . 1 . . . 2', '. . . 1 . . . 2 . . . 1'], 5),
+         c7=d7, c8=d8)
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ tower
+# 92 bpm, B minor, a clock that never stops: tick and tock, a sixteenth-note epiano ostinato, bells.
+TOW_A = ("o5 f+4 d8 f+8 b4 a8 f+8 | o5 g4 f+8 d8 b4 d4 | o5 e4 c+8 e8 a4 g+8 a8 | o5 c+4 o4 a4 f+2 | "
+         "o5 f+4 d8 f+8 b4 o6 d4 | o6 d4 c+8 o5 b8 g4 f+4 | o5 e4 g4 b4 g8 e8 | o5 c+4 e4 a+2")
+TOW_B = ("o5 a4 f+8 a8 o6 d4 c+8 o5 b8 | o5 a4 o6 c+4 e2 | o6 d4. b8 g4 b4 | o6 f+4 d4 o5 a2 | "
+         "o5 b4 d8 f+8 b4 o6 d4 | o6 g4 f+8 d8 b4 d4 | o5 a4 o6 c+4 e4 c+4 | o5 a+4 c+4 f+2")
+
+
+def song_tower():
+    S = Song('tower', 92)
+    pI = Prog('Bm Bm GM7 F#7')
+    pA = Prog('Bm GM7 A F#m Bm GM7 Em F#7')
+    pB = Prog('D A GM7 D Bm GM7 A F#7')
+    hA, hB = bars(TOW_A, 8), bars(TOW_B, 8)
+    hI = bars("o5 b2 a2 | o5 c+4 e4 a+2", 2)
+    osc = lambda pr, v, p='0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 3': arp(pr, p, 6, 'lull', 50, v=v, g=0.7)
+    ticks = [('tick', 'x...x...x...x...', 8), ('tock', '..x...x...x...x.', 8)]
+    low = [('dum', 'X.......x.......', 8)]
+    bs = ['1 . 1 . 5 . 1 .', '1 . 1 . 5 . 8 .']
+    bb = lambda pr, v=8: bass(pr, bs, 12, 'bass', v=v, g=0.6)
+    d7, d8 = perc(4, ticks), perc(4, [('dum', ['X...............', '................'], 5)])
+    sect(S, pI,                                          # intro: only the clock, then the ostinato
+         c1=voice(cat(rests(2 * BAR), hI), 'piano2', 8),
+         c3=pad(pI, 1, 'choir', 50, 66, swell(0, 4 * BAR, 3, 7)),
+         c4=cat(rests(BAR), cut(osc(pI, swell(0, 4 * BAR, 2, 8)), BAR, 4 * BAR)),
+         c5=cat(rests(2 * BAR), cut(bb(pI, 6), 2 * BAR, 4 * BAR)),
+         c6=voice(chime_line(pI), 'chime', 4),
+         c7=d7, c8=d8)
+    d7, d8 = perc(8, ticks), perc(8, low)
+    sect(S, pA,                                          # A: piano melody over the clockwork
+         c1=voice(hA, 'piano2', 12),
+         c3=pad(pA, 1, 'choir', 50, 66, 6),
+         c4=osc(pA, 6),
+         c5=bb(pA),
+         c6=voice(chime_line(pA), 'chime', 5),
+         c7=d7, c8=d8)
+    d7, d8 = perc(8, ticks), perc(8, low)
+    sect(S, pB,                                          # B: the bells take over, the key brightens to D
+         c1=voice(hB, 'chime', 13),
+         c2=voice(harm(hB, BM, -2, pB), 'oboe', 7),
+         c3=pad(pB, 1, 'strings', 50, 66, 8),
+         c4=osc(pB, 6, '0 2 1 2 0 2 1 2 0 2 1 2 0 2 1 3'),
+         c5=bb(pB, 9),
+         c6=voice(chime_line(pB), 'chime', 5),
+         c7=d7, c8=d8)
+    d7, d8 = perc(8, ticks), perc(8, low + [('shaker', 'x.x.x.x.x.x.x.x.', 4)])
+    sect(S, pA,                                          # A again: piano with a flute an octave above
+         c1=voice(hA, 'piano2', 12),
+         c2=voice(hA, 'flute', 6, oct=1),
+         c3=pad(pA, 1, 'choir', 50, 66, 7),
+         c4=osc(pA, 6),
+         c5=bb(pA, 9),
+         c6=voice(chime_line(pA), 'chime', 5),
+         c7=d7, c8=d8)
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ palace
+# 72 bpm, C harmonic minor, B section in C Phrygian dominant. Choir, timpani, a low reed.
+PAL_A = ("o4 g2 o5 c2 | o5 e-4. d8 c2 | o5 f4 a-4 c4 e-4 | o4 b2 o5 d2 | "
+         "o5 e-2 c4 a-4 | o5 c2 a-4 f4 | o4 b4 o5 d4 f4 d4 | o5 c1")
+PAL_B = ("o5 e2 g4 e4 | o5 d-2 f4 a-4 | o5 g2. e4 | o5 c2 e4 d-4 | "
+         "o5 c2. a-4 | o5 a-2 f4 d-4 | o5 g2 b-4 g4 | o5 e2 c2")
+PAL_C = "o5 e-2 c2 | o5 c2 a-2 | o4 b2 o5 d2 | o5 c1"
+
+
+def song_palace():
+    S = Song('palace', 72)
+    pI, pA = Prog('Cm Cm Fm G7'), Prog('Cm Cm Fm G7 Ab Fm G7 Cm')
+    pB, pC = Prog('C Db C C Fm Db C7 C'), Prog('Cm Fm G7 Cm')
+    hA, hB, hC = bars(PAL_A, 8), bars(PAL_B, 8), bars(PAL_C, 4)
+    hI = bars("o4 f2 a-2 | o4 b1", 2)
+    th = lambda: [('timp', ['X...............', '................', 'x.......x.......', '................'], 10)]
+    cr = lambda: [('crash', ['X...............', '................'], 6)]
+    bsl = lambda pr, v=9: bass(pr, '1 - - - - - - -', 12, 'sub', base=28, v=v)
+    bsp = lambda pr, v=6: bass(pr, '1 - - - - - 5 -', 12, 'bass', base=36, v=v, g=0.9)
+    sect(S, pI,                                          # intro: the heartbeat of the buried hall
+         c1=voice(cat(rests(2 * BAR), hI), 'oboe', 9),
+         c3=pad(pI, 1, 'choir', 53, 67, swell(0, 4 * BAR, 4, 10)),
+         c4=pad(pI, ('i', 7), 'choir', 46, 62, swell(0, 4 * BAR, 4, 9)),
+         c5=bsl(pI, 8),
+         c6=arp(pI, '0 . . . 2 . . .', 12, 'harp', 50, v=swell(0, 4 * BAR, 4, 7)),
+         c7=perc(4, th()), c8=perc(4, cr()))
+    sect(S, pA,                                          # A: a hymn on the reed, the choir beneath
+         c1=voice(hA, 'reed', 13),
+         c2=voice(harm(hA, CH, -2, pA), 'strings', 8),
+         c3=pad(pA, 1, 'choir', 53, 67, 11),
+         c4=pad(pA, ('i', 7), 'choir', 46, 62, 9),
+         c5=bsl(pA),
+         c6=arp(pA, '0 . 1 . 2 . 1 .', 12, 'harp', 50, v=6),
+         c7=perc(8, th()), c8=perc(8, [('dum', ['................', 'x.......x.......'], 7)]))
+    sect(S, pB,                                          # B: the sun king's march in the Phrygian dominant
+         c1=voice(hB, 'oboe', 13),
+         c2=voice(harm(hB, CP, -2, pB), 'horn', 9),
+         c3=pad(pB, 1, 'choir', 53, 67, 13),
+         c4=pad(pB, ('i', 7), 'strings', 46, 62, 9),
+         c5=bsl(pB, 10),
+         c6=bsp(pB),
+         c7=perc(8, [('timp', ['X.......x.......', 'X.......x...x...'], 11), ('tomlo', '..........x.x...', 7)]),
+         c8=perc(8, [('crash', ['X...............', '................'], 6), ('dum', '........x.......', 8)]))
+    sect(S, pC,                                          # coda: the hymn again, fading into the dark
+         c1=voice(hC, 'fanfare', 12),
+         c2=voice(harm(hC, CH, -2, pC), 'horn', 8),
+         c3=pad(pC, 1, 'choir', 53, 67, swell(0, 4 * BAR, 12, 7)),
+         c4=pad(pC, ('i', 7), 'choir', 46, 62, swell(0, 4 * BAR, 10, 5)),
+         c5=bsl(pC),
+         c6=arp(pC, '0 . 1 . 2 . 1 .', 12, 'harp', 50, v=swell(0, 4 * BAR, 6, 3)),
+         c7=perc(4, [('timp', ['X...............', '................', 'x.......x.......', '................'], 10)]),
+         c8=perc(4, cr()))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ guardian
+# 152 bpm, E Phrygian dominant. A relentless sixteenth-note gallop, four on the floor, a call and answer
+# between three voices (fanfare, oboe, flute: the three guardians).
+GUA_A = ("o4 e8 e8 g+8 b8 o5 e4 d8 c8 | o4 b8 o5 e8 f8 e8 g+4. e8 | o5 f8 f8 a8 o6 c8 o5 a4 f4 | o5 e4 d8 c8 o4 b4 g+4 | "
+         "o5 a8 a8 c8 e8 a4 g8 e8 | o5 f8 f8 a8 c8 o6 f4 e8 c8 | o5 d8 d8 f8 a8 o6 d4 c8 o5 a8 | o5 b4. g+8 e2")
+GUA_B = ("o5 e4. e8 a4 o6 c4 | o6 c4. c8 o5 a4 f4 | o5 f4. f8 a4 o6 d4 | o6 e2. d8 c8 | "
+         "o5 a4. a8 o6 c4 e4 | o6 f4. e8 c4 o5 a4 | o5 g+4 b4 o6 e4 b4 | o6 e4 d8 c8 o5 b2")
+GUA_T = "o5 e8 e8 g+8 b8 o6 e4 d8 c8 | o5 b8 o6 e8 f8 e8 g+4. e8 | o6 f8 f8 a8 o6 c8 o5 a4 f4 | o5 b8 b8 g+8 b8 o6 e2"
+
+
+def song_guardian():
+    S = Song('guardian', 152)
+    pI, pA, pB = Prog('E E F E'), Prog('E E F E Am F Dm E'), Prog('Am F Dm E Am F E E')
+    pT = Prog('E E F E')
+    hA, hB = bars(GUA_A, 8), bars(GUA_B, 8)
+    hT = bars("o5 e8 e8 g+8 b8 o6 e4 d8 c8 | o5 b8 o6 e8 f8 e8 g+4. e8 | o6 f8 f8 a8 c8 o5 a4 f4 | "
+              "o5 b8 b8 g+8 b8 o6 e2", 4)
+    kk = [('kick', ['X...X...X...X...', 'X...X...X...X.x.'], 12), ('timp', '......x.......x.', 8)]
+    sn = [('snare', ['....X.......X...', '....X.......X.xx'], 10), ('hat', 'xoxoxoxoxoxoxoxo', 6)]
+    fk = [('timp', 'x.x.x.x.xxxxxxxx', 11)]
+    fs = [('snare', 'x.x.x.x.xxxxxxxx', 10)]
+    gal = ['1 1 8 1 1 1 8 1 1 1 8 1 1 5 8 a', '1 1 8 1 1 1 8 1 1 1 8 1 5 1 5 a']
+    gl = lambda pr, v=9: bass(pr, gal, 6, 'rbass', v=v, g=0.7)
+    ost = lambda pr, v=6: arp(pr, '0 . 2 . 1 . 2 . 0 . 2 . 1 . 2 3', 6, 'pluck', 55, v=v, g=0.8)
+    d7, d8 = groove(4, kk, sn, fk, fs)
+    sect(S, pI,                                          # intro: the gallop and the stabs
+         c1=voice(cat(rests(2 * BAR), cut(hA, 2 * BAR, 4 * BAR)), 'oboe', 9),
+         c3=pad(pI, ('i', 7), 'choir', 52, 66, swell(0, 4 * BAR, 6, 12)),
+         c4=pad(pI, 1, 'strings', 56, 70, swell(0, 4 * BAR, 4, 9)),
+         c5=gl(pI, 9), c6=ost(pI, 5),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, kk, sn, fk, fs)
+    sect(S, pA,                                          # A: the first guardian, brass
+         c1=voice(hA, 'fanfare', 12),
+         c2=voice(harm(hA, EP, -2, pA), 'horn', 8),
+         c3=pad(pA, ('i', 7), 'choir', 52, 66, 11),
+         c4=pad(pA, 1, 'strings', 56, 70, 9),
+         c5=gl(pA), c6=ost(pA),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, kk, sn, fk, fs)
+    sect(S, pB,                                          # B: the second answers, high on the oboe
+         c1=voice(hB, 'oboe', 13),
+         c2=voice(harm(hB, EP, -2, pB), 'fanfare', 9),
+         c3=pad(pB, ('i', 7), 'choir', 52, 66, 12),
+         c4=pad(pB, 1, 'strings', 56, 70, 9),
+         c5=gl(pB), c6=ost(pB, 7),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, kk, sn, fk, fs)
+    sect(S, pA,                                          # A: the third, on the flute, over all of them
+         c1=voice(hA, 'flute', 13),
+         c2=voice(harm(hA, EP, -2, pA), 'oboe', 8),
+         c3=pad(pA, ('i', 7), 'choir', 52, 66, 10),
+         c4=pad(pA, 1, 'strings', 56, 70, 9),
+         c5=gl(pA), c6=ost(pA, 7),
+         c7=d7, c8=d8)
+    d7, d8 = groove(8, kk, sn, fk, fs)
+    sect(S, pB,                                          # B: all three together
+         c1=voice(hB, 'fanfare', 12),
+         c2=voice(hB, 'flute', 8, oct=1),
+         c3=pad(pB, ('i', 7), 'choir', 52, 66, 13),
+         c4=pad(pB, 1, 'horn', 56, 70, 8),
+         c5=gl(pB), c6=ost(pB, 8),
+         c7=d7, c8=d8)
+    d7, d8 = groove(4, kk, sn, fk, fs)
+    sect(S, pT,
+         c1=voice(hT, 'fanfare', 12),
+         c2=voice(harm(hT, EP, -2, pT), 'horn', 8),
+         c3=pad(pT, ('i', 7), 'choir', 52, 66, 12),
+         c4=pad(pT, 1, 'strings', 56, 70, 9),
+         c5=gl(pT), c6=ost(pT, 7),
+         c7=d7, c8=d8)
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ two more jingles
+def song_tool():
+    """3 s at 120 bpm: a bright D major fanfare, the motif's rise in the last notes"""
+    ld = mel("o4 d16 f+16 a16 o5 d4 f+8 a8 o6 d2. r16")
+    p = Prog('D')
+    return jingle('tool', 120, 144,
+                  c1=voice(ld, 'fanfare', 13),
+                  c2=voice(harm(ld, DM, -2, p), 'horn', 8),
+                  c3=voice(mel("o4 f+2 a2 o5 d2"), 'strings', 9),
+                  c4=voice(mel("o2 d4 o3 a4 o2 d4 o3 a4 o3 d2"), 'bass', 10),
+                  c5=cat(one(60, 'timp', 12, 24), rests(48), one(60, 'timp', 11, 24), rests(24), one(60, 'timp', 12, 24)),
+                  c6=cat(rests(66), voice(mel("o6 d16 f+16 a16 o7 d4."), 'chime', 7)),
+                  c7=cat(rests(66), one(60, 'crash', 7, 6)))
+
+
+def song_seal():
+    """5 s at 72 bpm: a slow C minor cadence on brass and choir, ending in C major"""
+    return jingle('seal', 72, 144,
+                  c1=voice(mel("o4 g4 o5 c4 e-4 d4 c2"), 'fanfare', 12),
+                  c2=voice(mel("o4 e-2 e-4 d4 e2"), 'choir', 10),
+                  c3=voice(mel("o4 g2 c4 b4 g2"), 'choir', 9),
+                  c4=voice(mel("o2 c2 a-4 g4 c2"), 'sub', 11),
+                  c5=cat(one(60, 'timp', 12, 24), rests(72), one(60, 'timp', 11, 48)),
+                  c6=cat(rests(96), one(60, 'crash', 7, 24)),
+                  c7=cat(rests(96), voice(mel("o6 c2"), 'chime', 5)),
+                  c8=voice(mel("o3 c1 ^2"), 'swell', 7))
+
+
+
 # ------------------------------------------------------------------------------------------ effects
 SFX = [
     ('cursor',   ['@blip o5 l32 a']),
@@ -1069,6 +1450,13 @@ SFX = [
     ('save',     ['@bell o5 l16 e a >e a8']),
     ('roar',     ['@growl o2 l2 c', '@rumble o3 l2 c', '@thud o2 l8 c']),
     ('run',      ['@crack v15 o5 l32 c r16 c r16 c r16 c r16 c']),
+    ('push',     ['@rumble o3 l8 c l16 d', '@thud o2 l16 g r8 l32 g']),
+    ('smash',    ['@thud o2 l8 c', '@crack o6 l32 g r32 e r16 c r32 g r16 e', '@rumble o4 l8 e']),
+    ('burn',     ['@whoosh o4 l4 e', '@crack o6 l32 g r16 c r32 e r16 g r32 c r16 e r32 g r16 c', 'r8 @glow v8 o3 l8 e']),
+    ('splash',   ['@whoosh o5 l16 c l8 e', '@puff o4 l8 c', 'r16 @drop o5 l32 g e >c <g8']),
+    ('unlock',   ['@tink v15 o6 l32 c r32 e r16 c r32 e', 'r8 @thud o3 l32 g r16 g', 'r4 @bell o5 l16 e >c8']),
+    ('secret',   ['@shine o5 l32 c e g >c e g >c8', 'r32 @bell v8 o6 l32 c e g8']),
+    ('fail',     ['@ping o5 l16 a- e-8', '@thud o3 l8 c']),
 ]
 
 
@@ -1085,7 +1473,8 @@ def sfx_text():
 # ------------------------------------------------------------------------------------------ output
 def build():
     songs = [song_title(), song_dunes(), song_cistern(), song_battle(), song_boss(), song_inn(), song_finale(),
-             song_victory(), song_levelup(), song_rest(), song_gameover(), song_join(), song_treasure()]
+             song_victory(), song_levelup(), song_rest(), song_gameover(), song_join(), song_treasure(),
+             song_canyon(), song_marsh(), song_tower(), song_palace(), song_guardian(), song_tool(), song_seal()]
     return songs
 
 
@@ -1097,6 +1486,12 @@ DESC = {
     'boss': 'D Phrygian dominant, 160 bpm: 3+3+2 ostinato, chromatic bass, the theme in augmentation',
     'inn': 'F major, 60 bpm: lullaby of the theme, epiano and flute',
     'finale': 'D major, 100 bpm: the theme in the major, full and proud',
+    'canyon': 'A minor / A Phrygian dominant, 108 bpm: flute and reed, hand drums, walking bass, wind',
+    'marsh': 'F major / D dorian, 72 bpm in 12/8: marimba arpeggios, flute, water drops',
+    'tower': 'B minor, 92 bpm: ticking clockwork ostinato, epiano and bells',
+    'palace': 'C harmonic minor / Phrygian dominant, 72 bpm: choir, timpani, reed',
+    'guardian': 'E Phrygian dominant, 152 bpm: sixteenth gallop, four on the floor, three voices',
+    'tool': 'D major fanfare, 3 s', 'seal': 'C minor to C major, solemn fanfare, 5 s',
     'victory': 'D major fanfare', 'levelup': 'D major arpeggio', 'rest': 'F major, sleeping at the inn',
     'gameover': 'D minor, falling', 'join': 'D major, the motif rising', 'treasure': 'D major sparkle',
 }

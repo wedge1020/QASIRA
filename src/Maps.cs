@@ -14,7 +14,7 @@ namespace Qasira
         protected override void Build()
         {
             bool lit = Party.Is(Flag.LampLit);
-            Title = Tr("Qasira, the Lamp Town", "Qasira, la Villa de la Lámpara");
+            Title = Tr("Nurabad, the Lamp Town", "Nurabad, la Villa de la Lámpara");
             Song = Music.town;
             Tint = lit ? Day : Night;
             Dark = true;
@@ -105,7 +105,7 @@ namespace Qasira
             Rect('-', 2, 3, 11, 6);
             Flat(T.MAT, 7, 9, 1, 1);
             cells[9 * W + 7] = '-';
-            AddWarp(7, 9, 1, 1, "town", backX, backY, Dir.Down);
+            AddWarp(7, 9, 1, 1, Name == "inn2" || Name == "shop2" ? "marsh" : "town", backX, backY, Dir.Down);
         }
 
         protected void Rug(int x, int y, int w, int h)
@@ -120,8 +120,9 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Crescent Pillow", "La Luna Mullida");
-            Shell(7, 16);
+            bool reeds = Name == "inn2";
+            Title = reeds ? Tr("The Sleeping Heron", "La Garza Dormida") : Tr("The Crescent Pillow", "La Luna Mullida");
+            Shell(reeds ? 19 : 7, reeds ? 18 : 16);
             Rug(6, 5, 3, 3);
             Put(T.BED, 2, 3, 1, 2, 0, 2); Put(T.BED, 4, 3, 1, 2, 0, 2); Put(T.BED, 2, 6, 1, 2, 0, 2);
             Put(T.STOVE, 12, 2, 1, 2, 0, 1);
@@ -136,13 +137,14 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("Yusuf's Wares", "La Tienda de Yusuf");
-            Shell(36, 16);
+            bool reeds = Name == "shop2";
+            Title = reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila") : Tr("Yusuf's Wares", "La Tienda de Yusuf");
+            Shell(reeds ? 32 : 36, reeds ? 18 : 16);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
             Put(T.COUNTER, 6, 4, 3, 1, 0, 1);
             Rug(6, 5, 3, 3);
             Put(T.CRATE, 12, 8); Put(T.BARREL, 12, 7); Put(T.POT, 2, 8); Put(T.SACK, 3, 8);
-            AddNpc("merch", 5, 7, 3, Dir.Down);
+            AddNpc("merch", reeds ? Actor.NewRows + 3 : 5, 7, 3, Dir.Down);
         }
         public override IEnumerator<int> Talk(Npc n) => Story.Shop(Field.Now);
     }
@@ -184,24 +186,34 @@ namespace Qasira
             Rect('^', 40, 28, 14, 4);
             Rect('^', 10, 34, 18, 4);
             Rect('^', 0, 45, 64, 3);
-            Rect('^', 58, 6, 6, 30);
+            Rect('^', 58, 6, 6, 12);
+            Rect('^', 58, 23, 6, 13);            // between them, behind cracked rocks, the way to the Red Canyon
+            for (int i = 0; i < 3; i++) AddProp(PropKind.Rock, 59, 20 + i, 9 * Party.PerMap + i);
             // the oasis
             Blob('"', 11, 14, 9, 5);
             Blob('~', 11, 14, 4, 2);
+            Rect('~', 0, 13, 9, 3);              // it flows out to the west: the Reed Sea
             Palm(5, 12); Palm(17, 12); Palm(6, 18); Palm(15, 18); Palm(10, 11);
-            Flat(T.REEDS, 7, 13, 1, 1); Flat(T.REEDS, 15, 15, 1, 1); Flat(T.FLOWER, 13, 17, 1, 1); Flat(T.FLOWER, 8, 17, 1, 1);
+            Flat(T.REEDS, 7, 12, 1, 1); Flat(T.REEDS, 15, 15, 1, 1); Flat(T.FLOWER, 13, 17, 1, 1); Flat(T.FLOWER, 8, 17, 1, 1);
             Put(T.SAVE, 18, 15);
             Lights.Add(new Light(18 * 32 + 16, 15 * 32 + 12, 1.5f, 0xFF507828));
             // the bandits' camp
             Put(T.TENT, 49, 11, 3, 2, 1, 1);
             Put(T.TENT, 53, 14, 3, 2, 1, 1);
             Put(T.CRATE, 47, 12); Put(T.BARREL, 48, 13); Put(T.SACK, 52, 16);
-            AddLamp(50, 15, true);
+            AddLamp(50, 15, Party.Is(Flag.ZahirsEmber));
             // the ruin
             Put(T.RUIN, 33, 38, 3, 3, 2, 1);
             Open(34, 40);
             Put(T.COLUMN, 31, 39, 1, 2, 1, 1); Put(T.COLUMN, 37, 39, 1, 2, 1, 1); Put(T.COLUMN, 30, 35, 1, 2, 1, 1);
             Block(33, 39, 1, 2); Block(35, 39, 1, 2); Block(34, 39, 1, 1);
+            // another ruin, shut by thorns: the buried palace
+            Put(T.RUIN, 5, 29, 3, 3, 2, 1);
+            Open(6, 31);
+            Block(5, 30, 1, 2); Block(7, 30, 1, 2); Block(6, 30, 1, 1);
+            AddProp(PropKind.Thorn, 5, 32, 9 * Party.PerMap + 5); AddProp(PropKind.Thorn, 6, 32, 9 * Party.PerMap + 4); AddProp(PropKind.Thorn, 7, 32, 9 * Party.PerMap + 6);
+            Put(T.STATUE, 3, 31, 1, 2, 1, 1); Put(T.STATUE, 9, 31, 1, 2, 1, 1);
+            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed. WEST: the oasis.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada. OESTE: el oasis.");
             Put(T.ROCK2, 39, 8, 2, 2, 1, 1); Put(T.ROCK2, 17, 29, 2, 2, 1, 1); Put(T.ROCK2, 44, 37, 2, 2, 1, 1);
             Put(T.ROCK2, 26, 41, 2, 2, 1, 1);
             Flat(T.BONES, 41, 13, 2, 1); Flat(T.BONES, 26, 31, 2, 1); Flat(T.BONES, 8, 40, 2, 1);
@@ -211,7 +223,7 @@ namespace Qasira
 
             AddFoe(FoeKind.Jelly, 28, 9, 0); AddFoe(FoeKind.Jelly, 36, 9, 0); AddFoe(FoeKind.Jelly, 19, 10, 0);
             AddFoe(FoeKind.Scorp, 38, 14, 0); AddFoe(FoeKind.Scorp, 16, 28, 0); AddFoe(FoeKind.Jackal, 30, 31, 0);
-            AddFoe(FoeKind.Jelly, 8, 30, 0); AddFoe(FoeKind.Cobra, 5, 41, 0); AddFoe(FoeKind.Jackal, 47, 25, 0);
+            AddFoe(FoeKind.Jelly, 13, 30, 0); AddFoe(FoeKind.Cobra, 5, 41, 0); AddFoe(FoeKind.Jackal, 47, 25, 0);
             AddFoe(FoeKind.Scorp, 52, 36, 0); AddFoe(FoeKind.Cobra, 46, 41, 0); AddFoe(FoeKind.Scorp, 4, 20, 0);
             // packs
             AddFoe(FoeKind.Jelly, 23, 19, 1); AddFoe(FoeKind.Jelly, 21, 20, 1); AddFoe(FoeKind.Scorp, 24, 21, 1);
@@ -221,7 +233,8 @@ namespace Qasira
             if (!Party.Is(Flag.BanditBeaten)) {
                 AddFoe(FoeKind.Bandit, 51, 18, 5); AddFoe(FoeKind.Jackal, 49, 19, 5); AddFoe(FoeKind.Jackal, 53, 19, 5);
             }
-            AddChest(1, 3, 15, (int)Item.Leaf, 2);
+            else if (Party.Is(Flag.SealStar)) AddNpc("zahir", Actor.NewRows + 3, 51, 14, Dir.Down).Look = 0;
+            AddChest(1, 3, 18, (int)Item.Leaf, 2);
             AddChest(2, 55, 18, -1, 120);
             AddChest(3, 3, 43, (int)Item.Honey, 1);
             AddChest(4, 22, 43, (int)Item.Ash, 1);
@@ -229,6 +242,9 @@ namespace Qasira
 
             AddWarp(30, 0, 4, 1, "town", 21, 33, Dir.Up);
             AddWarp(34, 40, 1, 1, "cistern", 22, 36, Dir.Up);
+            AddWarp(63, 20, 1, 3, "canyon", 2, 21, Dir.Right);
+            AddWarp(0, 13, 1, 3, "marsh", 61, 22, Dir.Left);
+            AddWarp(6, 31, 1, 1, "palace", 17, 22, Dir.Up);
             Warp ruin = Warps[1];
             ruin.Locked = true;
             ruin.Needs = Flag.KeyTaken;
@@ -246,6 +262,7 @@ namespace Qasira
                 }
         }
 
+        public override IEnumerator<int> Talk(Npc n) => Quest.ZahirsTent(Field.Now);
         public override IEnumerator<int> PackDone(int pack) => pack == 5 ? Story.BanditBeaten(Field.Now, this) : null;
     }
 
@@ -275,11 +292,16 @@ namespace Qasira
 
             Put(T.STAIRS_U, 22, 38, 1, 1, 0, 0);
             AddWarp(22, 38, 1, 1, "dunes", 34, 41, Dir.Down);
-            Put(T.STAIRS_D, 22, 4, 1, 1, 0, 0);
-            AddWarp(22, 4, 1, 1, "deep", 18, 40, Dir.Up);
+            // the lampwrights' door, in the north wall
+            bool through = Party.Is(Flag.SealsSet);
+            Put(through ? T.SEALDO : T.SEALD, 21, 0, 3, 3, 0, 3);
+            AddProp(PropKind.Door, 22, 2, 8 * Party.PerMap + 1);
+            if (through) { Open(22, 2); Rect('_', 22, 2, 1, 1); }
+            AddWarp(22, 2, 1, 1, "deep", 18, 40, Dir.Up);
+            AddChest(Party.Drawn + 8 * Party.PerMap, 20, 5, Loot.Tool + (int)Flag.Ram, 1);
             foreach (int x in new[] { 20, 24 }) Torch(x, 32);
             foreach (int x in new[] { 16, 28, 20, 24 }) Torch(x, 13);
-            Torch(4, 14); Torch(8, 14); Torch(37, 14); Torch(41, 14); Torch(5, 30); Torch(12, 30); Torch(19, 2); Torch(25, 2);
+            Torch(4, 14); Torch(8, 14); Torch(37, 14); Torch(41, 14); Torch(5, 30); Torch(12, 30); Torch(18, 2); Torch(26, 2);
             for (int i = 0; i < 4; i++) { Put(T.PILLAR, 15 + i * 5, 15, 1, 2, 1, 1); }
             Put(T.RUBBLE, 17, 25); Put(T.RUBBLE, 43, 16); Put(T.RUBBLE, 3, 24); Put(T.RUBBLE, 26, 37);
             Flat(T.CRACK, 22, 21, 1, 1); Flat(T.CRACK, 38, 20, 1, 1); Flat(T.BONES, 11, 32, 2, 1); Flat(T.BONES, 39, 23, 2, 1);
@@ -311,6 +333,29 @@ namespace Qasira
             Open(22, 11); Open(22, 12);
         }
 
+        public void OpenDoor()
+        {
+            Put(T.SEALDO, 21, 0, 3, 3, 0, 0);
+            Open(22, 2);
+            Lights.Add(new Light(22 * 32 + 16, 2 * 32, 2f, 0xFF204060));
+        }
+
+        // Tik wakes when his brazier burns, whoever is looking; and the gate does not open without him
+        public override IEnumerator<int> LampLit(Lamp l)
+        {
+            if (l == Lamps[0] && !Party.Is(Flag.TikJoined))
+                foreach (Npc n in Npcs) if (n.Id == "tik") return Story.TikWakes(Field.Now, this, n);
+            return null;
+        }
+        public override IEnumerator<int> Arrive()
+        {
+            // a game saved when one could still go by without him
+            if (!Party.Is(Flag.GateOpen) || Party.Is(Flag.TikJoined)) return null;
+            foreach (Npc n in Npcs) if (n.Id == "tik") return Story.TikWakes(Field.Now, this, n);
+            return null;
+        }
+        public override IEnumerator<int> Step(Field f) => f.Player.Y < 8 * 32 && f.Player.X > 17 * 32 && !Party.Is(Flag.SawDoor) ? Quest.DoorSeen(f) : null;
+
         public override IEnumerator<int> Talk(Npc n) => n.Id == "tik" ? Story.TikWakes(Field.Now, this, n) : null;
         public override IEnumerator<int> LampsDone() => Party.Is(Flag.GateOpen) ? null : Story.GateOpens(Field.Now, this);
     }
@@ -335,7 +380,7 @@ namespace Qasira
             Rect('_', 14, 14, 9, 3);
             Rect('_', 7, 3, 24, 10);
             Put(T.STAIRS_U, 18, 42, 1, 1, 0, 0);
-            AddWarp(18, 42, 1, 1, "cistern", 22, 5, Dir.Down);
+            AddWarp(18, 42, 1, 1, "cistern", 22, 4, Dir.Down);
             Torch(15, 36); Torch(21, 36); Torch(12, 18); Torch(25, 18); Torch(15, 18); Torch(22, 18);
             foreach (int x in new[] { 9, 13, 24, 28 }) Torch(x, 2);
             for (int i = 0; i < 2; i++) {
@@ -350,15 +395,15 @@ namespace Qasira
             Put(T.SAVE, 21, 15);
             Lights.Add(new Light(21 * 32 + 16, 15 * 32 + 12, 1.5f, 0xFF507828));
 
-            AddFoe(FoeKind.Batty, 16, 39, 0); AddFoe(FoeKind.Wisp, 18, 33, 0);
-            AddFoe(FoeKind.Mummy, 13, 29, 1); AddFoe(FoeKind.Skel, 11, 30, 1); AddFoe(FoeKind.Skel, 15, 30, 1);
-            AddFoe(FoeKind.Golem, 24, 21, 2); AddFoe(FoeKind.Wisp, 22, 20, 2); AddFoe(FoeKind.Wisp, 26, 22, 2);
+            AddFoe(FoeKind.Imp, 16, 39, 0); AddFoe(FoeKind.Imp, 18, 33, 0);
+            AddFoe(FoeKind.SandMummy, 13, 29, 1); AddFoe(FoeKind.Imp, 11, 30, 1); AddFoe(FoeKind.Imp, 15, 30, 1);
+            AddFoe(FoeKind.RedGolem, 24, 21, 2); AddFoe(FoeKind.Imp, 22, 20, 2); AddFoe(FoeKind.Imp, 26, 22, 2);
             if (!Party.Is(Flag.ShadeBeaten)) AddFoe(FoeKind.Shade, 18, 5, 9);
             AddChest(9, 12, 26, (int)Item.Ash, 2);
             AddChest(10, 25, 26, (int)Item.Honey, 2);
         }
 
-        public override IEnumerator<int> Arrive() => null;
+        public override IEnumerator<int> BossSpeaks(Foe boss) => Story.ShadeSpeaks(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Story.ShadeFalls(Field.Now) : null;
     }
 }

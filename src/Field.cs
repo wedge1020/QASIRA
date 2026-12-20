@@ -56,6 +56,7 @@ namespace Qasira
         string areaTitle;
         float hurtX, hurtY;
         public int Shake;
+        public int Held = -1;                   // a tool the hero holds up: its picture
         int tintNow = Color.White;
 
         public Field(string area, int x, int y, int dir)
@@ -72,6 +73,15 @@ namespace Qasira
             case "dunes": return new Field(area, 18, 16, Dir.Down);
             case "cistern": return new Field(area, 26, 7, Dir.Down);
             case "deep": return new Field(area, 21, 16, Dir.Down);
+            case "canyon": return new Field(area, 31, 20, Dir.Down);
+            case "tower": return new Field(area, 17, 24, Dir.Up);
+            case "orrery": return new Field(area, 21, 16, Dir.Down);
+            case "marsh": return new Field(area, 49, 22, Dir.Left);
+            case "shrine": return new Field(area, 16, 18, Dir.Down);
+            case "pool": return new Field(area, 20, 13, Dir.Down);
+            case "palace": return new Field(area, 17, 13, Dir.Down);
+            case "throne": return new Field(area, 18, 14, Dir.Down);
+            case "inn2": return new Field(area, 8, 6, Dir.Down);
             default: return new Field("inn", 8, 6, Dir.Down);
             }
         }
@@ -92,7 +102,11 @@ namespace Qasira
             Party.AreaName = area;
             fxs.Clear(); floats.Clear(); sparks.Clear();
             Fight = null;
-            swing = rod = 0;
+            swing = rod = slide = pushTime = 0;
+            pushed = null;
+            platesDone = false;
+            hurtX = hurtY = 0;
+            Afloat = Map.IsWater(tx * 32 + 16, ty * 32 + 28);
             foreach (Actor a in Walkers) {
                 a.X = tx * 32 + 16; a.Y = ty * 32 + 28; a.Dir = dir; a.Pose = -1; a.Steps = 0; a.Walking = false;
             }
@@ -198,7 +212,8 @@ namespace Qasira
             if (Game.Frame == 240) Debug.Stop($"talks {Runs}, {(Busy ? "still talking" : "over")}");
 #endif
             if (safe > 0) safe--;
-            if (banner > 0) banner--;
+            // the map's name waits until nothing hides it
+            if (banner > 0 && !Busy && !Game.Fading && Fight == null) banner--;
             if (Shake > 0) Shake--;
             // the A that ends a talk is spent: it must not begin the talk again in the same frame
             bool busy = Busy;
@@ -233,37 +248,50 @@ namespace Qasira
         void Roam()
         {
             Actor p = Player;
-            if (Gamepad.IsPressed(Button.Start)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this); return; }
+            if (In.IsPressed(Button.Start)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this); return; }
             foreach (Npc n in Map.Npcs) { n.StepWalk(); n.Idle(Map, p); }
 
             if (hurtX != 0 || hurtY != 0) {
                 Slide(p, hurtX, hurtY);
                 hurtX *= 0.8f; hurtY *= 0.8f;
                 if (Math.Abs(hurtX) + Math.Abs(hurtY) < 0.6f) { hurtX = hurtY = 0; p.Pose = -1; }
+            } else if (slide > 0) {
+                StepSlide(p);
             } else if (swing > 0) {
                 if (--swing == 0) p.Pose = -1;
             } else if (rod > 0) {
                 if (--rod == 8) p.Pose = -1;
             } else {
-                if (Gamepad.IsPressed(Button.A)) { if (Act(p)) return; }
-                else if (Gamepad.IsPressed(Button.X) && Map.Wild) CastRod(p);
+                if (In.IsPressed(Button.A)) { if (Act(p)) return; }
+                else if (In.IsPressed(Button.X) && Map.Wild && !Afloat) CastRod(p);
                 else Steer(p);
             }
             Follow();
+            bool wet = Map.IsWater(p.X, p.Y);
+            if (wet != Afloat) {
+                Afloat = wet;
+                Synth.Sfx(Music.splash);
+                if (wet && !Party.Is(Flag.Swam)) { Party.Set(Flag.Swam); Run(Quest.FirstSwim()); return; }
+            }
             StepSparks();
+            if (script != null) return;
             StepFoes(p);
-            if (Fight == null) CheckWarps(p);
+            if (Fight != null || script != null) return;
+            CheckWarps(p);
+            if (Busy || Game.Fading) return;
+            if (slide == 0) CheckPlates();
+            if (script == null) { IEnumerator<int> s = Map.Step(this); if (s != null) { p.Steps = 0; Run(s); } }
         }
 
         void Steer(Actor p)
         {
             float dx = 0, dy = 0;
-            if (Gamepad.IsHeld(Button.Left)) dx = -1;
-            if (Gamepad.IsHeld(Button.Right)) dx = 1;
-            if (Gamepad.IsHeld(Button.Up)) dy = -1;
-            if (Gamepad.IsHeld(Button.Down)) dy = 1;
+            if (In.IsHeld(Button.Left)) dx = -1;
+            if (In.IsHeld(Button.Right)) dx = 1;
+            if (In.IsHeld(Button.Up)) dy = -1;
+            if (In.IsHeld(Button.Down)) dy = 1;
             if (dx == 0 && dy == 0) { p.Steps = 0; return; }
-            float v = Gamepad.IsHeld(Button.B) ? 3.6f : 2.4f;
+            float v = In.IsHeld(Button.B) ? 3.6f : 2.4f;
             if (dx != 0 && dy != 0) v *= 0.75f;
             if (dy == 0 || (dx != 0 && p.Dir >= Dir.Left)) p.Dir = dx < 0 ? Dir.Left : Dir.Right;
             else p.Dir = dy < 0 ? Dir.Up : Dir.Down;
@@ -271,22 +299,88 @@ namespace Qasira
             Slide(p, dx * v, dy * v);
             // round the corners: pushing straight at an edge slips past it
             if (p.X == ox && p.Y == oy) {
-                if (dx == 0) { if (Map.Free(p.X - 14, p.Y + dy * 4)) p.X -= 1.5f; else if (Map.Free(p.X + 14, p.Y + dy * 4)) p.X += 1.5f; }
-                else if (dy == 0) { if (Map.Free(p.X + dx * 4, p.Y - 14)) p.Y -= 1.5f; else if (Map.Free(p.X + dx * 4, p.Y + 14)) p.Y += 1.5f; }
-                if (!Map.Free(p.X, p.Y)) { p.X = ox; p.Y = oy; }
+                if (dx == 0) { if (Can(p.X - 14, p.Y + dy * 4)) p.X -= 1.5f; else if (Can(p.X + 14, p.Y + dy * 4)) p.X += 1.5f; }
+                else if (dy == 0) { if (Can(p.X + dx * 4, p.Y - 14)) p.Y -= 1.5f; else if (Can(p.X + dx * 4, p.Y + 14)) p.Y += 1.5f; }
+                if (!Can(p.X, p.Y)) { p.X = ox; p.Y = oy; }
             }
             p.Steps += v > 3 ? 2 : 1;
             if (p.X != ox || p.Y != oy) {
-                trailAt = (trailAt + 1) % TrailLen;
-                trailX[trailAt] = p.X; trailY[trailAt] = p.Y; trailDir[trailAt] = p.Dir;
+                LeaveTrail(p);
                 if (v > 3) Follow();
+                pushTime = 0;
             }
+            else if (!Afloat) Push(p, dx, dy);
         }
 
         void Slide(Actor p, float dx, float dy)
         {
-            if (Map.Free(p.X + dx, p.Y) && !Bumps(p.X + dx, p.Y)) p.X += dx;
-            if (Map.Free(p.X, p.Y + dy) && !Bumps(p.X, p.Y + dy)) p.Y += dy;
+            if (Can(p.X + dx, p.Y) && !Bumps(p.X + dx, p.Y)) p.X += dx;
+            if (Can(p.X, p.Y + dy) && !Bumps(p.X, p.Y + dy)) p.Y += dy;
+        }
+
+#if T_BOT
+        public string Debugging() => $"{swing} {rod} {slide} {hurtX} {hurtY} {pushTime} {Player.Walking} {Player.Pose}";
+#endif
+        bool Can(float x, float y) => Party.Is(Flag.Keel) ? Map.FreeAfloat(x, y) : Map.Free(x, y);
+
+        /// On the water the party sits on Tik's back.
+        public bool Afloat;
+
+        // ---- stones to push
+        Prop pushed;
+        int pushTime, slide, slideDir;
+
+        void Push(Actor p, float dx, float dy)
+        {
+            int d = dx < 0 ? Dir.Left : dx > 0 ? Dir.Right : dy < 0 ? Dir.Up : Dir.Down;
+            int x = (int)(p.X + Dir.DX[d] * 16) / 32, y = (int)(p.Y - 4 + Dir.DY[d] * 14) / 32;
+            Prop b = Map.PropAt(x, y);
+            // a plate under the stone may answer first
+            foreach (Prop o in Map.Props) if (o.Kind == PropKind.Block && o.X == x && o.Y == y) b = o;
+            if (b == null || b.Kind != PropKind.Block || (dx != 0 && dy != 0)) { pushTime = 0; return; }
+            if (b != pushed) { pushed = b; pushTime = 0; }
+            if (++pushTime < 12) return;
+            pushTime = 0;
+            int to = (y + Dir.DY[d]) * Map.W + x + Dir.DX[d];
+            if (Map.Solid[to] || Map.Deco[to] >= 0 && Map.Deco[to] != T.PLATE && Map.Deco[to] != T.PLATED) { Synth.Sfx(Music.buzz); pushTime = -30; return; }
+            Map.Deco[y * Map.W + x] = b.Under;
+            Map.Solid[to] = true;
+            slide = 16; slideDir = d;
+            Synth.Sfx(Music.push);
+        }
+
+        void StepSlide(Actor p)
+        {
+            slide--;
+            p.Steps++;
+            p.X += Dir.DX[slideDir] * 2 * (slide < 14 ? 1 : 0);
+            p.Y += Dir.DY[slideDir] * 2 * (slide < 14 ? 1 : 0);
+            LeaveTrail(p);
+            if (slide > 0) return;
+            int from = pushed.Y * Map.W + pushed.X;
+            pushed.X += Dir.DX[slideDir]; pushed.Y += Dir.DY[slideDir];
+            int at = pushed.Y * Map.W + pushed.X;
+            Map.Solid[from] = false;
+            pushed.Under = Map.Deco[at] == T.PLATED ? T.PLATE : Map.Deco[at];
+            Map.Deco[at] = T.BLOCK;
+            CheckPlates();
+        }
+
+        bool platesDone;
+        void CheckPlates()
+        {
+            bool down = Map.PlatesDown((int)Player.X / 32, (int)(Player.Y - 4) / 32);
+            if (down && !platesDone) {
+                IEnumerator<int> s = Map.PlatesDone();
+                if (s != null) Run(s);
+            }
+            platesDone = down;
+        }
+
+        void LeaveTrail(Actor p)
+        {
+            trailAt = (trailAt + 1) % TrailLen;
+            trailX[trailAt] = p.X; trailY[trailAt] = p.Y; trailDir[trailAt] = p.Dir;
         }
 
         bool Bumps(float x, float y)
@@ -325,6 +419,12 @@ namespace Qasira
                 }
             }
             int tx = (int)fx / 32, ty = (int)(fy - 4) / 32;
+            Prop what = Map.PropAt(tx, ty);
+            if (what != null) {
+                IEnumerator<int> s = Quest.Touch(this, what);
+                if (s != null) { p.Steps = 0; Run(s); return true; }
+            }
+            if (Afloat) return false;
             foreach (Chest c in Map.Chests)
                 if (c.X == tx && c.Y == ty && !Party.IsChest(c.Id)) { Run(Story.OpenChest(this, c)); return true; }
             if (tx >= 0 && ty >= 0 && tx < Map.W && ty < Map.H && Map.Deco[ty * Map.W + tx] == T.SAVE) {
@@ -370,16 +470,36 @@ namespace Qasira
                     int power = Party.All[0].Magic;
                     Strike(e, e.Info.Weak == Element.Fire ? power * 2 : power, s.DX * 0.7f, s.DY * 0.7f);
                 }
+                Prop bush = gone ? null : Map.PropAt((int)s.X / 32, (int)s.Y / 32);
+                if (bush != null && bush.Kind == PropKind.Thorn) {
+                    gone = true;
+                    if (Party.Is(Flag.Lens)) {
+                        Map.Remove(bush);
+                        Synth.Sfx(Music.burn);
+                        for (int k = 0; k < 3; k++) Burst(Gfx.Fire, 4, bush.X * 32 + 6 + k * 10, bush.Y * 32 + 28, 5 + k);
+                    } else Float(Tr("Too damp to catch", "No prende"), s.X, s.Y - 20, Gfx.Ink);
+                }
                 foreach (Lamp l in Map.Lamps) {
                     if (gone || Math.Abs(l.X * 32 + 16 - s.X) > 20 || Math.Abs(l.Y * 32 + 12 - s.Y) > 24) continue;
                     gone = true;
                     if (l.Lit) continue;
+                    if (l.Crystal && !Party.Is(Flag.Lens)) { Float(Tr("It only glimmers", "Solo titila"), s.X, s.Y - 20, Gfx.Ink); continue; }
+                    int burning = 0;
+                    foreach (Lamp m in Map.Lamps) if (m.Lit) burning++;
+                    if (l.Order > 0 && l.Order != burning + 1) {
+                        Map.Unlight();
+                        Synth.Sfx(Music.fail);
+                        Float(Tr("Wrong order!", "¡Ese no tocaba!"), s.X, s.Y - 20, Gfx.RedInk);
+                        continue;
+                    }
                     Map.LightLamp(l);
                     Synth.Sfx(Music.light);
                     Burst(Gfx.Fire, 4, l.X * 32 + 16, l.Y * 32 + 20, 5);
                     bool all = true;
                     foreach (Lamp m in Map.Lamps) if (!m.Lit) all = false;
-                    if (all) { IEnumerator<int> d = Map.LampsDone(); if (d != null) Run(d); }
+                    IEnumerator<int> d = Map.LampLit(l);
+                    if (d == null && all) d = Map.LampsDone();
+                    if (d != null) { Run(d); break; }
                 }
                 if (!gone && Map.Blocked((int)s.X, (int)s.Y)) gone = !OverLow((int)s.X / 32, (int)s.Y / 32);
                 if (gone) { Burst(Gfx.Spark, 2, s.X, s.Y + 14, 4); sparks.RemoveAt(i); }
@@ -419,6 +539,16 @@ namespace Qasira
             }
         }
 
+        // nothing but air (or water) between the two
+        bool Sees(Actor a, Actor b)
+        {
+            for (int i = 1; i < 10; i++) {
+                int x = (int)(a.X + (b.X - a.X) * i / 10), y = (int)(a.Y + (b.Y - a.Y) * i / 10) - 4;
+                if (Map.Blocked(x, y) && !Map.IsWater(x, y + 4)) return false;
+            }
+            return true;
+        }
+
         void StepFoes(Actor p)
         {
             foreach (Foe e in Map.Foes) {
@@ -426,17 +556,17 @@ namespace Qasira
                 float d = Math.Abs(e.X - p.X) + Math.Abs(e.Y - p.Y);
                 if (d > 700) continue;
                 e.Think(Map, p);
-                if (e.Kind == FoeKind.Shade) {
-                    if (e.Distance(p) < 190) { Run(Story.ShadeSpeaks(this, e)); return; }
+                if (e.IsBoss) {
+                    if (e.Distance(p) < 190 && Sees(e, p)) { p.Steps = 0; Run(Map.BossSpeaks(e)); return; }
                     continue;
                 }
                 if (e.Pack != 0) {
-                    if (e.Distance(p) < 78) { StartFight(e.Pack, false); return; }
+                    if (e.Distance(p) < 78 && Sees(e, p) && !Afloat && safe <= 0 && slide == 0) { StartFight(e.Pack, false); return; }
                     continue;
                 }
-                if (safe > 0 || Math.Abs(e.X - p.X) > 24 || Math.Abs(e.Y - p.Y) > 20) continue;
+                if (safe > 0 || Math.Abs(e.X - p.X) > 24 || Afloat || Math.Abs(e.Y - p.Y) > 20) continue;
                 Hero h = Party.All[0];
-                int n = Math.Max(1, e.Info.Atk - h.Defense);
+                int n = Math.Max(1, (int)((e.Info.Atk - h.Defense) * 0.8f * Party.FoeForce(false)));
                 h.Hp -= n;
                 safe = 70;
                 p.Flash = 70;
@@ -502,6 +632,14 @@ namespace Qasira
             if (b.Lost) { Run(Story.Fallen(this)); return; }
             foreach (Actor a in Walkers) { a.Pose = -1; a.Steps = 0; }
             Map.Foes.RemoveAll(f => f.Dead);
+            if (b.Fled) {
+                // they go back to their places, and look the other way for a while
+                foreach (Foe f in Map.Foes) if (f.Pack == b.Pack) { f.Hp = f.MaxHp; f.X = f.HomeX; f.Y = f.HomeY; f.Walking = false; }
+                safe = 240;
+                FillTrail();
+                PlayMusic();
+                return;
+            }
             foreach (Hero h in Party.Members) if (h.Hp <= 0) h.Hp = h.MaxHp / 3;
             safe = 60;
             FillTrail();
@@ -534,8 +672,17 @@ namespace Qasira
             int n = 0;
             foreach (Npc a in Map.Npcs) n = Sort(a, n);
             foreach (Foe f in Map.Foes) if (!f.Hidden) n = Sort(f, n);
-            for (int i = Walkers.Count - 1; i >= 0; i--) n = Sort(Walkers[i], n);
-            for (int i = 0; i < n; i++) order[i].Draw(cx, cy);
+            for (int i = Afloat && Fight == null ? 0 : Walkers.Count - 1; i >= 0; i--) n = Sort(Walkers[i], n);
+            if (slide > 0) {
+                Video.SetMultiplyColor(tint);
+                Video.SelectRegion(T.BLOCK);
+                Video.DrawRegionAt(pushed.X * 32 - cx + Dir.DX[slideDir] * (32 - slide * 2), pushed.Y * 32 - cy + Dir.DY[slideDir] * (32 - slide * 2));
+                Video.SetMultiplyColor(Color.White);
+            }
+            for (int i = 0; i < n; i++) {
+                if (Afloat && Fight == null && order[i] == Player) DrawRaft(cx, cy);
+                else order[i].Draw(cx, cy);
+            }
 
             Video.SetMultiplyColor(tint);
             Video.SelectTexture(TilesTex);
@@ -564,14 +711,31 @@ namespace Qasira
             foreach (Floater f in floats)
                 Gfx.Centered(f.X - cx, f.Y - cy - Math.Min(f.Age, 18), f.Text, f.Ink);
 
+            if (Held >= 0) {
+                Gfx.Glow((int)Player.X - cx, (int)Player.Y - cy - 64, 0.9f, 0xFF3070A0);
+                Gfx.Actor2(Gfx.Tool + Held, (int)Player.X - cx, (int)Player.Y - cy - 64);
+            }
+
             if (Fight != null) Fight.Draw(cx, cy);
             else if (!Dialog.Open && script == null) Status();
-            if (banner > 0 && Fight == null && !Dialog.Open) {
+            if (banner > 0 && Fight == null && !Busy) {
                 int w = areaTitle.Length * 10 + 48, slide = banner > 130 ? (banner - 130) * 4 : banner < 20 ? (20 - banner) * 4 : 0;
                 Gfx.Window(320 - w / 2, 14 - slide, w, 40);
                 Gfx.Centered(320, 24 - slide, areaTitle, Gfx.GoldInk);
             }
             if (Dialog.Open) Dialog.Draw();
+        }
+
+        // Tik on his back in the water, the others on him
+        void DrawRaft(int cx, int cy)
+        {
+            int x = (int)Player.X - cx, y = (int)Player.Y - cy + (Game.Frame / 20 & 1);
+            Gfx.Glow(x, y, 0.5f, 0xFF403020);
+            int legs = Player.Steps / 10 & 1;
+            Gfx.Actor(Gfx.People + 2 * 20 + Actor.Down, x, y + 6);
+            if (Walkers.Count > 1) Gfx.Actor(Gfx.People + 20 + Player.Dir * 3, x + (Player.Dir == Dir.Left ? 10 : Player.Dir == Dir.Right ? -10 : 8), y - 9 - legs);
+            if (Player.Flash <= 0 || --Player.Flash / 3 % 2 == 0)
+                Gfx.Actor(Gfx.People + Player.Dir * 3, x + (Player.Dir == Dir.Left ? -8 : Player.Dir == Dir.Right ? 8 : -6), y - 6 - legs);
         }
 
         void Status()
@@ -584,6 +748,10 @@ namespace Qasira
             Gfx.Text(34, 28, Party.Gold.ToString(), Gfx.GoldInk);
             Gfx.Ui(Gfx.Icon + Items.Icon[0], 100, 30);
             Gfx.Text(120, 28, Party.Bag[0].ToString());
+            if (Map.Dungeon >= 0) {
+                Gfx.ItemIcon(11, 150, 30);
+                Gfx.Text(170, 28, Party.Keys[Map.Dungeon].ToString());
+            }
         }
 
         int Sort(Actor a, int n)

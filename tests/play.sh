@@ -24,7 +24,8 @@ scene() {
     name=$1; frames=$2; input=$3; want=$4; shift 4
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
-    "$V32CS" src/*.cs --alloc=gc --exceptions $OPT -DDEBUGSTART "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+    start=-DDEBUGSTART; [ "$name" = bot ] && start=
+    "$V32CS" src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
     if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall" "$o.txt" "$o.err" ||
@@ -41,14 +42,17 @@ scene crash 60 "" "no area called" -DT_CRASH >/dev/null; grep -q "Unhandled.*no 
 scene talk 300 "A@40-42,A@80-82,A@120-122" "talks 1, over" -DT_TALK
 # a lost battle ends at the inn, rested, a quarter of the gold poorer
 scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
-scene paths 700 "" "paths checked" -DT_PATHS
+# every map, chest, foe and door can be reached, with the tools in the order the game gives them
+scene world 20000 "" "the world is whole" -DT_WORLD
+# Bot.cs plays the whole game with the pad, from the title to the ending (some minutes)
+scene bot 200000 "" "the ending was reached" -DT_BOT -DT_AUTO
 # the last battle, the way home and the ending, by a player who tries every tech
 scene boss 16000 "UP@5-60,$(mash a 15500 1)" "the ending was reached" -DT_BOSS -DT_AUTO
 # a monkey at the pad
-for s in TOWN DUNES CISTERN DEEP SHOP; do
+for s in TOWN DUNES CISTERN DEEP SHOP CANYON TOWER VILLAGE SHRINE PALACE THRONE; do
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
-for s in TOWN DUNES SHOP; do
+for s in TOWN DUNES SHOP VILLAGE; do
     scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
 done
 scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "the ending was reached" -DT_BOSS -DT_AUTO -DT_SPANISH

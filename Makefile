@@ -33,8 +33,8 @@ ARCHDATE ?= $(shell date '+%Y%m%d')
 ARCHIVE ?= ../$(PROJ)-project-$(ARCHDATE).zip
 
 SRC = $(wildcard src/*.cs)
-GFX = gfx/tiles.png gfx/actors.png gfx/ui.png gfx/title.png gfx/glow.png
-SONGS = town title dunes cistern battle boss inn finale
+GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png
+SONGS = town title dunes cistern battle boss inn finale canyon marsh tower palace guardian tool seal
 
 all: bin/QASIRA.v32
 
@@ -66,6 +66,7 @@ tools:
 assets:
 	$(PYTHON) art/make_tiles.py
 	$(PYTHON) art/make_sprites.py
+	$(PYTHON) art/make_sprites2.py
 	$(PYTHON) art/make_glow.py
 	$(PYTHON) music/compose.py
 

@@ -5,7 +5,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pxkit import *
-import ground, objects_town, objects_field, objects_dungeon, objects_inside   # noqa: F401  (register tiles)
+import ground, objects_town, objects_field, objects_dungeon, objects_inside, objects_world   # noqa: F401  (register tiles)
 import title_scene, mockups
 
 ROOT = os.path.dirname(HERE)

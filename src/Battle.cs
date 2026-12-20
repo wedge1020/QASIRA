@@ -49,7 +49,8 @@ namespace Qasira
         int actWait;
         public readonly int Pack;
         public int CenterX, CenterY;
-        public bool Over, Lost;
+        public bool Over, Lost, Fled;
+        bool hasBoss;
         bool ending;
         int wall;                               // frames the Shell Wall still stands
 
@@ -73,7 +74,7 @@ namespace Qasira
             Pack = packId;
             float px = f.Player.X, py = f.Player.Y, ex = 0, ey = 0;
             bool boss = false;
-            foreach (Foe e in pack) { ex += e.X; ey += e.Y; if (e.Kind == FoeKind.Shade) boss = true; }
+            foreach (Foe e in pack) { ex += e.X; ey += e.Y; if (e.IsBoss) boss = true; }
             ex /= pack.Count; ey /= pack.Count;
             int side = px <= ex ? 1 : -1;       // where the foes stand
             float cx = (px + ex) / 2, cy = (py + ey) / 2;
@@ -97,7 +98,8 @@ namespace Qasira
             }
             foreach (Unit u in party) { u.A.WalkTo(u.HomeX, u.HomeY, 5); u.A.Pose = -1; }
             foreach (Unit u in foes) { u.F.PushX = u.F.PushY = 0; u.F.Stun = 0; u.A.WalkTo(u.HomeX, u.HomeY, 4); }
-            Synth.Play(boss ? Music.boss : Music.battle);
+            hasBoss = boss;
+            Synth.Play(!boss ? Music.battle : pack[0].Kind == FoeKind.Shade ? Music.boss : Music.guardian);
             if (first) Say(Tr("First strike!", "¡Primer golpe!"));
         }
 
@@ -147,8 +149,8 @@ namespace Qasira
             }
             if (act != null) StepAct();
             else {
-                // time waits while the player reads a list or picks a target
-                if (menu <= Menu.Command) {
+                // time waits while the player reads a list or picks a target (not in Hard)
+                if (menu <= Menu.Command || Party.Mode == Difficulty.Hard) {
                     FillGauges(party);
                     FillGauges(foes);
                     if (wall > 0) wall--;
@@ -156,6 +158,7 @@ namespace Qasira
                 foreach (Unit u in foes) if (u.Ready) Decide(u);
             }
             if (act == null) {
+                if (Fled) { CloseMenu(); Over = true; return; }
                 if (FirstAlive(foes) == null) { ending = true; CloseMenu(); act = Victory(); actWait = 20; return; }
                 if (FirstAlive(party) == null) { ending = true; CloseMenu(); act = Defeat(); actWait = 30; return; }
             }
@@ -185,7 +188,7 @@ namespace Qasira
             foreach (Unit u in l) {
                 if (!u.Alive) { u.Gauge = 0; continue; }
                 if (u.Gauge >= 100) continue;
-                u.Gauge += 0.22f + u.Spd * 0.026f;
+                u.Gauge += (0.22f + u.Spd * 0.026f) * (u.IsFoe && Party.Mode == Difficulty.Hard ? 1.12f : 1);
                 if (u.Gauge >= 100) { u.Gauge = 100; if (!u.IsFoe) Synth.Sfx(Music.ready); }
             }
         }
@@ -207,7 +210,7 @@ namespace Qasira
             switch (menu) {
             case Menu.Command:
                 at = Pad.Move(at, Commands, 1);
-                if (Gamepad.IsPressed(Button.Right) || Gamepad.IsPressed(Button.R)) NextChooser();
+                if (In.IsPressed(Button.Right) || In.IsPressed(Button.R)) NextChooser();
                 if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
                 draft = new Order { By = chooser };
@@ -238,7 +241,8 @@ namespace Qasira
                 if (Party.Bag[sub] == 0) { Synth.Sfx(Music.buzz); return; }
                 Synth.Sfx(Music.confirm);
                 draft.Item = sub;
-                Pick(Aim.Ally, Items.Name(sub));
+                if (sub == (int)Item.Bell) { draft.Target = chooser; Commit(); break; }
+                Pick(sub == (int)Item.Flask ? Aim.AllFoes : sub == (int)Item.Soup ? Aim.Party : Aim.Ally, Items.Name(sub));
                 break;
             case Menu.Target:
                 StepTarget();
@@ -380,6 +384,7 @@ namespace Qasira
             if (el != Element.None && el == resist) power *= 0.5f;
             if (!t.IsFoe && (t.Guard || wall > 0)) power *= 0.5f;
             if (crit) power *= 1.6f;
+            if (!t.IsFoe) power *= Party.FoeForce(by.IsFoe && by.F.IsBoss);
             int n = Math.Max(1, (int)power + Game.Roll(4));
             t.A.Flash = 18;
             t.A.Pose = Actor.Hurt;
@@ -467,7 +472,7 @@ namespace Qasira
         void RunUp(Unit by, Unit t)
         {
             float side = by.A.X < t.A.X ? -1 : 1;
-            float gap = t.IsFoe && t.F.Kind == FoeKind.Shade ? 64 : t.IsFoe && t.F.IsBig || by.IsFoe && by.F.Kind >= FoeKind.Bandit ? 44 : 32;
+            float gap = t.IsFoe && t.F.IsBoss || by.IsFoe && by.F.IsBoss ? 64 : t.IsFoe && t.F.IsBig || by.IsFoe && by.F.IsBig ? 44 : 32;
             by.A.WalkTo(t.A.X + side * gap, t.A.Y + 2, 7);
         }
 
@@ -496,6 +501,12 @@ namespace Qasira
         {
             Unit t = o.Target;
             if (Party.Bag[o.Item] <= 0) yield break;
+            if (o.Item == (int)Item.Bell && hasBoss) {
+                Say(Tr("There is no running from this!", "¡De esto no se huye!"));
+                Synth.Sfx(Music.buzz);
+                yield return 30;
+                yield break;
+            }
             Party.Bag[o.Item]--;
             Say(Items.Name(o.Item));
             o.By.A.Pose = Actor.Cast;
@@ -505,6 +516,19 @@ namespace Qasira
             case Item.Potion: Mend(t, 60, 0); break;
             case Item.Honey: Mend(t, 200, 0); break;
             case Item.Leaf: Mend(t, 0, 25); break;
+            case Item.Flask:
+                Synth.Sfx(Music.fire);
+                foreach (Unit u in foes) if (u.Alive) field.Burst(Gfx.Fire, 4, u.A.X, u.A.Y, 6).Scale = 1.5f;
+                yield return 14;
+                foreach (Unit u in foes) if (u.Alive) Harm(o.By, u, 50 + o.By.H.Level * 4, Element.Fire, false);
+                break;
+            case Item.Soup:
+                foreach (Unit u in party) if (u.Alive) Mend(u, 120, 0);
+                break;
+            case Item.Bell:
+                foreach (Unit u in party) if (u.Alive) field.Burst(Gfx.Smoke, 4, u.A.X, u.A.Y, 6);
+                Fled = true;
+                break;
             case Item.Ash:
                 if (t.H.Hp <= 0) { t.H.Hp = 1; t.A.Pose = -1; Mend(t, t.H.MaxHp / 2, 0); }
                 break;
@@ -696,23 +720,18 @@ namespace Qasira
         /// Is this turn one for the foe's own way of fighting (FoeAct), not a plain blow?
         static bool Special(Unit u)
         {
-            switch (u.F.Kind) {
-            case FoeKind.Wisp: return u.Turns % 2 == 1;
-            case FoeKind.Cobra: return u.Turns % 3 == 0;
-            case FoeKind.Bandit: return u.Turns % 3 == 2;
-            case FoeKind.Mummy: return u.Turns % 2 == 0;
-            case FoeKind.Golem: return u.Turns % 3 == 0;
-            case FoeKind.Shade: return u.Turns % 2 == 0 || u.Charged;
-            }
-            return false;
+            FoeInfo k = u.F.Info;
+            if (k.Trick == Trick.None) return false;
+            if (u.F.IsBoss) return u.Turns % 2 == 0 || u.Charged;
+            return u.Turns % k.Every == (k.Every == 2 ? 1 : k.Trick == Trick.Dance ? 2 : 0);
         }
 
         IEnumerator<int> FoeAct(Unit u, Unit t)
         {
             u.A.Pose = Actor.Attack;
-            switch (u.F.Kind) {
-            case FoeKind.Wisp:
-                Say(Tr("Blue Fire", "Fuego Azul"));
+            switch (u.F.Info.Trick) {
+            case Trick.Fire:
+                Say(u.F.Info.TrickName);
                 yield return 18;
                 Synth.Sfx(Music.fire);
                 field.Burst(Gfx.Fire, 4, t.A.X, t.A.Y + 2, 6).Tint = 0xFFFFB070;
@@ -720,8 +739,8 @@ namespace Qasira
                 Harm(u, t, Magic(u, t, 8), Element.Fire, false);
                 yield return 24;
                 break;
-            case FoeKind.Cobra:
-                Say(Tr("Venom Spit", "Veneno"));
+            case Trick.Venom:
+                Say(u.F.Info.TrickName);
                 yield return 14;
                 Synth.Sfx(Music.bolt);
                 field.Burst(Gfx.Smoke, 4, t.A.X, t.A.Y, 5).Tint = 0xFF60E090;
@@ -729,8 +748,8 @@ namespace Qasira
                 t.Gauge *= 0.5f;
                 yield return 24;
                 break;
-            case FoeKind.Bandit:
-                Say(Tr("Veil Dance", "Danza del Velo"));
+            case Trick.Dance:
+                Say(u.F.Info.TrickName);
                 for (int i = 0; i < 2; i++) {
                     t = FirstAlive(party);
                     if (t == null) break;
@@ -739,8 +758,8 @@ namespace Qasira
                     while (c.MoveNext()) yield return c.Current;
                 }
                 break;
-            case FoeKind.Mummy:
-                Say(Tr("Dry Curse", "Maldición Seca"));
+            case Trick.Curse:
+                Say(u.F.Info.TrickName);
                 yield return 20;
                 Synth.Sfx(Music.ice);
                 foreach (Unit p in party) {
@@ -751,15 +770,68 @@ namespace Qasira
                 }
                 yield return 28;
                 break;
-            case FoeKind.Golem:
-                Say(Tr("Landslide", "Avalancha"));
+            case Trick.Slam:
+                Say(u.F.Info.TrickName);
                 yield return 24;
                 field.Shake = 30;
                 Synth.Sfx(Music.roar);
                 foreach (Unit p in party) if (p.Alive) Harm(u, p, Phys(u, p, -6), Element.None, false);
                 yield return 30;
                 break;
-            case FoeKind.Shade:
+            case Trick.Bolt:
+                Say(u.F.Info.TrickName);
+                yield return 14;
+                Synth.Sfx(Music.spark);
+                for (int i = 0; i < 4; i++) field.Burst(Gfx.Spark, 4, t.A.X, t.A.Y - i * 44, 4);
+                field.Shake = 5;
+                Harm(u, t, Magic(u, t, 14), Element.Spark, false);
+                yield return 24;
+                break;
+            case Trick.Guardian: {
+                int look = u.F.Info.Row;        // 0 the Orrery, 1 the Serpent, 2 the Sun King
+                int fx = look == 0 ? Gfx.Spark : look == 1 ? Gfx.Ice : Gfx.Fire;
+                if (u.Charged) {
+                    u.Charged = false;
+                    Say(u.F.Info.TrickName + "!");
+                    Synth.Sfx(Music.roar);
+                    for (int i = 0; i < 18; i++) {
+                        field.Burst(fx, 4, CenterX + Game.Roll(380) - 190, CenterY + Game.Roll(140) - 50, 5).Scale = 1.4f;
+                        field.Shake = 9;
+                        yield return 2;
+                    }
+                    foreach (Unit p in party) if (p.Alive) Harm(u, p, Magic(u, p, 36), look == 1 ? Element.Ice : Element.Fire, false);
+                    yield return 30;
+                } else if (u.F.Hp * 2 < u.F.MaxHp && u.Turns % 4 == 0) {
+                    u.Charged = true;
+                    Say(look == 0 ? Tr("The planets stand in line... Guard!", "Los planetas se alinean... ¡Defiende!") :
+                        look == 1 ? Tr("The water draws back... Guard!", "El agua se retira... ¡Defiende!") :
+                                    Tr("The sun disc blazes... Guard!", "El disco solar arde... ¡Defiende!"));
+                    Synth.Sfx(Music.light);
+                    field.Burst(Gfx.Heal, 4, u.A.X, u.A.Y - 50, 12).Scale = 2;
+                    yield return 60;
+                } else if (u.Turns % 6 == 2) {
+                    // a blow for everyone who stands near the one it looks at
+                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda") : look == 1 ? Tr("Coil", "Abrazo") : Tr("Staff of Noon", "Báculo de Mediodía"));
+                    yield return 18;
+                    field.Shake = 16;
+                    Synth.Sfx(Music.crit);
+                    foreach (Unit p in Reached(u, Aim.Circle, t)) Harm(u, p, Phys(u, p, 8), Element.None, false);
+                    yield return 28;
+                } else {
+                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas") : look == 1 ? Tr("Mist", "Bruma") : Tr("Scorch", "Abrasar"));
+                    yield return 14;
+                    Synth.Sfx(look == 0 ? Music.spark : look == 1 ? Music.ice : Music.fire);
+                    foreach (Unit p in party) {
+                        if (!p.Alive) continue;
+                        field.Burst(fx, 4, p.A.X, p.A.Y, 6);
+                        Harm(u, p, Magic(u, p, 8), Element.None, false);
+                        if (look == 1) p.Gauge *= 0.6f;
+                    }
+                    yield return 28;
+                }
+                break;
+            }
+            case Trick.Shade:
                 if (u.Charged) {
                     u.Charged = false;
                     Say(Tr("Night Without End", "Noche Sin Fin"));
@@ -771,7 +843,7 @@ namespace Qasira
                     }
                     foreach (Unit p in party) if (p.Alive) Harm(u, p, Magic(u, p, 34), Element.None, false);
                     yield return 30;
-                } else if (u.F.Hp * 2 < u.F.Info.Hp && u.Turns % 4 == 0) {
+                } else if (u.F.Hp * 2 < u.F.MaxHp && u.Turns % 4 == 0) {
                     u.Charged = true;
                     Say(Tr("The stolen ember flares... Guard!", "La brasa robada se aviva... ¡Defiende!"));
                     Synth.Sfx(Music.light);
@@ -787,7 +859,7 @@ namespace Qasira
                         field.Float($"-{n} {Tr("MP", "PM")}", p.A.X, p.A.Y - 50, Gfx.BlueInk);
                         field.Burst(Gfx.Heal, 4, p.A.X, p.A.Y, 8).Tint = 0xFFFF8080;
                     }
-                    u.F.Hp = Math.Min(u.F.Info.Hp, u.F.Hp + 40);
+                    u.F.Hp = Math.Min(u.F.MaxHp, u.F.Hp + 40);
                     field.Float("40", u.A.X, u.A.Y - u.Height, Gfx.GreenInk);
                     yield return 40;
                 } else {
@@ -862,8 +934,8 @@ namespace Qasira
             if (chooser != null) Gfx.UiZoom(Gfx.Arrow, (int)chooser.A.X - cx, (int)chooser.A.Y - cy - 50, 0.6f, 0.6f);
             foreach (Unit u in foes) {
                 if (!u.Alive || (menu != Menu.Target && u.A.Flash == 0)) continue;
-                int w = u.F.Kind == FoeKind.Shade ? 120 : 40;
-                Gfx.Gauge((int)u.A.X - cx - w / 2, (int)u.A.Y - cy + 6, w, 4, (float)u.F.Hp / u.F.Info.Hp, 0xFF58C878);
+                int w = u.F.IsBoss ? 120 : 40;
+                Gfx.Gauge((int)u.A.X - cx - w / 2, (int)u.A.Y - cy + 6, w, 4, (float)u.F.Hp / u.F.MaxHp, 0xFF58C878);
             }
             if (Dialog.Open) return;
             if (ending) { if (bannerTime > 0) DrawBanner(); return; }
@@ -895,19 +967,25 @@ namespace Qasira
                 }
                 Gfx.Ui(Gfx.Hand, 42, 228 + (sub - top) * 25);
             } else if (menu == Menu.Items) {
-                Gfx.Window(12, 232, 230, 120);
+                int y0 = 352 - Items.Count * 22 - 22;
+                Gfx.Window(12, y0, 236, Items.Count * 22 + 22);
                 for (int i = 0; i < Items.Count; i++) {
-                    Gfx.Text(48, 244 + i * 25, Items.Name(i), Party.Bag[i] == 0 ? Gfx.Dim : i == sub ? Gfx.GoldInk : Gfx.Ink);
-                    Gfx.Text(202, 244 + i * 25, $"{Party.Bag[i],2}", Gfx.Ink);
+                    Gfx.Text(48, y0 + 10 + i * 22, Items.Name(i), Party.Bag[i] == 0 ? Gfx.Dim : i == sub ? Gfx.GoldInk : Gfx.Ink);
+                    Gfx.Text(206, y0 + 10 + i * 22, $"{Party.Bag[i],2}", Gfx.Ink);
                 }
-                Gfx.Ui(Gfx.Hand, 42, 254 + sub * 25);
+                Gfx.Ui(Gfx.Hand, 42, y0 + 20 + sub * 22);
             }
             if (menu >= Menu.Techs && prompt != null) {
                 string s = menu == Menu.Target && aims.Count > 0 && aimKind != Aim.AllFoes && aimKind != Aim.Party
                     ? $"{prompt}: {aims[aim < aims.Count ? aim : 0].Name}" : prompt;
                 int w = s.Length * 10 + 40;
-                Gfx.Window(320 - w / 2, 6, w, 36);
-                Gfx.Centered(320, 14, s, Gfx.Ink);
+                if (w > 620) {
+                    Gfx.Window(24, 6, 592, 60);
+                    PauseMenu.Help(44, 14, 55, s);
+                } else {
+                    Gfx.Window(320 - w / 2, 6, w, 36);
+                    Gfx.Centered(320, 14, s, Gfx.Ink);
+                }
             } else if (bannerTime > 0) DrawBanner();
         }
 

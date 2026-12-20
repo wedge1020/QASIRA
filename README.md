@@ -1,19 +1,23 @@
 # Embers of Qasira
 
 An action RPG for the [Vircon32](https://www.vircon32.com/) console, written in C# and built with
-v32cs, v32cc, v32opt and v32as. The Great Lamp of a desert town has gone out; Rafi, the lamp-mage Noor
-and Tik, a clockwork tortoise, go to fetch its ember back. One town, the dunes, a cistern of two
-floors, a beginning and an end: about half an hour. In English and Spanish: the title screen has the choice, and a
-saved game remembers it.
+v32cs, v32cc, v32opt and v32as. In the land of Qasira every village keeps one ember of the Great Lamp
+of Nurabad, and tonight something made of smoke has stolen them all. Rafi, the lamp-mage Noor and Tik,
+a clockwork tortoise, go to fetch them back: through the dunes, the Red Canyon and its star tower, the
+Reed Sea and its shrine, and the buried palace of a king who sent the evening away.
+
+Two towns, three open regions, five dungeons, five bosses. A test player that never stops to look at
+anything needs about 50 minutes from the title to the ending. In English and Spanish, in three
+difficulty levels; both can be changed at any time (Start, Options).
 
 | | |
 |---|---|
-| ![The title screen](docs/screenshots/title.png) | ![The Elder asks Rafi for help](docs/screenshots/town.png) |
-| The walled town of Qasira, its Great Lamp dark | The town square: people, portraits, a story |
-| ![Choosing a tech against the bandits](docs/screenshots/battle.png) | ![Frost Ring strikes the Shade](docs/screenshots/boss.png) |
-| Battles start where you stand; time waits while you read a list | The Shade, with the stolen ember in its chest |
-| ![Yusuf asks before he replaces a sabre](docs/screenshots/shop.png) | ![The same battle in Spanish](docs/screenshots/spanish.png) |
-| The shop says what gear changes, and asks first | The whole game is in English and in Spanish |
+| ![The title screen](docs/screenshots/title.png) | ![Noor says what came in the night](docs/screenshots/town.png) |
+| The walled town of Nurabad, its Great Lamp dark | The town square: people, portraits, a story |
+| ![Tik carries the party over the Reed Sea](docs/screenshots/marsh.png) | ![The Orrery attacks](docs/screenshots/orrery.png) |
+| With the right tool Tik is a boat | One of the three guardians |
+| ![Choosing a tech against the bandits](docs/screenshots/battle.png) | ![Yusuf asks before he replaces a sabre](docs/screenshots/shop.png) |
+| Battles start where you stand; time waits while you read a list | The shop says what gear changes, and asks first |
 
 ## How it plays
 
@@ -23,15 +27,18 @@ saved game remembers it.
 | A | talk, open, cut with the sabre | confirm |
 | B | run | back |
 | X | a spark from the rod (also lights braziers) | |
-| Start | the party, its gear, its bag (what each item does) and its techs | |
+| Start | the party, its gear, its bag (what each item does), its tools and what to do next, its techs, the options | |
 | Right or R | | pass the turn to the next friend who is ready |
 
 - **Lone beasts** are fought in real time, with sabre and rod.
 - **Packs** start a battle on the spot, without another screen. Gauges fill in real time, but wait
   while you read a list or pick a target. Strike a pack first and the party's gauges start full.
-- **Defeat** costs a quarter of the rupees: the party wakes at the inn, or at the lantern where it last rested. In the
-  field, a Dew Vial in the bag saves Rafi by itself.
-- **Before Zahir**: level 3, and Yusuf's first sabre (the Elder pays for it).
+- **Tools** open the land: the Ram's Head breaks cracked rock, the Cork Keel floats the party over water, the
+  Sun Lens makes the rod's spark burn thorns and wake crystals. In the dungeons there are small keys, stones to
+  push onto plates and fires to light in the right order. A stone stuck in a corner is back after one leaves the room.
+- **Defeat** costs some rupees (a quarter in Easy, a third in Normal, half in Hard): the party wakes at the inn, or at
+  the lantern where it last rested. In the field, a Dew Vial in the bag saves Rafi by itself.
+- **Difficulty**: Easy is for the story. In Normal foes hit harder and last longer. In Hard more so, and time does not wait.
 - **Techs** reach by position: one foe, a circle, a line, or all. **Dual techs** (green in the list) need
   both friends ready.
 - The **guild** lets Rafi change class as often as he likes: Fighter, Magician or Saint.
@@ -46,17 +53,17 @@ The build is optimized (`-O3`) unless you say otherwise, and says so:
 
 ```
 v32opt -O3: /usr/local/bin/v32opt (20261219-dev), this takes some seconds...
-v32opt -O3: 66147 instructions and 3886 calls before, 63388 and 3549 after
+v32opt -O3: 96235 instructions and 5375 calls before, 92348 and 4955 after
 ```
 
-Do not look for it in the size of the cartridge: that is 93% pictures, and the program shrinks by about 1%. The gain is in
+Do not look for it in the size of the cartridge: that is 92% pictures, and the program shrinks by about 1%. The gain is in
 speed (see "What it costs"). `make OPT=` builds without v32opt, `make OPT=-O2` with less of it; a change of options or tools
 builds again by itself. `make tools` lists the tools a build would use, with their versions.
 
 | | |
 |---|---|
 | `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `tools/pack.py` |
-| `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some |
+| `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
 | `make assets` | draws the pictures and writes the music again |
 | `make archive` | zips the project to `../QASIRA-project-YYYYMMDD.zip` |
@@ -66,14 +73,15 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 | | |
 |---|---|
 | `src/Main.cs` | cartridge lines, the frame loop, fades |
-| `src/Area.cs`, `src/Maps.cs` | maps: built in code from rooms, patches and stamps of tiles |
+| `src/Area.cs` | maps: ground, things on it, what can be pushed, broken, burnt and opened; maps drawn with letters |
+| `src/Maps.cs`, `src/World.cs` | the places: the town, the dunes and the cistern; the regions past them |
 | `src/Field.cs`, `src/People.cs` | walking, action fights, drawing; heroes, townspeople, foes |
 | `src/Battle.cs` | gauges, commands, techs, the foes' ways |
-| `src/Story.cs` | every scene and conversation |
+| `src/Story.cs`, `src/Quest.cs` | every scene and conversation; the seals, the tools |
 | `src/Party.cs` | heroes, techs, items, the save file |
 | `src/Lang.cs` | the two languages: `Tr("The gate", "La puerta")`, each text beside its translation |
 | `src/Dialog.cs`, `src/Scenes.cs`, `src/Gfx.cs` | windows; title, menus, shop, ending; drawing |
-| `src/Debug.cs` | test scenes (`-DDEBUGSTART`), not in the normal cartridge |
+| `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `art/`, `music/` | the programs that draw `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)) |
 | `tools/`, `tests/` | the cartridge packer, the song previewer, the script that runs v32opt and reports; the test player |
 | `docs/ASSETS.md` | what the pictures had to be |
@@ -89,21 +97,20 @@ yield return Elder("You did it!", "¡Lo habéis logrado!");
 
 ## What it costs
 
-Measured in v32sim. A frame has 250000 cycles; these are averages over a scene.
-
-| | `OPT=` (no v32opt) | `OPT=-O3` (default) |
-|---|---|---|
-| town | 8% of a frame | 7% |
-| dunes | 18% | 13% |
-| last battle | 16% | 13% |
+Measured in v32sim, built with `-O3` (the default). A frame has 250000 cycles; these are averages over a scene,
+entering it included.
 
 | | |
 |---|---|
-| entering a map | about 10 frames, behind a fade |
-| a garbage collection, dunes loaded | 27600 cycles (11% of a frame, under 2 ms) |
-| program | about 590 KB |
+| town, dunes | 7 to 8% of a frame |
+| the canyon, the reed village | 12 to 15% |
+| a battle with a guardian | 10% |
+| a garbage collection, dunes loaded | 39800 cycles (16% of a frame, under 3 ms) |
+| program | 962 KB |
 | music and effects | 25 KB of waves; the notes are in the program |
-| textures | 8.1 MB |
+| textures | 12.2 MB |
+
+v32opt saves about a sixth of the cycles in town and more than a fifth in the last battle.
 
 - **Garbage collection**: the game allocates freely and collects at each fade (`v32.GCIdle` in `Main.cs`).
 - **Exceptions** are for saved games (`SaveException`: no card, a full or damaged one), which become a message. Any

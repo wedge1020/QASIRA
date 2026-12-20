@@ -45,7 +45,8 @@ namespace Qasira
             this.gHp = gHp; this.gMp = gMp; this.gStr = gStr; this.gMag = gMag; this.gDef = gDef;
         }
 
-        public static int XpFor(int level) => 14 * level * level + 6 * level;
+        public static int XpFor(int level) =>
+            14 * level * level + 6 * level + (level > 6 ? 22 * (level - 6) * (level - 6) * (level - 6) : 0);
         public bool Alive => Hp > 0;
 
         int RoleBonus(Role r, int stat) => Id == 0 && Party.Class == r ? stat / 4 + 2 : 0;
@@ -81,61 +82,72 @@ namespace Qasira
         }
     }
 
-    public enum Item { Potion, Honey, Leaf, Ash }
+    public enum Item { Potion, Honey, Leaf, Ash, Flask, Soup, Bell }
+    public enum Difficulty { Easy, Normal, Hard }
 
     public static class Items
     {
-        public const int Count = 4;
+        public const int Count = 7;
         static readonly string[,] names = {
-            { "Dew Vial", "Royal Honey", "Moon Leaf", "Phoenix Ash" },
-            { "Rocío", "Jalea Real", "Hoja Lunar", "Ceniza Fénix" },
+            { "Dew Vial", "Royal Honey", "Moon Leaf", "Phoenix Ash", "Fire Flask", "Lentil Soup", "Homeward Bell" },
+            { "Rocío", "Jalea Real", "Hoja Lunar", "Ceniza Fénix", "Frasco Ígneo", "Sopa Lentejas", "Campanilla" },
         };
         static readonly string[,] help = {
             { "Restores 60 HP to one friend.", "Restores 200 HP to one friend.", "Restores 25 MP to one friend.",
-              "Use it in battle: a fallen friend gets up with half their HP." },
+              "Use it in battle: a fallen friend gets up with half their HP.",
+              "Throw it in battle: fire for every foe.", "Restores 120 HP to the whole party. Tik recommends it.",
+              "Ring it to be back where you last rested. In battle: run away." },
             { "Un amigo recupera 60 PV.", "Un amigo recupera 200 PV.", "Un amigo recupera 25 PM.",
-              "Úsala en combate: un amigo caído se levanta con la mitad de sus PV." },
+              "Úsala en combate: un amigo caído se levanta con la mitad de sus PV.",
+              "Lánzalo en combate: fuego para todos los enemigos.", "Todo el grupo recupera 120 PV. Tik la recomienda.",
+              "Tócala para volver a donde descansaste por última vez. En combate: huir." },
         };
         public static string Name(int i) => names[Es ? 1 : 0, i];
         public static string Help(int i) => help[Es ? 1 : 0, i];
-        public static readonly int[] Price = { 10, 40, 35, 50 };
-        public static readonly int[] Icon = { 4, 4, 5, 7 };
+        public static readonly int[] Price = { 10, 40, 35, 50, 45, 70, 25 };
+        public static readonly int[] Icon = { 4, 4, 5, 7, 8, 9, 10 };     // 8 and up: in actors2
 
         // gear by hero and tier: a name and a word about it, in both languages
         static readonly string[,] weapons = {
-            { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre" },
-            { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod" },
-            { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston" },
-            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar" },
-            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera" },
-            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán" },
+            { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer" },
+            { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod", "Moonwater Rod", "Samira's Rod" },
+            { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston", "Orrery Fist", "Sun Hammer" },
+            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar", "Sable Cometa", "Alba" },
+            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera", "Vara de Agua", "Vara de Samira" },
+            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán", "Puño Astral", "Martillo Solar" },
         };
         static readonly string[,] weaponWords = {
-            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled." },
-            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time." },
-            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these." },
-            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado." },
-            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez." },
-            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto." },
+            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled.", "Idris swears it fell out of the sky.", "The night steps aside for it." },
+            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time.", "Cold to hold, kind to the hand.", "She made it for whoever came after." },
+            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these.", "Ticks very slightly ahead of time.", "Tik calls it Gerald." },
+            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado.", "Idris jura que cayó del cielo.", "La noche se aparta a su paso." },
+            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez.", "Fría al tacto, amable con la mano.", "La hizo para quien viniera después." },
+            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto.", "Va siempre un poquito adelantado.", "Tik lo llama Gerardo." },
         };
         static readonly string[,] armors = {
-            { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail" },
-            { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe" },
-            { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell" },
-            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León" },
-            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna" },
-            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo" },
+            { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail", "Meteor Mail", "Sunscale Mail" },
+            { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe", "Heron Robe", "Keeper's Robe" },
+            { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell", "Pearl Shell", "Lampwright Shell" },
+            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León", "Malla Meteoro", "Malla Solar" },
+            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna", "Toga de Garza", "Toga Guardiana" },
+            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo", "Concha Perla", "Concha Maestra" },
         };
         public static string Weapon(Hero h, int tier) => weapons[h.Id + (Es ? 3 : 0), tier];
         public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + (Es ? 3 : 0), tier];
         public static string Armor(Hero h, int tier) => armors[h.Id + (Es ? 3 : 0), tier];
-        public static readonly int[] GearPrice = { 0, 70, 220, 480 };
+        public const int BestTier = 5;
+        public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500 };
     }
 
     /// Things that have happened. The numbers are in the save file: add at the end.
     public enum Flag
     {
         MetElder, NoorJoined, KeyTaken, BanditBeaten, GateOpen, TikJoined, Lamps1, Lamps2, ShadeBeaten, LampLit, Ended,
+        // what the party carries, the Tools page shows it in this order
+        Ram, Keel, Lens, Whistle, CamelBell, SealStar, SealMoon, SealSun,
+        // 19 to 31
+        SawDoor, MetIdris, MetIbis, MetSamira, SealsSet, Swam, FigsAsked, FigsDone, BellGiven, SeenCanyon, SeenMarsh, SeenPalace, MetZahir,
+        ZahirsEmber = 91, Figs = 92,
         Chest0 = 32,
         Spanish = 95            // the language of this adventure
     }
@@ -156,6 +168,21 @@ namespace Qasira
         public static string Rested = "inn";
         public static int Gold;
         public static int[] Bag;
+        public static Difficulty Mode;
+        public static string ModeName => ModeNames(Mode);
+        public static string ModeNames(Difficulty l) => l == Difficulty.Easy ? Tr("Easy", "Fácil") : l == Difficulty.Normal ? Tr("Normal", "Normal") : Tr("Hard", "Difícil");
+        // what the difficulty changes: the foes' strength and hit points, and what a defeat costs
+        // (a boss is strong enough already: for it they change less)
+        public static float FoeForce(bool boss) => Mode == Difficulty.Easy ? 1 : Mode == Difficulty.Normal ? (boss ? 1.12f : 1.3f) : boss ? 1.27f : 1.6f;
+        public static float FoeHealth(bool boss) => Mode == Difficulty.Easy ? 1 : Mode == Difficulty.Normal ? (boss ? 1.1f : 1.25f) : boss ? 1.2f : 1.5f;
+        public static int DefeatCost => Mode == Difficulty.Easy ? 4 : Mode == Difficulty.Normal ? 3 : 2;
+
+        // doors opened, rocks broken, chests emptied on the maps that are drawn (World.cs): PerMap a map
+        public const int PerMap = 32, Maps = 12;
+        static bool[] done;
+        public static bool IsDone(int id) => done[id];
+        public static void SetDone(int id) { done[id] = true; }
+        public static int[] Keys;               // small keys, by dungeon
         static bool[] flags;
         public static string AreaName;          // where the game was saved
         public static List<Tech> Techs = new List<Tech> {
@@ -204,6 +231,30 @@ namespace Qasira
             new Tech { En = "Steam Burst", Es = "Gran Vapor", HelpEn = "NOOR + TIK: scalds every foe.", HelpEs = "NOOR + TIK: escalda a todos.",
                        User = 1, Partner = 2, Level = 4, Mp = 7, Power = 29, Magic = true,
                        El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
+            new Tech { En = "Dawn Arc", Es = "Arco del Alba", HelpEn = "A great wave of light along a line.", HelpEs = "Una gran onda de luz en línea recta.",
+                       User = 0, Level = 8, Mp = 8, Power = 32, El = Element.Light, Aim = Aim.Line, Anim = Anim.Slash },
+            new Tech { En = "Sirocco", Es = "Siroco", HelpEn = "A storm of cuts round the target.", HelpEs = "Un vendaval de tajos junto al objetivo.",
+                       User = 0, Level = 11, Mp = 9, Power = 40, Aim = Aim.Circle, Anim = Anim.Spin },
+            new Tech { En = "Lion King", Es = "Rey León", HelpEn = "FIGHTER: the mightiest falling blow.", HelpEs = "LUCHADOR: el mayor golpe desde lo alto.",
+                       User = 0, Role = 0, Level = 9, Mp = 10, Power = 60, Aim = Aim.Foe, Anim = Anim.Leap },
+            new Tech { En = "Star Fall", Es = "Gran Astro", HelpEn = "MAGICIAN: the sky falls on every foe.", HelpEs = "MAGO: el cielo cae sobre todos.",
+                       User = 0, Role = 1, Level = 9, Mp = 13, Power = 38, Magic = true, El = Element.Spark, Aim = Aim.AllFoes, Anim = Anim.Spark },
+            new Tech { En = "Grace", Es = "Gracia", HelpEn = "SAINT: heals the whole party a lot.", HelpEs = "SANTO: cura mucho a todo el grupo.",
+                       User = 0, Role = 2, Level = 9, Mp = 12, Power = 75, Magic = true, Aim = Aim.Party, Anim = Anim.Heal },
+            new Tech { En = "Great Mend", Es = "Gran Remedio", HelpEn = "Heals the whole party.", HelpEs = "Cura a todo el grupo.",
+                       User = 1, Level = 8, Mp = 9, Power = 45, Magic = true, Aim = Aim.Party, Anim = Anim.Heal },
+            new Tech { En = "Phoenix", Es = "Fénix", HelpEn = "White fire for one foe.", HelpEs = "Fuego blanco para un enemigo.",
+                       User = 1, Level = 10, Mp = 10, Power = 58, Magic = true, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Fire },
+            new Tech { En = "White Night", Es = "Noche Blanca", HelpEn = "Ice rises under every foe.", HelpEs = "Brota hielo bajo todos los enemigos.",
+                       User = 1, Level = 12, Mp = 15, Power = 46, Magic = true, El = Element.Ice, Aim = Aim.AllFoes, Anim = Anim.Ice },
+            new Tech { En = "Landslide", Es = "Derrumbe", HelpEn = "The ground shakes under every foe.", HelpEs = "El suelo tiembla bajo todos.",
+                       User = 2, Level = 9, Mp = 8, Power = 34, Aim = Aim.AllFoes, Anim = Anim.Quake },
+            new Tech { En = "Dawn Blade", Es = "Filo Alba", HelpEn = "RAFI + NOOR: the sabre burns white.", HelpEs = "RAFI + NOOR: el sable arde en blanco.",
+                       User = 0, Partner = 1, Level = 9, Mp = 10, Power = 80, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Ember },
+            new Tech { En = "Meteor Tik", Es = "Tik Meteoro", HelpEn = "RAFI + TIK: Tik flies much harder.", HelpEs = "RAFI + TIK: Tik vuela con más ganas.",
+                       User = 0, Partner = 2, Level = 10, Mp = 9, Power = 66, Aim = Aim.Line, Anim = Anim.Toss },
+            new Tech { En = "Geyser", Es = "Géiser", HelpEn = "NOOR + TIK: boils every foe.", HelpEs = "NOOR + TIK: hierve a todos.",
+                       User = 1, Partner = 2, Level = 11, Mp = 12, Power = 62, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
         };
 
         public static void NewGame()
@@ -215,6 +266,8 @@ namespace Qasira
             };
             Members.Clear();
             flags = new bool[96];
+            done = new bool[PerMap * Maps];
+            Keys = new int[4];
             Bag = new int[Items.Count];
             Bag[0] = 5;
             Bag[2] = 1;
@@ -238,8 +291,11 @@ namespace Qasira
 
         public static bool Is(Flag f) => flags[(int)f];
         public static void Set(Flag f) { flags[(int)f] = true; }
-        public static bool IsChest(int n) => flags[(int)Flag.Chest0 + n];
-        public static void SetChest(int n) { flags[(int)Flag.Chest0 + n] = true; }
+        /// Chests from Drawn up are the ones of the drawn maps.
+        public const int Drawn = 1000;
+        public static bool IsChest(int n) => n >= Drawn ? done[n - Drawn] : flags[(int)Flag.Chest0 + n];
+        public static void SetChest(int n) { if (n >= Drawn) done[n - Drawn] = true; else flags[(int)Flag.Chest0 + n] = true; }
+        public static int Seals => (Is(Flag.SealStar) ? 1 : 0) + (Is(Flag.SealMoon) ? 1 : 0) + (Is(Flag.SealSun) ? 1 : 0);
 
         public static void RestAll()
         {
@@ -265,7 +321,7 @@ namespace Qasira
         }
 
         // ---- the save file: one int[], its first word a version and its last a checksum
-        const int Version = 0x5141;
+        const int Version = 0x5142, OldVersion = 0x5141;    // the old one: four items, and no regions past the cistern
         const string File = "game";
 
         static int Sum(int[] d, int n)
@@ -283,7 +339,7 @@ namespace Qasira
             if (st == CardState.Foreign) throw new SaveException(Tr("That memory card belongs to another game.",
                     "Esa tarjeta de memoria es de otro juego."));
             flags[(int)Flag.Spanish] = Es;
-            var d = new List<int>(160);
+            var d = new List<int>(200);
             d.Add(Version);
             d.Add(Area.IndexOf(area));
             d.Add(Gold);
@@ -294,6 +350,14 @@ namespace Qasira
                 d.Add(h.Joined ? 1 : 0);
                 d.Add(h.Level); d.Add(h.Xp); d.Add(h.Hp); d.Add(h.MaxHp); d.Add(h.Mp); d.Add(h.MaxMp);
                 d.Add(h.Str); d.Add(h.Mag); d.Add(h.Def); d.Add(h.Spd); d.Add(h.Weapon); d.Add(h.Armor);
+            }
+            d.Add((int)Mode);
+            d.Add(Area.IndexOf(Rested));
+            foreach (int n in Keys) d.Add(n);
+            for (int i = 0; i < done.Length; i += 32) {
+                int bits = 0;
+                for (int j = 0; j < 32; j++) if (done[i + j]) bits |= 1 << j;
+                d.Add(bits);
             }
             foreach (bool b in flags) d.Add(b ? 1 : 0);
             int[] raw = d.ToArray();
@@ -311,7 +375,7 @@ namespace Qasira
         public static void PeekLanguage()
         {
             int[] d = HasSave() ? MemoryCard.Load(File) : null;
-            if (d != null && d.Length > 8 && d[0] == Version && Sum(d, d.Length - 1) == d[d.Length - 1])
+            if (d != null && d.Length > 8 && (d[0] == Version || d[0] == OldVersion) && Sum(d, d.Length - 1) == d[d.Length - 1])
                 Es = d[d.Length - 2] != 0;      // Flag.Spanish is the last flag
         }
 
@@ -322,7 +386,7 @@ namespace Qasira
             int[] d = MemoryCard.Load(File);
             if (d == null) throw new SaveException(Tr("There is no saved game.",
                     "No hay ninguna partida guardada."));
-            if (d.Length < 8 || d[0] != Version || Sum(d, d.Length - 1) != d[d.Length - 1])
+            if (d.Length < 8 || (d[0] != Version && d[0] != OldVersion) || Sum(d, d.Length - 1) != d[d.Length - 1])
                 throw new SaveException(Tr("The saved game is damaged.",
                     "La partida guardada está dañada."));
             NewGame();
@@ -332,7 +396,7 @@ namespace Qasira
                 Gold = d[at++];
                 Class = (Role)d[at++];
                 Game.PlayFrames = d[at++];
-                for (int i = 0; i < Bag.Length; i++) Bag[i] = d[at++];
+                for (int i = 0; i < (d[0] == Version ? Bag.Length : 4); i++) Bag[i] = d[at++];
                 Members.Clear();
                 foreach (Hero h in All) {
                     h.Joined = d[at++] != 0;
@@ -340,6 +404,15 @@ namespace Qasira
                     h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
                     if (h.Joined) Members.Add(h);
                 }
+                if (d[0] == Version) {
+                    Mode = (Difficulty)d[at++];
+                    Rested = Area.Names[d[at++]];
+                    for (int i = 0; i < Keys.Length; i++) Keys[i] = d[at++];
+                    for (int i = 0; i < done.Length; i += 32) {
+                        int bits = d[at++];
+                        for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
+                    }
+                } else Mode = Difficulty.Easy;
                 for (int i = 0; i < flags.Length; i++) flags[i] = d[at++] != 0;
             } catch (IndexOutOfRangeException) {
                 throw new SaveException(Tr("The saved game is from another version.",

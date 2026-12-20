@@ -9,6 +9,8 @@ namespace Qasira
     {
         // ActorsTex: region numbers
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
+        // Actors2Tex: region numbers
+        public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154;
         // UiTex: region numbers
         public const int Port = 0, Slash = 10, Bolt = 14, Fire = 18, Ice = 22, Spark = 26, Heal = 30, Smoke = 34, Shield = 38,
             Win = 40, Hand = 50, Arrow = 51, Shadow = 52, BigShadow = 53, Coin = 54, Heart = 56, Orb = 57, Emote = 58,
@@ -31,6 +33,16 @@ namespace Qasira
             Matrix(Small, S.SMALL_X, S.SMALL_Y, S.SMALL_W, S.SMALL_H, S.SMALL_W / 2, S.SMALL_H - 4, 6, 7);
             Matrix(Big, S.BIG_X, S.BIG_Y, S.BIG_W, S.BIG_H, S.BIG_W / 2, S.BIG_H - 4, 4, 3);
             Matrix(Boss, S.BOSS_X, S.BOSS_Y, S.BOSS_W, S.BOSS_H, S.BOSS_W / 2, S.BOSS_H - 10, 4, 1);
+
+            Video.SelectTexture(Actors2Tex);
+            Matrix(People2, S2.PEOPLE_X, S2.PEOPLE_Y, S2.PEOPLE_W, S2.PEOPLE_H, S2.PEOPLE_W / 2, S2.PEOPLE_H - 4, 20, 4);
+            Matrix(Small2, S2.SMALL_X, S2.SMALL_Y, S2.SMALL_W, S2.SMALL_H, S2.SMALL_W / 2, S2.SMALL_H - 4, 6, 5);
+            Matrix(Big2, S2.BIG_X, S2.BIG_Y, S2.BIG_W, S2.BIG_H, S2.BIG_W / 2, S2.BIG_H - 4, 4, 2);
+            Matrix(Boss2, S2.BOSS_X, S2.BOSS_Y, S2.BOSS_W, S2.BOSS_H, S2.BOSS_W / 2, S2.BOSS_H - 10, 4, 3);
+            Matrix(Port2, S2.PORT_X, S2.PORT_Y, 96, 96, 0, 0, 4, 1);
+            Matrix(Tool, S2.TOOL_X, S2.TOOL_Y, 32, 32, 16, 16, 12, 1);
+            Matrix(Icon2, S2.ICON_X, S2.ICON_Y, 16, 16, 0, 0, 8, 1);
+            Matrix(Btn, S2.BTN_X, S2.BTN_Y, 32, 32, 16, 16, 2, 1);
 
             Video.SelectTexture(UiTex);
             Matrix(Port, S.PORT_X, S.PORT_Y, 96, 96, 0, 0, 4, 2);
@@ -111,6 +123,27 @@ namespace Qasira
             Video.SelectTexture(ActorsTex);
             Video.SelectRegion(region);
             Video.DrawRegionAt(x, y);
+        }
+
+        public static void Actor2(int region, int x, int y)
+        {
+            Video.SelectTexture(Actors2Tex);
+            Video.SelectRegion(region);
+            Video.DrawRegionAt(x, y);
+        }
+
+        /// A portrait: 0 to 7 in UiTex, 20 and up in Actors2Tex.
+        public static void Portrait(int p, int x, int y)
+        {
+            if (p >= 20) Actor2(Port2 + p - 20, x, y);
+            else Ui(Port + p, x, y);
+        }
+
+        /// The icon of something in the bag or the shop.
+        public static void ItemIcon(int icon, int x, int y)
+        {
+            if (icon >= 8) Actor2(Icon2 + icon - 8, x, y);
+            else Ui(Icon + icon, x, y);
         }
 
         public static void Ui(int region, int x, int y)

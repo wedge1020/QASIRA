@@ -12,6 +12,8 @@ namespace Qasira
         bool hasSave;
         string note;
         int noteTime;
+        bool choosing;                          // New Game was picked: how hard?
+        int level;
         static bool languageKnown;              // chosen here, or read from the saved game
 
         public override void Enter()
@@ -27,13 +29,23 @@ namespace Qasira
             t++;
             if (noteTime > 0) noteTime--;
             if (t < 30 || Game.Fading) return;
-            at = Pad.Move(at, 3, 1);
-            if (at == 2 && (Pad.Ok || Pad.Left || Pad.Right)) { Es = !Es; Synth.Sfx(Music.confirm); return; }
-            if (!Pad.Ok && !Gamepad.IsPressed(Button.Start)) return;
-            if (at == 0) {
+            if (choosing) {
+                level = Pad.Move(level, 3, 1);
+                if (Pad.Back) { choosing = false; Synth.Sfx(Music.cancel); return; }
+                if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
                 Party.NewGame();
+                Party.Mode = (Difficulty)level;
                 Game.Go(new Field("town", 21, 12, Dir.Up));
+                return;
+            }
+            at = Pad.Move(at, 3, 1);
+            if (at == 2 && (Pad.Ok || Pad.Left || Pad.Right)) { Es = !Es; Synth.Sfx(Music.confirm); return; }
+            if (!Pad.Ok && !In.IsPressed(Button.Start)) return;
+            if (at == 0) {
+                Synth.Sfx(Music.confirm);
+                choosing = true;
+                level = 1;
                 return;
             }
             try {
@@ -47,6 +59,9 @@ namespace Qasira
             }
         }
 
+        public static string OptionsHelp(int level) => level == 0 ? Tr("For the story. Foes are gentle.", "Para disfrutar la historia.") :
+            level == 1 ? Tr("Foes hit harder. Bring vials.", "Pegan más fuerte. Trae rocío.") : Tr("No mercy, and time never waits.", "Sin piedad, y el tiempo no espera.");
+
         public override void Draw()
         {
             Video.SelectTexture(TitleTex);
@@ -58,6 +73,14 @@ namespace Qasira
                 if ((t / 9 + i * 5) % 23 < 2) Gfx.Glow(x, y, 0.12f, 0xFFB0A0A0);
             }
             Gfx.Ui(Gfx.Logo, 320, 22 - Math.Max(0, 40 - t));
+            if (choosing) {
+                Gfx.Window(100, 240, 440, 112);
+                for (int i = 0; i < 3; i++)
+                    Gfx.Text(144, 251 + i * 22, Party.ModeNames((Difficulty)i), i == level ? Gfx.GoldInk : Gfx.Ink);
+                Gfx.Ui(Gfx.Hand, 138 + (Game.Frame / 12 & 1) * 2, 261 + level * 22);
+                Gfx.Text(120, 322, OptionsHelp(level), Gfx.Dim);
+                return;
+            }
             Gfx.Window(212, 264, 216, 86);
             Gfx.Text(256, 275, Tr("New Game", "Nueva partida"), at == 0 ? Gfx.GoldInk : Gfx.Ink);
             Gfx.Text(256, 297, Tr("Continue", "Continuar"), !hasSave ? Gfx.Dim : at == 1 ? Gfx.GoldInk : Gfx.Ink);
@@ -67,15 +90,16 @@ namespace Qasira
         }
     }
 
-    /// Start: the party, its techs and its bag.
+    /// Start: the party, its gear, its bag and tools, its techs, the options.
     public class PauseMenu : Scene
     {
         readonly Field field;
-        int page;                               // 0 party, 1 gear, 2 bag, 3 techs
+        int page;
         int at, who;
         bool choosing;
-        const int PartyPage = 0, GearPage = 1, BagPage = 2, TechPage = 3, Pages = 4;
-        static readonly string[,] pages = { { "Party", "Gear", "Bag", "Techs" }, { "Grupo", "Equipo", "Bolsa", "Técnicas" } };
+        const int PartyPage = 0, GearPage = 1, BagPage = 2, ToolPage = 3, TechPage = 4, OptionPage = 5, Pages = 6;
+        static readonly string[,] pages = { { "Party", "Gear", "Bag", "Tools", "Techs", "Options" }, { "Grupo", "Equipo", "Bolsa", "Útiles", "Técnicas", "Opciones" } };
+        int scroll;                             // of the techs
 
         public PauseMenu(Field f) { field = f; }
 
@@ -87,21 +111,57 @@ namespace Qasira
                 if (Pad.Ok) Use(Party.Members[who]);
                 return;
             }
-            if (Pad.Back || Gamepad.IsPressed(Button.Start)) { Synth.Sfx(Music.cancel); Game.Current = field; return; }
+            if (Game.Fading) return;
+            if (Pad.Back || In.IsPressed(Button.Start)) { Synth.Sfx(Music.cancel); Game.Current = field; return; }
             if (Pad.Left || Pad.Right) {
                 page = (page + (Pad.Right ? 1 : Pages - 1)) % Pages;
-                at = 0;
+                at = scroll = 0;
                 Synth.Sfx(Music.cursor);
+                return;
+            }
+            if (page == ToolPage) {
+                int n = 0, pick = -1;
+                for (int i = 0; i < Quest.Tools.Length; i++) if (Quest.HasTool(i)) { if (n == at) pick = i; n++; }
+                at = Pad.Move(at, n, 1);
+                if (Pad.Ok && pick >= 0 && Quest.Tools[pick] == Flag.Whistle) { Game.Current = field; field.Run(Quest.Whistle(field)); }
+                return;
+            }
+            if (page == OptionPage) {
+                at = Pad.Move(at, 2, 1);
+                if (!Pad.Ok) return;
+                Synth.Sfx(Music.confirm);
+                if (at == 0) Party.Mode = (Difficulty)(((int)Party.Mode + 1) % 3);
+                else Es = !Es;
+                return;
             }
             if (page == BagPage) {
                 at = Pad.Move(at, Items.Count, 1);
                 if (Pad.Ok) {
-                    if (Party.Bag[at] > 0) { choosing = true; who = 0; Synth.Sfx(Music.confirm); }
+                    if (Party.Bag[at] > 0 && at == (int)Item.Bell) { RingBell(); return; }
+                    if (Party.Bag[at] > 0 && at == (int)Item.Soup) {
+                        Party.Bag[at]--;
+                        foreach (Hero h in Party.Members) h.Heal(120, 0);
+                        Synth.Sfx(Music.heal);
+                        return;
+                    }
+                    if (Party.Bag[at] > 0 && at != (int)Item.Flask && at != (int)Item.Ash) { choosing = true; who = 0; Synth.Sfx(Music.confirm); }
                     else Synth.Sfx(Music.buzz);
                 }
             } else if (page == TechPage) {
-                who = Pad.Move(who, Party.Members.Count, 1);
+                if (Pad.Ok) { who = (who + 1) % Party.Members.Count; scroll = 0; Synth.Sfx(Music.cursor); }
+                int n = Party.Known(Party.Members[who]).Count;
+                if (Pad.Down && scroll < n - TechRows) scroll++;
+                if (Pad.Up && scroll > 0) scroll--;
             }
+        }
+        const int TechRows = 7;
+
+        void RingBell()
+        {
+            if (field.Map.Name == Party.Rested) { Synth.Sfx(Music.buzz); return; }
+            Party.Bag[(int)Item.Bell]--;
+            Synth.Sfx(Music.save);
+            Game.Go(Field.Wake(Party.Rested));
         }
 
         void Use(Hero h)
@@ -125,25 +185,28 @@ namespace Qasira
             field.Draw();
             Video.FillRect(0, 0, 640, 360, 0xA0180A10);
             Gfx.Window(16, 12, 608, 40);
-            for (int i = 0; i < Pages; i++) Gfx.Text(36 + i * 84, 22, pages[Es ? 1 : 0, i], i == page ? Gfx.GoldInk : Gfx.Dim);
-            Gfx.Ui(Gfx.Coin, 420, 32);
-            Gfx.Text(434, 22, $"{Party.Gold}", Gfx.GoldInk);
-            int sec = Game.PlayFrames / 60;
-            Gfx.Text(530, 22, $"{sec / 3600:D2}:{sec / 60 % 60:D2}:{sec % 60:D2}", Gfx.Dim);
-
+            int tab = 34;
+            for (int i = 0; i < Pages; i++) {
+                string name = pages[Es ? 1 : 0, i];
+                Gfx.Text(tab, 22, name, i == page ? Gfx.GoldInk : Gfx.Dim);
+                tab += name.Length * 10 + (Es ? 18 : 28);
+            }
+            Gfx.Ui(Gfx.Coin, 552, 32);
+            Gfx.Text(564, 22, $"{Party.Gold}", Gfx.GoldInk);
+            if (page == ToolPage) { DrawTools(); return; }
+            if (page == OptionPage) { DrawOptions(); return; }
             if (page == GearPage) { DrawGear(); return; }
             if (page == BagPage) {
-                Gfx.Window(16, 60, 270, 130);
+                Gfx.Window(16, 60, 270, 174);
                 for (int i = 0; i < Items.Count; i++) {
-                    Gfx.Ui(Gfx.Icon + Items.Icon[i], 56, 76 + i * 26);
-                    Gfx.Text(80, 74 + i * 26, Items.Name(i), Party.Bag[i] == 0 ? Gfx.Dim : i == at ? Gfx.GoldInk : Gfx.Ink);
-                    Gfx.Text(244, 74 + i * 26, $"{Party.Bag[i],2}");
+                    Gfx.ItemIcon(Items.Icon[i], 56, 72 + i * 22);
+                    Gfx.Text(80, 70 + i * 22, Items.Name(i), Party.Bag[i] == 0 ? Gfx.Dim : i == at ? Gfx.GoldInk : Gfx.Ink);
+                    Gfx.Text(244, 70 + i * 22, $"{Party.Bag[i],2}");
                 }
-                Gfx.Ui(Gfx.Hand, 50, 84 + at * 26);
-                Gfx.Window(16, 198, 270, 152);
-                Gfx.Text(32, 210, Items.Name(at), Gfx.GoldInk);
-                Help(32, 234, 24, Items.Help(at));
-                if (at != (int)Item.Ash) Gfx.Text(32, 320, choosing ? Tr("A: give   B: back", "A: dar   B: volver") : Tr("A: use", "A: usar"), Gfx.Dim);
+                Gfx.Ui(Gfx.Hand, 50, 80 + at * 22);
+                Gfx.Window(16, 240, 270, 112);
+                Help(32, 250, 24, Items.Help(at));
+                if (at != (int)Item.Ash && at != (int)Item.Flask) Gfx.Text(32, 326, choosing ? Tr("A: give   B: back", "A: dar   B: volver") : Tr("A: use", "A: usar"), Gfx.Dim);
             }
             int x = page == BagPage ? 296 : 16, w = page == BagPage ? 328 : 608;
             for (int i = 0; i < Party.Members.Count; i++) {
@@ -170,19 +233,50 @@ namespace Qasira
             }
             if (page == TechPage) {
                 Gfx.Window(16, 160, 608, 190);
-                int n = 0;
-                foreach (Tech k in Party.Techs) {
-                    Hero h = Party.Members[who];
-                    if (!Party.Knows(h, k) || n >= 7) continue;
-                    int y = 172 + n * 24;
+                List<Tech> known = Party.Known(Party.Members[who]);
+                for (int i = scroll; i < known.Count && i < scroll + TechRows; i++) {
+                    Tech k = known[i];
+                    int y = 172 + (i - scroll) * 24;
                     Gfx.Text(36, y, k.Name, k.Partner >= 0 ? Gfx.GreenInk : Gfx.Ink);
                     Gfx.Text(156, y, $"{k.Mp,2}", Gfx.BlueInk);
                     Gfx.Text(192, y, k.Help, Gfx.Dim);
-                    n++;
                 }
-                Gfx.Text(400, 70, Tr("Up, Down: who", "Arriba, Abajo: quién"), Gfx.Dim);
+                if (scroll + TechRows < known.Count) Gfx.UiZoom(Gfx.Arrow, 606, 346, 0.6f, 0.6f);
+                Gfx.Text(400, 70, Tr("A: next friend", "A: otro amigo"), Gfx.Dim);
                 Gfx.Text(400, 92, Tr("Green: both friends", "Verde: entre dos"), Gfx.GreenInk);
             }
+        }
+
+        void DrawTools()
+        {
+            Gfx.Window(16, 60, 270, 230);
+            Gfx.Window(292, 60, 332, 230);
+            int n = 0;
+            for (int i = 0; i < Quest.Tools.Length; i++) {
+                if (!Quest.HasTool(i)) continue;
+                Gfx.Text(64, 72 + n * 22, Quest.ToolName(i), n == at ? Gfx.GoldInk : Gfx.Ink);
+                if (n == at) {
+                    Gfx.Glow(458, 106, 1f, 0xFF403828);
+                    Gfx.Actor2(Gfx.Tool + i, 458, 106);
+                    Help(310, 146, 30, Quest.ToolHelp(i));
+                }
+                n++;
+            }
+            if (n > 0) Gfx.Ui(Gfx.Hand, 56, 82 + at * 22);
+            else Gfx.Text(40, 72, Tr("Nothing yet.", "Nada todavía."), Gfx.Dim);
+            Gfx.Window(16, 296, 608, 58);
+            Help(34, 304, 57, Quest.Hint());
+        }
+
+        void DrawOptions()
+        {
+            Gfx.Window(16, 60, 608, 150);
+            Gfx.Text(72, 78, $"{Tr("Difficulty", "Dificultad")}: < {Party.ModeName} >", at == 0 ? Gfx.GoldInk : Gfx.Ink);
+            Gfx.Text(72, 102, TitleScene.OptionsHelp((int)Party.Mode), Gfx.Dim);
+            Gfx.Text(72, 136, Tr("Language: < English >", "Idioma: < Español >"), at == 1 ? Gfx.GoldInk : Gfx.Ink);
+            Gfx.Ui(Gfx.Hand, 64, at == 0 ? 88 : 146);
+            int sec = Game.PlayFrames / 60;
+            Gfx.Text(72, 176, $"{Tr("Time", "Tiempo")}: {sec / 3600:D2}:{sec / 60 % 60:D2}:{sec % 60:D2}", Gfx.Dim);
         }
 
         /// What everybody carries, what it adds, and a word about it.
@@ -225,7 +319,11 @@ namespace Qasira
         int yes;                                // the cursor of that question: 0 no, 1 yes
         string note = "";
 
-        public ShopMenu(Field f) { field = f; }
+        readonly string title;
+        readonly int best;                      // the finest gear sold here
+        const int Rows = 10;
+
+        public ShopMenu(Field f, string title, int best) { field = f; this.title = title; this.best = best; }
 
         // the goods: the items, then each friend's next weapon and armour
         int Count => Items.Count + Party.Members.Count * 2;
@@ -241,7 +339,7 @@ namespace Qasira
             bool arm = i % 2 == 1;
             int next = (arm ? h.Armor : h.Weapon) + 1;
             icon = arm ? 2 : h.Id == 1 ? 1 : 0;
-            if (next > 3) { name = Tr("the finest there is", "lo mejor que hay"); price = 0; return; }
+            if (next > best) { name = best < Items.BestTier ? Tr("nothing better here", "aquí no hay nada mejor") : Tr("the finest there is", "lo mejor que hay"); price = 0; return; }
             name = arm ? Items.Armor(h, next) : Items.Weapon(h, next);
             price = Items.GearPrice[next];
         }
@@ -271,10 +369,10 @@ namespace Qasira
             int was = at;
             at = Pad.Move(at, Count, 1);
             if (at != was) { note = ""; return; }
-            if (Pad.Back || Gamepad.IsPressed(Button.Start)) { Synth.Sfx(Music.cancel); Game.Current = field; return; }
+            if (Pad.Back || In.IsPressed(Button.Start)) { Synth.Sfx(Music.cancel); Game.Current = field; return; }
             if (!Pad.Ok) return;
             if (price == 0 || Party.Gold < price) {
-                note = price == 0 ? Tr("Yusuf bows. He has nothing better.", "Yusuf se inclina. No tiene nada mejor.") : Tr("Not enough rupees.", "No te alcanza.");
+                note = price == 0 ? (best < Items.BestTier ? Tr("Someone else may have better.", "Quizá otro tenga algo mejor.") : Tr("There is nothing better.", "No hay nada mejor.")) : Tr("Not enough rupees.", "No te alcanza.");
                 Synth.Sfx(Music.buzz);
                 return;
             }
@@ -290,21 +388,23 @@ namespace Qasira
             field.Draw();
             Video.FillRect(0, 0, 640, 360, 0xA0180A10);
             Gfx.Window(40, 8, 560, 38);
-            Gfx.Text(64, 17, Tr("Yusuf's Wares", "La Tienda de Yusuf"), Gfx.GoldInk);
+            Gfx.Text(64, 17, title, Gfx.GoldInk);
             Gfx.Ui(Gfx.Coin, 490, 27);
             Gfx.Text(504, 17, $"{Party.Gold}", Gfx.GoldInk);
-            int n = Count;
-            Gfx.Window(40, 48, 560, n * 23 + 20);
-            for (int i = 0; i < n; i++) {
-                int y = 58 + i * 23;
+            int n = Count, top = Math.Max(0, Math.Min(at - Rows / 2, n - Rows));
+            Gfx.Window(40, 48, 560, Rows * 23 + 20);
+            for (int i = top; i < n && i < top + Rows; i++) {
+                int y = 58 + (i - top) * 23;
                 Goods(i, out string name, out int price, out int icon);
-                Gfx.Ui(Gfx.Icon + icon, 84, y + 2);
+                Gfx.ItemIcon(icon, 84, y + 2);
                 Gfx.Text(108, y, name, i == at ? Gfx.GoldInk : price > Party.Gold || price == 0 ? Gfx.Dim : Gfx.Ink);
                 if (i < Items.Count) Gfx.Text(340, y, $"{Tr("have", "tienes")} {Party.Bag[i]}", Gfx.Dim);
                 else Gfx.Text(340, y, $"{Tr("for", "para")} {Party.Members[(i - Items.Count) / 2].Name}", Gfx.Dim);
                 if (price > 0) Gfx.Text(530, y, $"{price,4}", price > Party.Gold ? Gfx.RedInk : Gfx.Ink);
             }
-            Gfx.Ui(Gfx.Hand, 78, 68 + at * 23);
+            if (top > 0) Gfx.Text(584, 58, "^", Gfx.GoldInk);
+            if (top + Rows < n) Gfx.UiZoom(Gfx.Arrow, 586, 294, 0.6f, 0.6f);
+            Gfx.Ui(Gfx.Hand, 78, 68 + (at - top) * 23);
             Gfx.Window(40, 300, 560, 56);
             if (note.Length > 0) Gfx.Text(56, 308, note, Gfx.GoldInk);
             else if (!IsGear) PauseMenu.Help(56, 308, 52, Items.Help(at));
@@ -351,9 +451,10 @@ namespace Qasira
             t++;
 #if T_AUTO
             Console.WriteLine("the ending was reached");
+            Console.WriteLine($"{Game.PlayFrames / 3600} minutes, level {Party.All[0].Level}");
             while (true) Time.EndFrame();
 #endif
-            if (t > 900 && (Pad.Ok || Gamepad.IsPressed(Button.Start))) Game.Go(new TitleScene());
+            if (t > 900 && (Pad.Ok || In.IsPressed(Button.Start))) Game.Go(new TitleScene());
         }
 
         public override void Draw()

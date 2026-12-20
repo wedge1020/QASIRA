@@ -1,7 +1,7 @@
 # Embers of Qasira: music (V32SYNTH)
 
-`compose.py` (Python 3, standard library, deterministic) writes `qasira.tone`: instruments, 25 sound effects and
-14 songs. Melodies, chords, bass and drum patterns are data in `compose.py`; the program voices and arranges them
+`compose.py` (Python 3, standard library, deterministic) writes `qasira.tone`: instruments, 32 sound effects and
+21 songs. Melodies, chords, bass and drum patterns are data in `compose.py`; the program voices and arranges them
 and asserts the bar arithmetic, so all channels of a song have the same length. `town.mml` (the song `dream` of
 hullabahue.tone, lines unchanged, renamed `town`) is included as it is. Do not edit `qasira.tone` by hand.
 
@@ -21,9 +21,18 @@ hullabahue.tone, lines unchanged, renamed `town`) is included as it is. Do not e
 | gameover | D minor | 76 | 6.3 | defeat (no loop) |
 | join | D major | 120 | 3 | an ally joins (no loop) |
 | treasure | D major | 120 | 1.75 | chest opened (no loop) |
+| canyon | A minor, A Phrygian dominant in B | 108 | 89 | Red Canyon: flute and reed, hand drums, walking bass, wind |
+| marsh | F major, B in D dorian | 72 (12/8) | 87 | the Reed Sea and the stilt village: marimba, flute, drops |
+| tower | B minor, B in D major | 92 | 73 | star observatory dungeon: tick-tock ostinato, epiano, bells |
+| palace | C harmonic minor, B in C Phrygian dominant | 72 | 80 | the buried palace of the sun king: choir, timpani, reed |
+| guardian | E Phrygian dominant | 152 | 63 | the three guardians (boss): sixteenth gallop, four on the floor |
+| tool | D major | 120 | 3 | an important tool is found (no loop) |
+| seal | C minor to C major | 72 | 5 | a seal is broken, solemn (no loop) |
 
 Sound effects (`Synth.Sfx`): cursor confirm cancel buzz text slash hit crit hurt bolt fire ice spark heal guard
-poof coin chest door switchon light step ready save roar run. `text` is 3 frames; `ready` is very soft.
+poof coin chest door switchon light step ready save roar run push smash burn splash unlock secret fail.
+`text` is 3 frames; `ready` is very soft; `secret` (rising, 0.7 s) and `fail` (two falling notes) answer a puzzle.
+`marsh` is in 12/8: a bar is still four quarters of 24 ticks, each divided in three (`l12` notes of 8 ticks).
 
 Waves (10, one sound each): sine noise triangle marimba epiano flute reed brass strings choir. Music peaks stay
 below 0.45, effects below 0.25, so a song and effects together do not wrap.

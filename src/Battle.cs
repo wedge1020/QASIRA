@@ -404,7 +404,7 @@ namespace Qasira
         {
             t.F.Dead = true;
             if (t.F.Kind == FoeKind.Shade) return;      // its end is a scene of its own
-            t.F.Hidden = true;
+            t.F.Hidden = t.F.Kind != FoeKind.Bandit;    // Zahir only sits down
             field.Burst(Gfx.Smoke, 4, t.A.X, t.A.Y, 6).Scale = t.F.IsBig ? 2 : 1;
             Synth.Sfx(Music.poof);
         }
@@ -885,7 +885,7 @@ namespace Qasira
             foreach (Unit u in foes) { xp += u.F.Info.Xp; gold += u.F.Info.Gold; if (u.F.Kind == FoeKind.Shade) boss = true; }
             if (boss) { Synth.StopMusic(); Over = true; yield break; }
             Synth.Play(Music.victory);
-            foreach (Unit u in party) if (u.Alive) { u.A.Pose = Actor.Cheer; u.A.Dir = Dir.Down; }
+            foreach (Unit u in party) if (u.Alive) { u.A.Dance = true; u.A.Dir = Dir.Down; }
             Party.Gold += gold;
             string found = "";
             foreach (Unit u in foes) {
@@ -908,6 +908,7 @@ namespace Qasira
             if (any) Synth.Sfx(Music.levelup);
             Dialog.Tell((Es ? $"Ganas {xp} de experiencia y {gold} rupias." : $"Won {xp} experience and {gold} rupees.") + found + ups);
             while (Dialog.Open) yield return 0;
+            foreach (Unit u in party) if (u.A.Dance) { u.A.Dance = false; u.A.Pose = -1; }
             Over = true;
         }
 

@@ -193,7 +193,7 @@ namespace Qasira
             Blob('"', 11, 14, 9, 5);
             Blob('~', 11, 14, 4, 2);
             Rect('~', 0, 13, 9, 3);              // it flows out to the west: the Reed Sea
-            Palm(5, 12); Palm(17, 12); Palm(6, 18); Palm(15, 18); Palm(10, 11);
+            Palm(5, 12); Palm(17, 12); Palm(10, 19); Palm(15, 18); Palm(10, 11);
             Flat(T.REEDS, 7, 12, 1, 1); Flat(T.REEDS, 15, 15, 1, 1); Flat(T.FLOWER, 13, 17, 1, 1); Flat(T.FLOWER, 8, 17, 1, 1);
             Put(T.SAVE, 18, 15);
             Lights.Add(new Light(18 * 32 + 16, 15 * 32 + 12, 1.5f, 0xFF507828));
@@ -213,7 +213,9 @@ namespace Qasira
             Block(5, 30, 1, 2); Block(7, 30, 1, 2); Block(6, 30, 1, 1);
             AddProp(PropKind.Thorn, 5, 32, 9 * Party.PerMap + 5); AddProp(PropKind.Thorn, 6, 32, 9 * Party.PerMap + 4); AddProp(PropKind.Thorn, 7, 32, 9 * Party.PerMap + 6);
             Put(T.STATUE, 3, 31, 1, 2, 1, 1); Put(T.STATUE, 9, 31, 1, 2, 1, 1);
-            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed. WEST: the oasis.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada. OESTE: el oasis.");
+            Rect('-', 6, 15, 1, 2);              // a landing stage, and what it is for
+            AddProp(PropKind.Post, 7, 16, 0).Text = Tr("WEST, along the water: the REED SEA. No bridge, no boat. Bring something that floats.", "OESTE, por el agua: el MAR DE JUNCOS. Ni puente ni barca. Traed algo que flote.");
+            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed. WEST: the oasis, and by water the Reed Sea.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada. OESTE: el oasis y, por agua, el Mar de Juncos.");
             Put(T.ROCK2, 39, 8, 2, 2, 1, 1); Put(T.ROCK2, 17, 29, 2, 2, 1, 1); Put(T.ROCK2, 44, 37, 2, 2, 1, 1);
             Put(T.ROCK2, 26, 41, 2, 2, 1, 1);
             Flat(T.BONES, 41, 13, 2, 1); Flat(T.BONES, 26, 31, 2, 1); Flat(T.BONES, 8, 40, 2, 1);
@@ -234,6 +236,7 @@ namespace Qasira
                 AddFoe(FoeKind.Bandit, 51, 18, 5); AddFoe(FoeKind.Jackal, 49, 19, 5); AddFoe(FoeKind.Jackal, 53, 19, 5);
             }
             else if (Party.Is(Flag.SealStar)) AddNpc("zahir", Actor.NewRows + 3, 51, 14, Dir.Down).Look = 0;
+            else SitZahir(51 * 32 + 16, 17 * 32 + 28);
             AddChest(1, 3, 18, (int)Item.Leaf, 2);
             AddChest(2, 55, 18, -1, 120);
             AddChest(3, 3, 43, (int)Item.Honey, 1);
@@ -262,8 +265,18 @@ namespace Qasira
                 }
         }
 
-        public override IEnumerator<int> Talk(Npc n) => Quest.ZahirsTent(Field.Now);
-        public override IEnumerator<int> PackDone(int pack) => pack == 5 ? Story.BanditBeaten(Field.Now, this) : null;
+        void SitZahir(float x, float y)
+        {
+            Npcs.Add(new Npc("zahir", Actor.NewRows + 3, x, y, Dir.Down) { Beaten = true });
+        }
+
+        public override IEnumerator<int> Talk(Npc n) => n.Beaten ? Quest.ZahirSulks() : Quest.ZahirsTent(Field.Now);
+        public override IEnumerator<int> PackDone(int pack)
+        {
+            if (pack != 5) return null;
+            SitZahir(Field.Now.ZahirX, Field.Now.ZahirY);
+            return Story.BanditBeaten(Field.Now, this);
+        }
     }
 
     public class Cistern : Area

@@ -87,6 +87,7 @@ namespace Qasira
             };
             a.Name = name;
             a.Build();
+            if (!a.house && a.Dungeon < 0) a.Edge();
             a.Paint();
             return a;
         }
@@ -370,6 +371,33 @@ namespace Qasira
                     Deco[i] = tile;
                     if (solid) Solid[i] = true;
                 }
+        }
+
+        /// Something to see wherever the map ends and no way leads on: a fence, rocks, bushes, reeds.
+        void Edge()
+        {
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++) {
+                    if (x > 0 && y > 0 && x < W - 1 && y < H - 1) continue;
+                    int i = y * W + x, h = Hash(x + 3, y + 8);
+                    char c = cells[i];
+                    if (Solid[i] || (c != '.' && c != ',' && c != '"' && c != '~' && c != '-') || AtWarp(x, y)) continue;
+                    if ((y > 0 && At(x, y - 1) == '^') || (y > 1 && At(x, y - 2) == '^')) continue;     // a cliff's face
+                    bool level = y == 0 || y == H - 1;
+                    if (c == '~') Deco[i] = T.REEDS;
+                    else if (!Wild && level) {
+                        bool first = x == 0 || AtWarp(x - 1, y), last = x == W - 1 || AtWarp(x + 1, y);
+                        Deco[i] = T.FENCE + (first ? 0 : last ? 2 : 1);
+                    }
+                    else Deco[i] = c == '"' ? T.BUSH : h % 5 == 0 ? T.BUSH : T.ROCK;
+                    Solid[i] = true;
+                }
+        }
+
+        bool AtWarp(int x, int y)
+        {
+            foreach (Warp w in Warps) if (x >= w.X && y >= w.Y && x < w.X + w.W && y < w.Y + w.H) return true;
+            return false;
         }
 
         bool Dry(int px, int py)

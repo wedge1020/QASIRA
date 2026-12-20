@@ -371,6 +371,11 @@ namespace Qasira
         }
 
         // ---- the dunes: Zahir again
+        public static IEnumerator<int> ZahirSulks()
+        {
+            yield return Zahir("Ow. You've got the key, you've got my pride. The cistern's south, go and bother somebody else.", "Ay. Ya tenéis la llave y tenéis mi orgullo. La cisterna está al sur, id a molestar a otro.");
+        }
+
         public static IEnumerator<int> ZahirsTent(Field f)
         {
             if (!Party.Is(Flag.MetZahir)) {
@@ -426,7 +431,7 @@ namespace Qasira
                 default: f.Enter("marsh", 49, 22, Dir.Left); break;
                 }
             });
-            yield return 600;
+            yield return Wait.Fade;
         }
     }
 }

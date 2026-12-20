@@ -1,4 +1,5 @@
 """Big enemies (40x40 cells, facing LEFT): BANDIT, MUMMY, GOLEM. Frames: A, B (idle), W (attack), H (hurt)."""
+import math
 from pixlib import *
 
 
@@ -15,25 +16,26 @@ def bandit_frame(f):
     cv = Cv(40, 40)
     E = col("void", 1)
     up = 1 if f == "b" else 0                       # breathing
-    lean = {"a": 0, "b": 0, "w": -4, "h": 3}[f]     # upper body x shift
-    dy = up + (1 if f == "w" else 0)
+    lean = {"a": 0, "b": 0, "w": -4, "h": 3, "s": 0, "z": 1}[f]     # upper body x shift
+    dy = up + (1 if f == "w" else 0) + (10 if f in "sz" else 0)     # s, z: beaten, sitting down
     tr = "indigo"
     # --- legs (baggy trousers) and boots
-    for (hx, kx, ax, foot, sh) in ((16, 14, 12.5 + lean * .3, 12, 2), (24, 26.5, 27.5 - lean * .3, 28, 3)):
+    for (hx, kx, ax, foot, sh) in () if f in "sz" else ((16, 14, 12.5 + lean * .3, 12, 2), (24, 26.5, 27.5 - lean * .3, 28, 3)):
         leg = thick([(hx + lean * .4, 26), (kx, 31), (ax, 35.5)], 4.8, 3.2)
         part(cv, leg, tr, sh, 2, edge=E)
         cv.r(int(ax) - 3, 33, int(ax) + 3, 33, col("indigo", 4))      # cuff
-    for (bx, by) in ((11.5 + lean * .3, 37), (28.5 - lean * .3, 37)):
+    for (bx, by) in () if f in "sz" else ((11.5 + lean * .3, 37), (28.5 - lean * .3, 37)):
         boot = ell(bx, by, 4.4, 2.6)
         part(cv, boot, "wood", 2, 1, edge=E)
         cv.r(int(bx) - 3, int(by) - 1, int(bx) + 1, int(by) - 1, col("wood", 4))
     # --- hips and sash
-    hips = ell(20 + lean * .5, 25, 8.6, 5)
+    hips = ell(20 + lean * .5, 33 if f in "sz" else 25, 8.6, 5)
     part(cv, hips, tr, 2, 2, edge=E)
     sash = ell(20 + lean * .5, 24.5 + dy, 9, 2.8)
     part(cv, sash, "red", 3, 1, edge=col("red", 0))
-    tail = thick([(25 + lean * .5, 25), (27 + lean * .5, 30), (26 + lean * .5, 33)], 1.6, 1.1)
-    part(cv, tail, "red", 3, 1, edge=col("red", 0))
+    if f not in "sz":
+        tail = thick([(25 + lean * .5, 25), (27 + lean * .5, 30), (26 + lean * .5, 33)], 1.6, 1.1)
+        part(cv, tail, "red", 3, 1, edge=col("red", 0))
     # --- far arm (right) at the belt
     farm = thick([(27 + lean, 16 + dy), (31 + lean * .6, 21 + dy), (28 + lean * .5, 25 + dy)], 2.6, 2.2)
     part(cv, farm, "plaster", 3, 1, edge=E)
@@ -73,6 +75,24 @@ def bandit_frame(f):
     cv.r(int(hx) - 5, ey - 2, int(hx) - 2, ey - 2, dark); cv.p(int(hx) - 2, ey - 1, dark)
     cv.r(int(hx) + 1, ey - 2, int(hx) + 5, ey - 2, dark); cv.p(int(hx) + 1, ey - 1, dark)
     cv.p(int(hx) - 6, ey + 1, col("gold", 4)); cv.p(int(hx) - 6, ey + 2, col("gold", 3))
+    if f in "sz":                                   # legs out, arms hanging, the scimitar on the ground, stars
+        dy -= 1
+        for d in (-1, 1):
+            cv.r(int(hx) + (-5 if d < 0 else 1), ey, int(hx) + (-2 if d < 0 else 4), ey + 1, col("skin", 3))
+            cv.r(int(hx) + (-5 if d < 0 else 1), ey + 1, int(hx) + (-2 if d < 0 else 4), ey + 1, dark)
+            leg = thick([(20 + d * 5, 33), (20 + d * 10, 34.5), (20 + d * 12, 35)], 4.4, 3.2)
+            part(cv, leg, tr, 2 if d < 0 else 3, 2, edge=E)
+            boot = ell(20 + d * 14.5, 34.5, 2.8, 4)
+            part(cv, boot, "wood", 2, 1, edge=E)
+        arm = thick([(14, 17 + dy), (10, 22 + dy), (11, 25 + dy)], 3.0, 2.4)
+        part(cv, arm, "plaster", 3, 1, edge=E)
+        part(cv, ell(11, 25.5 + dy, 2.6, 2.3), "skin", 3, 1, edge=E)
+        cv.outline(OL)
+        for k in range(3):
+            a = k * 2.1 + (1.05 if f == "z" else 0)
+            x, y = int(hx + math.cos(a) * 10), int(hy - 8 + math.sin(a) * 2.5)
+            cv.r(x - 1, y, x + 1, y, col("gold", 4)); cv.r(x, y - 1, x, y + 1, col("gold", 4)); cv.p(x, y, col("gold", 5))
+        return cv
     # --- near arm + scimitar
     if f == "w":
         sh, el, hand = (14 + lean * .6, 16 + dy), (8, 20 + dy), (4, 24 + dy)

@@ -29,6 +29,7 @@ namespace Qasira
         public int Flash;                       // frames of white blinking
         public int Emote = -1, EmoteTime;
         public bool Hidden;
+        public bool Dance;                      // jumps for joy while it cheers
         // a walk that a script ordered
         public bool Walking;
         float toX, toY, pace;
@@ -38,7 +39,13 @@ namespace Qasira
             int x = (int)X - camX, y = (int)Y - camY;
             if (Hidden || x < -90 || y < -20 || x > 730 || y > 470) return;
             Gfx.Ui(Gfx.Shadow, x, y - 2);
-            Sprite(x, y - (int)Z);
+            int hop = 0;
+            if (Dance) {                        // up with the arms, down again; each in turn
+                int t = (Game.Frame + Row * 5) % 32;
+                hop = t < 16 ? t * (16 - t) / 6 : 0;
+                Pose = t < 18 ? Cheer : -1;
+            }
+            Sprite(x, y - (int)Z - hop);
             if (EmoteTime > 0) { EmoteTime--; Gfx.Ui(Gfx.Emote + Emote, x, y - 46); }
         }
 
@@ -79,6 +86,7 @@ namespace Qasira
         public string Id;
         public bool Wanders;
         public int Look = -1;                   // a row of the Big foes, for one who was a foe
+        public bool Beaten;                     // Zahir, sitting among the stars he sees
         public float HomeX, HomeY;
         int timer;
 
@@ -90,7 +98,8 @@ namespace Qasira
 
         protected override void Sprite(int x, int y)
         {
-            if (Look < 0) base.Sprite(x, y);
+            if (Beaten) Gfx.Actor2(Gfx.Beaten + (Game.Frame / 12 & 1), x, y);
+            else if (Look < 0) base.Sprite(x, y);
             else Gfx.Actor(Gfx.Big + Look * 4 + (Game.Frame / 24 & 1), x, y);
         }
 
@@ -216,6 +225,7 @@ namespace Qasira
 
         protected override void Sprite(int x, int y)
         {
+            if (Dead && Kind == FoeKind.Bandit) { Gfx.Actor2(Gfx.Beaten + (Game.Frame / 12 & 1), x, y); return; }
             if (Flash > 0) Flash--;
             int beat = Game.Frame / 14 + (int)HomeX & 1;
             bool hurt = Flash > 0 && Flash / 3 % 2 == 1 || Pose == Hurt;

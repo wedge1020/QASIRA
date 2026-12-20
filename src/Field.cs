@@ -57,6 +57,7 @@ namespace Qasira
         float hurtX, hurtY;
         public int Shake;
         public int Held = -1;                   // a tool the hero holds up: its picture
+        public float ZahirX, ZahirY;            // where he sat down
         int tintNow = Color.White;
 
         public Field(string area, int x, int y, int dir)
@@ -297,19 +298,43 @@ namespace Qasira
             else p.Dir = dy < 0 ? Dir.Up : Dir.Down;
             float ox = p.X, oy = p.Y;
             Slide(p, dx * v, dy * v);
-            // round the corners: pushing straight at an edge slips past it
+            // round the corners: pushing straight at an edge slips past it, and into a door from further
             if (p.X == ox && p.Y == oy) {
-                if (dx == 0) { if (Can(p.X - 14, p.Y + dy * 4)) p.X -= 1.5f; else if (Can(p.X + 14, p.Y + dy * 4)) p.X += 1.5f; }
-                else if (dy == 0) { if (Can(p.X + dx * 4, p.Y - 14)) p.Y -= 1.5f; else if (Can(p.X + dx * 4, p.Y + 14)) p.Y += 1.5f; }
-                if (!Can(p.X, p.Y)) { p.X = ox; p.Y = oy; }
+                if (dx == 0) {
+                    float to = DoorAhead(p, dy);
+                    if (to == 0) to = SideStep(p, 0, dy);
+                    p.X += Math.Clamp(to, -2.4f, 2.4f);
+                }
+                else if (dy == 0) p.Y += Math.Clamp(SideStep(p, dx, 0), -2.4f, 2.4f);
+                if (!Can(p.X, p.Y) || Bumps(p.X, p.Y)) { p.X = ox; p.Y = oy; }
             }
             p.Steps += v > 3 ? 2 : 1;
             if (p.X != ox || p.Y != oy) {
                 LeaveTrail(p);
-                if (v > 3) Follow();
                 pushTime = 0;
             }
             else if (!Afloat) Push(p, dx, dy);
+        }
+
+        /// How far to the side the way goes on, up to 16 pixels; 0 when it does not.
+        float SideStep(Actor p, float dx, float dy)
+        {
+            for (int s = 2; s <= 16; s += 2) {
+                if (Can(p.X - dy * s + dx * 4, p.Y - dx * s + dy * 4)) return -(dx + dy) * s;
+                if (Can(p.X + dy * s + dx * 4, p.Y + dx * s + dy * 4)) return (dx + dy) * s;
+            }
+            return 0;
+        }
+
+        /// How far to the side the middle of a door is, when one is just ahead.
+        float DoorAhead(Actor p, float dy)
+        {
+            int row = (int)(p.Y + (dy < 0 ? -18 : 12)) / 32;
+            foreach (Warp w in Map.Warps) {
+                float d = w.X * 32 + 16 - p.X;
+                if (w.W == 1 && w.Y == row && Math.Abs(d) < 38) return d;
+            }
+            return 0;
         }
 
         void Slide(Actor p, float dx, float dy)
@@ -397,7 +422,8 @@ namespace Qasira
             for (int i = 1; i < Walkers.Count; i++) {
                 Actor a = Walkers[i];
                 int t = (trailAt - i * Gap + TrailLen * 2) % TrailLen;
-                if (a.X != trailX[t] || a.Y != trailY[t]) a.Steps++;
+                float far = Math.Abs(a.X - trailX[t]) + Math.Abs(a.Y - trailY[t]);
+                if (far > 0) a.Steps += far > 3 ? 2 : 1;
                 else a.Steps = 0;
                 a.X = trailX[t]; a.Y = trailY[t]; a.Dir = trailDir[t];
             }
@@ -631,6 +657,7 @@ namespace Qasira
             Fight = null;
             if (b.Lost) { Run(Story.Fallen(this)); return; }
             foreach (Actor a in Walkers) { a.Pose = -1; a.Steps = 0; }
+            foreach (Foe f in Map.Foes) if (f.Dead && f.Kind == FoeKind.Bandit) { ZahirX = f.X; ZahirY = f.Y; }
             Map.Foes.RemoveAll(f => f.Dead);
             if (b.Fled) {
                 // they go back to their places, and look the other way for a while

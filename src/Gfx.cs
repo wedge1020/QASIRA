@@ -10,7 +10,7 @@ namespace Qasira
         // ActorsTex: region numbers
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
         // Actors2Tex: region numbers
-        public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154;
+        public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154, Beaten = 156;
         // UiTex: region numbers
         public const int Port = 0, Slash = 10, Bolt = 14, Fire = 18, Ice = 22, Spark = 26, Heal = 30, Smoke = 34, Shield = 38,
             Win = 40, Hand = 50, Arrow = 51, Shadow = 52, BigShadow = 53, Coin = 54, Heart = 56, Orb = 57, Emote = 58,
@@ -42,6 +42,7 @@ namespace Qasira
             Matrix(Port2, S2.PORT_X, S2.PORT_Y, 96, 96, 0, 0, 4, 1);
             Matrix(Tool, S2.TOOL_X, S2.TOOL_Y, 32, 32, 16, 16, 12, 1);
             Matrix(Icon2, S2.ICON_X, S2.ICON_Y, 16, 16, 0, 0, 8, 1);
+            Matrix(Beaten, S2.BEATEN_X, S2.BEATEN_Y, S2.BIG_W, S2.BIG_H, S2.BIG_W / 2, S2.BIG_H - 4, 2, 1);
             Matrix(Btn, S2.BTN_X, S2.BTN_Y, 32, 32, 16, 16, 2, 1);
 
             Video.SelectTexture(UiTex);

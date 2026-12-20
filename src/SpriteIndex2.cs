@@ -68,6 +68,8 @@ namespace Qasira
         public const int BC_HURT = 3;
         public const int B_SENTRY = 0;
         public const int B_CROC = 1;
+        public const int BEATEN_X = 320;
+        public const int BEATEN_Y = 192;
         public const int BOSS_X = 0;
         public const int BOSS_Y = 352;
         public const int BOSS_W = 160;

@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from PIL import Image
 from pixlib import Cv
+import enemies_big
 import new_people
 import new_foes
 import new_bosses
@@ -73,6 +74,12 @@ def build():
         const("B_" + name, r)
         for c, cell in enumerate(new_foes.big_row(name)):
             put(A, cell, X + c * W, Y + r * H)
+
+    # ---- BEATEN: Zahir after his battle, 2 x 1 cells of 40x40
+    X, Y, W, H = 160, 96, 40, 40
+    const("BEATEN_X", X * 2); const("BEATEN_Y", Y * 2)
+    for c, f in enumerate("sz"):
+        put(A, enemies_big.bandit_frame(f), X + c * W, Y)
 
     # ---- BOSS: 4 x 3 cells of 80x80
     X, Y, W, H = 0, 176, 80, 80

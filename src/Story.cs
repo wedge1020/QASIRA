@@ -297,12 +297,11 @@ namespace Qasira
             f.PlayMusic();
             Party.Set(Flag.BanditBeaten);
             Party.Set(Flag.KeyTaken);
+            f.Player.Pose = -1;
             yield return Dialog.Say("ZAHIR", 23, Tr("Enough! I give up! You think I like it dark? Our ember's gone too! We had one fire, ONE, and something came and ate it!", "¡Basta! ¡Me rindo! ¿Crees que me gusta esta oscuridad? ¡También se llevó nuestra brasa! Teníamos un fuego, UNO, ¡y vino algo y se lo comió!"));
             yield return Rafi("Then give us the key. We'll get yours back with the rest.", "Pues danos la llave. Recuperaremos la vuestra con las demás.");
-            Synth.Sfx(Music.treasure);
-            f.Player.Pose = Actor.Cheer;
-            yield return Tell("Zahir hands over the Bronze Key!", "¡Zahir entrega la Llave de Bronce!");
-            f.Player.Pose = -1;
+            IEnumerator<int> got = Quest.GetTool(f, Flag.KeyTaken);
+            while (got.MoveNext()) yield return got.Current;
             yield return Noor("That's the key to the cistern. It's at the south end of the road.", "Es la llave de la cisterna. Está al sur, donde acaba el camino.");
         }
 

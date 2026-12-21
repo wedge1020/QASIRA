@@ -195,8 +195,7 @@ namespace Qasira
             Rect('~', 0, 13, 9, 3);              // it flows out to the west: the Reed Sea
             Palm(5, 12); Palm(17, 12); Palm(10, 19); Palm(15, 18); Palm(10, 11);
             Flat(T.REEDS, 7, 12, 1, 1); Flat(T.REEDS, 15, 15, 1, 1); Flat(T.FLOWER, 13, 17, 1, 1); Flat(T.FLOWER, 8, 17, 1, 1);
-            Put(T.SAVE, 18, 15);
-            Lights.Add(new Light(18 * 32 + 16, 15 * 32 + 12, 1.5f, 0xFF507828));
+            SaveLamp(18, 15, false);
             // the bandits' camp
             Put(T.TENT, 49, 11, 3, 2, 1, 1);
             Put(T.TENT, 53, 14, 3, 2, 1, 1);
@@ -327,8 +326,8 @@ namespace Qasira
                 Npc tik = AddNpc("tik", 2, 6, 20, Dir.Down);
                 tik.Pose = Actor.Down;
             }
-            Put(T.SAVE, 26, 6);
-            Lights.Add(new Light(26 * 32 + 16, 6 * 32 + 12, 1.5f, 0xFF507828));
+            if (Party.Mode == Difficulty.Easy) SaveLamp(26, 6, false);
+            else SaveLamp(25, 35, true);        // Normal: by the way in
 
             AddFoe(FoeKind.Batty, 22, 28, 0); AddFoe(FoeKind.Batty, 21, 31, 0); AddFoe(FoeKind.Batty, 22, 16, 0);
             AddFoe(FoeKind.Wisp, 12, 20, 0); AddFoe(FoeKind.Batty, 33, 20, 0); AddFoe(FoeKind.Skel, 6, 27, 0);
@@ -405,8 +404,7 @@ namespace Qasira
             Put(T.SARC, 11, 24, 2, 1, 0, 1); Put(T.SARC, 25, 24, 2, 1, 0, 1);
             Flat(T.RUNE, 17, 6, 3, 3);
             Flat(T.CRACK, 18, 28, 1, 1); Flat(T.CRACK, 19, 10, 1, 1); Put(T.RUBBLE, 22, 41); Put(T.RUBBLE, 8, 11);
-            Put(T.SAVE, 21, 15);
-            Lights.Add(new Light(21 * 32 + 16, 15 * 32 + 12, 1.5f, 0xFF507828));
+            SaveLamp(21, 15, false);
 
             AddFoe(FoeKind.Imp, 16, 39, 0); AddFoe(FoeKind.Imp, 18, 33, 0);
             AddFoe(FoeKind.SandMummy, 13, 29, 1); AddFoe(FoeKind.Imp, 11, 30, 1); AddFoe(FoeKind.Imp, 15, 30, 1);

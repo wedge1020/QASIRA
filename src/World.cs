@@ -62,8 +62,7 @@ namespace Qasira
             AddLamp(33, 19, glow); AddLamp(38, 8, glow); AddLamp(46, 8, glow);
             if (glow) Lights.Add(new Light(42 * 32 + 16, 5 * 32, 4f, 0xFF285080));
             Put(T.CRATE, 29, 18); Put(T.BARREL, 29, 19);
-            Put(T.SAVE, 31, 19);
-            Lights.Add(new Light(31 * 32 + 16, 19 * 32 + 12, 1.5f, 0xFF507828));
+            SaveLamp(31, 19, false);
             Put(T.SKULLR, 18, 24, 2, 2, 1, 1); Put(T.SKULLR, 44, 35, 2, 2, 1, 1);
             Put(T.CARTW, 13, 18, 2, 2, 1, 1); Put(T.CARTW, 25, 36, 2, 2, 1, 1);
             Put(T.ROCK2, 40, 25, 2, 2, 1, 1); Put(T.ROCK2, 27, 8, 2, 2, 1, 1);
@@ -102,6 +101,7 @@ namespace Qasira
     public class Tower : Drawn
     {
         public Tower() : base(1) { }
+        protected override bool StartSave => true;
 
         protected override void Build()
         {
@@ -254,7 +254,7 @@ namespace Qasira
             Put(T.CRATEF, 36, 20); Put(T.BARREL, 24, 20); Put(T.POT, 15, 19);
             Lantern(19, 20, glow); Lantern(34, 20, glow); Lantern(28, 28, glow); Lantern(40, 24, glow);
             AddProp(PropKind.Post, 47, 20, 0).Text = Tr("WEST: Reedhaven, soup at all hours. NORTH-WEST: the Moon Shrine. Do not feed the crocodiles.", "OESTE: Juncal, sopa a todas horas. NOROESTE: el Santuario de la Luna. No dar de comer a los cocodrilos.");
-            Put(T.SAVE, 50, 20); Lights.Add(new Light(50 * 32 + 16, 20 * 32 + 12, 1.5f, 0xFF507828));
+            SaveLamp(50, 20, false);
             Mangrove(45, 24); Mangrove(54, 21); Mangrove(26, 4); Mangrove(34, 5); Mangrove(41, 38); Mangrove(53, 36);
             Mangrove(6, 36); Mangrove(14, 38); Mangrove(3, 9); Mangrove(15, 11); Mangrove(56, 6); Mangrove(38, 17);
             foreach (int at in new[] { 42 + 14 * 100, 40 + 28 * 100, 20 + 34 * 100, 12 + 24 * 100, 20 + 7 * 100, 44 + 10 * 100, 58 + 30 * 100, 34 + 38 * 100, 6 + 24 * 100, 24 + 38 * 100 })
@@ -311,6 +311,7 @@ namespace Qasira
     public class Shrine : Drawn
     {
         public Shrine() : base(4) { }
+        protected override bool StartSave => true;
 
         protected override void Build()
         {
@@ -449,6 +450,7 @@ namespace Qasira
                 "###############__<__###############",
                 "###################################",
             });
+            if (Party.Mode == Difficulty.Normal) SaveLamp(19, 22, true);     // Normal: by the way in
         }
         protected override string[] Tablets() => new[] {
             Tr("\"Here lies the King who asked for a day without evening. Kneel, or at least wipe your feet.\"", "\"Aquí yace el Rey que pidió un día sin atardecer. Arrodíllate, o al menos límpiate los pies.\"") };

@@ -38,11 +38,15 @@ difficulty levels; both can be changed at any time (Start, Options).
   push onto plates and fires to light in the right order. A stone stuck in a corner is back after one leaves the room.
 - **Defeat** costs some rupees (a quarter in Easy, a third in Normal, half in Hard): the party wakes at the inn, or at
   the lantern where it last rested. In the field, a Dew Vial in the bag saves Rafi by itself.
-- **Difficulty**: Easy is for the story. In Normal foes hit harder and last longer. In Hard more so, and time does not wait.
+- **Difficulty**: Easy is for the story. In Normal foes hit harder and last longer, the rod's sparks cost a point of
+  MP every ten shots (every hundred in Easy), and there is one lantern at the start of each dungeon. In Hard foes are
+  stronger still, time does not wait, every spark costs a point, and only the inns save.
 - **Techs** reach by position: one foe, a circle, a line, or all. **Dual techs** (green in the list) need
   both friends ready.
 - The **guild** lets Rafi change class as often as he likes: Fighter, Magician or Saint.
 - Save at the inn, or at the floating lanterns (these heal too). A memory card is needed.
+
+What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Building
 

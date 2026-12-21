@@ -474,8 +474,15 @@ namespace Qasira
             return false;
         }
 
+        int shots;                              // since the rod last took a point of MP
+
         void CastRod(Actor p)
         {
+            // a point of Rafi's MP every 100 shots on Easy, every 10 on Normal, every shot on Hard
+            int every = Party.Mode == Difficulty.Easy ? 100 : Party.Mode == Difficulty.Normal ? 10 : 1;
+            Hero rafi = Party.All[0];
+            if (shots + 1 >= every && rafi.Mp < 1) { Synth.Sfx(Music.buzz); rod = 12; return; }
+            if (++shots >= every) { shots = 0; rafi.Mp--; }
             rod = 26;
             p.Pose = Actor.Attack + (p.Dir == Dir.Down ? 0 : p.Dir == Dir.Up ? 1 : p.Dir);
             Synth.Sfx(Music.bolt);

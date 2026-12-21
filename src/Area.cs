@@ -436,6 +436,18 @@ namespace Qasira
         }
 
         // ---- things to push, break, burn and open
+        /// A save lantern. Easy has them all; Normal only the one at the start of each labyrinth;
+        /// Hard none (the inns still save).
+        protected void SaveLamp(int x, int y, bool start)
+        {
+            if (Party.Mode == Difficulty.Hard || (Party.Mode == Difficulty.Normal && !start)) return;
+            Put(T.SAVE, x, y);
+            Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 1.5f, 0xFF507828));
+        }
+
+        /// The 'S' of this map's letters is at the start of its labyrinth.
+        protected virtual bool StartSave => false;
+
         protected Prop AddProp(PropKind k, int x, int y, int id)
         {
             var p = new Prop { Kind = k, X = x, Y = y, Id = id };
@@ -558,10 +570,7 @@ namespace Qasira
                     case 'G': AddProp(PropKind.Gate, x, y, nextId++).When = GateWhen[gate++]; break;
                     case 'o': AddProp(PropKind.Plate, x, y, 0); break;
                     case '*': AddProp(PropKind.Tablet, x, y, 0).Text = Tablets()[tablet++]; break;
-                    case 'S':
-                        Put(T.SAVE, x, y);
-                        Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 1.5f, 0xFF507828));
-                        break;
+                    case 'S': SaveLamp(x, y, StartSave); break;
                     case 'C': {
                         int id = nextId++;
                         AddChest(Party.Drawn + id, x, y, Goods[chest * 2], Goods[chest * 2 + 1]);

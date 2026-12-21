@@ -131,6 +131,7 @@ chapter 5, and so on for 1 to 8.
 | `src/Lang.cs` | the two languages: `Tr("The gate", "La puerta")`, each text beside its translation |
 | `src/Dialog.cs`, `src/Scenes.cs`, `src/Gfx.cs` | windows; title, menus, shop, ending; drawing |
 | `src/Vignette.cs` | the opening vignette, its text in both languages; its pictures are `art/vignette.py` |
+| `src/Credits.cs` | the end credits, a line each in English and in Spanish |
 | `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (the world test uses it too) |

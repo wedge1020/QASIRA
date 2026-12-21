@@ -1,6 +1,7 @@
 // Vignette.cs -- the opening vignette: the story of the lamps of Qasira, in five pictures, between
 // the title's New Game and the first scene. A shows all of a page's text, then turns the page;
-// a page also turns by itself a while after its text is shown. START skips to the game.
+// a page also turns by itself 16 seconds after its text is shown (Wait), the last one too.
+// START skips to the game.
 // The pictures are art/vignette.py's gfx/story.png: 320x180 each, drawn at 2x.
 using System;
 using Vircon32;
@@ -10,7 +11,7 @@ namespace Qasira
 {
     public class VignetteScene : Scene
     {
-        const int Pages = 5, Width = 56, Line = 24, Wait = 480;
+        const int Pages = 5, Width = 56, Line = 24, Wait = 960;     // a page stays 16 seconds once its text is all there
         static readonly string[] en = {
             "Long ago, the land of Qasira had no great light. Each house kept its own small flame, and the desert nights were long and deep.",
             "Then the lampwrights came to Nurabad. They raised a tower and lit the Great Lamp, and the night drew back from the whole land.",

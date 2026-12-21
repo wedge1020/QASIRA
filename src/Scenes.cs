@@ -499,14 +499,11 @@ namespace Qasira
 
     public class EndScene : Scene
     {
-        int t;
-        static readonly string[,] credits = {
-            { "EMBERS OF QASIRA", "", "", "written in C# for the Vircon32", "with v32cs, v32cc, v32opt and v32as", "", "",
-              "the music is notes, played by V32SYNTH", "\"Town\" was first heard in Hullabahue", "", "", "Thank you for playing." },
-            { "EMBERS OF QASIRA", "", "", "escrito en C# para la Vircon32", "con v32cs, v32cc, v32opt y v32as", "", "",
-              "la música son notas que toca V32SYNTH", "\"Town\" sonó primero en Hullabahue", "", "", "Gracias por jugar." }
-        };
-        const int Lines = 12;
+        int t;                                  // the credits themselves are in Credits.cs
+        // they roll up until the last line stands at 326 (and the first at 40 or higher); then the time
+        // played shows, and A or START goes back to the title
+        static int Roll => Math.Max(330, Credits.Lines.Length * 26 + 18);
+        static int Done => Math.Max(900, Roll * 2 + 240);
 
         public override void Update()
         {
@@ -516,7 +513,7 @@ namespace Qasira
             Console.WriteLine($"{Game.PlayFrames / 3600} minutes, level {Party.All[0].Level}");
             while (true) Time.EndFrame();
 #endif
-            if (t > 900 && (Pad.Ok || In.IsPressed(Button.Start))) Game.Go(new TitleScene());
+            if (t > Done && (Pad.Ok || In.IsPressed(Button.Start))) Game.Go(new TitleScene());
         }
 
         public override void Draw()
@@ -527,12 +524,14 @@ namespace Qasira
             Gfx.Glow(320, 148, 1.3f + (Game.Frame / 5 % 3) * 0.05f, 0xFF40A0F0);
             Gfx.Glow(320, 148, 4f, 0xFF204060);
             Video.FillRect(0, 0, 640, 360, 0x60180A10);
-            int up = Math.Min(t / 2, 330);
-            for (int i = 0; i < Lines; i++) {
+            string[] lines = Credits.Lines;
+            int up = Math.Min(t / 2, Roll);
+            for (int i = 0; i < lines.Length; i++) {
                 int y = 370 + i * 26 - up;
-                if (y > -20 && y < 360) Gfx.Centered(320, y, credits[Es ? 1 : 0, i], i == 0 ? Gfx.GoldInk : Gfx.Ink);
+                // (a long roll leaves the top free for the time played)
+                if (y > (t > Done ? 34 : -20) && y < 360) Gfx.Centered(320, y, lines[i], i == 0 ? Gfx.GoldInk : Gfx.Ink);
             }
-            if (t > 900) {
+            if (t > Done) {
                 int sec = Game.PlayFrames / 60;
                 Gfx.Centered(320, 16, $"Rafi: {Tr("level", "nivel")} {Party.All[0].Level}    {Tr("time", "tiempo")} {sec / 3600}:{sec / 60 % 60:D2}:{sec % 60:D2}", Gfx.Dim);
             }

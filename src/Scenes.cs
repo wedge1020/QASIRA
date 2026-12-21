@@ -14,7 +14,15 @@ namespace Qasira
         int noteTime;
         bool choosing;                          // New Game was picked: how hard?
         int level;
-        static bool languageKnown;              // chosen here, or read from the saved game
+        static bool languageKnown;
+        int chapter = -1;                       // a chapter picked (Chapters.cs), -1: from the start
+#if CHAPTERS
+        const int Rows = 4, ChapterRow = 2, LanguageRow = 3;
+        bool listing;                           // Chapters was picked: which one?
+        int pick;
+#else
+        const int Rows = 3, ChapterRow = -1, LanguageRow = 2;
+#endif              // chosen here, or read from the saved game
 
         public override void Enter()
         {
@@ -34,20 +42,59 @@ namespace Qasira
                 if (Pad.Back) { choosing = false; Synth.Sfx(Music.cancel); return; }
                 if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
+#if CHAPTERS
+                if (chapter >= 0) {
+                    // the walk through the maps before it takes some seconds in the last chapters: in the dark
+                    int n = chapter;
+                    Difficulty mode = (Difficulty)level;
+                    Game.Blink(() => {
+                        Chapters.Apply(n, mode);
+#if T_MENU
+                        // the test (tests/play.sh, menu): the text screen keeps what nothing draws over
+                        Console.WriteLine($"chapter {n} starts: {Chapters.All[n].En}, level {Party.All[0].Level}");
+                        while (true) Time.EndFrame();
+#endif
+                        Game.Current = Chapters.Start(n);
+                        Game.Current.Enter();
+                    });
+                    return;
+                }
+#endif
                 Party.NewGame();
                 Party.Mode = (Difficulty)level;
-                Game.Go(new Field("town", 21, 12, Dir.Up));
+                Game.Go(new VignetteScene());       // the story of the lamps, then the first scene
                 return;
             }
-            at = Pad.Move(at, 3, 1);
-            if (at == 2 && (Pad.Ok || Pad.Left || Pad.Right)) { Es = !Es; Synth.Sfx(Music.confirm); return; }
-            if (!Pad.Ok && !In.IsPressed(Button.Start)) return;
-            if (at == 0) {
+#if CHAPTERS
+            if (listing) {
+                pick = Pad.Move(pick, Chapters.All.Length, 1);
+                if (Pad.Back) { listing = false; Synth.Sfx(Music.cancel); return; }
+                if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
+                listing = false;
+                chapter = pick;
                 choosing = true;
                 level = 1;
                 return;
             }
+#endif
+            at = Pad.Move(at, Rows, 1);
+            if (at == LanguageRow && (Pad.Ok || Pad.Left || Pad.Right)) { Es = !Es; Synth.Sfx(Music.confirm); return; }
+            if (!Pad.Ok && !In.IsPressed(Button.Start)) return;
+            if (at == 0) {
+                Synth.Sfx(Music.confirm);
+                choosing = true;
+                chapter = -1;
+                level = 1;
+                return;
+            }
+#if CHAPTERS
+            if (at == ChapterRow) {
+                Synth.Sfx(Music.confirm);
+                listing = true;
+                return;
+            }
+#endif
             try {
                 Party.Load();
                 Synth.Sfx(Music.confirm);
@@ -81,12 +128,26 @@ namespace Qasira
                 Gfx.Text(120, 322, OptionsHelp(level), Gfx.Dim);
                 return;
             }
-            Gfx.Window(212, 264, 216, 86);
-            Gfx.Text(256, 275, Tr("New Game", "Nueva partida"), at == 0 ? Gfx.GoldInk : Gfx.Ink);
-            Gfx.Text(256, 297, Tr("Continue", "Continuar"), !hasSave ? Gfx.Dim : at == 1 ? Gfx.GoldInk : Gfx.Ink);
-            Gfx.Text(256, 319, Tr("< English >", "< Español >"), at == 2 ? Gfx.GoldInk : Gfx.Ink);
-            Gfx.Ui(Gfx.Hand, 250 + (Game.Frame / 12 & 1) * 2, 285 + at * 22);
-            if (noteTime > 0) Gfx.Centered(320, 238, note, Gfx.Ink);
+#if CHAPTERS
+            if (listing) {
+                int n = Chapters.All.Length, top = 340 - n * 22;
+                Gfx.Window(120, top - 12, 400, n * 22 + 18);
+                for (int i = 0; i < n; i++) {
+                    Gfx.Text(164, top + i * 22, Chapters.All[i].Name, i == pick ? Gfx.GoldInk : Gfx.Ink);
+                    Gfx.Text(452, top + i * 22, $"{Tr("Lv", "Nv")} {Chapters.All[i].Level}", Gfx.Dim);
+                }
+                Gfx.Ui(Gfx.Hand, 158 + (Game.Frame / 12 & 1) * 2, top + 10 + pick * 22);
+                return;
+            }
+#endif
+            int y0 = 341 - Rows * 22;
+            Gfx.Window(212, y0 - 11, 216, Rows * 22 + 20);
+            Gfx.Text(256, y0, Tr("New Game", "Nueva partida"), at == 0 ? Gfx.GoldInk : Gfx.Ink);
+            Gfx.Text(256, y0 + 22, Tr("Continue", "Continuar"), !hasSave ? Gfx.Dim : at == 1 ? Gfx.GoldInk : Gfx.Ink);
+            if (ChapterRow >= 0) Gfx.Text(256, y0 + ChapterRow * 22, Tr("Chapters", "Capítulos"), at == ChapterRow ? Gfx.GoldInk : Gfx.Ink);
+            Gfx.Text(256, y0 + LanguageRow * 22, Tr("< English >", "< Español >"), at == LanguageRow ? Gfx.GoldInk : Gfx.Ink);
+            Gfx.Ui(Gfx.Hand, 250 + (Game.Frame / 12 & 1) * 2, y0 + 10 + at * 22);
+            if (noteTime > 0) Gfx.Centered(320, y0 - 37, note, Gfx.Ink);
         }
     }
 
@@ -277,6 +338,7 @@ namespace Qasira
             Gfx.Ui(Gfx.Hand, 64, at == 0 ? 88 : 146);
             int sec = Game.PlayFrames / 60;
             Gfx.Text(72, 176, $"{Tr("Time", "Tiempo")}: {sec / 3600:D2}:{sec / 60 % 60:D2}:{sec % 60:D2}", Gfx.Dim);
+            Keys.DrawHelp(16, 212);
         }
 
         /// What everybody carries, what it adds, and a word about it.

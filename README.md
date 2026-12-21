@@ -8,7 +8,9 @@ Reed Sea and its shrine, and the buried palace of a king who sent the evening aw
 
 Two towns, three open regions, five dungeons, five bosses. A test player that never stops to look at
 anything needs about 50 minutes from the title to the ending. In English and Spanish, in three
-difficulty levels; both can be changed at any time (Start, Options).
+difficulty levels; both can be changed at any time (Start, Options). A new game opens with the story of
+the lamps of Qasira, told in five pictures ([one of them](docs/screenshots/vignette.png)): A turns the page,
+Start skips it.
 
 | | |
 |---|---|
@@ -29,6 +31,23 @@ difficulty levels; both can be changed at any time (Start, Options).
 | X | a spark from the rod (also lights braziers) | |
 | Start | the party, its gear, its bag (what each item does), its tools and what to do next, its techs, the options | |
 | Right or R | | pass the turn to the next friend who is ready |
+
+**By keyboard.** A v32kbd, the keyboard adapter of the v32io project, plugged into gamepad port 3 works as a
+second pad: the pad on port 1 keeps working, and both can be used at once. The keys are also listed, in English or Spanish,
+on the Options page (Start, Options), which says whether a keyboard was found.
+
+| pad | keys | |
+|---|---|---|
+| D-pad | arrow keys, or W A S D | walk, choose |
+| A | Z, J, Space, Enter | talk, open, sabre; confirm |
+| B | X, K, Shift, Backspace | run; back |
+| X | C, L | a spark from the rod |
+| Start | Esc, P | the pause menu |
+| R | E, Tab | pass the turn to the next friend |
+| Y, L | V or I; Q | (not used yet) |
+
+In v32sim: `v32sim --v32kbd=2 --kbd-input=stdin bin/QASIRA.v32` (v32sim counts the ports from 0), or `kbd attach 2` at its
+prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad's buttons for `In` and `Pad`.
 
 - **Lone beasts** are fought in real time, with sabre and rod.
 - **Packs** start a battle on the spot, without another screen. Gauges fill in real time, but wait
@@ -66,11 +85,37 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 
 | | |
 |---|---|
+| `make CHAPTERS=1` | the same cartridge with **Chapters** on the title: start later in the story (see below) |
 | `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `tools/pack.py` |
 | `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
 | `make assets` | draws the pictures and writes the music again |
 | `make archive` | zips the project to `../QASIRA-project-YYYYMMDD.zip` |
+
+### Starting later in the story
+
+`make CHAPTERS=1` puts **Chapters** between Continue and the language on the title screen. Pick a chapter, then the
+difficulty, and the game starts there with what the story would have given the party by then: who has joined, their
+levels and gear, gold and items, the tools, the story so far (who was met, which seals are set), and the maps already
+played through, with their chests opened and their locks and gates open. The last chapters take a few seconds to set
+up, with the screen dark.
+
+| chapter | where it starts | level |
+|---|---|---|
+| The dunes | the road out of Nurabad, the opening seen | 1 |
+| The cistern | inside the cistern's gate, Zahir beaten | 5 |
+| The Red Canyon | the canyon's west edge, with Tik and the Ram's Head | 8 |
+| The Reed Sea | its east shore, the Star Seal won | 11 |
+| The buried palace | the west of the dunes, the Moon Seal won | 13 |
+| The great door | before it, the Sun Seal won | 14 |
+| The deep | past the open door | 14 |
+| The Shade | before the last battle | 15 |
+| Homecoming | Nurabad, the Shade beaten: where the story goes on | 15 |
+
+The normal cartridge has none of this. The chapters are a table in `src/Chapters.cs`: each one lists only what is
+new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
+`chapters`, `menu` and `monkey_ch1` to `monkey_ch8`); `SCENES="bot_ch5"` has the test player finish the game from
+chapter 5, and so on for 1 to 8.
 
 ## The files
 
@@ -85,7 +130,10 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 | `src/Party.cs` | heroes, techs, items, the save file |
 | `src/Lang.cs` | the two languages: `Tr("The gate", "La puerta")`, each text beside its translation |
 | `src/Dialog.cs`, `src/Scenes.cs`, `src/Gfx.cs` | windows; title, menus, shop, ending; drawing |
+| `src/Vignette.cs` | the opening vignette, its text in both languages; its pictures are `art/vignette.py` |
+| `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
+| `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (the world test uses it too) |
 | `art/`, `music/` | the programs that draw `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)) |
 | `tools/`, `tests/` | the cartridge packer, the song previewer, the script that runs v32opt and reports; the test player |
 | `docs/ASSETS.md` | what the pictures had to be |

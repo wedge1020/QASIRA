@@ -1,0 +1,289 @@
+// Chapters.cs -- starts the game later in the story, so that new work can be tried without playing up to it:
+//     make CHAPTERS=1     the title gets "Chapters": pick one, pick the difficulty, and play from there
+// The normal cartridge has none of this. Each chapter gives the party what the story would have given it by
+// then: who has joined, their levels and gear, gold and the bag, the tools, the story's flags, and the maps
+// already played through, with their chests opened and their locks and gates open (the world solver below
+// works that out, as the world test does). The test scenes use it too (tests/play.sh: chapters, menu).
+using System;
+using System.Collections.Generic;
+using Vircon32;
+using static Qasira.Lang;
+
+namespace Qasira
+{
+#if CHAPTERS || DEBUGSTART
+    /// A point in the story to start from. Each chapter adds to the one before it: it lists only what is
+    /// new since then (who joins, flags, maps played through).
+    public class Chapter
+    {
+        public string En, Es;                   // its name
+        public string Area;                     // where the party stands, facing Dir
+        public int X, Y, Dir;
+        public int Level;                       // everyone's (the test player's, near enough)
+        public int Tier;                        // weapon and armor (Items.Weapon / Armor): level / 3, as it buys them
+        public int Gold;
+        public int[] Bag;                       // Items, in their order; null: as the chapter before
+        public int[] Join = new int[0];         // heroes who join (Party.All)
+        public Flag[] Flags = new Flag[0];      // what has happened
+        public string[] Done = new string[0];   // maps played through: their chests, locks and gates
+        public string Rested = "inn";           // where a defeat wakes the party
+        public int Minutes;                     // of play the test player needed to get here
+        public string Name => Tr(En, Es);
+    }
+
+    public static class Chapters
+    {
+        // In the order of the story. To add one, put it where it falls and list what is new; tests/play.sh
+        // (scene "chapters") checks every one of them.
+        public static readonly Chapter[] All = {
+            new Chapter { En = "The dunes", Es = "Las dunas", Area = "dunes", X = 31, Y = 2, Dir = Qasira.Dir.Down,
+                          Level = 1, Tier = 0, Gold = 40, Bag = new[] { 5, 0, 1, 0, 0, 0, 0 },
+                          Join = new[] { 1 }, Flags = new[] { Flag.MetElder, Flag.NoorJoined },
+                          Done = new[] { "town", "inn", "shop", "guild" } },
+            new Chapter { En = "The cistern", Es = "La cisterna", Area = "cistern", X = 22, Y = 36, Dir = Qasira.Dir.Up,
+                          Level = 5, Tier = 1, Gold = 250, Bag = new[] { 6, 0, 2, 1, 0, 0, 1 },
+                          Flags = new[] { Flag.BanditBeaten, Flag.KeyTaken },
+                          Done = new[] { "dunes" }, Minutes = 5 },
+            new Chapter { En = "The Red Canyon", Es = "El Cañón Rojo", Area = "canyon", X = 2, Y = 21, Dir = Qasira.Dir.Right,
+                          Level = 8, Tier = 2, Gold = 600, Bag = new[] { 6, 2, 2, 1, 0, 0, 1 },
+                          Join = new[] { 2 }, Flags = new[] { Flag.TikJoined, Flag.GateOpen, Flag.Ram, Flag.SawDoor },
+                          Done = new[] { "cistern" }, Minutes = 9 },
+            new Chapter { En = "The Reed Sea", Es = "El Mar de Juncos", Area = "marsh", X = 61, Y = 22, Dir = Qasira.Dir.Left,
+                          Level = 11, Tier = 3, Gold = 900, Bag = new[] { 6, 3, 3, 1, 1, 0, 1 },
+                          Flags = new[] { Flag.SeenCanyon, Flag.MetIdris, Flag.CamelBell, Flag.BellGiven, Flag.Whistle, Flag.Keel, Flag.Swam, Flag.SealStar },
+                          Done = new[] { "canyon", "tower", "orrery" }, Minutes = 18 },
+            new Chapter { En = "The buried palace", Es = "El palacio enterrado", Area = "dunes", X = 2, Y = 14, Dir = Qasira.Dir.Right,
+                          Level = 13, Tier = 4, Gold = 1300, Bag = new[] { 6, 3, 3, 2, 1, 1, 1 },
+                          Flags = new[] { Flag.SeenMarsh, Flag.MetIbis, Flag.Lens, Flag.SealMoon },
+                          Done = new[] { "marsh", "inn2", "shop2", "shrine", "pool" }, Minutes = 31 },
+            new Chapter { En = "The great door", Es = "La gran puerta", Area = "cistern", X = 22, Y = 7, Dir = Qasira.Dir.Up,
+                          Level = 14, Tier = 4, Gold = 1800, Bag = new[] { 6, 4, 3, 2, 1, 1, 1 },
+                          Flags = new[] { Flag.SeenPalace, Flag.MetSamira, Flag.SealSun },
+                          Done = new[] { "palace", "throne" }, Minutes = 41 },
+            new Chapter { En = "The deep", Es = "Las profundidades", Area = "deep", X = 18, Y = 40, Dir = Qasira.Dir.Up,
+                          Level = 14, Tier = 4, Gold = 1800,
+                          Flags = new[] { Flag.SealsSet }, Minutes = 42 },
+            new Chapter { En = "The Shade", Es = "La Sombra", Area = "deep", X = 18, Y = 12, Dir = Qasira.Dir.Up,
+                          Level = 15, Tier = 5, Gold = 2000,
+                          Done = new[] { "deep" }, Minutes = 46 },
+            new Chapter { En = "Homecoming", Es = "El regreso", Area = "town", X = 21, Y = 10, Dir = Qasira.Dir.Up,
+                          Level = 15, Tier = 5, Gold = 2200,
+                          Flags = new[] { Flag.ShadeBeaten }, Minutes = 47 },
+        };
+
+        /// Sets the party as the story has it at chapter n, in this difficulty.
+        public static void Apply(int n, Difficulty mode)
+        {
+            Party.NewGame();
+            Party.Mode = mode;
+            Chapter c = All[n];
+            var done = new List<string>();
+            int[] bag = null;
+            for (int i = 0; i <= n; i++) {
+                foreach (int h in All[i].Join) Party.Join(h);
+                foreach (Flag f in All[i].Flags) Party.Set(f);
+                foreach (string a in All[i].Done) done.Add(a);
+                if (All[i].Bag != null) bag = All[i].Bag;
+            }
+            foreach (Hero h in Party.Members) {
+                while (h.Level < c.Level) h.Gain(Hero.XpFor(h.Level) - h.Xp);
+                h.Weapon = h.Armor = Math.Min(c.Tier, Items.BestTier);
+            }
+            if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.BestTier;     // Samira's Rod
+            for (int i = 0; i < Items.Count && bag != null; i++) Party.Bag[i] = bag[i];
+            Party.Gold = c.Gold;
+            Solver.Walk(done);
+            Party.RestAll();
+            Party.Rested = c.Rested;
+            Party.AreaName = c.Area;
+            Game.PlayFrames = c.Minutes * 3600;
+        }
+
+        /// The field at chapter n (Apply first).
+        public static Field Start(int n) => new Field(All[n].Area, All[n].X, All[n].Y, All[n].Dir);
+
+#if T_CHAPTERS
+        /// The test: from every chapter the rest of the game can be played, the party stands where it can
+        /// walk, and the field runs.
+        public static void Test()
+        {
+            int bad = 0;
+            Solver.Quiet = true;
+            for (int n = 0; n < All.Length; n++) {
+                Chapter c = All[n];
+                Apply(n, Difficulty.Normal);
+                int opened = 0;
+                for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) opened++;
+                for (int i = 0; i < (int)Flag.ZahirsEmber - (int)Flag.Chest0; i++) if (Party.IsChest(i)) opened++;
+                int left = Solver.Whole(c.Area, c.X, c.Y);
+                Apply(n, Difficulty.Normal);
+                Field f = Start(n);
+                Game.Current = f;
+                for (int t = 0; t < 300; t++) { Game.Frame++; Game.Current.Update(); }
+                Game.Current.Draw();
+                string how = left == 0 ? "whole" : $"{left} things left";
+                Console.WriteLine($"chapter {n} {c.En}: {how}, level {Party.All[0].Level}, {Party.Members.Count} heroes, {opened} things opened before");
+                if (left != 0) bad++;
+                v32.GCCollect();
+            }
+            Debug.Stop(bad == 0 ? $"all {All.Length} chapters start" : $"{bad} chapters are broken");
+        }
+#endif
+    }
+
+    /// Walks the maps with the tools the party has, the way a player who misses nothing would, and opens what
+    /// can be opened: chests, locks, gates. The world test uses it on every map (Whole), a chapter on the maps
+    /// that were played through before it (Walk).
+    public static class Solver
+    {
+        class Seen { public Area A; public bool[] At; }
+        static readonly Dictionary<string, Seen> world = new Dictionary<string, Seen>();
+        static bool news;
+        static List<string> only;               // Walk: the maps it may go to; null: every map, foes beaten
+        public static bool Quiet;               // Whole says only what is wrong
+
+        static bool Pass(Area a, int i)
+        {
+            int x = i % a.W, y = i / a.W;
+            foreach (Prop p in a.Props) {
+                if (p.X != x || (p.Y != y && !(p.Y + 1 == y && (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate)))) continue;
+                if (p.Gone) return true;
+                if (p.Kind == PropKind.Rock) return Party.Is(Flag.Ram);
+                if (p.Kind == PropKind.Thorn) return Party.Is(Flag.Lens);
+                if (p.Kind == PropKind.Plate) return true;
+                if (p.Kind == PropKind.Block) return false;
+            }
+            return !a.Solid[i] || (a.Water[i] && Party.Is(Flag.Keel));
+        }
+
+        static void Visit(string name, int x, int y)
+        {
+            if (only != null && !only.Contains(name)) return;
+            Seen s;
+            if (!world.TryGetValue(name, out s)) {
+                s = new Seen { A = Area.Make(name) };
+                s.At = new bool[s.A.W * s.A.H];
+                world[name] = s;
+                if (only == null && !Quiet) Console.WriteLine($"  -> {name}");
+            }
+            if (!s.At[y * s.A.W + x]) { s.At[y * s.A.W + x] = true; news = true; }
+        }
+
+        static bool By(Seen s, int x, int y, int far)
+        {
+            for (int d = 0; d < 4; d++)
+                for (int k = 1; k <= far; k++) {
+                    int nx = x + Dir.DX[d] * k, ny = y + Dir.DY[d] * k;
+                    if (nx >= 0 && ny >= 0 && nx < s.A.W && ny < s.A.H && s.At[ny * s.A.W + nx] && !s.A.Water[ny * s.A.W + nx]) return true;
+                }
+            return false;
+        }
+
+        static void Sweep(string name, Seen s)
+        {
+            Area a = s.A;
+            bool all = only == null, talk = all && !Quiet;
+            var q = new Queue<int>();
+            for (int i = 0; i < s.At.Length; i++) if (s.At[i]) q.Enqueue(i);
+            while (q.Count > 0) {
+                int at = q.Dequeue();
+                for (int d = 0; d < 4; d++) {
+                    int x = at % a.W + Dir.DX[d], y = at / a.W + Dir.DY[d], n = y * a.W + x;
+                    if (x < 0 || y < 0 || x >= a.W || y >= a.H || s.At[n] || !Pass(a, n)) continue;
+                    s.At[n] = true;
+                    news = true;
+                    q.Enqueue(n);
+                }
+            }
+            foreach (Chest c in a.Chests) {
+                if (Party.IsChest(c.Id) || !By(s, c.X, c.Y, 1)) continue;
+                Party.SetChest(c.Id);
+                news = true;
+                if (c.Item >= Loot.Tool) { Party.Set((Flag)(c.Item - Loot.Tool)); if (talk) Console.WriteLine($"{name}: {Quest.ToolName(Array.IndexOf(Quest.Tools, (Flag)(c.Item - Loot.Tool)))}"); }
+                else if (c.Item == Loot.Key) { Party.Keys[a.Dungeon]++; }
+            }
+            bool lamps = a.Lamps.Count > 0, plates = false;
+            foreach (Lamp l in a.Lamps) {
+                if (!By(s, l.X, l.Y, 3) || (l.Crystal && !Party.Is(Flag.Lens))) lamps = false;
+                else if (all && name == "cistern" && l == a.Lamps[0] && !Party.Is(Flag.TikJoined)) { Party.Join(2); Party.Set(Flag.TikJoined); news = true; if (talk) Console.WriteLine("cistern: Tik"); }
+            }
+            foreach (Prop p in a.Props) if (p.Kind == PropKind.Plate) plates = true;
+            foreach (Prop p in a.Props) if ((p.Kind == PropKind.Plate && !s.At[p.Y * a.W + p.X]) || (p.Kind == PropKind.Block && !By(s, p.X, p.Y, 1))) plates = false;
+            if (all && name == "cistern" && lamps && !Party.Is(Flag.GateOpen)) { Party.Set(Flag.GateOpen); ((Cistern)a).OpenGate(); news = true; }
+            foreach (Prop p in a.Props) {
+                if (p.Gone) continue;
+                if (p.Kind == PropKind.Gate && By(s, p.X, p.Y + 1, 1) | By(s, p.X, p.Y, 1) && (p.When == 'b' ? lamps : plates)) { a.Remove(p); news = true; }
+                else if (p.Kind == PropKind.Lock && (By(s, p.X, p.Y, 1) || By(s, p.X, p.Y + 1, 1)) && Party.Keys[a.Dungeon] > 0) { Party.Keys[a.Dungeon]--; a.Remove(p); news = true; }
+                else if (p.Kind == PropKind.Door && Party.Seals == 3 && (all || Party.Is(Flag.SealsSet)) && By(s, p.X, p.Y, 1)) {
+                    p.Gone = true; Party.SetDone(p.Id); Party.Set(Flag.SealsSet); ((Cistern)a).OpenDoor(); news = true;
+                    if (talk) Console.WriteLine("the great door");
+                }
+            }
+            if (all)
+                foreach (Foe e in a.Foes) {
+                    if (!s.At[(int)e.Y / 32 * a.W + (int)e.X / 32]) continue;
+                    Flag f = e.Kind == FoeKind.Bandit ? Flag.KeyTaken : e.Kind == FoeKind.Orrery ? Flag.SealStar : e.Kind == FoeKind.Serpent ? Flag.SealMoon : e.Kind == FoeKind.SunKing ? Flag.SealSun : e.Kind == FoeKind.Shade ? Flag.ShadeBeaten : Flag.MetElder;
+                    if (f == Flag.MetElder || Party.Is(f)) continue;
+                    Party.Set(f);
+                    news = true;
+                    if (talk) Console.WriteLine($"{name}: beat {e.Info.Name}");
+                }
+            foreach (Warp w in a.Warps)
+                for (int j = 0; j < w.H; j++)
+                    for (int i = 0; i < w.W; i++)
+                        if (s.At[(w.Y + j) * a.W + w.X + i] && (!w.Locked || Party.Is(w.Needs))) Visit(w.To, w.ToX, w.ToY);
+        }
+
+        static void Run(List<string> maps)
+        {
+            world.Clear();
+            only = maps;
+            news = false;
+            Visit("town", 21, 12);
+            while (news) {
+                news = false;
+                var names = new List<string>();
+                foreach (string n in world.Keys) names.Add(n);
+                foreach (string n in names) Sweep(n, world[n]);
+            }
+        }
+
+        /// Opens what a player opens on these maps (in the order of Area.Names or any other), from the town.
+        public static void Walk(List<string> maps)
+        {
+            Run(maps);
+            world.Clear();
+        }
+
+        /// The world test: every map, chest, foe and door can be reached with the tools in the order the game
+        /// gives them, and so can (area, x, y). Says what cannot; the number of those things.
+        public static int Whole(string area, int x, int y)
+        {
+            Run(null);
+            int bad = 0;
+            foreach (string n in Area.Names) {
+                if (!world.ContainsKey(n)) { Console.WriteLine($"{n} cannot be reached"); bad++; continue; }
+                Seen s = world[n];
+                foreach (Chest c in s.A.Chests) if (!Party.IsChest(c.Id)) { Console.WriteLine($"{n}: chest at {c.X},{c.Y} cannot be reached"); bad++; }
+                foreach (Foe e in s.A.Foes) if (!s.At[(int)e.Y / 32 * s.A.W + (int)e.X / 32]) { Console.WriteLine($"{n}: {e.Info.Name} at {(int)e.X / 32},{(int)e.Y / 32} is walled in"); bad++; }
+                foreach (Npc p in s.A.Npcs) if (!By(s, (int)p.X / 32, (int)p.Y / 32, 2)) { Console.WriteLine($"{n}: {p.Id} cannot be reached"); bad++; }
+                foreach (Prop p in s.A.Props) if ((p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) && !p.Gone) { Console.WriteLine($"{n}: no way to open {p.X},{p.Y}"); bad++; }
+                foreach (Prop p in s.A.Props) if ((p.Kind == PropKind.Tablet || p.Kind == PropKind.Post) && !By(s, p.X, p.Y, 1)) { Console.WriteLine($"{n}: sign at {p.X},{p.Y} cannot be reached"); bad++; }
+                foreach (Warp w in s.A.Warps) {
+                    Seen t = world[w.To];
+                    int i = w.ToY * t.A.W + w.ToX;
+                    if (t.A.Solid[i] && !t.A.Water[i]) { Console.WriteLine($"{n}: the warp to {w.To} ends in a wall"); bad++; }
+                    foreach (Warp v in t.A.Warps) if (w.ToX >= v.X && w.ToY >= v.Y && w.ToX < v.X + v.W && w.ToY < v.Y + v.H) { Console.WriteLine($"{n}: the warp to {w.To} lands on a warp"); bad++; }
+                }
+            }
+            if (area != null) {
+                Seen s = world.ContainsKey(area) ? world[area] : null;
+                if (s == null || !s.At[y * s.A.W + x]) { Console.WriteLine($"{area} {x},{y} cannot be reached"); bad++; }
+            }
+            if (!Party.Is(Flag.ShadeBeaten)) { Console.WriteLine("the Shade cannot be reached"); bad++; }
+            world.Clear();
+            return bad;
+        }
+    }
+#endif
+}

@@ -9,6 +9,7 @@
 #texture UiTex "../gfx/ui.png"
 #texture TitleTex "../gfx/title.png"
 #texture GlowTex "../gfx/glow.png"
+#texture StoryTex "../gfx/story.png"
 #tone Music "../music/qasira.tone"
 using System;
 using System.Collections.Generic;
@@ -74,6 +75,8 @@ namespace Qasira
                 Frame++;
 #if T_BOT
                 Bot.Think();
+#else
+                Keys.Poll();                    // every frame, fades and all: one key event comes a frame
 #endif
                 StepFade();
                 if (fadeDir <= 0) Current.Update();
@@ -95,14 +98,14 @@ namespace Qasira
         public static int Roll(int n) => Rnd.Next(n);
     }
 
-    /// Menu sounds, and directions that repeat while they are held.
+    /// Menu sounds, and directions that repeat while they are held (on the pad or the keyboard).
     public static class Pad
     {
         static bool Rep(int held) => held == 1 || (held > 18 && held % 5 == 0);
-        public static bool Up => Rep(Gamepad.Up());
-        public static bool Down => Rep(Gamepad.Down());
-        public static bool Left => Rep(Gamepad.Left());
-        public static bool Right => Rep(Gamepad.Right());
+        public static bool Up => Rep(Math.Max(Gamepad.Up(), Keys.Frames(Button.Up)));
+        public static bool Down => Rep(Math.Max(Gamepad.Down(), Keys.Frames(Button.Down)));
+        public static bool Left => Rep(Math.Max(Gamepad.Left(), Keys.Frames(Button.Left)));
+        public static bool Right => Rep(Math.Max(Gamepad.Right(), Keys.Frames(Button.Right)));
         public static bool Ok => In.IsPressed(Button.A);
         public static bool Back => In.IsPressed(Button.B);
 

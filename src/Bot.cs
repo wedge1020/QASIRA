@@ -7,15 +7,15 @@ using Vircon32;
 
 namespace Qasira
 {
-    /// The buttons the game looks at: the pad's, or the bot's.
+    /// The buttons the game looks at: the pad's and the keyboard's (Keys.cs), or the bot's.
     public static class In
     {
 #if T_BOT
         public static bool IsHeld(Button b) => Bot.Held[(int)b];
         public static bool IsPressed(Button b) => Bot.Held[(int)b] && !Bot.Was[(int)b];
 #else
-        public static bool IsHeld(Button b) => Gamepad.IsHeld(b);
-        public static bool IsPressed(Button b) => Gamepad.IsPressed(b);
+        public static bool IsHeld(Button b) => Gamepad.IsHeld(b) || Keys.IsHeld(b);
+        public static bool IsPressed(Button b) => Gamepad.IsPressed(b) || Keys.IsPressed(b);
 #endif
     }
 
@@ -73,6 +73,7 @@ namespace Qasira
 #endif
             if (Game.Fading || !(Game.Current is Field)) {
                 if (Game.Current is TitleScene && frame % 30 == 0) Press(Button.A);
+                if (Game.Current is VignetteScene && frame % 30 == 0) Press(Button.A);
                 if (Game.Current is ShopMenu && frame % 30 == 0) Press(Button.B);
                 return;
             }

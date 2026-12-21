@@ -5,6 +5,7 @@
 #   make tools      say which tools a build uses, and their versions
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
 #   make assets     draw the pictures and write the music again (python3, Pillow, numpy)
+#   make CHAPTERS=1 the same, with "Chapters" on the title: start later in the story (src/Chapters.cs)
 #   make check      play test scenes in v32sim (tests/play.sh)
 #   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../v32cc/src)
 #   make archive    zip the project to ../QASIRA-project-YYYYMMDD.zip (today; ARCHDATE= for another date)
@@ -26,14 +27,14 @@ V32CCSRC ?= ../v32cc/src
 # (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
 export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
-CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(if $(CHAPTERS),-DCHAPTERS) $(DEFS)
 
 PROJ = QASIRA
 ARCHDATE ?= $(shell date '+%Y%m%d')
 ARCHIVE ?= ../$(PROJ)-project-$(ARCHDATE).zip
 
 SRC = $(wildcard src/*.cs)
-GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png
+GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/story.png
 SONGS = town title dunes cistern battle boss inn finale canyon marsh tower palace guardian tool seal
 
 all: bin/QASIRA.v32
@@ -68,6 +69,7 @@ assets:
 	$(PYTHON) art/make_sprites.py
 	$(PYTHON) art/make_sprites2.py
 	$(PYTHON) art/make_glow.py
+	$(PYTHON) art/vignette.py
 	$(PYTHON) music/compose.py
 
 check:

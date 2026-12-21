@@ -138,6 +138,19 @@ namespace Qasira
 #elif T_CH8
             n = 8;
 #endif
+#if T_CHWALK
+            // tools/chapterwalks.sh: chapter n's walk, as Solver.Walk makes it, for ChapterWalks.cs
+            Chapters.Solve = true;
+            Chapters.Apply(n, Difficulty.Normal);
+            string line = "";
+            Console.WriteLine($"walk {n} begins");
+            foreach (int v in Chapters.Record()) {
+                if (line.Length > 66) { Console.WriteLine(line); line = ""; }
+                line += $"{v}, ";
+            }
+            Console.WriteLine(line + "-1,");
+            Debug.Stop($"walk {n} ends");
+#endif
             Chapters.Apply(n, Difficulty.Normal);
             Game.Current = Chapters.Start(n);
 #elif T_MAPS
@@ -306,6 +319,19 @@ namespace Qasira
             while (true) Time.EndFrame();
 #elif T_END
             Game.Current = new EndScene();
+#elif T_LEVELUP
+            // a level-up heals on Easy; on Normal and Hard the damage and the spent MP stay
+            string said = "";
+            for (int m = 0; m < 3; m++) {
+                Party.NewGame();
+                Party.Mode = (Difficulty)m;
+                Hero h = Party.All[0];
+                h.Gain(Hero.XpFor(h.Level) - h.Xp);
+                h.Hp -= 10; h.Mp -= 2;
+                h.Gain(Hero.XpFor(h.Level) - h.Xp);
+                said += $" {Party.ModeName} {h.MaxHp - h.Hp}/{h.MaxMp - h.Mp}";
+            }
+            Debug.Stop("level-up, missing hp/mp:" + said);
 #endif
         }
     }

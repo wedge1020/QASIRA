@@ -92,11 +92,73 @@ namespace Qasira
             if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.BestTier;     // Samira's Rod
             for (int i = 0; i < Items.Count && bag != null; i++) Party.Bag[i] = bag[i];
             Party.Gold = c.Gold;
-            Solver.Walk(done);
+            // what the maps before it have opened: the walk takes seconds in the last chapters, so it was
+            // made ahead of time (ChapterWalks.cs, tools/chapterwalks.sh); the test "chapters" checks that
+            // it is still what Solver.Walk gives
+            int[] walk = Solve ? null : Recorded(n);
+            if (walk == null) Solver.Walk(done);
+            else Replay(walk);
             Party.RestAll();
             Party.Rested = c.Rested;
             Party.AreaName = c.Area;
             Game.PlayFrames = c.Minutes * 3600;
+        }
+
+        /// Apply walks the maps with Solver.Walk instead of using ChapterWalks.cs (the tests, the tool).
+        public static bool Solve;
+
+        const int FlagMark = 10000, KeyMark = 20000;
+
+        /// The party's state after a walk: per-map ids (Party.SetDone: chests of drawn maps, locks, gates,
+        /// doors), FlagMark + each flag that is set (the other chests, tools found in them), KeyMark +
+        /// dungeon * 100 + the small keys left in it.
+        public static List<int> Record()
+        {
+            var r = new List<int>();
+            for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) r.Add(i);
+            for (int i = 0; i < (int)Flag.Spanish; i++) if (Party.Is((Flag)i)) r.Add(FlagMark + i);
+            for (int d = 0; d < Party.Keys.Length; d++) if (Party.Keys[d] > 0) r.Add(KeyMark + d * 100 + Party.Keys[d]);
+            return r;
+        }
+
+        static void Replay(int[] r)
+        {
+            foreach (int v in r) {
+                if (v >= KeyMark) Party.Keys[(v - KeyMark) / 100] = (v - KeyMark) % 100;
+                else if (v >= FlagMark) Party.Set((Flag)(v - FlagMark));
+                else Party.SetDone(v);
+            }
+        }
+
+        /// Chapter n's walk from ChapterWalks.Table (the chapters one after the other, each ended by -1);
+        /// null when the table does not have it.
+        static int[] Recorded(int n)
+        {
+            int[] t = ChapterWalks.Table;
+            int at = 0;
+            for (int k = 0; k < n; k++) {
+                while (at < t.Length && t[at] != -1) at++;
+                at++;
+            }
+            if (at >= t.Length) return null;
+            int end = at;
+            while (end < t.Length && t[end] != -1) end++;
+            int[] r = new int[end - at];
+            for (int i = 0; i < r.Length; i++) r[i] = t[at + i];
+            return r;
+        }
+
+        /// The walk of chapter n as made now (Solver.Walk) and as recorded: the same?
+        public static bool WalkKept(int n)
+        {
+            Solve = true;
+            Apply(n, Difficulty.Normal);
+            Solve = false;
+            List<int> now = Record();
+            int[] kept = Recorded(n);
+            if (kept == null || kept.Length != now.Count) return false;
+            for (int i = 0; i < kept.Length; i++) if (kept[i] != now[i]) return false;
+            return true;
         }
 
         /// The field at chapter n (Apply first).
@@ -116,6 +178,7 @@ namespace Qasira
                 for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) opened++;
                 for (int i = 0; i < (int)Flag.ZahirsEmber - (int)Flag.Chest0; i++) if (Party.IsChest(i)) opened++;
                 int left = Solver.Whole(c.Area, c.X, c.Y);
+                if (!WalkKept(n)) { Console.WriteLine($"chapter {n}: ChapterWalks.cs is out of date (tools/chapterwalks.sh)"); bad++; }
                 Apply(n, Difficulty.Normal);
                 Field f = Start(n);
                 Game.Current = f;

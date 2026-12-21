@@ -62,15 +62,17 @@ namespace Qasira
             while (Level < 30 && Xp >= XpFor(Level)) {
                 Level++;
                 ups++;
-                int L = Level;
+                int L = Level, hp = MaxHp, mp = MaxMp;
                 MaxHp += gHp / 10 + (L * gHp % 10 < gHp % 10 ? 1 : 0);
                 MaxMp += gMp / 10 + (L * gMp % 10 < gMp % 10 ? 1 : 0);
                 Str += (L * gStr) / 10 - ((L - 1) * gStr) / 10;
                 Mag += (L * gMag) / 10 - ((L - 1) * gMag) / 10;
                 Def += (L * gDef) / 10 - ((L - 1) * gDef) / 10;
                 if (L % 3 == 0) Spd++;
-                Hp = MaxHp;
-                Mp = MaxMp;
+                // Easy: a new level heals. Normal and Hard: the damage and the spent MP stay, and only
+                // what the level adds comes on top
+                if (Party.Mode == Difficulty.Easy) { Hp = MaxHp; Mp = MaxMp; }
+                else { Hp += MaxHp - hp; Mp += MaxMp - mp; }
             }
             return ups;
         }

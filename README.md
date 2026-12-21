@@ -57,7 +57,8 @@ prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad
   push onto plates and fires to light in the right order. A stone stuck in a corner is back after one leaves the room.
 - **Defeat** costs some rupees (a quarter in Easy, a third in Normal, half in Hard): the party wakes at the inn, or at
   the lantern where it last rested. In the field, a Dew Vial in the bag saves Rafi by itself.
-- **Difficulty**: Easy is for the story. In Normal foes hit harder and last longer, the rod's sparks cost a point of
+- **Difficulty**: Easy is for the story, and a new level heals the one who gains it; in Normal and Hard it only adds to
+  the maximum, and the damage stays. In Normal foes hit harder and last longer, the rod's sparks cost a point of
   MP every ten shots (every hundred in Easy), and there is one lantern at the start of each dungeon. In Hard foes are
   stronger still, time does not wait, every spark costs a point, and only the inns save.
 - **Techs** reach by position: one foe, a circle, a line, or all. **Dual techs** (green in the list) need
@@ -116,6 +117,10 @@ The normal cartridge has none of this. The chapters are a table in `src/Chapters
 new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
 `chapters`, `menu` and `monkey_ch1` to `monkey_ch8`); `SCENES="bot_ch5"` has the test player finish the game from
 chapter 5, and so on for 1 to 8.
+
+What the maps before a chapter have opened (chests, locks, gates) is worked out ahead of time by
+`tools/chapterwalks.sh` into `src/ChapterWalks.cs`, so a chapter starts at once. Run it again after changing a map,
+a chest, a lock or a chapter: the `chapters` test says when it is needed.
 
 ## The files
 

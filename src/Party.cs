@@ -96,11 +96,11 @@ namespace Qasira
         };
         static readonly string[,] help = {
             { "Restores 60 HP to one friend.", "Restores 200 HP to one friend.", "Restores 25 MP to one friend.",
-              "Use it in battle: a fallen friend gets up with half their HP.",
+              "A fallen friend gets up with half their HP: in battle, or from the bag.",
               "Throw it in battle: fire for every foe.", "Restores 120 HP to the whole party. Tik recommends it.",
               "Ring it to be back where you last rested. In battle: run away." },
             { "Un amigo recupera 60 PV.", "Un amigo recupera 200 PV.", "Un amigo recupera 25 PM.",
-              "Úsala en combate: un amigo caído se levanta con la mitad de sus PV.",
+              "Un amigo caído se levanta con la mitad de sus PV: en combate o desde la bolsa.",
               "Lánzalo en combate: fuego para todos los enemigos.", "Todo el grupo recupera 120 PV. Tik la recomienda.",
               "Tócala para volver a donde descansaste por última vez. En combate: huir." },
         };
@@ -298,6 +298,14 @@ namespace Qasira
         public static bool IsChest(int n) => n >= Drawn ? done[n - Drawn] : flags[(int)Flag.Chest0 + n];
         public static void SetChest(int n) { if (n >= Drawn) done[n - Drawn] = true; else flags[(int)Flag.Chest0 + n] = true; }
         public static int Seals => (Is(Flag.SealStar) ? 1 : 0) + (Is(Flag.SealMoon) ? 1 : 0) + (Is(Flag.SealSun) ? 1 : 0);
+
+        /// After a battle won. Easy: whoever fell gets up with a third of their HP. Normal and Hard: they
+        /// stay down until Phoenix Ash or a rest, but Rafi, who walks in front, gets up with 1.
+        public static void GetUp()
+        {
+            foreach (Hero h in Members)
+                if (h.Hp <= 0) h.Hp = Mode == Difficulty.Easy ? h.MaxHp / 3 : h.Id == 0 ? 1 : 0;
+        }
 
         public static void RestAll()
         {

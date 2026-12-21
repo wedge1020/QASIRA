@@ -332,6 +332,18 @@ namespace Qasira
                 said += $" {Party.ModeName} {h.MaxHp - h.Hp}/{h.MaxMp - h.Mp}";
             }
             Debug.Stop("level-up, missing hp/mp:" + said);
+#elif T_GETUP
+            // after a battle won, who fell: up on Easy; on Normal and Hard Rafi at 1 HP, Noor still down
+            string said = "";
+            for (int m = 0; m < 3; m++) {
+                Party.NewGame();
+                Party.Mode = (Difficulty)m;
+                Party.Join(1);
+                foreach (Hero h in Party.Members) h.Hp = 0;
+                Party.GetUp();
+                said += $" {Party.ModeName} {Party.All[0].Hp},{Party.All[1].Hp}";
+            }
+            Debug.Stop("fallen, hp after a battle won:" + said);
 #endif
         }
     }

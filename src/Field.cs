@@ -674,7 +674,7 @@ namespace Qasira
                 PlayMusic();
                 return;
             }
-            foreach (Hero h in Party.Members) if (h.Hp <= 0) h.Hp = h.MaxHp / 3;
+            Party.GetUp();
             safe = 60;
             FillTrail();
             IEnumerator<int> s = Map.PackDone(b.Pack);

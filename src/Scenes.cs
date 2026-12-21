@@ -201,11 +201,11 @@ namespace Qasira
                     if (Party.Bag[at] > 0 && at == (int)Item.Bell) { RingBell(); return; }
                     if (Party.Bag[at] > 0 && at == (int)Item.Soup) {
                         Party.Bag[at]--;
-                        foreach (Hero h in Party.Members) h.Heal(120, 0);
+                        foreach (Hero h in Party.Members) if (h.Hp > 0) h.Heal(120, 0);
                         Synth.Sfx(Music.heal);
                         return;
                     }
-                    if (Party.Bag[at] > 0 && at != (int)Item.Flask && at != (int)Item.Ash) { choosing = true; who = 0; Synth.Sfx(Music.confirm); }
+                    if (Party.Bag[at] > 0 && at != (int)Item.Flask) { choosing = true; who = 0; Synth.Sfx(Music.confirm); }
                     else Synth.Sfx(Music.buzz);
                 }
             } else if (page == TechPage) {
@@ -227,15 +227,18 @@ namespace Qasira
 
         void Use(Hero h)
         {
+            // as in battle: only Phoenix Ash gets a fallen friend up, and the rest is for the living
             bool ok = (Item)at switch {
-                Item.Potion => h.Hp < h.MaxHp,
-                Item.Honey => h.Hp < h.MaxHp,
-                Item.Leaf => h.Mp < h.MaxMp,
+                Item.Potion => h.Hp > 0 && h.Hp < h.MaxHp,
+                Item.Honey => h.Hp > 0 && h.Hp < h.MaxHp,
+                Item.Leaf => h.Hp > 0 && h.Mp < h.MaxMp,
+                Item.Ash => h.Hp <= 0,
                 _ => false
             };
             if (!ok) { Synth.Sfx(Music.buzz); return; }
             Party.Bag[at]--;
-            if ((Item)at == Item.Leaf) h.Heal(0, 25);
+            if ((Item)at == Item.Ash) h.Hp = Math.Max(1, h.MaxHp / 2);
+            else if ((Item)at == Item.Leaf) h.Heal(0, 25);
             else h.Heal((Item)at == Item.Potion ? 60 : 200, 0);
             Synth.Sfx(Music.heal);
             if (Party.Bag[at] == 0) choosing = false;
@@ -267,7 +270,7 @@ namespace Qasira
                 Gfx.Ui(Gfx.Hand, 50, 80 + at * 22);
                 Gfx.Window(16, 240, 270, 112);
                 Help(32, 250, 24, Items.Help(at));
-                if (at != (int)Item.Ash && at != (int)Item.Flask) Gfx.Text(32, 326, choosing ? Tr("A: give   B: back", "A: dar   B: volver") : Tr("A: use", "A: usar"), Gfx.Dim);
+                if (at != (int)Item.Flask) Gfx.Text(32, 326, choosing ? Tr("A: give   B: back", "A: dar   B: volver") : Tr("A: use", "A: usar"), Gfx.Dim);
             }
             int x = page == BagPage ? 296 : 16, w = page == BagPage ? 328 : 608;
             for (int i = 0; i < Party.Members.Count; i++) {

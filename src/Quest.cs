@@ -22,20 +22,24 @@ namespace Qasira
 
         // ---- the tools
         public static readonly Flag[] Tools = { Flag.KeyTaken, Flag.Ram, Flag.Keel, Flag.Lens, Flag.Whistle, Flag.CamelBell,
-                                                Flag.SealStar, Flag.SealMoon, Flag.SealSun };
+                                                Flag.SealStar, Flag.SealMoon, Flag.SealSun, Flag.StarIron, Flag.Axe };
+        /// A tool's picture (Gfx.ToolIcon): the new act's come after the key, the date and the fig.
+        public static int Icon(int i) => i < 9 ? i : 12 + i - 9;
         static readonly string[,] toolNames = {
-            { "Bronze Key", "Ram's Head", "Cork Keel", "Sun Lens", "Bone Whistle", "Camel Bell", "Star Seal", "Moon Seal", "Sun Seal" },
-            { "Llave de Bronce", "Testuz", "Quilla de Corcho", "Lente Solar", "Silbato", "Cencerro", "Sello Estelar", "Sello Lunar", "Sello Solar" },
+            { "Bronze Key", "Ram's Head", "Cork Keel", "Sun Lens", "Bone Whistle", "Camel Bell", "Star Seal", "Moon Seal", "Sun Seal", "Star Iron", "Star-Iron Axe" },
+            { "Llave de Bronce", "Testuz", "Quilla de Corcho", "Lente Solar", "Silbato", "Cencerro", "Sello Estelar", "Sello Lunar", "Sello Solar", "Hierro Estelar", "Hacha Estelar" },
         };
         static readonly string[,] toolHelp = {
             { "Opens the gate of the cistern, south in the dunes.", "Tik wears it. Face cracked rock and press A: no more rock.",
               "Tik floats! Walk into water and he carries everyone.", "Makes the spark of the rod (X) hot enough to burn thorns and wake crystals.",
               "The camel comes to it. Press A here, outdoors, to ride to a place you know.", "It has a name on it: Duchess. Somebody in town must miss it.",
-              "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door." },
+              "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.",
+              "A lump of iron that fell from the sky. Bashir the smith can make an axe of it.", "Forged by Bashir from star iron. It cuts heartwood, which nothing else will." },
             { "Abre la puerta de la cisterna, al sur de las dunas.", "Lo lleva Tik. Ponte ante una roca agrietada y pulsa A: adiós, roca.",
               "¡Tik flota! Entra en el agua y os lleva a todos.", "La chispa de la vara (X) quema zarzas y despierta cristales.",
               "Acude el camello. Pulsa A aquí, al aire libre, para ir a un lugar conocido.", "Lleva un nombre: Duquesa. Alguien en el pueblo lo echará de menos.",
-              "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros." },
+              "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.",
+              "Un trozo de hierro caído del cielo. Bashir el herrero puede hacer un hacha con él.", "Forjada por Bashir con hierro estelar. Corta la madera de corazón, que nada más corta." },
         };
         public static string ToolName(int i) => toolNames[Es ? 1 : 0, i];
         public static string ToolHelp(int i) => toolHelp[Es ? 1 : 0, i];
@@ -44,6 +48,14 @@ namespace Qasira
         /// What to do next, for the Tools page.
         public static string Hint()
         {
+#if ACT2
+            if (Party.Is(Flag.LampFailed)) {
+                if (!Party.Is(Flag.MetBashir)) return Tr("Bashir the smith lives in the wilds, east of Nurabad. Only he can forge an axe for heartwood.", "Bashir el herrero vive en las tierras salvajes, al este de Nurabad. Solo él puede forjar un hacha para la madera de corazón.");
+                if (!Party.Is(Flag.StarIron)) return Tr("Bring Bashir star iron from the Ironroot Mine, in the hill north of his forge.", "Llevadle a Bashir hierro estelar de la Mina de Raíz de Hierro, en la colina al norte de su fragua.");
+                if (!Party.Is(Flag.Axe)) return Tr("Take the star iron to Bashir's forge in the wilds.", "Llevad el hierro estelar a la fragua de Bashir, en las tierras salvajes.");
+                return Tr("The Whisperwood waits beyond the heartwood, north of the wilds.", "El Bosque Susurrante espera tras la madera de corazón, al norte de las tierras salvajes.");
+            }
+#endif
             if (!Party.Is(Flag.KeyTaken)) return Tr("Zahir camps in the east of the dunes. He has the key to the cistern.", "Zahir acampa al este de las dunas. Él tiene la llave de la cisterna.");
             if (!Party.Is(Flag.TikJoined)) return Tr("The cistern is at the south end of the road. Something sleeps in its west wing.", "La cisterna está al sur, donde acaba el camino. Algo duerme en su ala oeste.");
             if (!Party.Is(Flag.GateOpen)) return Tr("Light the three braziers of the cistern with the rod (X): west, east, and by the water.", "Enciende con la vara (X) los tres braseros de la cisterna: oeste, este y junto al agua.");
@@ -68,7 +80,7 @@ namespace Qasira
             Synth.Play(tool >= Flag.SealStar ? Music.seal : Music.tool);
             f.Player.Pose = Actor.Cheer;
             f.Player.Dir = Dir.Down;
-            f.Held = i;
+            f.Held = Icon(i);
             yield return 20;
             yield return Dialog.Tell((Es ? $"¡Consigues: {ToolName(i)}!" : $"You got the {ToolName(i)}!") + "\n" + ToolHelp(i));
             f.Held = -1;
@@ -96,7 +108,8 @@ namespace Qasira
         static IEnumerator<int> Smash(Field f, Prop p)
         {
             if (!Party.Is(Flag.Ram)) { yield return Tell("The rock is cracked right through. One good knock would do it... a much harder one than you have.", "La roca está rajada de arriba abajo. Bastaría un buen golpe... mucho mejor que los tuyos."); yield break; }
-            Actor tik = f.Walkers.Count > 2 ? f.Walkers[2] : f.Player;
+            Actor tik = f.Player;               // Tik wears the Ram's Head, wherever he walks in the line
+            foreach (Actor w in f.Walkers) if (w.Row == 2) tik = w;
             float x = p.X * 32 + 16, y = p.Y * 32 + 28, hx = tik.X, hy = tik.Y;
             Synth.Sfx(Music.run);
             tik.WalkTo(x - Dir.DX[f.Player.Dir] * 26, y - Dir.DY[f.Player.Dir] * 22, 8);

@@ -27,7 +27,7 @@ scene() {
     start=-DDEBUGSTART; case $name in bot|menu*|vignette*) start= ;; esac
     "$V32CS" src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
-    "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
+    "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" $SIMARGS --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
     if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall" "$o.txt" "$o.err" ||
         { [ -n "$want" ] && ! grep -q "$want" "$o.txt"; }; then
         echo "FAIL $name"; grep . "$o.txt" | head -12; fail=1
@@ -98,5 +98,27 @@ for s in TOWN DUNES SHOP VILLAGE; do
     scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
 done
 scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "the ending was reached" -DT_BOSS -DT_AUTO -DT_SPANISH
+
+# ---- the new act (make ACT2=1, src/Act2.cs)
+# every map, chest and foe, now with the wilds and the mine, up to the axe
+scene act2_world 30000 "" "the world is whole" -DT_WORLD -DACT2
+# the chapters, with the new act's two
+scene act2_chapters 80000 "" "all 11 chapters start" -DT_CHAPTERS -DACT2
+# Homecoming: the Lamp will not take the ember, Noor stays, Samira joins
+scene act2_home 4000 "$(mash a 3800 1)" "homecoming: Rafi Tik Samira, Noor stays, the east road is open" -DT_HOMEACT2 -DACT2
+# a save of the new act loads back as it was
+# (on a blank memory card: "V32-MEMC" and 262144 words)
+$PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" tests/out/blank.memc
+SIMARGS="-M tests/out/blank.memc"
+scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, es True, wilds" -DT_SAVE -DACT2
+SIMARGS=""
+# Bashir forges the axe from the star iron, and the act ends there for now
+scene act2_forge 4000 "$(mash a 3800 1)" "the ending was reached" -DT_FORGE -DT_AUTO -DACT2
+# the test player from the Shade to the axe and "to be continued"
+scene act2_bot 120000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH8 -DACT2
+for s in WILDS MINE MINE2; do
+    scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s -DACT2
+done
+scene spanish_WILDS 12000 "$(mash monkey 12000 5)" "" -DT_WILDS -DT_SPANISH -DACT2
 [ $fail = 0 ] && echo "all played"
 exit $fail

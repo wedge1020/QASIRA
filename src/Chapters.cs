@@ -24,6 +24,7 @@ namespace Qasira
         public int Gold;
         public int[] Bag;                       // Items, in their order; null: as the chapter before
         public int[] Join = new int[0];         // heroes who join (Party.All)
+        public int[] Leave = new int[0];        // heroes who stay behind
         public Flag[] Flags = new Flag[0];      // what has happened
         public string[] Done = new string[0];   // maps played through: their chests, locks and gates
         public string Rested = "inn";           // where a defeat wakes the party
@@ -69,6 +70,17 @@ namespace Qasira
             new Chapter { En = "Homecoming", Es = "El regreso", Area = "town", X = 21, Y = 10, Dir = Qasira.Dir.Up,
                           Level = 15, Tier = 5, Gold = 2200,
                           Flags = new[] { Flag.ShadeBeaten }, Minutes = 47 },
+#if ACT2
+            // the new act (Act2.cs)
+            new Chapter { En = "The wilds", Es = "Las tierras salvajes", Area = "wilds", X = 2, Y = 19, Dir = Qasira.Dir.Right,
+                          Level = 16, Tier = 5, Gold = 2400,
+                          Join = new[] { 3 }, Leave = new[] { 1 }, Flags = new[] { Flag.LampFailed, Flag.NoorStays, Flag.SamiraJoined },
+                          Done = new[] { "town" }, Minutes = 49 },
+            new Chapter { En = "The Ironroot Mine", Es = "La Mina de Raíz de Hierro", Area = "mine", X = 17, Y = 18, Dir = Qasira.Dir.Up,
+                          Level = 17, Tier = 5, Gold = 2700,
+                          Flags = new[] { Flag.SeenWilds, Flag.MetBashir, Flag.ForgeLit },
+                          Done = new[] { "wilds" }, Minutes = 54 },
+#endif
         };
 
         /// Sets the party as the story has it at chapter n, in this difficulty.
@@ -81,6 +93,7 @@ namespace Qasira
             int[] bag = null;
             for (int i = 0; i <= n; i++) {
                 foreach (int h in All[i].Join) Party.Join(h);
+                foreach (int h in All[i].Leave) Party.Leave(h);
                 foreach (Flag f in All[i].Flags) Party.Set(f);
                 foreach (string a in All[i].Done) done.Add(a);
                 if (All[i].Bag != null) bag = All[i].Bag;
@@ -90,6 +103,9 @@ namespace Qasira
                 h.Weapon = h.Armor = Math.Min(c.Tier, Items.BestTier);
             }
             if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.BestTier;     // Samira's Rod
+#if ACT2
+            if (Party.Is(Flag.SamiraJoined)) { Party.All[1].Weapon = Items.BestTier - 1; Act2.JoinGear(); }
+#endif
             for (int i = 0; i < Items.Count && bag != null; i++) Party.Bag[i] = bag[i];
             Party.Gold = c.Gold;
             // what the maps before it have opened: the walk takes seconds in the last chapters, so it was
@@ -116,7 +132,7 @@ namespace Qasira
         {
             var r = new List<int>();
             for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) r.Add(i);
-            for (int i = 0; i < (int)Flag.Spanish; i++) if (Party.Is((Flag)i)) r.Add(FlagMark + i);
+            for (int i = 0; i < Party.FlagCount; i++) if (i != (int)Flag.Spanish && Party.Is((Flag)i)) r.Add(FlagMark + i);
             for (int d = 0; d < Party.Keys.Length; d++) if (Party.Keys[d] > 0) r.Add(KeyMark + d * 100 + Party.Keys[d]);
             return r;
         }
@@ -285,12 +301,28 @@ namespace Qasira
             if (all)
                 foreach (Foe e in a.Foes) {
                     if (!s.At[(int)e.Y / 32 * a.W + (int)e.X / 32]) continue;
-                    Flag f = e.Kind == FoeKind.Bandit ? Flag.KeyTaken : e.Kind == FoeKind.Orrery ? Flag.SealStar : e.Kind == FoeKind.Serpent ? Flag.SealMoon : e.Kind == FoeKind.SunKing ? Flag.SealSun : e.Kind == FoeKind.Shade ? Flag.ShadeBeaten : Flag.MetElder;
+                    Flag f = e.Kind == FoeKind.Bandit ? Flag.KeyTaken : e.Kind == FoeKind.Orrery ? Flag.SealStar : e.Kind == FoeKind.Serpent ? Flag.SealMoon : e.Kind == FoeKind.SunKing ? Flag.SealSun : e.Kind == FoeKind.Shade ? Flag.ShadeBeaten :
+                             e.Kind == FoeKind.IronWarden ? Flag.StarIron : Flag.MetElder;
                     if (f == Flag.MetElder || Party.Is(f)) continue;
                     Party.Set(f);
                     news = true;
                     if (talk) Console.WriteLine($"{name}: beat {e.Info.Name}");
                 }
+#if ACT2
+            // the story of the new act, as it happens to a player who walks there
+            if (all && name == "town" && Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed)) {
+                Party.Leave(1); Party.Join(3);
+                Party.Set(Flag.NoorStays); Party.Set(Flag.SamiraJoined); Party.Set(Flag.LampFailed);
+                news = true;
+                if (talk) Console.WriteLine("town: the Lamp will not take it; Samira for Noor");
+            }
+            if (all && name == "wilds")
+                foreach (Npc p in a.Npcs)
+                    if (p.Id == "bashir" && By(s, (int)p.X / 32, (int)p.Y / 32, 2)) {
+                        if (!Party.Is(Flag.MetBashir)) { Party.Set(Flag.MetBashir); Party.Set(Flag.ForgeLit); news = true; if (talk) Console.WriteLine("wilds: Bashir"); }
+                        if (Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe)) { Party.Set(Flag.Axe); news = true; if (talk) Console.WriteLine("wilds: the axe"); }
+                    }
+#endif
             foreach (Warp w in a.Warps)
                 for (int j = 0; j < w.H; j++)
                     for (int i = 0; i < w.W; i++)
@@ -344,6 +376,9 @@ namespace Qasira
                 if (s == null || !s.At[y * s.A.W + x]) { Console.WriteLine($"{area} {x},{y} cannot be reached"); bad++; }
             }
             if (!Party.Is(Flag.ShadeBeaten)) { Console.WriteLine("the Shade cannot be reached"); bad++; }
+#if ACT2
+            if (!Party.Is(Flag.Axe)) { Console.WriteLine("the axe cannot be had"); bad++; }
+#endif
             world.Clear();
             return bad;
         }

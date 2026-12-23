@@ -25,6 +25,19 @@ namespace Qasira
             if (n > 3) { Party.Set(Flag.SealMoon); Party.Set(Flag.SealSun); Party.Set(Flag.SawDoor); Party.Set(Flag.MetSamira); Party.Set(Flag.Whistle); }
         }
 
+#if ACT2
+        static void Act2Party(int level)
+        {
+            Party.Join(2);
+            Tools(4);
+            Party.Set(Flag.SealsSet); Party.Set(Flag.ShadeBeaten);
+            Party.Leave(1); Party.Join(3);
+            Party.Set(Flag.LampFailed); Party.Set(Flag.NoorStays); Party.Set(Flag.SamiraJoined);
+            Grow(level);
+            Act2.JoinGear();
+        }
+#endif
+
         static void Grow(int level)
         {
             foreach (Hero h in Party.Members)
@@ -74,13 +87,15 @@ namespace Qasira
 
 #if T_BALANCE
         /// Fights many battles without drawing them (Battle.Auto plays) and says how they went.
+        static bool samira;
         static void Try(string name, int level, int tier, int friends, params FoeKind[] pack)
         {
             const int Times = 20;
             int won = 0, left = 0, frames = 0, vials = 0;
             for (int n = 0; n < Times; n++) {
                 Party.NewGame();
-                for (int i = 1; i < friends; i++) Party.Join(i);
+                if (samira) { Party.Join(2); Party.Join(3); }       // the new act's party: Rafi, Tik, Samira
+                else for (int i = 1; i < friends; i++) Party.Join(i);
                 Grow(level);
                 foreach (Hero h in Party.Members) { h.Weapon = h.Armor = tier; }
 #if T_NORMAL
@@ -137,6 +152,10 @@ namespace Qasira
             n = 7;
 #elif T_CH8
             n = 8;
+#elif T_CH9
+            n = 9;
+#elif T_CH10
+            n = 10;
 #endif
 #if T_CHWALK
             // tools/chapterwalks.sh: chapter n's walk, as Solver.Walk makes it, for ChapterWalks.cs
@@ -279,8 +298,62 @@ namespace Qasira
             Party.Join(2);
             Party.Set(Flag.ShadeBeaten);
             Game.Current = new Field("town", 21, 10, Dir.Up);
+#elif T_WILDS
+            // the new act (-DACT2): the party as Homecoming leaves it
+            Act2Party(16);
+            Game.Current = new Field("wilds", 2, 19, Dir.Right);
+#elif T_MINE
+            Act2Party(17);
+            Party.Set(Flag.MetBashir);
+            Game.Current = new Field("mine", 17, 18, Dir.Up);
+#elif T_MINE2
+            Act2Party(17);
+            Party.Set(Flag.MetBashir);
+            Game.Current = new Field("mine2", 17, 22, Dir.Up);
+#elif T_FORGE
+            // in front of Bashir with the star iron: the axe, and "to be continued"
+            Act2Party(17);
+            Party.Set(Flag.SeenWilds); Party.Set(Flag.MetBashir); Party.Set(Flag.ForgeLit); Party.Set(Flag.StarIron); Party.Set(Flag.WardenBeaten);
+            Game.Current = new Field("wilds", 28, 18, Dir.Up);
+#elif T_SAVE
+            // a save of the new act (0x5143) comes back as it went: who walks, in which order, the flags, the language
+            Act2Party(16);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron);
+            Lang.Es = true;
+            Party.Gold = 1234;
+            Party.Save("wilds");
+            Lang.Es = false;
+            Party.NewGame();
+            Party.PeekLanguage();
+            Party.Load();
+            string who = "";
+            foreach (Hero h in Party.Members) who += " " + h.Name;
+            Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, es {Lang.Es}, {Party.AreaName}");
+#elif T_LOADOLD
+            // a save of version 0x5142 (three heroes, 96 flags, 12 maps) still loads
+            Party.PeekLanguage();
+            Party.Load();
+            string who = "";
+            foreach (Hero h in Party.Members) who += " " + h.Name;
+            Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, es {Lang.Es}, {Party.AreaName}");
+#elif T_HOMEACT2
+            // Homecoming in the new act: the Lamp will not take, Noor stays, Samira joins
+            Party.Join(2);
+            Tools(4);
+            Party.Set(Flag.SealsSet); Party.Set(Flag.ShadeBeaten);
+            Grow(15);
+            Game.Current = new Field("town", 21, 10, Dir.Up);
 #elif T_BALANCE
-#if !T_LATE
+#if T_ACT2
+            samira = true;
+            Try("wolves", 15, 5, 3, FoeKind.DuskWolf, FoeKind.DuskWolf, FoeKind.GloomBat);
+            Try("golem+wolf", 16, 5, 3, FoeKind.CoalGolem, FoeKind.DuskWolf);
+            Try("wisps", 16, 5, 3, FoeKind.CinderWisp, FoeKind.CinderWisp, FoeKind.DuskWolf);
+            Try("spiders", 16, 5, 3, FoeKind.OreSpider, FoeKind.CoalGolem, FoeKind.GloomBat);
+            for (int l = 15; l <= 18; l++) Try("WARDEN", l, 5, 3, FoeKind.IronWarden);
+            samira = false;
+            for (int l = 14; l <= 15; l++) Try("SHADE (Noor)", l, 5, 3, FoeKind.Shade);
+#elif !T_LATE
             Try("jackals", 1, 0, 2, FoeKind.Jackal, FoeKind.Jackal);
             for (int l = 2; l <= 4; l++) Try("ZAHIR", l, l / 4, 2, FoeKind.Bandit, FoeKind.Jackal, FoeKind.Jackal);
             Try("skel+bats", 4, 1, 2, FoeKind.Skel, FoeKind.Batty, FoeKind.Batty);

@@ -10,7 +10,8 @@ namespace Qasira
         // ActorsTex: region numbers
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
         // Actors2Tex: region numbers
-        public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154, Beaten = 156;
+        public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154, Beaten = 156,
+            Tool2 = 158;                        // the new act's tools (art/act2_icons.py), after the twelve of Tool
         // UiTex: region numbers
         public const int Port = 0, Slash = 10, Bolt = 14, Fire = 18, Ice = 22, Spark = 26, Heal = 30, Smoke = 34, Shield = 38,
             Win = 40, Hand = 50, Arrow = 51, Shadow = 52, BigShadow = 53, Coin = 54, Heart = 56, Orb = 57, Emote = 58,
@@ -44,6 +45,7 @@ namespace Qasira
             Matrix(Icon2, S2.ICON_X, S2.ICON_Y, 16, 16, 0, 0, 8, 1);
             Matrix(Beaten, S2.BEATEN_X, S2.BEATEN_Y, S2.BIG_W, S2.BIG_H, S2.BIG_W / 2, S2.BIG_H - 4, 2, 1);
             Matrix(Btn, S2.BTN_X, S2.BTN_Y, 32, 32, 16, 16, 2, 1);
+            Matrix(Tool2, ToolsX2, ToolsY2, 32, 32, 16, 16, 4, 1);
 
             Video.SelectTexture(UiTex);
             Matrix(Port, S.PORT_X, S.PORT_Y, 96, 96, 0, 0, 4, 2);
@@ -138,6 +140,21 @@ namespace Qasira
         {
             if (p >= 20) Actor2(Port2 + p - 20, x, y);
             else Ui(Port + p, x, y);
+        }
+
+        /// Where art/act2_icons.py puts the new act's tool pictures in Actors2Tex (screen pixels).
+        public const int ToolsX2 = 640, ToolsY2 = 576;
+
+        /// A tool's picture: 0 to 11 the first twelve (Quest.Icon), 12 and up the new act's.
+        public static void ToolIcon(int i, int x, int y) => Actor2(i < 12 ? Tool + i : Tool2 + i - 12, x, y);
+
+        /// A portrait made smaller, for the party pages: 0 to 7 in UiTex, 20 and up in Actors2Tex.
+        public static void PortraitZoom(int p, int x, int y, float s)
+        {
+            Video.SelectTexture(p >= 20 ? Actors2Tex : UiTex);
+            Video.SelectRegion(p >= 20 ? Port2 + p - 20 : Port + p);
+            Video.SetDrawingScale(s, s);
+            Video.DrawRegionZoomedAt(x, y);
         }
 
         /// The icon of something in the bag or the shop.

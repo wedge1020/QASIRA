@@ -98,8 +98,8 @@ namespace Qasira
             }
             foreach (Unit u in party) { u.A.WalkTo(u.HomeX, u.HomeY, 5); u.A.Pose = -1; }
             foreach (Unit u in foes) { u.F.PushX = u.F.PushY = 0; u.F.Stun = 0; u.A.WalkTo(u.HomeX, u.HomeY, 4); }
-            hasBoss = boss;
-            Synth.Play(!boss ? Music.battle : pack[0].Kind == FoeKind.Shade ? Music.boss : Music.guardian);
+            hasBoss = boss || packId == 9;     // a guardian in a Big picture (the Iron Warden) is one too
+            Synth.Play(!hasBoss ? Music.battle : pack[0].Kind == FoeKind.Shade ? Music.boss : Music.guardian);
             if (first) Say(Tr("First strike!", "¡Primer golpe!"));
         }
 

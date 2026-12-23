@@ -48,6 +48,11 @@ namespace Qasira
         public static int XpFor(int level) =>
             14 * level * level + 6 * level + (level > 6 ? 22 * (level - 6) * (level - 6) * (level - 6) : 0);
         public bool Alive => Hp > 0;
+        /// Its People row (Actor.Row) and its portrait (Gfx.Portrait): Samira's are in Actors2Tex.
+        public int Row => Id == 3 ? Actor.NewRows + 2 : Id;
+        public int Portrait => Id == 3 ? 22 : Id;
+        /// Rods for the magicians, sabres and fists for the others.
+        public bool Mage => Id == 1 || Id == 3;
 
         int RoleBonus(Role r, int stat) => Id == 0 && Party.Class == r ? stat / 4 + 2 : 0;
         public int Attack => Str + Weapon * 6 + RoleBonus(Role.Fighter, Str);
@@ -114,29 +119,36 @@ namespace Qasira
             { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer" },
             { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod", "Moonwater Rod", "Samira's Rod" },
             { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston", "Orrery Fist", "Sun Hammer" },
+            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole", "Glassblower's Pipe", "Kiln Rod", "Samira's Rod" },
             { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar", "Sable Cometa", "Alba" },
             { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera", "Vara de Agua", "Vara de Samira" },
             { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán", "Puño Astral", "Martillo Solar" },
+            { "Despabiladera", "Apagavelas", "Pértiga de Farolero", "Caña de Vidriero", "Vara del Horno", "Vara de Samira" },
         };
         static readonly string[,] weaponWords = {
             { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled.", "Idris swears it fell out of the sky.", "The night steps aside for it." },
             { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time.", "Cold to hold, kind to the hand.", "She made it for whoever came after." },
             { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these.", "Ticks very slightly ahead of time.", "Tik calls it Gerald." },
+            { "Her first tool. She never lost it.", "Puts out a fire. Or a bandit.", "Long enough to reach any lamp.", "Breathes on a spark until it sings.", "Still warm from the lampwrights' kiln.", "Back in the hand that made it." },
             { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado.", "Idris jura que cayó del cielo.", "La noche se aparta a su paso." },
             { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez.", "Fría al tacto, amable con la mano.", "La hizo para quien viniera después." },
             { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto.", "Va siempre un poquito adelantado.", "Tik lo llama Gerardo." },
+            { "Su primera herramienta. Nunca la perdió.", "Apaga un fuego. O a un bandido.", "Llega a cualquier lámpara.", "Sopla una chispa hasta que canta.", "Aún tibia del horno de los lampareros.", "De vuelta en la mano que la hizo." },
         };
         static readonly string[,] armors = {
             { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail", "Meteor Mail", "Sunscale Mail" },
             { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe", "Heron Robe", "Keeper's Robe" },
             { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell", "Pearl Shell", "Lampwright Shell" },
+            { "Work Apron", "Soot Apron", "Glazier's Coat", "Kiln Coat", "Starlight Shawl", "Lampwright's Mantle" },
             { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León", "Malla Meteoro", "Malla Solar" },
             { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna", "Toga de Garza", "Toga Guardiana" },
             { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo", "Concha Perla", "Concha Maestra" },
+            { "Delantal", "Delantal de Hollín", "Bata de Vidriero", "Bata del Horno", "Chal Estelar", "Manto Lamparero" },
         };
-        public static string Weapon(Hero h, int tier) => weapons[h.Id + (Es ? 3 : 0), tier];
-        public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + (Es ? 3 : 0), tier];
-        public static string Armor(Hero h, int tier) => armors[h.Id + (Es ? 3 : 0), tier];
+        const int Heroes = 4;                   // the rows of each language in the tables above
+        public static string Weapon(Hero h, int tier) => weapons[h.Id + (Es ? Heroes : 0), tier];
+        public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + (Es ? Heroes : 0), tier];
+        public static string Armor(Hero h, int tier) => armors[h.Id + (Es ? Heroes : 0), tier];
         public const int BestTier = 5;
         public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500 };
     }
@@ -151,7 +163,9 @@ namespace Qasira
         SawDoor, MetIdris, MetIbis, MetSamira, SealsSet, Swam, FigsAsked, FigsDone, BellGiven, SeenCanyon, SeenMarsh, SeenPalace, MetZahir,
         ZahirsEmber = 91, Figs = 92,
         Chest0 = 32,
-        Spanish = 95            // the language of this adventure
+        Spanish = 95,           // the language of this adventure
+        // the new act (make ACT2=1): from 96 up, saves of version 0x5143 on
+        LampFailed = 96, NoorStays, SamiraJoined, SeenWilds, MetBashir, ForgeLit, SeenMine, StarIron, Axe, AxeForged, WardenBeaten
     }
 
     public class SaveException : Exception
@@ -180,7 +194,7 @@ namespace Qasira
         public static int DefeatCost => Mode == Difficulty.Easy ? 4 : Mode == Difficulty.Normal ? 3 : 2;
 
         // doors opened, rocks broken, chests emptied on the maps that are drawn (World.cs): PerMap a map
-        public const int PerMap = 32, Maps = 12;
+        public const int PerMap = 32, Maps = 16;
         static bool[] done;
         public static bool IsDone(int id) => done[id];
         public static void SetDone(int id) { done[id] = true; }
@@ -257,6 +271,25 @@ namespace Qasira
                        User = 0, Partner = 2, Level = 10, Mp = 9, Power = 66, Aim = Aim.Line, Anim = Anim.Toss },
             new Tech { En = "Geyser", Es = "Géiser", HelpEn = "NOOR + TIK: boils every foe.", HelpEs = "NOOR + TIK: hierve a todos.",
                        User = 1, Partner = 2, Level = 11, Mp = 12, Power = 62, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
+            // Samira, the lampwright (the new act): she comes at about level 15, so most of these she knows at once
+            new Tech { En = "Wick Flame", Es = "Pabilo", HelpEn = "Burns one foe.", HelpEs = "Quema a un enemigo.",
+                       User = 3, Level = 1, Mp = 3, Power = 20, Magic = true, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Fire },
+            new Tech { En = "Kindle", Es = "Avivar", HelpEn = "Heals one friend.", HelpEs = "Cura a un amigo.",
+                       User = 3, Level = 1, Mp = 3, Power = 32, Magic = true, Aim = Aim.Ally, Anim = Anim.Heal },
+            new Tech { En = "Glass Rain", Es = "Lluvia de Vidrio", HelpEn = "Shards of light round the target.", HelpEs = "Esquirlas de luz junto al objetivo.",
+                       User = 3, Level = 4, Mp = 6, Power = 18, Magic = true, El = Element.Light, Aim = Aim.Circle, Anim = Anim.Spark },
+            new Tech { En = "Lamplight", Es = "Luz de Candil", HelpEn = "Heals the whole party.", HelpEs = "Cura a todo el grupo.",
+                       User = 3, Level = 8, Mp = 9, Power = 46, Magic = true, Aim = Aim.Party, Anim = Anim.Heal },
+            new Tech { En = "Kiln Breath", Es = "Aliento del Horno", HelpEn = "The heat of a kiln on one foe.", HelpEs = "El calor de un horno sobre un enemigo.",
+                       User = 3, Level = 10, Mp = 10, Power = 57, Magic = true, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Fire },
+            new Tech { En = "Glazed Ward", Es = "Vidriado", HelpEn = "The party takes half damage for a while.", HelpEs = "El grupo sufre la mitad de daño un rato.",
+                       User = 3, Level = 13, Mp = 5, Aim = Aim.Party, Anim = Anim.Shield },
+            new Tech { En = "First Light", Es = "Primera Luz", HelpEn = "The light of the first Lamp on every foe.", HelpEs = "La luz de la primera Lámpara sobre todos.",
+                       User = 3, Level = 17, Mp = 15, Power = 50, Magic = true, El = Element.Light, Aim = Aim.AllFoes, Anim = Anim.Spark },
+            new Tech { En = "Lantern Blade", Es = "Filo Farol", HelpEn = "RAFI + SAMIRA: the sabre carries a lamp's fire.", HelpEs = "RAFI + SAMIRA: el sable lleva el fuego de una lámpara.",
+                       User = 0, Partner = 3, Level = 15, Mp = 10, Power = 78, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Ember },
+            new Tech { En = "Kiln Burst", Es = "Horno Abierto", HelpEn = "SAMIRA + TIK: her old kiln, opened on every foe.", HelpEs = "SAMIRA + TIK: su viejo horno, abierto sobre todos.",
+                       User = 3, Partner = 2, Level = 16, Mp = 12, Power = 60, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
         };
 
         public static void NewGame()
@@ -265,9 +298,10 @@ namespace Qasira
                 new Hero(0, "Rafi", 62, 12, 11, 7, 6, 10, 112, 16, 22, 14, 13),
                 new Hero(1, "Noor", 44, 24, 6, 13, 4, 11, 82, 30, 9, 27, 9),
                 new Hero(2, "Tik", 80, 10, 13, 5, 10, 7, 140, 11, 24, 9, 19),
+                new Hero(3, "Samira", 48, 22, 7, 14, 5, 12, 86, 28, 11, 28, 10),   // she joins in the new act
             };
             Members.Clear();
-            flags = new bool[96];
+            flags = new bool[FlagCount];
             done = new bool[PerMap * Maps];
             Keys = new int[4];
             Bag = new int[Items.Count];
@@ -279,6 +313,18 @@ namespace Qasira
             Rested = "inn";
             Game.PlayFrames = 0;
             Join(0);
+        }
+
+        /// The flags kept: Spanish (95) is not the last any more, since the new act's start at 96.
+        public const int FlagCount = 128;
+
+        /// Someone stays behind: they keep their level and gear, and can join again.
+        public static void Leave(int id)
+        {
+            Hero h = All[id];
+            if (!h.Joined) return;
+            h.Joined = false;
+            Members.Remove(h);
         }
 
         public static void Join(int id)
@@ -331,7 +377,10 @@ namespace Qasira
         }
 
         // ---- the save file: one int[], its first word a version and its last a checksum
-        const int Version = 0x5142, OldVersion = 0x5141;    // the old one: four items, and no regions past the cistern
+        // 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three heroes, 96 flags, 12 maps. 0x5141: as 0x5142,
+        // but four items, and no regions past the cistern
+        const int Version = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
+        static bool KnownVersion(int v) => v == Version || v == Version2 || v == OldVersion;
         const string File = "game";
 
         static int Sum(int[] d, int n)
@@ -369,7 +418,10 @@ namespace Qasira
                 for (int j = 0; j < 32; j++) if (done[i + j]) bits |= 1 << j;
                 d.Add(bits);
             }
-            foreach (bool b in flags) d.Add(b ? 1 : 0);
+            // who walks where: the order they joined in (0x5143)
+            d.Add(Members.Count);
+            foreach (Hero h in Members) d.Add(h.Id);
+            foreach (bool b in flags) d.Add(b ? 1 : 0);      // last: PeekLanguage counts from the end
             int[] raw = d.ToArray();
             int[] all = new int[raw.Length + 1];
             Array.Copy(raw, all, raw.Length);
@@ -385,8 +437,8 @@ namespace Qasira
         public static void PeekLanguage()
         {
             int[] d = HasSave() ? MemoryCard.Load(File) : null;
-            if (d != null && d.Length > 8 && (d[0] == Version || d[0] == OldVersion) && Sum(d, d.Length - 1) == d[d.Length - 1])
-                Es = d[d.Length - 2] != 0;      // Flag.Spanish is the last flag
+            if (d != null && d.Length > 40 && KnownVersion(d[0]) && Sum(d, d.Length - 1) == d[d.Length - 1])
+                Es = d[d.Length - 1 - (d[0] == Version ? FlagCount : 96) + (int)Flag.Spanish] != 0;   // the flags come last
         }
 
         /// Reads the save; throws SaveException when it is missing or damaged, with nothing changed
@@ -396,7 +448,7 @@ namespace Qasira
             int[] d = MemoryCard.Load(File);
             if (d == null) throw new SaveException(Tr("There is no saved game.",
                     "No hay ninguna partida guardada."));
-            if (d.Length < 8 || (d[0] != Version && d[0] != OldVersion) || Sum(d, d.Length - 1) != d[d.Length - 1])
+            if (d.Length < 8 || !KnownVersion(d[0]) || Sum(d, d.Length - 1) != d[d.Length - 1])
                 throw new SaveException(Tr("The saved game is damaged.",
                     "La partida guardada está dañada."));
             NewGame();
@@ -406,24 +458,30 @@ namespace Qasira
                 Gold = d[at++];
                 Class = (Role)d[at++];
                 Game.PlayFrames = d[at++];
-                for (int i = 0; i < (d[0] == Version ? Bag.Length : 4); i++) Bag[i] = d[at++];
+                for (int i = 0; i < (d[0] == OldVersion ? 4 : Bag.Length); i++) Bag[i] = d[at++];
                 Members.Clear();
+                var order = new List<Hero>();
                 foreach (Hero h in All) {
+                    if (h.Id == 3 && d[0] != Version) break;       // Samira came with 0x5143
                     h.Joined = d[at++] != 0;
                     h.Level = d[at++]; h.Xp = d[at++]; h.Hp = d[at++]; h.MaxHp = d[at++]; h.Mp = d[at++]; h.MaxMp = d[at++];
                     h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
-                    if (h.Joined) Members.Add(h);
+                    if (h.Joined) order.Add(h);
                 }
-                if (d[0] == Version) {
+                if (d[0] != OldVersion) {
                     Mode = (Difficulty)d[at++];
                     Rested = Area.Names[d[at++]];
                     for (int i = 0; i < Keys.Length; i++) Keys[i] = d[at++];
-                    for (int i = 0; i < done.Length; i += 32) {
+                    for (int i = 0; i < (d[0] == Version ? done.Length : PerMap * 12); i += 32) {
                         int bits = d[at++];
                         for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
                     }
                 } else Mode = Difficulty.Easy;
-                for (int i = 0; i < flags.Length; i++) flags[i] = d[at++] != 0;
+                if (d[0] == Version) {
+                    int n = d[at++];
+                    for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
+                } else foreach (Hero h in order) Members.Add(h);
+                for (int i = 0; i < (d[0] == Version ? FlagCount : 96); i++) flags[i] = d[at++] != 0;
             } catch (IndexOutOfRangeException) {
                 throw new SaveException(Tr("The saved game is from another version.",
                     "La partida guardada es de otra versión."));

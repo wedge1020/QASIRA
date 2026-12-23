@@ -85,12 +85,31 @@ namespace Qasira
             gate.LockedText = Tr("You should talk to the Elder before heading into the dunes. He's by the Great Lamp, at the north end of the square.",
                 "Antes de salir a las dunas deberías hablar con el Anciano. Está junto a la Gran Lámpara, al norte de la plaza.");
             AddChest(0, 2, 30, (int)Item.Potion, 2);
+#if ACT2
+            // the new act: the east road to the wilds, and Noor at the Lamp, keeping the ember
+            Rect(',', 40, 16, 4, 3);
+            AddWarp(43, 16, 1, 3, "wilds", 1, 19, Dir.Right);
+            Warp east = Warps[Warps.Count - 1];
+            east.Locked = true;
+            east.Needs = Flag.LampFailed;
+            east.LockedText = Tr("The east road goes to the farms and the wilds. You have no business there tonight.", "El camino del este lleva a las granjas y a las tierras salvajes. Esta noche no se te ha perdido nada allí.");
+            if (Party.Is(Flag.NoorStays)) {
+                AddNpc("noor", 1, 21, 7, Dir.Up);
+                if (!lit) Lights.Add(new Light(LampX * 32 + 48, LampY * 32 + 60, 2.2f, 0xFF102058));
+            }
+#endif
         }
 
+#if ACT2
+        public override IEnumerator<int> Arrive() => Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed) ? Act2.Homecoming(Field.Now, this) :
+            Party.Is(Flag.MetElder) ? null : Story.Opening(Field.Now);
+        public override IEnumerator<int> Talk(Npc n) => Party.Is(Flag.LampFailed) && (n.Id == "noor" || n.Id == "elder" || n.Id == "guard" || n.Id == "lady") ? Act2.Town(Field.Now, n) : Story.Town(Field.Now, n);
+#else
         public override IEnumerator<int> Arrive() => Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampLit) ? Story.Homecoming(Field.Now, this) :
             Party.Is(Flag.LampLit) && !Party.Is(Flag.Ended) ? Story.Finale(Field.Now) :
             Party.Is(Flag.MetElder) ? null : Story.Opening(Field.Now);
         public override IEnumerator<int> Talk(Npc n) => Story.Town(Field.Now, n);
+#endif
     }
 
     /// The three houses one can enter share a room.

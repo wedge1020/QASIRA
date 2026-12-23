@@ -55,7 +55,11 @@ namespace Qasira
     public abstract class Area
     {
         public static readonly string[] Names = { "town", "inn", "shop", "guild", "dunes", "cistern", "deep",
-            "canyon", "tower", "orrery", "marsh", "inn2", "shop2", "shrine", "pool", "palace", "throne" };
+            "canyon", "tower", "orrery", "marsh", "inn2", "shop2", "shrine", "pool", "palace", "throne",
+#if ACT2
+            "wilds", "mine", "mine2",
+#endif
+        };
         public static int IndexOf(string name)
         {
             int i = Array.IndexOf(Names, name);
@@ -83,12 +87,18 @@ namespace Qasira
                 "pool" => new Pool(),
                 "palace" => new Palace(),
                 "throne" => new SunThrone(),
+#if ACT2
+                "wilds" => new Wilds(),
+                "mine" => new Mine(),
+                "mine2" => new Mine2(),
+#endif
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;
             a.Build();
             if (!a.house && a.Dungeon < 0) a.Edge();
             a.Paint();
+            a.Painted();
             return a;
         }
 
@@ -116,6 +126,8 @@ namespace Qasira
         public bool Indoors => house;
 
         protected abstract void Build();
+        /// After the ground is painted, for what Paint would undo (a way into a cliff's face).
+        protected virtual void Painted() { }
         /// What someone says; null: nothing.
         public virtual IEnumerator<int> Talk(Npc n) => null;
         /// Runs when the map is entered; null: nothing.

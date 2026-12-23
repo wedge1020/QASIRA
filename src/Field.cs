@@ -83,6 +83,11 @@ namespace Qasira
             case "palace": return new Field(area, 17, 13, Dir.Down);
             case "throne": return new Field(area, 18, 14, Dir.Down);
             case "inn2": return new Field(area, 8, 6, Dir.Down);
+#if ACT2
+            case "wilds": return new Field(area, 22, 20, Dir.Down);
+            case "mine": return new Field(area, 17, 17, Dir.Up);
+            case "mine2": return new Field(area, 20, 15, Dir.Down);
+#endif
             default: return new Field("inn", 8, 6, Dir.Down);
             }
         }
@@ -90,11 +95,18 @@ namespace Qasira
         public bool Busy => script != null || Dialog.Open;
 
         // ---- maps
-        /// The party changed: someone new walks from where they stood (x, y).
+        /// The party changed: someone new walks from where they stood (x, y), someone who stays behind
+        /// leaves the line, and the walkers keep the order of Party.Members (a battle pairs them up).
         public void Regroup(float x, float y)
         {
-            foreach (Hero h in Party.Members)
-                if (!Walkers.Exists(a => a.Row == h.Id)) Walkers.Add(new Actor { Row = h.Id, X = x, Y = y });
+            var line = new List<Actor>();
+            foreach (Hero h in Party.Members) {
+                Actor a = null;
+                foreach (Actor w in Walkers) if (w.Row == h.Row) a = w;
+                line.Add(a ?? new Actor { Row = h.Row, X = x, Y = y });
+            }
+            Walkers.Clear();
+            foreach (Actor a in line) Walkers.Add(a);
         }
 
         public void Enter(string area, int tx, int ty, int dir)
@@ -747,7 +759,7 @@ namespace Qasira
 
             if (Held >= 0) {
                 Gfx.Glow((int)Player.X - cx, (int)Player.Y - cy - 64, 0.9f, 0xFF3070A0);
-                Gfx.Actor2(Gfx.Tool + Held, (int)Player.X - cx, (int)Player.Y - cy - 64);
+                Gfx.ToolIcon(Held, (int)Player.X - cx, (int)Player.Y - cy - 64);
             }
 
             if (Fight != null) Fight.Draw(cx, cy);

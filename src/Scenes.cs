@@ -279,10 +279,10 @@ namespace Qasira
                 if (page == TechPage && i != who) continue;
                 if (page == TechPage) y = 60;
                 Gfx.Window(x, y, w, 94);
-                Gfx.UiZoom(Gfx.Port + h.Id, x + 8, y + 8, 0.81f, 0.81f);
+                Gfx.PortraitZoom(h.Portrait, x + 8, y + 8, 0.81f);
                 int tx = x + 100;
                 Gfx.Text(tx, y + 10, h.Name, Gfx.GoldInk);
-                Gfx.Text(tx + 60, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga") : Tr("Knight", "Caballero"));
+                Gfx.Text(tx + 60, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga") : h.Id == 3 ? Tr("Lampwright", "Lamparera") : Tr("Knight", "Caballero"));
                 Gfx.Text(tx, y + 32, $"{Tr("Level", "Nivel")} {h.Level}");
                 Gfx.Text(tx, y + 52, $"{Tr("HP", "PV")} {h.Hp,3}/{h.MaxHp,3}", h.Hp * 4 < h.MaxHp ? Gfx.RedInk : Gfx.Ink);
                 Gfx.Text(tx + 120, y + 52, $"{Tr("MP", "PM")} {h.Mp,2}/{h.MaxMp,2}", Gfx.BlueInk);
@@ -321,7 +321,7 @@ namespace Qasira
                 Gfx.Text(64, 72 + n * 22, Quest.ToolName(i), n == at ? Gfx.GoldInk : Gfx.Ink);
                 if (n == at) {
                     Gfx.Glow(458, 106, 1f, 0xFF403828);
-                    Gfx.Actor2(Gfx.Tool + i, 458, 106);
+                    Gfx.ToolIcon(Quest.Icon(i), 458, 106);
                     Help(310, 146, 30, Quest.ToolHelp(i));
                 }
                 n++;
@@ -351,8 +351,8 @@ namespace Qasira
                 Hero h = Party.Members[i];
                 int y = 60 + i * 98;
                 Gfx.Window(16, y, 608, 94);
-                Gfx.UiZoom(Gfx.Port + h.Id, 24, y + 8, 0.81f, 0.81f);
-                Gfx.Ui(Gfx.Icon + (h.Id == 1 ? 1 : 0), 114, y + 10);
+                Gfx.PortraitZoom(h.Portrait, 24, y + 8, 0.81f);
+                Gfx.Ui(Gfx.Icon + (h.Mage ? 1 : 0), 114, y + 10);
                 Gfx.Text(136, y + 8, Items.Weapon(h, h.Weapon), Gfx.GoldInk);
                 Gfx.Text(330, y + 8, $"{Tr("Attack", "Ataque")} +{h.Weapon * 6}  {Tr("Magic", "Magia")} +{h.Weapon * 4}");
                 Gfx.Text(136, y + 28, Items.WeaponWord(h, h.Weapon), Gfx.Dim);
@@ -403,7 +403,7 @@ namespace Qasira
             Hero h = Party.Members[i / 2];
             bool arm = i % 2 == 1;
             int next = (arm ? h.Armor : h.Weapon) + 1;
-            icon = arm ? 2 : h.Id == 1 ? 1 : 0;
+            icon = arm ? 2 : h.Mage ? 1 : 0;
             if (next > best) { name = best < Items.BestTier ? Tr("nothing better here", "aquí no hay nada mejor") : Tr("the finest there is", "lo mejor que hay"); price = 0; return; }
             name = arm ? Items.Armor(h, next) : Items.Weapon(h, next);
             price = Items.GearPrice[next];

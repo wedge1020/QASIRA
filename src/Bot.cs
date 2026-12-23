@@ -36,7 +36,7 @@ namespace Qasira
         static int Progress()
         {
             int n = 0;
-            for (int i = 0; i < (int)Flag.Spanish; i++) if (Party.Is((Flag)i)) n++;
+            for (int i = 0; i < Party.FlagCount; i++) if (i != (int)Flag.Spanish && Party.Is((Flag)i)) n++;
             for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) n++;
             return n;
         }
@@ -61,6 +61,13 @@ namespace Qasira
             string h = "";
             for (int i = 0; i < 16; i++) h += Was[i] ? "1" : "0";
             Console.WriteLine($"was {h} said {said} work {Work(f, f.Map)} flooded at {px},{py} age {floodAge} swing {f.Debugging()}");
+            string foes = "", ways2 = "";
+            foreach (Foe e in f.Map.Foes) foes += $" {e.Info.Name}/{e.Pack}@{(int)e.X / 32},{(int)e.Y / 32}{(e.Dead ? "x" : "")}";
+            if (ways.ContainsKey(f.Map.Name)) foreach (string w in ways[f.Map.Name]) ways2 += " " + w;
+            Console.WriteLine($"foes{foes} ways{ways2}");
+            string col = "";
+            for (int y = 0; y < f.Map.H; y++) col += f.Map.Solid[y * f.Map.W + (int)f.Player.X / 32 + 3] ? "#" : from != null && from[y * f.Map.W + (int)f.Player.X / 32 + 3] >= 0 ? "+" : ".";
+            Console.WriteLine($"column {(int)f.Player.X / 32 + 3}: {col} iron {Party.Is(Flag.StarIron)}");
             Debug.Stop($"BOT STUCK: {why} in {f.Map.Name} at {(int)f.Player.X / 32},{(int)f.Player.Y / 32} level {Party.All[0].Level}");
         }
 
@@ -276,7 +283,8 @@ namespace Qasira
             foreach (Npc n in a.Npcs) {
                 bool ask = n.Id == "driver" ? Party.Is(Flag.CamelBell) && !Party.Is(Flag.BellGiven) : n.Id == "ibis" ? !Party.Is(Flag.MetIbis) : n.Id == "zahir" ? Party.Is(Flag.SealSun) && !Party.Is(Flag.ZahirsEmber) :
                            n.Id == "merch" && a.Name == "town" ? (Party.Is(Flag.SealStar) && !Party.Is(Flag.FigsAsked)) || (Party.Is(Flag.Figs) && !Party.Is(Flag.FigsDone)) :
-                           n.Id == "cook" && Party.Is(Flag.FigsAsked) && !Party.Is(Flag.Figs);
+                           n.Id == "cook" && Party.Is(Flag.FigsAsked) && !Party.Is(Flag.Figs) ||
+                           n.Id == "bashir" && (!Party.Is(Flag.MetBashir) || Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe));
                 if (ask && Use(f, (int)n.X / 32, (int)(n.Y - 4) / 32, Button.A, 1)) { Say($"{a.Name}: {n.Id}"); return true; }
             }
             foreach (Foe e in a.Foes) {

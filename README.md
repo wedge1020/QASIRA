@@ -88,6 +88,7 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 | | |
 |---|---|
 | `make CHAPTERS=1` | the same cartridge with **Chapters** on the title: start later in the story (see below) |
+| `make ACT2=1` | the same cartridge with the new act as far as it goes: after the Shade the Lamp will not take the ember (see below); with `CHAPTERS=1` too, two more chapters |
 | `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `tools/pack.py` |
 | `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
@@ -113,15 +114,34 @@ up, with the screen dark.
 | The deep | past the open door | 14 |
 | The Shade | before the last battle | 15 |
 | Homecoming | Nurabad, the Shade beaten: where the story goes on | 15 |
+| The wilds (`ACT2=1`) | the road in from Nurabad, Samira in Noor's place | 16 |
+| The Ironroot Mine (`ACT2=1`) | inside the mine, the smith met and his forge lit | 17 |
 
 The normal cartridge has none of this. The chapters are a table in `src/Chapters.cs`: each one lists only what is
 new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
 `chapters`, `menu` and `monkey_ch1` to `monkey_ch8`); `SCENES="bot_ch5"` has the test player finish the game from
 chapter 5, and so on for 1 to 8.
 
+### The new act
+
+`make ACT2=1` builds the game with the new act as far as it goes (`src/Act2.cs`). At Homecoming the ember will not
+take: it was away from its lamp too long, the old wick has gone to ash, and Nurabad's stores of wick and oil are
+used up. Samira, the lampwright from the buried palace, comes to the square and says what a Great Lamp needs: wick
+of lampflax from Qamar, kindling of heartwood from the Whisperwood, and oil. Noor stays to keep the ember alive in
+the bowl and gives Samira her rod back; Samira joins in her place. The east road out of Nurabad leads to the wilds,
+where Bashir the smith can forge an axe of star iron for the heartwood, once the party brings the iron up from the
+two floors of the Ironroot Mine and past the Iron Warden. With the axe the act stops, for now, at "to be
+continued". The normal cartridge ends as before.
+
+Saves are version `0x5143` from this version on, in both cartridges: four heroes (Samira is the fourth), 128 flags
+(the new act's from 96), 16 maps. Saves of `0x5142` and `0x5141` still load. `make check` plays the new act too
+(scenes `act2_world`, `act2_chapters`, `act2_home`, `act2_save`, `act2_forge`, `act2_bot`, `monkey_WILDS`, `monkey_MINE`,
+`monkey_MINE2`, `spanish_WILDS`).
+
 What the maps before a chapter have opened (chests, locks, gates) is worked out ahead of time by
 `tools/chapterwalks.sh` into `src/ChapterWalks.cs`, so a chapter starts at once. Run it again after changing a map,
-a chest, a lock or a chapter: the `chapters` test says when it is needed.
+a chest, a lock or a chapter: the `chapters` test says when it is needed. It builds with `-DACT2`, so the table also
+has the new act's chapters, which come last.
 
 ## The files
 
@@ -141,7 +161,8 @@ a chest, a lock or a chapter: the `chapters` test says when it is needed.
 | `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (the world test uses it too) |
-| `art/`, `music/` | the programs that draw `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)) |
+| `src/Act2.cs` | the new act (`make ACT2=1`): Homecoming as it goes now, Nurabad meanwhile, the wilds and Bashir, the Ironroot Mine |
+| `art/`, `music/` | the programs that drew `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)); the pictures in `gfx/` are now the author's own, and `make assets` would put the drawn ones back. `art/act2_icons.py` draws two stand-in tool pictures into the author's `gfx/actors2.png` |
 | `tools/`, `tests/` | the cartridge packer, the song previewer, the script that runs v32opt and reports; the test player |
 | `docs/ASSETS.md` | what the pictures had to be |
 

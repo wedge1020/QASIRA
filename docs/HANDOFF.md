@@ -66,11 +66,11 @@ monkey_ch13, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's
 act2_wake, act2_save, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, and
 spanish_GRAVES, WILDS, WOOD.
 
-v32cs found wanting on the way (worked round in the game, not changed): `x is Type ? a : b` does not parse (it takes
-`Type?`; write `(x is Type) ? a : b`), and a nested class does not see the static members of the class round it without
-its name.
-
-Ask the author before changing v32cs; if the game needs something v32cs can't do, stop and say so first.
+When a bug turns up in one of the v32 tools, fix it in the tool, with a test and a line in its change log, bump its version
+(`YYYYMMDD-dev`), and give the author a commit blurb for it (the author's wish, 2026-12-23). Two were fixed that way in
+v32cs `20261223-dev`: `x is Type ? a : b`, and nested classes that use the static members of the class round them. The game
+still builds with older ones: it writes `(x is Type) ? a : b` and `Atlas.Maps`. For something new that v32cs can't do yet,
+ask first.
 
 - `world` (Debug.cs, `-DT_WORLD`; the solver is in Chapters.cs) is a solver: it walks every map with the tools given in story order and reports
   anything unreachable, and any barrel, cart or stone that hangs on a wall or a cliff. Keep it passing: when you add a tool or a map, teach the solver.

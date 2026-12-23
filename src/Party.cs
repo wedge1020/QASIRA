@@ -164,8 +164,10 @@ namespace Qasira
         ZahirsEmber = 91, Figs = 92,
         Chest0 = 32,
         Spanish = 95,           // the language of this adventure
-        // the new act (make ACT2=1): from 96 up, saves of version 0x5143 on
-        LampFailed = 96, NoorStays, SamiraJoined, SeenWilds, MetBashir, ForgeLit, SeenMine, StarIron, Axe, AxeForged, WardenBeaten
+        // the second act: from 96 up, saves of version 0x5143 on
+        LampFailed = 96, NoorStays, SamiraJoined, SeenWilds, MetBashir, ForgeLit, SeenMine, StarIron, Axe, AxeForged, WardenBeaten,
+        // 107 on: 0x5144
+        SamiraRests, SeenGraves, SeenHills, MineOpen, SeenWood, Heartwood, KindlingHome
     }
 
     public class SaveException : Exception
@@ -194,7 +196,7 @@ namespace Qasira
         public static int DefeatCost => Mode == Difficulty.Easy ? 4 : Mode == Difficulty.Normal ? 3 : 2;
 
         // doors opened, rocks broken, chests emptied on the maps that are drawn (World.cs): PerMap a map
-        public const int PerMap = 32, Maps = 16;
+        public const int PerMap = 32, Maps = 24;
         static bool[] done;
         public static bool IsDone(int id) => done[id];
         public static void SetDone(int id) { done[id] = true; }
@@ -271,7 +273,7 @@ namespace Qasira
                        User = 0, Partner = 2, Level = 10, Mp = 9, Power = 66, Aim = Aim.Line, Anim = Anim.Toss },
             new Tech { En = "Geyser", Es = "Géiser", HelpEn = "NOOR + TIK: boils every foe.", HelpEs = "NOOR + TIK: hierve a todos.",
                        User = 1, Partner = 2, Level = 11, Mp = 12, Power = 62, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
-            // Samira, the lampwright (the new act): she comes at about level 15, so most of these she knows at once
+            // Samira, the lampwright (the second act): she comes at about level 15, so most of these she knows at once
             new Tech { En = "Wick Flame", Es = "Pabilo", HelpEn = "Burns one foe.", HelpEs = "Quema a un enemigo.",
                        User = 3, Level = 1, Mp = 3, Power = 20, Magic = true, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Fire },
             new Tech { En = "Kindle", Es = "Avivar", HelpEn = "Heals one friend.", HelpEs = "Cura a un amigo.",
@@ -298,7 +300,7 @@ namespace Qasira
                 new Hero(0, "Rafi", 62, 12, 11, 7, 6, 10, 112, 16, 22, 14, 13),
                 new Hero(1, "Noor", 44, 24, 6, 13, 4, 11, 82, 30, 9, 27, 9),
                 new Hero(2, "Tik", 80, 10, 13, 5, 10, 7, 140, 11, 24, 9, 19),
-                new Hero(3, "Samira", 48, 22, 7, 14, 5, 12, 86, 28, 11, 28, 10),   // she joins in the new act
+                new Hero(3, "Samira", 48, 22, 7, 14, 5, 12, 86, 28, 11, 28, 10),   // she joins in the second act
             };
             Members.Clear();
             flags = new bool[FlagCount];
@@ -311,11 +313,12 @@ namespace Qasira
             Class = Role.Fighter;
             AreaName = "town";
             Rested = "inn";
+            Atlas.Clear();
             Game.PlayFrames = 0;
             Join(0);
         }
 
-        /// The flags kept: Spanish (95) is not the last any more, since the new act's start at 96.
+        /// The flags kept: Spanish (95) is not the last any more, since the second act's start at 96.
         public const int FlagCount = 128;
 
         /// Someone stays behind: they keep their level and gear, and can join again.
@@ -377,10 +380,10 @@ namespace Qasira
         }
 
         // ---- the save file: one int[], its first word a version and its last a checksum
-        // 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three heroes, 96 flags, 12 maps. 0x5141: as 0x5142,
-        // but four items, and no regions past the cistern
-        const int Version = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
-        static bool KnownVersion(int v) => v == Version || v == Version2 || v == OldVersion;
+        // 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
+        // heroes, 96 flags, 12 maps. 0x5141: as 0x5142, but four items, and no regions past the cistern
+        const int Version = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
+        static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
         const string File = "game";
 
         static int Sum(int[] d, int n)
@@ -418,6 +421,7 @@ namespace Qasira
                 for (int j = 0; j < 32; j++) if (done[i + j]) bits |= 1 << j;
                 d.Add(bits);
             }
+            Atlas.Save(d);
             // who walks where: the order they joined in (0x5143)
             d.Add(Members.Count);
             foreach (Hero h in Members) d.Add(h.Id);
@@ -438,7 +442,7 @@ namespace Qasira
         {
             int[] d = HasSave() ? MemoryCard.Load(File) : null;
             if (d != null && d.Length > 40 && KnownVersion(d[0]) && Sum(d, d.Length - 1) == d[d.Length - 1])
-                Es = d[d.Length - 1 - (d[0] == Version ? FlagCount : 96) + (int)Flag.Spanish] != 0;   // the flags come last
+                Es = d[d.Length - 1 - (d[0] >= Version3 ? FlagCount : 96) + (int)Flag.Spanish] != 0;   // the flags come last
         }
 
         /// Reads the save; throws SaveException when it is missing or damaged, with nothing changed
@@ -462,7 +466,7 @@ namespace Qasira
                 Members.Clear();
                 var order = new List<Hero>();
                 foreach (Hero h in All) {
-                    if (h.Id == 3 && d[0] != Version) break;       // Samira came with 0x5143
+                    if (h.Id == 3 && d[0] < Version3) break;       // Samira came with 0x5143
                     h.Joined = d[at++] != 0;
                     h.Level = d[at++]; h.Xp = d[at++]; h.Hp = d[at++]; h.MaxHp = d[at++]; h.Mp = d[at++]; h.MaxMp = d[at++];
                     h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
@@ -472,16 +476,25 @@ namespace Qasira
                     Mode = (Difficulty)d[at++];
                     Rested = Area.Names[d[at++]];
                     for (int i = 0; i < Keys.Length; i++) Keys[i] = d[at++];
-                    for (int i = 0; i < (d[0] == Version ? done.Length : PerMap * 12); i += 32) {
+                    for (int i = 0; i < PerMap * (d[0] == Version ? Maps : d[0] == Version3 ? 16 : 12); i += 32) {
                         int bits = d[at++];
                         for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
                     }
                 } else Mode = Difficulty.Easy;
-                if (d[0] == Version) {
+                if (d[0] == Version) at = Atlas.Load(d, at);
+                if (d[0] >= Version3) {
                     int n = d[at++];
                     for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
                 } else foreach (Hero h in order) Members.Add(h);
-                for (int i = 0; i < (d[0] == Version ? FlagCount : 96); i++) flags[i] = d[at++] != 0;
+                for (int i = 0; i < (d[0] >= Version3 ? FlagCount : 96); i++) flags[i] = d[at++] != 0;
+                if (d[0] < Version) {
+                    Atlas.FromStory();
+                    // the wilds and the mine were laid out again after 0x5143: what was opened there is shut again
+                    for (int i = PerMap * 10; i < PerMap * 13; i++) done[i] = false;
+                    Keys[3] = 0;
+                    if (Is(Flag.SamiraJoined)) Set(Flag.SamiraRests);
+                    if (Is(Flag.SeenMine)) Set(Flag.MineOpen);
+                }
             } catch (IndexOutOfRangeException) {
                 throw new SaveException(Tr("The saved game is from another version.",
                     "La partida guardada es de otra versión."));

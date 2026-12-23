@@ -67,15 +67,15 @@ scene getup 100 "" "fallen, hp after a battle won: Easy 20,14 Normal 1,0 Hard 1,
 # a lost battle ends at the inn, rested, a quarter of the gold poorer
 scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 # every map, chest, foe and door can be reached, with the tools in the order the game gives them
-scene world 20000 "" "the world is whole" -DT_WORLD
+scene world 60000 "" "the world is whole" -DT_WORLD
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,
 # and the field runs
-scene chapters 60000 "" "all 9 chapters start" -DT_CHAPTERS
+scene chapters 120000 "" "all 14 chapters start" -DT_CHAPTERS
 # the title's Chapters list, with the pad (make CHAPTERS=1): Chapters, the sixth, Normal
 scene menu 600 "DOWN@60-62,DOWN@70-72,A@80-82,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DCHAPTERS -DT_MENU
-# the test player from a chapter to the ending: bot_ch1 ... bot_ch8 (by name in SCENES only; bot covers them)
-for n in 1 2 3 4 5 6 7 8; do
-    case " $SCENES " in *" bot_ch$n "*) scene "bot_ch$n" 200000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH$n;; esac
+# the test player from a chapter to the end: bot_ch1 ... bot_ch13 (by name in SCENES only; bot covers them)
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+    case " $SCENES " in *" bot_ch$n "*) scene "bot_ch$n" 320000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH$n;; esac
 done
 # the opening vignette, from the title's New Game: paged with A, in Spanish, and skipped with START
 taps() { i=$1; out=; while [ $i -lt $2 ]; do out="$out,A@$i-$((i + 1))"; i=$((i + 30)); done; echo "${out#,}"; }
@@ -83,42 +83,44 @@ scene vignette 1500 "$(taps 60 1400)" "the vignette was told, 5 of 5 pages, in E
 scene vignette_es 1500 "DOWN@40-41,DOWN@50-51,A@60-61,UP@70-71,UP@80-81,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in Spanish" -DT_VIGNETTE
 scene vignette_skip 400 "A@60-61,A@100-101,START@200-201" "the vignette was told, 1 of 5 pages" -DT_VIGNETTE
 # Bot.cs plays the whole game with the pad, from the title to the ending (some minutes)
-scene bot 200000 "" "the ending was reached" -DT_BOT -DT_AUTO
-# the last battle, the way home and the ending, by a player who tries every tech
-scene boss 16000 "UP@5-60,$(mash a 15500 1)" "the ending was reached" -DT_BOSS -DT_AUTO
+scene bot 320000 "" "the ending was reached" -DT_BOT -DT_AUTO
+# the Shade, the way home and Homecoming, by a player who tries every tech
+scene boss 16000 "UP@5-60,$(mash a 15500 1)" "homecoming: Rafi Tik, Noor stays" -DT_BOSS -DT_AUTO -DT_HOMEACT2
 # a monkey at the pad
 for s in TOWN DUNES CISTERN DEEP SHOP CANYON TOWER VILLAGE SHRINE PALACE THRONE; do
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
 # ... and at the start of each chapter (Chapters.cs)
-for n in 1 2 3 4 5 6 7 8; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
     scene "monkey_ch$n" 12000 "$(mash monkey 12000 6)" "" -DT_CHAPTER -DT_CH$n
 done
 for s in TOWN DUNES SHOP VILLAGE; do
     scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
 done
-scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "the ending was reached" -DT_BOSS -DT_AUTO -DT_SPANISH
+scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "homecoming: Rafi Tik, Noor stays" -DT_BOSS -DT_AUTO -DT_HOMEACT2 -DT_SPANISH
 
-# ---- the new act (make ACT2=1, src/Act2.cs)
-# every map, chest and foe, now with the wilds and the mine, up to the axe
-scene act2_world 30000 "" "the world is whole" -DT_WORLD -DACT2
-# the chapters, with the new act's two
-scene act2_chapters 80000 "" "all 11 chapters start" -DT_CHAPTERS -DACT2
-# Homecoming: the Lamp will not take the ember, Noor stays, Samira joins
-scene act2_home 4000 "$(mash a 3800 1)" "homecoming: Rafi Tik Samira, Noor stays, the east road is open" -DT_HOMEACT2 -DACT2
-# a save of the new act loads back as it was
+# ---- the second act (src/Act2.cs)
+# every text fits its windows, and none leaves a scrap for the next one
+case " ${SCENES:-texts} " in *" texts "*)
+$PY tests/textcheck.py >tests/out/texts.txt && echo "ok   texts" || { echo "FAIL texts"; cat tests/out/texts.txt; fail=1; };;
+esac
+# Homecoming: the Lamp will not take the ember, Noor stays, and Samira must be woken
+scene act2_home 4000 "$(mash a 3800 1)" "homecoming: Rafi Tik, Noor stays, next Wake Samira" -DT_HOMEACT2
+# her grave: she wakes and joins
+scene act2_wake 4000 "$(mash a 3800 1)" "awake: Rafi Tik Samira, next Bashir" -DT_GRAVES -DT_WAKE
+# a save loads back as it was, with what the map page shows
 # (on a blank memory card: "V32-MEMC" and 262144 words)
 $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" tests/out/blank.memc
 SIMARGS="-M tests/out/blank.memc"
-scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, es True, wilds" -DT_SAVE -DACT2
+scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, es True, wilds, map kept" -DT_SAVE
 SIMARGS=""
-# Bashir forges the axe from the star iron, and the act ends there for now
-scene act2_forge 4000 "$(mash a 3800 1)" "the ending was reached" -DT_FORGE -DT_AUTO -DACT2
-# the test player from the Shade to the axe and "to be continued"
-scene act2_bot 120000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH8 -DACT2
-for s in WILDS MINE MINE2; do
-    scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s -DACT2
+# the heartwood is home: "to be continued"
+scene act2_kindling 4000 "$(mash a 3800 1)" "the ending was reached" -DT_KINDLING -DT_AUTO
+for s in GRAVES WILDS HILLS MINEDOOR MINE MINE3 MINE2 WOOD HEART ROOT; do
+    scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
-scene spanish_WILDS 12000 "$(mash monkey 12000 5)" "" -DT_WILDS -DT_SPANISH -DACT2
+for s in GRAVES WILDS WOOD; do
+    scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
+done
 [ $fail = 0 ] && echo "all played"
 exit $fail

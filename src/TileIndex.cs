@@ -119,5 +119,13 @@ namespace Qasira
         public const int JETTY_V = 472;
         public const int CAMPF = 473;
         public const int CRATEF = 474;
+        // drawn by art/act2_tiles.py into the free last row
+        public const int TREES_A = 480;  // 16x1
+        public const int LEAVES = 496;  // 3x1
+        public const int TRUNKS = 499;  // 4x1
+        public const int HEARTW = 503;
+        public const int STUMP = 504;
+        public const int MUSH = 505;
+        public const int ANVIL = 506;
     }
 }

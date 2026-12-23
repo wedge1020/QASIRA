@@ -85,31 +85,20 @@ namespace Qasira
             gate.LockedText = Tr("You should talk to the Elder before heading into the dunes. He's by the Great Lamp, at the north end of the square.",
                 "Antes de salir a las dunas deberías hablar con el Anciano. Está junto a la Gran Lámpara, al norte de la plaza.");
             AddChest(0, 2, 30, (int)Item.Potion, 2);
-#if ACT2
-            // the new act: the east road to the wilds, and Noor at the Lamp, keeping the ember
-            Rect(',', 40, 16, 4, 3);
-            AddWarp(43, 16, 1, 3, "wilds", 1, 19, Dir.Right);
-            Warp east = Warps[Warps.Count - 1];
-            east.Locked = true;
-            east.Needs = Flag.LampFailed;
-            east.LockedText = Tr("The east road goes to the farms and the wilds. You have no business there tonight.", "El camino del este lleva a las granjas y a las tierras salvajes. Esta noche no se te ha perdido nada allí.");
-            if (Party.Is(Flag.NoorStays)) {
+            if (Party.Is(Flag.NoorStays) && !lit) {
+                // the second act: Noor at the Lamp, keeping the ember
                 AddNpc("noor", 1, 21, 7, Dir.Up);
-                if (!lit) Lights.Add(new Light(LampX * 32 + 48, LampY * 32 + 60, 2.2f, 0xFF102058));
+                Lights.Add(new Light(LampX * 32 + 48, LampY * 32 + 60, Party.Is(Flag.KindlingHome) ? 4f : 2.2f, Party.Is(Flag.KindlingHome) ? 0xFF183870 : 0xFF102058));
             }
-#endif
         }
 
-#if ACT2
-        public override IEnumerator<int> Arrive() => Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed) ? Act2.Homecoming(Field.Now, this) :
+        // Finale is for the end of the second act, when the Lamp burns again: nothing sets LampLit yet
+        public override IEnumerator<int> Arrive() => Party.Is(Flag.LampLit) && !Party.Is(Flag.Ended) ? Story.Finale(Field.Now) :
+            Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed) ? Act2.Homecoming(Field.Now, this) :
             Party.Is(Flag.MetElder) ? null : Story.Opening(Field.Now);
+        // with the heartwood in hand, before the Lamp
+        public override IEnumerator<int> Step(Field f) => Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) && f.Player.Y < 12 * 32 ? Act2.Kindling(f, this) : null;
         public override IEnumerator<int> Talk(Npc n) => Party.Is(Flag.LampFailed) && (n.Id == "noor" || n.Id == "elder" || n.Id == "guard" || n.Id == "lady") ? Act2.Town(Field.Now, n) : Story.Town(Field.Now, n);
-#else
-        public override IEnumerator<int> Arrive() => Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampLit) ? Story.Homecoming(Field.Now, this) :
-            Party.Is(Flag.LampLit) && !Party.Is(Flag.Ended) ? Story.Finale(Field.Now) :
-            Party.Is(Flag.MetElder) ? null : Story.Opening(Field.Now);
-        public override IEnumerator<int> Talk(Npc n) => Story.Town(Field.Now, n);
-#endif
     }
 
     /// The three houses one can enter share a room.
@@ -197,6 +186,7 @@ namespace Qasira
             Rect(',', 22, 15, 3, 10);
             Rect(',', 22, 25, 14, 3);
             Rect(',', 33, 28, 3, 12);
+            Rect(',', 37, 42, 15, 2);            // from there, to the lampwrights' graveyard
             // plateaus shut the sides in and part the ways
             Rect('^', 0, 0, 27, 5);
             Rect('^', 37, 0, 27, 4);
@@ -205,6 +195,7 @@ namespace Qasira
             Rect('^', 40, 28, 14, 4);
             Rect('^', 10, 34, 18, 4);
             Rect('^', 0, 45, 64, 3);
+            Rect(',', 49, 42, 3, 6);
             Rect('^', 58, 6, 6, 12);
             Rect('^', 58, 23, 6, 13);            // between them, behind cracked rocks, the way to the Red Canyon
             for (int i = 0; i < 3; i++) AddProp(PropKind.Rock, 59, 20 + i, 9 * Party.PerMap + i);
@@ -233,7 +224,9 @@ namespace Qasira
             Put(T.STATUE, 3, 31, 1, 2, 1, 1); Put(T.STATUE, 9, 31, 1, 2, 1, 1);
             Rect('-', 6, 15, 1, 2);              // a landing stage, and what it is for
             AddProp(PropKind.Post, 7, 16, 0).Text = Tr("WEST, along the water: the REED SEA. No bridge, no boat. Bring something that floats.", "OESTE, por el agua: el MAR DE JUNCOS. Ni puente ni barca. Traed algo que flote.");
-            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed. WEST: the oasis, and by water the Reed Sea.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada. OESTE: el oasis y, por agua, el Mar de Juncos.");
+            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed, and the graveyard, quiet. WEST: the oasis, and by water the Reed Sea.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada, y el cementerio, tranquilo. OESTE: el oasis y, por agua, el Mar de Juncos.");
+            AddProp(PropKind.Post, 38, 41, 0).Text = Tr("EAST: the Lampwrights' Rest. Please keep your voice down.", "ESTE: el Descanso de los Lampareros. Por favor, hablad bajito.");
+            Lantern(48, 44, false); Lantern(52, 44, false);
             Put(T.ROCK2, 39, 8, 2, 2, 1, 1); Put(T.ROCK2, 17, 29, 2, 2, 1, 1); Put(T.ROCK2, 44, 37, 2, 2, 1, 1);
             Put(T.ROCK2, 26, 41, 2, 2, 1, 1);
             Flat(T.BONES, 41, 13, 2, 1); Flat(T.BONES, 26, 31, 2, 1); Flat(T.BONES, 8, 40, 2, 1);
@@ -266,6 +259,12 @@ namespace Qasira
             AddWarp(63, 20, 1, 3, "canyon", 2, 21, Dir.Right);
             AddWarp(0, 13, 1, 3, "marsh", 61, 22, Dir.Left);
             AddWarp(6, 31, 1, 1, "palace", 17, 22, Dir.Up);
+            AddWarp(49, 47, 3, 1, "graves", 18, 2, Dir.Down);
+            Warp rest = Warps[Warps.Count - 1];
+            rest.Locked = true;
+            rest.Needs = Flag.LampFailed;
+            rest.LockedText = Tr("A path between two dead lanterns: THE LAMPWRIGHTS' REST. A graveyard. You have nobody to visit there, and it's very dark.",
+                "Un sendero entre dos faroles apagados: EL DESCANSO DE LOS LAMPAREROS. Un cementerio. No tienes a quién visitar, y está muy oscuro.");
             Warp ruin = Warps[1];
             ruin.Locked = true;
             ruin.Needs = Flag.KeyTaken;

@@ -59,7 +59,7 @@ namespace Qasira
                           Done = new[] { "marsh", "inn2", "shop2", "shrine", "pool" }, Minutes = 31 },
             new Chapter { En = "The great door", Es = "La gran puerta", Area = "cistern", X = 22, Y = 7, Dir = Qasira.Dir.Up,
                           Level = 14, Tier = 4, Gold = 1800, Bag = new[] { 6, 4, 3, 2, 1, 1, 1 },
-                          Flags = new[] { Flag.SeenPalace, Flag.MetSamira, Flag.SealSun },
+                          Flags = new[] { Flag.SeenPalace, Flag.MetSamira, Flag.SealSun, Flag.SamiraRests },
                           Done = new[] { "palace", "throne" }, Minutes = 41 },
             new Chapter { En = "The deep", Es = "Las profundidades", Area = "deep", X = 18, Y = 40, Dir = Qasira.Dir.Up,
                           Level = 14, Tier = 4, Gold = 1800,
@@ -70,17 +70,27 @@ namespace Qasira
             new Chapter { En = "Homecoming", Es = "El regreso", Area = "town", X = 21, Y = 10, Dir = Qasira.Dir.Up,
                           Level = 15, Tier = 5, Gold = 2200,
                           Flags = new[] { Flag.ShadeBeaten }, Minutes = 47 },
-#if ACT2
-            // the new act (Act2.cs)
-            new Chapter { En = "The wilds", Es = "Las tierras salvajes", Area = "wilds", X = 2, Y = 19, Dir = Qasira.Dir.Right,
-                          Level = 16, Tier = 5, Gold = 2400,
-                          Join = new[] { 3 }, Leave = new[] { 1 }, Flags = new[] { Flag.LampFailed, Flag.NoorStays, Flag.SamiraJoined },
+            // the second act (Act2.cs)
+            new Chapter { En = "The Lampwrights' Rest", Es = "El Descanso", Area = "dunes", X = 31, Y = 2, Dir = Qasira.Dir.Down,
+                          Level = 15, Tier = 5, Gold = 2200,
+                          Leave = new[] { 1 }, Flags = new[] { Flag.LampFailed, Flag.NoorStays },
                           Done = new[] { "town" }, Minutes = 49 },
+            new Chapter { En = "The wilds", Es = "Las tierras salvajes", Area = "wilds", X = 2, Y = 27, Dir = Qasira.Dir.Right,
+                          Level = 16, Tier = 5, Gold = 2400,
+                          Join = new[] { 3 }, Flags = new[] { Flag.SeenGraves, Flag.SamiraJoined },
+                          Done = new[] { "graves", "canyon" }, Minutes = 52 },
             new Chapter { En = "The Ironroot Mine", Es = "La Mina de Raíz de Hierro", Area = "mine", X = 17, Y = 18, Dir = Qasira.Dir.Up,
-                          Level = 17, Tier = 5, Gold = 2700,
-                          Flags = new[] { Flag.SeenWilds, Flag.MetBashir, Flag.ForgeLit },
-                          Done = new[] { "wilds" }, Minutes = 54 },
-#endif
+                          Level = 17, Tier = 5, Gold = 2700, Bag = new[] { 6, 5, 4, 3, 1, 1, 1 },
+                          Flags = new[] { Flag.SeenWilds, Flag.MetBashir, Flag.ForgeLit, Flag.SeenHills, Flag.MineOpen },
+                          Done = new[] { "wilds", "hills" }, Minutes = 58 },
+            new Chapter { En = "The Whisperwood", Es = "El Bosque Susurrante", Area = "marsh", X = 10, Y = 43, Dir = Qasira.Dir.Down,
+                          Level = 18, Tier = 5, Gold = 3200,
+                          Flags = new[] { Flag.SeenMine, Flag.WardenBeaten, Flag.StarIron, Flag.Axe, Flag.AxeForged },
+                          Done = new[] { "mine", "mine3", "mine2" }, Minutes = 68 },
+            new Chapter { En = "The heart of the wood", Es = "El corazón del bosque", Area = "heart", X = 17, Y = 31, Dir = Qasira.Dir.Up,
+                          Level = 19, Tier = 5, Gold = 3600,
+                          Flags = new[] { Flag.SeenWood },
+                          Done = new[] { "wood" }, Minutes = 75 },
         };
 
         /// Sets the party as the story has it at chapter n, in this difficulty.
@@ -103,9 +113,9 @@ namespace Qasira
                 h.Weapon = h.Armor = Math.Min(c.Tier, Items.BestTier);
             }
             if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.BestTier;     // Samira's Rod
-#if ACT2
-            if (Party.Is(Flag.SamiraJoined)) { Party.All[1].Weapon = Items.BestTier - 1; Act2.JoinGear(); }
-#endif
+            if (Party.Is(Flag.NoorStays)) Party.All[1].Weapon = Items.BestTier - 1;
+            if (Party.Is(Flag.SamiraJoined)) Act2.JoinGear();
+            foreach (string a in done) Atlas.Reveal(a);
             for (int i = 0; i < Items.Count && bag != null; i++) Party.Bag[i] = bag[i];
             Party.Gold = c.Gold;
             // what the maps before it have opened: the walk takes seconds in the last chapters, so it was
@@ -229,6 +239,8 @@ namespace Qasira
                 if (p.Gone) return true;
                 if (p.Kind == PropKind.Rock) return Party.Is(Flag.Ram);
                 if (p.Kind == PropKind.Thorn) return Party.Is(Flag.Lens);
+                if (p.Kind == PropKind.Fence) return Party.Is(Flag.SamiraJoined);
+                if (p.Kind == PropKind.Tree) return Party.Is(Flag.Axe);
                 if (p.Kind == PropKind.Plate) return true;
                 if (p.Kind == PropKind.Block) return false;
             }
@@ -293,6 +305,11 @@ namespace Qasira
                 if (p.Gone) continue;
                 if (p.Kind == PropKind.Gate && By(s, p.X, p.Y + 1, 1) | By(s, p.X, p.Y, 1) && (p.When == 'b' ? lamps : plates)) { a.Remove(p); news = true; }
                 else if (p.Kind == PropKind.Lock && (By(s, p.X, p.Y, 1) || By(s, p.X, p.Y + 1, 1)) && Party.Keys[a.Dungeon] > 0) { Party.Keys[a.Dungeon]--; a.Remove(p); news = true; }
+                else if (p.Kind == PropKind.Door && name == "hills") {
+                    if (!Party.Is(Flag.SamiraJoined) || !(all || Party.Is(Flag.MineOpen)) || !By(s, p.X, p.Y, 1)) continue;
+                    Party.Set(Flag.MineOpen); ((Hills)a).OpenDoor(p); news = true;
+                    if (talk) Console.WriteLine("hills: Samira opens the mine");
+                }
                 else if (p.Kind == PropKind.Door && Party.Seals == 3 && (all || Party.Is(Flag.SealsSet)) && By(s, p.X, p.Y, 1)) {
                     p.Gone = true; Party.SetDone(p.Id); Party.Set(Flag.SealsSet); ((Cistern)a).OpenDoor(); news = true;
                     if (talk) Console.WriteLine("the great door");
@@ -302,19 +319,22 @@ namespace Qasira
                 foreach (Foe e in a.Foes) {
                     if (!s.At[(int)e.Y / 32 * a.W + (int)e.X / 32]) continue;
                     Flag f = e.Kind == FoeKind.Bandit ? Flag.KeyTaken : e.Kind == FoeKind.Orrery ? Flag.SealStar : e.Kind == FoeKind.Serpent ? Flag.SealMoon : e.Kind == FoeKind.SunKing ? Flag.SealSun : e.Kind == FoeKind.Shade ? Flag.ShadeBeaten :
-                             e.Kind == FoeKind.IronWarden ? Flag.StarIron : Flag.MetElder;
+                             e.Kind == FoeKind.IronWarden ? Flag.StarIron : e.Kind == FoeKind.OldRoot ? Flag.Heartwood : Flag.MetElder;
                     if (f == Flag.MetElder || Party.Is(f)) continue;
                     Party.Set(f);
                     news = true;
                     if (talk) Console.WriteLine($"{name}: beat {e.Info.Name}");
                 }
-#if ACT2
-            // the story of the new act, as it happens to a player who walks there
+            // the story of the second act, as it happens to a player who walks there
             if (all && name == "town" && Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed)) {
-                Party.Leave(1); Party.Join(3);
-                Party.Set(Flag.NoorStays); Party.Set(Flag.SamiraJoined); Party.Set(Flag.LampFailed);
+                Party.Leave(1);
+                Party.Set(Flag.NoorStays); Party.Set(Flag.LampFailed);
                 news = true;
-                if (talk) Console.WriteLine("town: the Lamp will not take it; Samira for Noor");
+                if (talk) Console.WriteLine("town: the Lamp will not take it; Noor stays");
+            }
+            if (all && name == "graves" && lamps && !Party.Is(Flag.SamiraJoined)) {
+                Party.Join(3); Party.Set(Flag.SamiraJoined); news = true;
+                if (talk) Console.WriteLine("graves: Samira wakes");
             }
             if (all && name == "wilds")
                 foreach (Npc p in a.Npcs)
@@ -322,7 +342,6 @@ namespace Qasira
                         if (!Party.Is(Flag.MetBashir)) { Party.Set(Flag.MetBashir); Party.Set(Flag.ForgeLit); news = true; if (talk) Console.WriteLine("wilds: Bashir"); }
                         if (Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe)) { Party.Set(Flag.Axe); news = true; if (talk) Console.WriteLine("wilds: the axe"); }
                     }
-#endif
             foreach (Warp w in a.Warps)
                 for (int j = 0; j < w.H; j++)
                     for (int i = 0; i < w.W; i++)
@@ -350,6 +369,24 @@ namespace Qasira
             world.Clear();
         }
 
+        // things that stand on a floor: on a wall or a cliff they hang in the air
+        static readonly int[] things = { T.CARTW + 32, T.CARTW + 33, T.BARREL, T.CRATE, T.CRATEF, T.SACK, T.POT, T.RUBBLE, T.ROCK, T.BUSH, T.TABLET, T.SAVE, T.CHEST, T.CHESTO,
+            T.BRAZ, T.BRAZ_L, T.BLOCK, T.PLATE, T.SIGNP, T.MUSH, T.HEARTW, T.ANVIL, T.ROCK2 + 32, T.ROCK2 + 33, T.SKULLR + 32, T.SKULLR + 33, T.PILLAR + 32, T.COLUMN + 32, T.STATUE + 32, T.CRACK, T.BONES };
+
+        static int OnWalls(string n, Area a)
+        {
+            int bad = 0;
+            for (int i = 0; i < a.Deco.Length; i++) {
+                int g = a.Ground[i];
+                bool wall = g >= T.DWALL_A && g < T.DWALL_A + 16 || g >= T.DWALL_F && g < T.DWALL_F + 4 || g >= T.CLIFF_A && g < T.CLIFF_A + 16 ||
+                            g >= T.CLIFF_F && g < T.CLIFF_F + 3 || g >= T.CLIFF_F + 32 && g < T.CLIFF_F + 35 || g == T.HTOP || g == T.VOID;
+                if (!wall || a.Deco[i] < 0 || Array.IndexOf(things, a.Deco[i]) < 0) continue;
+                Console.WriteLine($"{n}: something at {i % a.W},{i / a.W} is up in a wall");
+                bad++;
+            }
+            return bad;
+        }
+
         /// The world test: every map, chest, foe and door can be reached with the tools in the order the game
         /// gives them, and so can (area, x, y). Says what cannot; the number of those things.
         public static int Whole(string area, int x, int y)
@@ -364,6 +401,7 @@ namespace Qasira
                 foreach (Npc p in s.A.Npcs) if (!By(s, (int)p.X / 32, (int)p.Y / 32, 2)) { Console.WriteLine($"{n}: {p.Id} cannot be reached"); bad++; }
                 foreach (Prop p in s.A.Props) if ((p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) && !p.Gone) { Console.WriteLine($"{n}: no way to open {p.X},{p.Y}"); bad++; }
                 foreach (Prop p in s.A.Props) if ((p.Kind == PropKind.Tablet || p.Kind == PropKind.Post) && !By(s, p.X, p.Y, 1)) { Console.WriteLine($"{n}: sign at {p.X},{p.Y} cannot be reached"); bad++; }
+                bad += OnWalls(n, s.A);
                 foreach (Warp w in s.A.Warps) {
                     Seen t = world[w.To];
                     int i = w.ToY * t.A.W + w.ToX;
@@ -376,9 +414,7 @@ namespace Qasira
                 if (s == null || !s.At[y * s.A.W + x]) { Console.WriteLine($"{area} {x},{y} cannot be reached"); bad++; }
             }
             if (!Party.Is(Flag.ShadeBeaten)) { Console.WriteLine("the Shade cannot be reached"); bad++; }
-#if ACT2
-            if (!Party.Is(Flag.Axe)) { Console.WriteLine("the axe cannot be had"); bad++; }
-#endif
+            if (!Party.Is(Flag.Heartwood)) { Console.WriteLine("the heartwood cannot be had"); bad++; }
             world.Clear();
             return bad;
         }

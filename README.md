@@ -6,8 +6,11 @@ of Nurabad, and tonight something made of smoke has stolen them all. Rafi, the l
 a clockwork tortoise, go to fetch them back: through the dunes, the Red Canyon and its star tower, the
 Reed Sea and its shrine, and the buried palace of a king who sent the evening away.
 
-Two towns, three open regions, five dungeons, five bosses. A test player that never stops to look at
-anything needs about 50 minutes from the title to the ending. In English and Spanish, in three
+And when the ember is home, the Lamp will not take it: the second act, as far as it goes, looks for what a Great Lamp
+burns, with a ghost who built it.
+
+Two towns, six open regions, seven dungeons, seven bosses. A test player that never stops to look at
+anything needs about 77 minutes from the title to "to be continued". In English and Spanish, in three
 difficulty levels; both can be changed at any time (Start, Options). A new game opens with the story of
 the lamps of Qasira, told in five pictures ([one of them](docs/screenshots/vignette.png)): A turns the page,
 Start skips it.
@@ -29,7 +32,8 @@ Start skips it.
 | A | talk, open, cut with the sabre | confirm |
 | B | run | back |
 | X | a spark from the rod (also lights braziers) | |
-| Start | the party, its gear, its bag (what each item does), its tools and what to do next, its techs, the options | |
+| Y | the map | |
+| Start | the party, its gear, its bag (what each item does), its tools and what to do next, its techs, the map, the options | |
 | Right or R | | pass the turn to the next friend who is ready |
 
 **By keyboard.** A v32kbd, the keyboard adapter of the v32io project, plugged into gamepad port 3 works as a
@@ -44,7 +48,8 @@ on the Options page (Start, Options), which says whether a keyboard was found.
 | X | C, L | a spark from the rod |
 | Start | Esc, P | the pause menu |
 | R | E, Tab | pass the turn to the next friend |
-| Y, L | V or I; Q | (not used yet) |
+| Y | V, I | the map |
+| L | Q | (not used yet) |
 
 In v32sim: `v32sim --v32kbd=2 --kbd-input=stdin bin/QASIRA.v32` (v32sim counts the ports from 0), or `kbd attach 2` at its
 prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad's buttons for `In` and `Pad`.
@@ -55,6 +60,8 @@ prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad
 - **Tools** open the land: the Ram's Head breaks cracked rock, the Cork Keel floats the party over water, the
   Sun Lens makes the rod's spark burn thorns and wake crystals. In the dungeons there are small keys, stones to
   push onto plates and fires to light in the right order. A stone stuck in a corner is back after one leaves the room.
+- **The map** shows only the land the party has seen. A star marks where the story goes next; a question mark, just past
+  the last known ground, says which way to look for it.
 - **Defeat** costs some rupees (a quarter in Easy, a third in Normal, half in Hard): the party wakes at the inn, or at
   the lantern where it last rested. In the field, a Dew Vial in the bag saves Rafi by itself.
 - **Difficulty**: Easy is for the story: a new level heals the one who gains it, and a friend who fell gets up after a
@@ -88,7 +95,7 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 | | |
 |---|---|
 | `make CHAPTERS=1` | the same cartridge with **Chapters** on the title: start later in the story (see below) |
-| `make ACT2=1` | the same cartridge with the new act as far as it goes: after the Shade the Lamp will not take the ember (see below); with `CHAPTERS=1` too, two more chapters |
+| `make map` | draws the map page's picture again, after an open map was changed |
 | `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `tools/pack.py` |
 | `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
@@ -114,34 +121,28 @@ up, with the screen dark.
 | The deep | past the open door | 14 |
 | The Shade | before the last battle | 15 |
 | Homecoming | Nurabad, the Shade beaten: where the story goes on | 15 |
-| The wilds (`ACT2=1`) | the road in from Nurabad, Samira in Noor's place | 16 |
-| The Ironroot Mine (`ACT2=1`) | inside the mine, the smith met and his forge lit | 17 |
+| The Lampwrights' Rest | the road out of Nurabad, Rafi and Tik alone | 15 |
+| The wilds | the road in from the Red Canyon, Samira awake | 16 |
+| The Ironroot Mine | inside the mine, the smith met and the door open | 17 |
+| The Whisperwood | the Reed Sea's south-west island, the axe in hand | 18 |
+| The heart of the wood | the last stretch before the oldest tree | 19 |
 
 The normal cartridge has none of this. The chapters are a table in `src/Chapters.cs`: each one lists only what is
 new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
-`chapters`, `menu` and `monkey_ch1` to `monkey_ch8`); `SCENES="bot_ch5"` has the test player finish the game from
-chapter 5, and so on for 1 to 8.
+`chapters`, `menu` and `monkey_ch1` to `monkey_ch13`); `SCENES="bot_ch5"` has the test player finish the game from
+chapter 5, and so on for 1 to 13.
 
-### The new act
+### The second act
 
-`make ACT2=1` builds the game with the new act as far as it goes (`src/Act2.cs`). At Homecoming the ember will not
-take: it was away from its lamp too long, the old wick has gone to ash, and Nurabad's stores of wick and oil are
-used up. Samira, the lampwright from the buried palace, comes to the square and says what a Great Lamp needs: wick
-of lampflax from Qamar, kindling of heartwood from the Whisperwood, and oil. Noor stays to keep the ember alive in
-the bowl and gives Samira her rod back; Samira joins in her place. The east road out of Nurabad leads to the wilds,
-where Bashir the smith can forge an axe of star iron for the heartwood, once the party brings the iron up from the
-two floors of the Ironroot Mine and past the Iron Warden. With the axe the act stops, for now, at "to be
-continued". The normal cartridge ends as before.
+It follows straight on from the first (`src/Act2.cs`), and stops for now, with an offer to save, at "to be continued"; a
+later version goes on from that save. What happens in it, and where, is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-Saves are version `0x5143` from this version on, in both cartridges: four heroes (Samira is the fourth), 128 flags
-(the new act's from 96), 16 maps. Saves of `0x5142` and `0x5141` still load. `make check` plays the new act too
-(scenes `act2_world`, `act2_chapters`, `act2_home`, `act2_save`, `act2_forge`, `act2_bot`, `monkey_WILDS`, `monkey_MINE`,
-`monkey_MINE2`, `spanish_WILDS`).
+Saves are version `0x5144` from this version on: 24 maps, and what the map page shows. Older ones (`0x5143`, `0x5142`,
+`0x5141`) still load.
 
 What the maps before a chapter have opened (chests, locks, gates) is worked out ahead of time by
 `tools/chapterwalks.sh` into `src/ChapterWalks.cs`, so a chapter starts at once. Run it again after changing a map,
-a chest, a lock or a chapter: the `chapters` test says when it is needed. It builds with `-DACT2`, so the table also
-has the new act's chapters, which come last.
+a chest, a lock or a chapter: the `chapters` test says when it is needed.
 
 ## The files
 
@@ -161,8 +162,9 @@ has the new act's chapters, which come last.
 | `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (the world test uses it too) |
-| `src/Act2.cs` | the new act (`make ACT2=1`): Homecoming as it goes now, Nurabad meanwhile, the wilds and Bashir, the Ironroot Mine |
-| `art/`, `music/` | the programs that drew `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)); the pictures in `gfx/` are now the author's own, and `make assets` would put the drawn ones back. `art/act2_icons.py` draws two stand-in tool pictures into the author's `gfx/actors2.png` |
+| `src/Act2.cs` | the second act: the graveyard, the wilds and Bashir, the Ironroot Hills and Mine, the Whisperwood |
+| `src/Atlas.cs` | the map page |
+| `art/`, `music/` | the programs that drew `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)); the pictures in `gfx/` are now the author's own, and `make assets` would put the drawn ones back. `art/act2_icons.py` and `art/act2_tiles.py` draw stand-ins into free parts of the author's `gfx/actors2.png` and `gfx/tiles.png` |
 | `tools/`, `tests/` | the cartridge packer, the song previewer, the script that runs v32opt and reports; the test player |
 | `docs/ASSETS.md` | what the pictures had to be |
 

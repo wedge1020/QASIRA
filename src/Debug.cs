@@ -25,7 +25,6 @@ namespace Qasira
             if (n > 3) { Party.Set(Flag.SealMoon); Party.Set(Flag.SealSun); Party.Set(Flag.SawDoor); Party.Set(Flag.MetSamira); Party.Set(Flag.Whistle); }
         }
 
-#if ACT2
         static void Act2Party(int level)
         {
             Party.Join(2);
@@ -36,7 +35,6 @@ namespace Qasira
             Grow(level);
             Act2.JoinGear();
         }
-#endif
 
         static void Grow(int level)
         {
@@ -94,7 +92,7 @@ namespace Qasira
             int won = 0, left = 0, frames = 0, vials = 0;
             for (int n = 0; n < Times; n++) {
                 Party.NewGame();
-                if (samira) { Party.Join(2); Party.Join(3); }       // the new act's party: Rafi, Tik, Samira
+                if (samira) { Party.Join(2); Party.Join(3); }       // the second act's party: Rafi, Tik, Samira
                 else for (int i = 1; i < friends; i++) Party.Join(i);
                 Grow(level);
                 foreach (Hero h in Party.Members) { h.Weapon = h.Armor = tier; }
@@ -156,6 +154,12 @@ namespace Qasira
             n = 9;
 #elif T_CH10
             n = 10;
+#elif T_CH11
+            n = 11;
+#elif T_CH12
+            n = 12;
+#elif T_CH13
+            n = 13;
 #endif
 #if T_CHWALK
             // tools/chapterwalks.sh: chapter n's walk, as Solver.Walk makes it, for ChapterWalks.cs
@@ -298,26 +302,85 @@ namespace Qasira
             Party.Join(2);
             Party.Set(Flag.ShadeBeaten);
             Game.Current = new Field("town", 21, 10, Dir.Up);
+#elif T_GRAVES
+            // the second act: Rafi and Tik, on their way to wake Samira
+            Party.Join(2); Tools(4);
+            Party.Set(Flag.SealsSet); Party.Set(Flag.ShadeBeaten); Party.Set(Flag.SamiraRests);
+            Party.Leave(1); Party.Set(Flag.LampFailed); Party.Set(Flag.NoorStays);
+            Grow(15);
+#if T_WAKE
+            Party.Set(Flag.SeenGraves);
+            Game.Current = new Field("graves", 18, 16, Dir.Down);
+            Field.Now.Run(Act2.SamiraWakes(Field.Now, (Graves)Field.Now.Map));
+#else
+            Game.Current = new Field("graves", 18, 2, Dir.Down);
+#endif
 #elif T_WILDS
-            // the new act (-DACT2): the party as Homecoming leaves it
             Act2Party(16);
-            Game.Current = new Field("wilds", 2, 19, Dir.Right);
+            Game.Current = new Field("wilds", 2, 27, Dir.Right);
+#elif T_HILLS
+            Act2Party(16);
+            Game.Current = new Field("hills", 11, 33, Dir.Up);
+#elif T_MINEDOOR
+            Act2Party(16);
+            Party.Set(Flag.SeenHills);
+            Game.Current = new Field("hills", 45, 10, Dir.Up);
 #elif T_MINE
             Act2Party(17);
-            Party.Set(Flag.MetBashir);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.MineOpen);
             Game.Current = new Field("mine", 17, 18, Dir.Up);
+#elif T_MINE3
+            Act2Party(17);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.MineOpen);
+            Game.Current = new Field("mine3", 21, 29, Dir.Up);
 #elif T_MINE2
             Act2Party(17);
-            Party.Set(Flag.MetBashir);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.MineOpen);
             Game.Current = new Field("mine2", 17, 22, Dir.Up);
+#elif T_WOOD
+            Act2Party(18);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe);
+            Game.Current = new Field("wood", 10, 1, Dir.Down);
+#elif T_HEART
+            Act2Party(19);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe);
+            Game.Current = new Field("heart", 17, 31, Dir.Up);
+#elif T_ROOT
+            Act2Party(19);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe);
+            Game.Current = new Field("heart", 17, 13, Dir.Up);
+#elif T_KINDLING
+            // home with the heartwood: the end of what there is of the second act
+            Act2Party(19);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe); Party.Set(Flag.Heartwood);
+            Game.Current = new Field("town", 21, 11, Dir.Up);
 #elif T_FORGE
-            // in front of Bashir with the star iron: the axe, and "to be continued"
+            // in front of Bashir with the star iron: the axe
             Act2Party(17);
-            Party.Set(Flag.SeenWilds); Party.Set(Flag.MetBashir); Party.Set(Flag.ForgeLit); Party.Set(Flag.StarIron); Party.Set(Flag.WardenBeaten);
-            Game.Current = new Field("wilds", 28, 18, Dir.Up);
+            Party.Set(Flag.SeenWilds); Party.Set(Flag.MetBashir); Party.Set(Flag.ForgeLit); Party.Set(Flag.MineOpen); Party.Set(Flag.StarIron); Party.Set(Flag.WardenBeaten);
+            Game.Current = new Field("wilds", 46, 18, Dir.Up);
+#elif T_ATLAS
+            Game.Current = new Atlas.Sheets();
+#elif T_MAPPAGE
+            // the map page: from the start of the dunes, or (T_LATE) well into the second act
+#if T_LATE
+            Act2Party(17);
+            foreach (string m in new[] { "dunes", "canyon", "marsh", "graves" }) Atlas.Reveal(m);
+            Party.Set(Flag.SeenWilds); Party.Set(Flag.MetBashir);
+            Game.Current = new Field("wilds", 11, 14, Dir.Up);
+            for (int i = 2; i < 46; i += 2) Atlas.Look("wilds", i, i < 18 ? 27 : i < 32 ? 31 : 21);
+            for (int i = 2; i < 28; i += 2) Atlas.Look("wilds", 11, i);
+#else
+            Game.Current = new Field("dunes", 24, 20, Dir.Down);
+            for (int i = 2; i < 13; i++) Atlas.Look("dunes", 31, i);
+            for (int i = 13; i < 21; i++) Atlas.Look("dunes", 24, i);
+#endif
+            Game.Current = new PauseMenu(Field.Now, PauseMenu.MapPage);
 #elif T_SAVE
-            // a save of the new act (0x5143) comes back as it went: who walks, in which order, the flags, the language
+            // a save (0x5144) comes back as it went: who walks, in which order, the flags, the language, the map
             Act2Party(16);
+            Atlas.Reveal("wilds");
+            int cells = Atlas.Count();
             Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron);
             Lang.Es = true;
             Party.Gold = 1234;
@@ -328,16 +391,16 @@ namespace Qasira
             Party.Load();
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
-            Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, es {Lang.Es}, {Party.AreaName}");
+            Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, es {Lang.Es}, {Party.AreaName}, map {(Atlas.Count() == cells ? "kept" : "lost")}");
 #elif T_LOADOLD
-            // a save of version 0x5142 (three heroes, 96 flags, 12 maps) still loads
+            // a save of version 0x5142 or 0x5143 still loads
             Party.PeekLanguage();
             Party.Load();
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
             Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, es {Lang.Es}, {Party.AreaName}");
 #elif T_HOMEACT2
-            // Homecoming in the new act: the Lamp will not take, Noor stays, Samira joins
+            // Homecoming: the Lamp will not take, Noor stays, Rafi and Tik go on
             Party.Join(2);
             Tools(4);
             Party.Set(Flag.SealsSet); Party.Set(Flag.ShadeBeaten);
@@ -350,7 +413,12 @@ namespace Qasira
             Try("golem+wolf", 16, 5, 3, FoeKind.CoalGolem, FoeKind.DuskWolf);
             Try("wisps", 16, 5, 3, FoeKind.CinderWisp, FoeKind.CinderWisp, FoeKind.DuskWolf);
             Try("spiders", 16, 5, 3, FoeKind.OreSpider, FoeKind.CoalGolem, FoeKind.GloomBat);
+            Try("mine3", 17, 5, 3, FoeKind.CoalGolem, FoeKind.OreSpider, FoeKind.OreSpider);
             for (int l = 15; l <= 18; l++) Try("WARDEN", l, 5, 3, FoeKind.IronWarden);
+            for (int l = 16; l <= 17; l++) Try("WARDEN, old gear", l, 4, 3, FoeKind.IronWarden);
+            Try("moss+toad", 18, 5, 3, FoeKind.MossGolem, FoeKind.BrambleToad, FoeKind.Lantern);
+            Try("toads", 18, 5, 3, FoeKind.BrambleToad, FoeKind.BrambleToad, FoeKind.Lantern);
+            for (int l = 18; l <= 20; l++) Try("OLD ROOT", l, 5, 3, FoeKind.OldRoot);
             samira = false;
             for (int l = 14; l <= 15; l++) Try("SHADE (Noor)", l, 5, 3, FoeKind.Shade);
 #elif !T_LATE

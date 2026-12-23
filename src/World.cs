@@ -51,6 +51,7 @@ namespace Qasira
             Carve(33, 28, 3, 6);                // south
             Carve(22, 32, 26, 6);
             Carve(48, 33, 6, 4);
+            Carve(53, 33, 3, 3);                // the smiths' road, to the wilds
             Carve(43, 20, 8, 3);                // behind the rocks, east
             Carve(47, 14, 7, 9);
 
@@ -68,10 +69,11 @@ namespace Qasira
             Put(T.ROCK2, 40, 25, 2, 2, 1, 1); Put(T.ROCK2, 27, 8, 2, 2, 1, 1);
             Put(T.COLUMN, 35, 5, 1, 2, 1, 1); Put(T.COLUMN, 47, 8, 1, 2, 1, 1);
             Flat(T.BONES, 20, 18, 2, 1); Flat(T.BONES, 36, 33, 2, 1);
-            AddProp(PropKind.Post, 11, 21, 0).Text = Tr("EAST: the Star Tower. SOUTH: the Bone Yard. Mind the vultures.", "ESTE: la Torre de las Estrellas. SUR: el Osario. Cuidado con los buitres.");
+            AddProp(PropKind.Post, 11, 21, 0).Text = Tr("EAST: the Star Tower. SOUTH: the Bone Yard, and past it the smiths' road to the wilds. Mind the vultures.", "ESTE: la Torre de las Estrellas. SUR: el Osario y, más allá, el camino de los herreros a las tierras salvajes. Cuidado con los buitres.");
+            AddProp(PropKind.Post, 47, 33, 0).Text = Tr("EAST: the smiths' road, to the wilds.", "ESTE: el camino de los herreros, a las tierras salvajes.");
             Scatter(T.ROCK, 41, 5, true);
             Scatter(T.BUSH, 97, 2, true);
-            for (int i = 0; i < 3; i++) { AddProp(PropKind.Rock, 14 + i, 14, Id(i)); AddProp(PropKind.Rock, 44, 20 + i, Id(3 + i)); }
+            for (int i = 0; i < 3; i++) { AddProp(PropKind.Rock, 14 + i, 14, Id(i)); AddProp(PropKind.Rock, 44, 20 + i, Id(3 + i)); AddProp(PropKind.Fence, 54, 33 + i, Id(12 + i)); }
 
             if (!Party.Is(Flag.MetIdris) || !Party.Is(Flag.ShadeBeaten)) AddNpc("idris", Actor.NewRows + 1, 35, 18, Dir.Down);
             AddFoe(FoeKind.EmberJelly, 13, 25, 0); AddFoe(FoeKind.StoneScorp, 20, 21, 0); AddFoe(FoeKind.Vulture, 21, 26, 0);
@@ -89,6 +91,7 @@ namespace Qasira
 
             AddWarp(0, 20, 1, 4, "dunes", 61, 21, Dir.Left);
             AddWarp(42, 6, 1, 1, "tower", 17, 26, Dir.Up);
+            AddWarp(55, 33, 1, 3, "wilds", 1, 27, Dir.Right);
         }
 
         public override IEnumerator<int> Talk(Npc n) => Quest.Idris(Field.Now);
@@ -244,6 +247,7 @@ namespace Qasira
             Rect(',', 18, 21, 18, 2);
             Rect('-', 40, 21, 4, 2);            // jetties
             Rect('-', 27, 30, 2, 4);
+            Rect('.', 9, 41, 3, 5);             // south, to the Whisperwood
 
             Roof(16, 14, 7, T.SIGN_INN, 3);
             Roof(29, 14, 7, T.SIGN_SHOP, 3);
@@ -253,7 +257,8 @@ namespace Qasira
             AddLamp(26, 25, glow);
             Put(T.CRATEF, 36, 20); Put(T.BARREL, 24, 20); Put(T.POT, 15, 19);
             Lantern(19, 20, glow); Lantern(34, 20, glow); Lantern(28, 28, glow); Lantern(40, 24, glow);
-            AddProp(PropKind.Post, 47, 20, 0).Text = Tr("WEST: Reedhaven, soup at all hours. NORTH-WEST: the Moon Shrine. Do not feed the crocodiles.", "OESTE: Juncal, sopa a todas horas. NOROESTE: el Santuario de la Luna. No dar de comer a los cocodrilos.");
+            AddProp(PropKind.Post, 47, 20, 0).Text = Tr("WEST: Reedhaven, soup at all hours. NORTH-WEST: the Moon Shrine. SOUTH-WEST: the Whisperwood. Do not feed the crocodiles.", "OESTE: Juncal, sopa a todas horas. NOROESTE: el Santuario de la Luna. SUROESTE: el Bosque Susurrante. No dar de comer a los cocodrilos.");
+            AddProp(PropKind.Post, 8, 41, 0).Text = Tr("SOUTH: the Whisperwood. If it speaks to you, you are close.", "SUR: el Bosque Susurrante. Si os habla, es que estáis cerca.");
             SaveLamp(50, 20, false);
             Mangrove(45, 24); Mangrove(54, 21); Mangrove(26, 4); Mangrove(34, 5); Mangrove(41, 38); Mangrove(53, 36);
             Mangrove(6, 36); Mangrove(14, 38); Mangrove(3, 9); Mangrove(15, 11); Mangrove(56, 6); Mangrove(38, 17);
@@ -284,6 +289,7 @@ namespace Qasira
             AddWarp(19, 17, 1, 1, "inn2", 7, 8, Dir.Up);
             AddWarp(32, 17, 1, 1, "shop2", 7, 8, Dir.Up);
             AddWarp(9, 6, 1, 1, "shrine", 17, 20, Dir.Up);
+            AddWarp(9, 45, 3, 1, "wood", 10, 1, Dir.Down);
         }
 
         // a house thatched with reeds
@@ -510,7 +516,8 @@ namespace Qasira
             Tr("\"The King rose low in the west of this hall, and climbed. Then low in the east, and climbed again. Light his way.\"",
                "\"El Rey se alzó, bajo, en el oeste de esta sala, y subió. Luego, bajo, en el este, y volvió a subir. Ilumina su camino.\""),
             Tr("\"We made one great light, and to make it we swept up every small one. S.\"", "\"Hicimos una gran luz, y para hacerla barrimos todas las pequeñas. S.\"") };
-        protected override void Person(int n, int x, int y) { AddNpc("samira", Actor.NewRows + 2, x, y, Dir.Down); }
+        // (when the King has gone to bed she goes too: Act2.SamiraRests)
+        protected override void Person(int n, int x, int y) { if (!Party.Is(Flag.SealSun)) AddNpc("samira", Actor.NewRows + 2, x, y, Dir.Down); }
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "palace", 17, 5, Dir.Down); }
         // she has waited long enough: she comes to them
         public override IEnumerator<int> Arrive() => Party.Is(Flag.MetSamira) ? null : Quest.Samira(Field.Now);

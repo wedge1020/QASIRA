@@ -20,7 +20,9 @@ namespace Qasira
         static string speaker;
         static int portrait;
         static List<string> lines = new List<string>();
-        static int top, typed;                  // first line shown, letters shown so far
+        static readonly List<int> pages = new List<int>();     // the first line of each
+        static int page, typed;                 // the page shown, letters of it shown so far
+        static int top => pages[page];
         static string[] options;
         static int at;
         public static int Picked;
@@ -32,7 +34,7 @@ namespace Qasira
             speaker = who;
             Dialog.portrait = portrait;
             Wrap(text, portrait >= 0 ? 47 : 56);
-            top = typed = 0;
+            page = typed = 0;
             options = null;
             Open = true;
             return Wait.Talk;
@@ -49,31 +51,95 @@ namespace Qasira
             return Wait.Talk;
         }
 
-        static void Wrap(string text, int width)
+        // ---- pages: a text that does not fit in the four lines goes on in another window, which begins with a
+        // whole sentence, and never holds just the tail of one. The fourth line stops short of the A button.
+        // tests/textcheck.py does the same sums over every text of the game, and says which are too long
+        const int ButtonRoom = 4;               // letters
+
+        // lays the text out from line `first` of a page; adds the lines to `to`; true if it fits the page
+        static bool Lay(string text, int width, List<string> to)
         {
-            lines.Clear();
+            int start = to.Count;
             foreach (string para in text.Split('\n')) {
                 int from = 0;
-                while (para.Length - from > width) {
-                    int cut = from + width;
+                while (true) {
+                    int w = to.Count - start == Rows - 1 ? width - ButtonRoom : width;
+                    if (para.Length - from <= w) break;
+                    int cut = from + w;
                     while (cut > from && para[cut] != ' ') cut--;
-                    if (cut == from) cut = from + width;
-                    lines.Add(para.Substring(from, cut - from));
+                    if (cut == from) cut = from + w;
+                    to.Add(para.Substring(from, cut - from));
                     from = cut;
                     while (from < para.Length && para[from] == ' ') from++;
                 }
-                lines.Add(para.Substring(from));
+                to.Add(para.Substring(from));
+            }
+            return to.Count - start <= Rows;
+        }
+
+        static bool Fits(string text, int width) => Lay(text, width, new List<string>());
+
+        /// Where the sentence that begins at `from` ends (the index after its last space or line end).
+        static int SentenceEnd(string s, int from)
+        {
+            for (int i = from; i < s.Length; i++) {
+                if (s[i] == '\n') return i + 1;
+                if (s[i] != ' ' || i == from) continue;
+                int k = i - 1;
+                if (s[k] == '"' && k > from) k--;
+                if (s[k] == '.' || s[k] == '!' || s[k] == '?') return i + 1;
+            }
+            return s.Length;
+        }
+
+        static void Wrap(string text, int width)
+        {
+            lines.Clear();
+            pages.Clear();
+            pages.Add(0);
+            if (Lay(text, width, lines)) return;
+            // sentence by sentence into as few pages as it takes
+            lines.Clear();
+            var cuts = new List<int>();         // where each sentence begins, and the end
+            for (int i = 0; i < text.Length; i = SentenceEnd(text, i)) cuts.Add(i);
+            cuts.Add(text.Length);
+            var begin = new List<int>();        // the first sentence of each page
+            int at = 0, n = cuts.Count - 1;
+            while (at < n) {
+                begin.Add(at);
+                int to = at + 1;
+                while (to < n && Fits(Piece(text, cuts, at, to + 1), width)) to++;
+                at = to;
+            }
+            // a short last page takes sentences from the one before, while that evens them out
+            int last = begin.Count - 1;
+            while (last > 0 && begin[last] - 1 > begin[last - 1]) {
+                int b = begin[last], prev = cuts[b] - cuts[begin[last - 1]], tail = text.Length - cuts[b], moved = cuts[b] - cuts[b - 1];
+                if (tail + moved > prev - moved + 40 || !Fits(Piece(text, cuts, b - 1, n), width)) break;
+                begin[last] = b - 1;
+            }
+            pages.Clear();
+            for (int p = 0; p < begin.Count; p++) {
+                pages.Add(lines.Count);
+                int first = lines.Count;
+                Lay(Piece(text, cuts, begin[p], p + 1 < begin.Count ? begin[p + 1] : n), width, lines);
+                // one sentence longer than a page: it has to be cut somewhere
+                while (lines.Count - first > Rows) { first += Rows; pages.Add(first); }
             }
         }
+
+        static string Piece(string text, List<int> cuts, int a, int b) => text.Substring(cuts[a], cuts[b] - cuts[a]).TrimEnd();
+
+        static int Bottom => page + 1 < pages.Count ? pages[page + 1] : lines.Count;
 
         static int PageLetters()
         {
             int n = 0;
-            for (int i = top; i < lines.Count && i < top + Rows; i++) n += lines[i].Length;
+            for (int i = top; i < Bottom; i++) n += lines[i].Length;
             return n;
         }
 
-        static bool LastPage => top + Rows >= lines.Count;
+        static bool LastPage => page + 1 >= pages.Count;
 
         public static void Update()
         {
@@ -95,7 +161,7 @@ namespace Qasira
             }
             if (!Pad.Ok && !Pad.Back) return;
             if (LastPage) Close(0);
-            else { top += Rows; typed = 0; }
+            else { page++; typed = 0; }
         }
 
         static void Close(int picked)
@@ -120,7 +186,7 @@ namespace Qasira
                 Gfx.Text(x + 22, y - 18, speaker, Gfx.GoldInk);
             }
             int left = typed;
-            for (int i = 0; i < Rows && top + i < lines.Count; i++) {
+            for (int i = 0; top + i < Bottom; i++) {
                 string s = lines[top + i];
                 if (left <= 0) break;
                 if (left < s.Length) s = s.Substring(0, left);

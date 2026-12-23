@@ -114,7 +114,7 @@ namespace Qasira
                 Tr("Talk, sabre, OK (A)", "Hablar, sable, aceptar (A)"), Tr("Z, J, Space, Enter", "Z, J, Espacio, Intro"),
                 Tr("Run, back (B)", "Correr, volver (B)"), Tr("X, K, Shift, Backspace", "X, K, Mayús, Retroceso"),
                 Tr("Spark from the rod (X)", "Chispa de la vara (X)"), "C, L",
-                Tr("Menu (Start)", "Menú (Start)"), "Esc, P",
+                Tr("Menu (Start), map (Y)", "Menú (Start), mapa (Y)"), Tr("Esc, P; V, I", "Esc, P; V, I"),
                 Tr("Next friend (R)", "Otro amigo (R)"), "E, Tab",
             };
             for (int i = 0; i < rows.Length; i += 2) {

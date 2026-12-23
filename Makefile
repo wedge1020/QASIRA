@@ -6,8 +6,7 @@
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
 #   make assets     draw the pictures and write the music again (python3, Pillow, numpy)
 #   make CHAPTERS=1 the same, with "Chapters" on the title: start later in the story (src/Chapters.cs)
-#   make ACT2=1     the same, with the new act as far as it goes (src/Act2.cs): after the Shade the Lamp will
-#                   not take the ember, and the story goes on (the normal cartridge ends as before)
+#   make map        draw gfx/map.png, the map page's picture, again from the maps (after changing one; tools/makemap.sh)
 #   make check      play test scenes in v32sim (tests/play.sh)
 #   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../v32cc/src)
 #   make archive    zip the project to ../QASIRA-project-YYYYMMDD.zip (today; ARCHDATE= for another date)
@@ -29,14 +28,14 @@ V32CCSRC ?= ../v32cc/src
 # (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
 export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
-CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(if $(CHAPTERS),-DCHAPTERS) $(if $(ACT2),-DACT2) $(DEFS)
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(if $(CHAPTERS),-DCHAPTERS) $(DEFS)
 
 PROJ = QASIRA
 ARCHDATE ?= $(shell date '+%Y%m%d')
 ARCHIVE ?= ../$(PROJ)-project-$(ARCHDATE).zip
 
 SRC = $(wildcard src/*.cs)
-GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/story.png
+GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/story.png gfx/map.png
 SONGS = town title dunes cistern battle boss inn finale canyon marsh tower palace guardian tool seal
 
 all: bin/QASIRA.v32
@@ -74,6 +73,9 @@ assets:
 	$(PYTHON) art/vignette.py
 	$(PYTHON) music/compose.py
 
+map:
+	sh tools/makemap.sh
+
 check:
 	sh tests/play.sh
 
@@ -93,4 +95,4 @@ archive:
 	    '*.memc' '*~' '.*.sw[op]' '*.DS_Store' '*.tmp'
 	@echo "wrote $(ARCHIVE)"
 
-.PHONY: FORCE tools all packrom assets check wav archive clean
+.PHONY: FORCE tools all packrom assets map check wav archive clean

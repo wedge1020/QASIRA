@@ -19,7 +19,7 @@ namespace Qasira
     public class Floater
     {
         public string Text;
-        public int X, Y, Age, Ink;
+        public int X, Y, Age, Ink, Slow = 1;    // Slow: how many times longer it stays
     }
 
     public class Spark
@@ -83,11 +83,10 @@ namespace Qasira
             case "palace": return new Field(area, 17, 13, Dir.Down);
             case "throne": return new Field(area, 18, 14, Dir.Down);
             case "inn2": return new Field(area, 8, 6, Dir.Down);
-#if ACT2
-            case "wilds": return new Field(area, 22, 20, Dir.Down);
+            case "wilds": return new Field(area, 44, 20, Dir.Down);
             case "mine": return new Field(area, 17, 17, Dir.Up);
             case "mine2": return new Field(area, 20, 15, Dir.Down);
-#endif
+            case "heart": return new Field(area, 13, 29, Dir.Down);
             default: return new Field("inn", 8, 6, Dir.Down);
             }
         }
@@ -126,6 +125,7 @@ namespace Qasira
             FillTrail();
             if (Map.Title != areaTitle) { areaTitle = Map.Title; banner = 150; }
             tintNow = Map.Tint;
+            Atlas.Look(area, tx, ty);
             PlayMusic();
             Aim(true);
 #if T_FALL
@@ -212,9 +212,11 @@ namespace Qasira
             return f;
         }
 
-        public void Float(string text, float x, float y, int ink)
+        public Floater Float(string text, float x, float y, int ink)
         {
-            floats.Add(new Floater { Text = text, X = (int)x, Y = (int)y, Ink = ink });
+            var f = new Floater { Text = text, X = (int)x, Y = (int)y, Ink = ink };
+            floats.Add(f);
+            return f;
         }
 
         // ---- a frame
@@ -254,7 +256,7 @@ namespace Qasira
                 if (++f.Age >= f.Cells * f.Pace) fxs.RemoveAt(i);
             }
             for (int i = floats.Count - 1; i >= 0; i--)
-                if (++floats[i].Age > 50) floats.RemoveAt(i);
+                if (++floats[i].Age > 50 * floats[i].Slow) floats.RemoveAt(i);
         }
 
         // ---- roaming
@@ -262,6 +264,8 @@ namespace Qasira
         {
             Actor p = Player;
             if (In.IsPressed(Button.Start)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this); return; }
+            if (In.IsPressed(Button.Y)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this, PauseMenu.MapPage); return; }
+            if (Game.Frame % 16 == 0) Atlas.Look(Map.Name, (int)p.X / 32, (int)(p.Y - 4) / 32);
             foreach (Npc n in Map.Npcs) { n.StepWalk(); n.Idle(Map, p); }
 
             if (hurtX != 0 || hurtY != 0) {
@@ -779,7 +783,13 @@ namespace Qasira
             Gfx.Glow(x, y, 0.5f, 0xFF403020);
             int legs = Player.Steps / 10 & 1;
             Gfx.Actor(Gfx.People + 2 * 20 + Actor.Down, x, y + 6);
-            if (Walkers.Count > 1) Gfx.Actor(Gfx.People + 20 + Player.Dir * 3, x + (Player.Dir == Dir.Left ? 10 : Player.Dir == Dir.Right ? -10 : 8), y - 9 - legs);
+            // the second rider: Noor, and in the second act Samira, when there is one
+            foreach (Actor a in Walkers) {
+                if (a == Player || a.Row == 2) continue;
+                int rx = x + (Player.Dir == Dir.Left ? 10 : Player.Dir == Dir.Right ? -10 : 8), ry = y - 9 - legs;
+                if (a.Row < Actor.NewRows) Gfx.Actor(Gfx.People + a.Row * 20 + Player.Dir * 3, rx, ry);
+                else Gfx.Actor2(Gfx.People2 + (a.Row - Actor.NewRows) * 20 + Player.Dir * 3, rx, ry);
+            }
             if (Player.Flash <= 0 || --Player.Flash / 3 % 2 == 0)
                 Gfx.Actor(Gfx.People + Player.Dir * 3, x + (Player.Dir == Dir.Left ? -8 : Player.Dir == Dir.Right ? 8 : -6), y - 6 - legs);
         }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""act2_icons.py -- the new act's tool pictures (make ACT2=1): Star Iron and the Star-Iron Axe.
+"""act2_icons.py -- the second act's tool pictures: Star Iron, the Star-Iron Axe and the Heartwood.
 
 Unlike the other art scripts this one draws into the author's gfx/actors2.png and changes nothing else in it:
-two 32 x 32 cells at (640, 576) and (672, 576), a free part of the atlas (Gfx.ToolsX2 / ToolsY2, region
+three 32 x 32 cells from (640, 576) on, a free part of the atlas (Gfx.ToolsX2 / ToolsY2, region
 Gfx.Tool2). Each picture is 16 x 16 art pixels, doubled, in the outline-and-shade style of the other tools.
 They are stand-ins until the author draws his own; run it again only to put them back.
     python3 art/act2_icons.py
@@ -25,6 +25,11 @@ PAL = {
     "b": (110, 64, 36, 255),     # haft, dark
     "h": (168, 104, 56, 255),    # haft
     "t": (206, 148, 84, 255),    # haft, lit
+    "r": (122, 50, 44, 255),     # heartwood, dark
+    "e": (190, 78, 52, 255),     # heartwood
+    "f": (240, 170, 92, 255),    # its warm core
+    "g": (74, 148, 84, 255),     # leaves
+    "G": (124, 186, 104, 255),
 }
 
 STAR_IRON = [
@@ -65,6 +70,25 @@ AXE = [
     "................",
 ]
 
+HEARTWOOD = [
+    "................",
+    "...........kkk..",
+    "....kk....kGgk..",
+    "...kGgk..kreekk.",
+    "...kggk.kreefek.",
+    "....kkrkreefek..",
+    ".....kreeefek...",
+    "......keefek....",
+    ".....keefek.....",
+    "....keefeekkk...",
+    "...keefek.kggk..",
+    "..keefek...kGgk.",
+    ".kreeek.....kk..",
+    ".krfek..........",
+    "..kkk...........",
+    "................",
+]
+
 
 def draw(atlas, rows, cx):
     for j, row in enumerate(rows):
@@ -81,7 +105,7 @@ def draw(atlas, rows, cx):
 def main():
     path = os.path.join(ROOT, "gfx", "actors2.png")
     atlas = Image.open(path).convert("RGBA")
-    for cx in (X, X + 32):
+    for cx in (X, X + 32, X + 64):
         for j in range(32):
             for i in range(32):
                 if atlas.getpixel((cx + i, Y + j))[3] != 0 and atlas.getpixel((cx + i, Y + j)) not in PAL.values():
@@ -91,8 +115,9 @@ def main():
                 atlas.putpixel((cx + i, Y + j), (0, 0, 0, 0))
     draw(atlas, STAR_IRON, X)
     draw(atlas, AXE, X + 32)
+    draw(atlas, HEARTWOOD, X + 64)
     atlas.save(path)
-    print("act2_icons.py: drew Star Iron and the Star-Iron Axe into gfx/actors2.png at (%d, %d)" % (X, Y))
+    print("act2_icons.py: drew Star Iron, the axe and the heartwood into gfx/actors2.png at (%d, %d)" % (X, Y))
 
 
 if __name__ == "__main__":

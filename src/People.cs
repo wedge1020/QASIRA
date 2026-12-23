@@ -119,8 +119,9 @@ namespace Qasira
         EmberJelly, StoneScorp, Vulture, Scarab, Spider, Sentry, Orrery,
         Toad, BogCobra, MarshWisp, Croc, Serpent,
         GoldSkel, Imp, SandMummy, RedGolem, SunKing,
-        // the new act (make ACT2=1): the wilds and the Ironroot Mine
-        DuskWolf, GloomBat, CinderWisp, OreSpider, CoalGolem, IronWarden }
+        // the second act: the wilds, the Ironroot Mine, the Whisperwood
+        DuskWolf, GloomBat, CinderWisp, OreSpider, CoalGolem, IronWarden,
+        BrambleToad, MossGolem, Lantern, OldRoot }
 
     /// How a foe fights when it does not just strike (Battle.FoeAct plays them).
     public enum Trick { None, Fire, Venom, Dance, Curse, Slam, Shade, Bolt, Wave, Guardian }
@@ -183,13 +184,17 @@ namespace Qasira
             new FoeInfo("Royal Mummy", "Momia Real", 420, 68, 40, 22, 9, 260, 320, 0.8f, Element.Fire, Element.Ice, 3, Sheet.Big, 1, Color.White, Trick.Curse, 2, "Dry Curse", "Maldición Seca"),
             new FoeInfo("Red Golem", "Gólem Rojo", 440, 72, 14, 32, 7, 270, 300, 0.7f, Element.Spark, Element.Fire, 1, Sheet.Big, 2, 0xFF90A0FF, Trick.Slam, 3, "Landslide", "Avalancha"),
             new FoeInfo("The Sun King", "El Rey Sol", 2200, 67, 47, 24, 13, 1300, 1600, 0f, Element.Ice, Element.Fire, -1, Sheet.Boss2, 2, Color.White, Trick.Guardian, 2, "Noon Without Mercy", "Mediodía sin Piedad"),
-            // the new act: pictures of the first act, tinted, until they have their own
+            // the second act: pictures of the first act, tinted, until they have their own
             new FoeInfo("Dusk Wolf", "Lobo del Ocaso", 165, 76, 10, 20, 17, 110, 90, 1.7f, Element.Fire, Element.None, 0, Sheet.Small, 4, 0xFFC09090, Trick.None, 0, "", ""),
             new FoeInfo("Gloom Bat", "Murciélago Lóbrego", 135, 72, 20, 18, 19, 100, 80, 1.6f, Element.Light, Element.None, 2, Sheet.Small, 2, 0xFFC080A0, Trick.None, 0, "", ""),
             new FoeInfo("Cinder Wisp", "Fuego de Ceniza", 145, 44, 64, 16, 15, 120, 100, 1.1f, Element.Ice, Element.Fire, 2, Sheet.Small, 5, 0xFF4080FF, Trick.Fire, 2, "Cinders", "Cenizas"),
             new FoeInfo("Ore Spider", "Araña de Mena", 165, 76, 30, 26, 14, 120, 110, 1.3f, Element.Fire, Element.None, 4, Sheet.Small2, 4, 0xFF8090A0, Trick.Bolt, 3, "Iron Web", "Red de Hierro"),
             new FoeInfo("Coal Golem", "Gólem de Carbón", 570, 86, 14, 34, 7, 320, 340, 0.7f, Element.Ice, Element.Fire, 3, Sheet.Big, 2, 0xFF607078, Trick.Slam, 3, "Rockfall", "Derrumbe"),
-            new FoeInfo("The Iron Warden", "El Guardián de Hierro", 2700, 80, 30, 30, 11, 1400, 1500, 0f, Element.Spark, Element.None, -1, Sheet.Big2, 0, 0xFF9898B0, Trick.Slam, 2, "Ironfall", "Caída de Hierro"),
+            new FoeInfo("The Iron Warden", "El Guardián de Hierro", 2300, 77, 30, 28, 11, 1400, 1500, 0f, Element.Spark, Element.None, -1, Sheet.Big2, 0, 0xFF9898B0, Trick.Slam, 3, "Ironfall", "Caída de Hierro"),
+            new FoeInfo("Bramble Toad", "Sapo de Zarza", 190, 78, 34, 20, 11, 135, 110, 1.0f, Element.Fire, Element.None, 0, Sheet.Small2, 0, 0xFF80C0D0, Trick.Venom, 3, "Thorn Spit", "Escupir Espinas"),
+            new FoeInfo("Moss Golem", "Gólem de Musgo", 600, 86, 18, 34, 7, 350, 360, 0.7f, Element.Fire, Element.Ice, 3, Sheet.Big, 2, 0xFF70C080, Trick.Slam, 3, "Falling Bough", "Rama Caída"),
+            new FoeInfo("Lost Lantern", "Farol Perdido", 160, 46, 66, 16, 16, 135, 120, 1.1f, Element.Light, Element.Fire, 2, Sheet.Small, 5, 0xFF80FFC0, Trick.Fire, 2, "False Light", "Luz Falsa"),
+            new FoeInfo("The Old Root", "La Raíz Vieja", 2500, 70, 46, 24, 13, 1800, 1800, 0f, Element.Fire, Element.Ice, -1, Sheet.Boss2, 1, 0xFF60D8A0, Trick.Guardian, 2, "All the Leaves", "Todas las Hojas"),
         };
     }
 
@@ -209,13 +214,15 @@ namespace Qasira
         public int MaxHp;
         public bool IsBig => Info.IsBig;
         public bool IsBoss => Info.IsBoss;
+        /// Counts as a boss for the difficulty: the Iron Warden too, though it has a Big foe's picture.
+        public bool IsGuardian => IsBoss || Kind == FoeKind.IronWarden;
         public int Height => IsBoss ? 130 : IsBig ? 74 : 40;
 
         public Foe(FoeKind k, float x, float y, int pack)
         {
             Kind = k;
             Info = FoeInfo.Of[(int)k];
-            Hp = MaxHp = (int)(Info.Hp * Party.FoeHealth(IsBoss));
+            Hp = MaxHp = (int)(Info.Hp * Party.FoeHealth(IsGuardian));
             X = HomeX = x; Y = HomeY = y;
             Pack = pack;
             Dir = Game.Roll(2) + 2;
@@ -227,7 +234,7 @@ namespace Qasira
             int x = (int)X - camX, y = (int)Y - camY;
             if (Hidden || x < -90 || y < -20 || x > 730 || y > 500) return;
             Gfx.Ui(IsBig || IsBoss ? Gfx.BigShadow : Gfx.Shadow, x, y - 2);
-            int lift = Kind == FoeKind.Batty || Kind == FoeKind.Wisp || Kind == FoeKind.Vulture || Kind == FoeKind.MarshWisp || Kind == FoeKind.Imp ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) :
+            int lift = Kind == FoeKind.Batty || Kind == FoeKind.Wisp || Kind == FoeKind.Vulture || Kind == FoeKind.MarshWisp || Kind == FoeKind.Imp || Kind == FoeKind.GloomBat || Kind == FoeKind.CinderWisp || Kind == FoeKind.Lantern ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) :
                        Kind == FoeKind.Shade || Kind == FoeKind.Orrery ? 4 + (int)(Math.Sin(Game.Frame * 0.05) * 5) : 0;
             Sprite(x, y - (int)Z - lift);
         }

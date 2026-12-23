@@ -99,7 +99,7 @@ namespace Qasira
             }
             int mark = Progress();
             if (mark != lastMark) { lastMark = mark; idle = 0; }
-            else if (++idle > 60 * 60 * 4) GiveUp("four minutes without anything new");
+            else if (++idle > 60 * 60 * 8) GiveUp("eight minutes without anything new");
             if (idle % 900 > 840) {
                 // no luck for a while: a step somewhere else
                 int d = (idle / 900 * 7 + idle % 900 / 30) % 4;
@@ -211,7 +211,9 @@ namespace Qasira
             var w = new List<string>();
             foreach (Warp v in a.Warps) if (Reach(a, v) && (!v.Locked || Party.Is(v.Needs)) && !w.Contains(v.To)) w.Add(v.To);
             ways[a.Name] = w;
-            string to = Next(a.Name);
+            string to = Story(a.Name);
+            if (to != null && !w.Contains(to)) to = null;
+            to ??= Next(a.Name);
             if (to == null) GiveUp("nothing left to do");
             foreach (Warp v in a.Warps) {
                 if (v.To != to || !Reach(a, v)) continue;
@@ -226,6 +228,34 @@ namespace Qasira
         {
             for (int j = 0; j < v.H; j++) for (int i = 0; i < v.W; i++) if (Can(a, v.X + i, v.Y + j)) return true;
             return false;
+        }
+
+        // the second act: every way between the maps, and the map where the story goes on. Without it the bot looks
+        // in every corner of the first act again before each step of the second
+        static readonly string[] links = { "town", "dunes", "dunes", "graves", "dunes", "canyon", "canyon", "wilds", "wilds", "hills", "hills", "mine", "mine", "mine3", "mine3", "mine2",
+            "dunes", "marsh", "marsh", "wood", "wood", "heart", "dunes", "cistern", "dunes", "palace", "canyon", "tower", "marsh", "shrine", "town", "inn", "town", "shop", "town", "guild", "marsh", "inn2", "marsh", "shop2" };
+
+        static string Story(string here)
+        {
+            string goal = !Party.Is(Flag.LampFailed) ? null : !Party.Is(Flag.SamiraJoined) ? "graves" : !Party.Is(Flag.MetBashir) ? "wilds" : !Party.Is(Flag.StarIron) ? "mine2" :
+                          !Party.Is(Flag.Axe) ? "wilds" : !Party.Is(Flag.Heartwood) ? "heart" : "town";
+            if (goal == null || goal == here) return null;
+            // from the goal outwards until here: the map before it is the next one
+            var q = new Queue<string>();
+            var been = new List<string>();
+            q.Enqueue(goal); been.Add(goal);
+            while (q.Count > 0) {
+                string m = q.Dequeue();
+                for (int i = 0; i < links.Length; i++) {
+                    if (links[i] != m) continue;
+                    string o = links[i ^ 1];
+                    if (o == here) return m;
+                    if (been.Contains(o)) continue;
+                    been.Add(o);
+                    q.Enqueue(o);
+                }
+            }
+            return null;
         }
 
         // the first step towards the nearest map that is new or was left before the last progress
@@ -270,7 +300,8 @@ namespace Qasira
             foreach (Prop p in a.Props) {
                 if (p.Gone) continue;
                 bool can = p.Kind == PropKind.Rock ? Party.Is(Flag.Ram) : p.Kind == PropKind.Thorn ? Party.Is(Flag.Lens) :
-                           p.Kind == PropKind.Lock ? Party.Keys[a.Dungeon] > 0 : p.Kind == PropKind.Door && Party.Seals == 3;
+                           p.Kind == PropKind.Lock ? Party.Keys[a.Dungeon] > 0 : p.Kind == PropKind.Fence || p.Kind == PropKind.Door && a.Name == "hills" ? Party.Is(Flag.SamiraJoined) :
+                           p.Kind == PropKind.Tree ? Party.Is(Flag.Axe) : p.Kind == PropKind.Door && Party.Seals == 3;
                 if (!can) continue;
                 int y = p.Kind == PropKind.Lock && Can(a, p.X, p.Y + 2) ? p.Y + 1 : p.Y;
                 if (Use(f, p.X, y, p.Kind == PropKind.Thorn ? Button.X : Button.A, 1)) { Say($"{a.Name}: {p.Kind} at {p.X},{p.Y}"); return true; }
@@ -284,6 +315,7 @@ namespace Qasira
                 bool ask = n.Id == "driver" ? Party.Is(Flag.CamelBell) && !Party.Is(Flag.BellGiven) : n.Id == "ibis" ? !Party.Is(Flag.MetIbis) : n.Id == "zahir" ? Party.Is(Flag.SealSun) && !Party.Is(Flag.ZahirsEmber) :
                            n.Id == "merch" && a.Name == "town" ? (Party.Is(Flag.SealStar) && !Party.Is(Flag.FigsAsked)) || (Party.Is(Flag.Figs) && !Party.Is(Flag.FigsDone)) :
                            n.Id == "cook" && Party.Is(Flag.FigsAsked) && !Party.Is(Flag.Figs) ||
+                           n.Id == "noor" && Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) ||
                            n.Id == "bashir" && (!Party.Is(Flag.MetBashir) || Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe));
                 if (ask && Use(f, (int)n.X / 32, (int)(n.Y - 4) / 32, Button.A, 1)) { Say($"{a.Name}: {n.Id}"); return true; }
             }

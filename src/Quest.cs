@@ -22,40 +22,51 @@ namespace Qasira
 
         // ---- the tools
         public static readonly Flag[] Tools = { Flag.KeyTaken, Flag.Ram, Flag.Keel, Flag.Lens, Flag.Whistle, Flag.CamelBell,
-                                                Flag.SealStar, Flag.SealMoon, Flag.SealSun, Flag.StarIron, Flag.Axe };
-        /// A tool's picture (Gfx.ToolIcon): the new act's come after the key, the date and the fig.
+                                                Flag.SealStar, Flag.SealMoon, Flag.SealSun, Flag.StarIron, Flag.Axe, Flag.Heartwood };
+        /// A tool's picture (Gfx.ToolIcon): the second act's come after the key, the date and the fig.
         public static int Icon(int i) => i < 9 ? i : 12 + i - 9;
         static readonly string[,] toolNames = {
-            { "Bronze Key", "Ram's Head", "Cork Keel", "Sun Lens", "Bone Whistle", "Camel Bell", "Star Seal", "Moon Seal", "Sun Seal", "Star Iron", "Star-Iron Axe" },
-            { "Llave de Bronce", "Testuz", "Quilla de Corcho", "Lente Solar", "Silbato", "Cencerro", "Sello Estelar", "Sello Lunar", "Sello Solar", "Hierro Estelar", "Hacha Estelar" },
+            { "Bronze Key", "Ram's Head", "Cork Keel", "Sun Lens", "Bone Whistle", "Camel Bell", "Star Seal", "Moon Seal", "Sun Seal", "Star Iron", "Star-Iron Axe", "Heartwood" },
+            { "Llave de Bronce", "Testuz", "Quilla de Corcho", "Lente Solar", "Silbato", "Cencerro", "Sello Estelar", "Sello Lunar", "Sello Solar", "Hierro Estelar", "Hacha Estelar", "Madera de Corazón" },
         };
         static readonly string[,] toolHelp = {
             { "Opens the gate of the cistern, south in the dunes.", "Tik wears it. Face cracked rock and press A: no more rock.",
               "Tik floats! Walk into water and he carries everyone.", "Makes the spark of the rod (X) hot enough to burn thorns and wake crystals.",
               "The camel comes to it. Press A here, outdoors, to ride to a place you know.", "It has a name on it: Duchess. Somebody in town must miss it.",
               "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.",
-              "A lump of iron that fell from the sky. Bashir the smith can make an axe of it.", "Forged by Bashir from star iron. It cuts heartwood, which nothing else will." },
+              "A lump of iron that fell from the sky. Bashir the smith can make an axe of it.", "Forged by Bashir from star iron. It cuts heartwood, which nothing else will. Face it and press A.",
+              "One branch from the oldest tree in the Whisperwood. It is warm, and it smells of summer." },
             { "Abre la puerta de la cisterna, al sur de las dunas.", "Lo lleva Tik. Ponte ante una roca agrietada y pulsa A: adiós, roca.",
               "¡Tik flota! Entra en el agua y os lleva a todos.", "La chispa de la vara (X) quema zarzas y despierta cristales.",
               "Acude el camello. Pulsa A aquí, al aire libre, para ir a un lugar conocido.", "Lleva un nombre: Duquesa. Alguien en el pueblo lo echará de menos.",
               "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.",
-              "Un trozo de hierro caído del cielo. Bashir el herrero puede hacer un hacha con él.", "Forjada por Bashir con hierro estelar. Corta la madera de corazón, que nada más corta." },
+              "Un trozo de hierro caído del cielo. Bashir el herrero puede hacer un hacha con él.", "Forjada por Bashir con hierro estelar. Corta la madera de corazón, que nada más corta. Ponte delante y pulsa A.",
+              "Una rama del árbol más viejo del Bosque Susurrante. Está tibia y huele a verano." },
         };
         public static string ToolName(int i) => toolNames[Es ? 1 : 0, i];
         public static string ToolHelp(int i) => toolHelp[Es ? 1 : 0, i];
-        public static bool HasTool(int i) => Party.Is(Tools[i]) && !(Tools[i] == Flag.CamelBell && Party.Is(Flag.BellGiven));
+        /// In the party's hands now: what was given away or used up is not on the page any more.
+        public static bool HasTool(int i)
+        {
+            Flag t = Tools[i];
+            return Party.Is(t) && !(t == Flag.CamelBell && Party.Is(Flag.BellGiven)) && !(t == Flag.StarIron && Party.Is(Flag.Axe)) &&
+                   !(t == Flag.Heartwood && Party.Is(Flag.KindlingHome)) && !(t >= Flag.SealStar && t <= Flag.SealSun && Party.Is(Flag.SealsSet));
+        }
 
         /// What to do next, for the Tools page.
         public static string Hint()
         {
-#if ACT2
             if (Party.Is(Flag.LampFailed)) {
-                if (!Party.Is(Flag.MetBashir)) return Tr("Bashir the smith lives in the wilds, east of Nurabad. Only he can forge an axe for heartwood.", "Bashir el herrero vive en las tierras salvajes, al este de Nurabad. Solo él puede forjar un hacha para la madera de corazón.");
-                if (!Party.Is(Flag.StarIron)) return Tr("Bring Bashir star iron from the Ironroot Mine, in the hill north of his forge.", "Llevadle a Bashir hierro estelar de la Mina de Raíz de Hierro, en la colina al norte de su fragua.");
-                if (!Party.Is(Flag.Axe)) return Tr("Take the star iron to Bashir's forge in the wilds.", "Llevad el hierro estelar a la fragua de Bashir, en las tierras salvajes.");
-                return Tr("The Whisperwood waits beyond the heartwood, north of the wilds.", "El Bosque Susurrante espera tras la madera de corazón, al norte de las tierras salvajes.");
+                if (!Party.Is(Flag.SamiraJoined)) return Tr("Wake Samira. She lies in the lampwrights' graveyard, in the dunes: past the cistern, then south-east.", "Despierta a Samira. Está en el cementerio de los lampareros, en las dunas: pasada la cisterna, al sureste.");
+                if (!Party.Is(Flag.MetBashir)) return Tr("Bashir the smith: the road to the wilds starts at the Bone Yard, in the far south-east of the Red Canyon.", "Bashir el herrero: el camino a las tierras salvajes sale del Osario, al sureste del Cañón Rojo.");
+                if (!Party.Is(Flag.StarIron)) return Party.Is(Flag.MineOpen) ? Tr("Star iron: three floors down in the Ironroot Mine, past whatever guards the vein.", "Hierro estelar: tres pisos abajo en la Mina de Raíz de Hierro, pasado lo que guarda la veta.") :
+                    Tr("Star iron: the old mine, at the top of the Ironroot Hills, north of the wilds. Samira can open it.", "Hierro estelar: la vieja mina, en lo alto de las Colinas de Raíz de Hierro, al norte. Samira puede abrirla.");
+                if (!Party.Is(Flag.Axe)) return Tr("Take the star iron to Bashir's forge, in the east of the wilds.", "Llevad el hierro estelar a la fragua de Bashir, al este de las tierras salvajes.");
+                if (!Party.Is(Flag.Heartwood)) return !Party.Is(Flag.SeenWood) ? Tr("Heartwood: the Whisperwood lies south of the Reed Sea, past its south-west island.", "Madera de corazón: el Bosque Susurrante está al sur del Mar de Juncos, pasada la isla del suroeste.") :
+                    Tr("Heartwood: the oldest tree stands in the far south-east of the Whisperwood. Don't listen to the rest of them.", "Madera de corazón: el árbol más viejo está al sureste del Bosque Susurrante. No hagáis caso a los demás.");
+                if (!Party.Is(Flag.KindlingHome)) return Tr("Take the heartwood home to Noor.", "Lleva la madera de corazón a casa, con Noor.");
+                return Tr("The wick is woven in Qamar, far away. That part of the story is still to come.", "La mecha se teje en Qamar, muy lejos. Esa parte de la historia está por venir.");
             }
-#endif
             if (!Party.Is(Flag.KeyTaken)) return Tr("Zahir camps in the east of the dunes. He has the key to the cistern.", "Zahir acampa al este de las dunas. Él tiene la llave de la cisterna.");
             if (!Party.Is(Flag.TikJoined)) return Tr("The cistern is at the south end of the road. Something sleeps in its west wing.", "La cisterna está al sur, donde acaba el camino. Algo duerme en su ala oeste.");
             if (!Party.Is(Flag.GateOpen)) return Tr("Light the three braziers of the cistern with the rod (X): west, east, and by the water.", "Enciende con la vara (X) los tres braseros de la cisterna: oeste, este y junto al agua.");
@@ -98,7 +109,9 @@ namespace Qasira
             case PropKind.Lock: return Unlock(f, p);
             case PropKind.Gate: return OneLine(Tr("Bars, and no keyhole. Something else must open this.", "Barrotes, y ninguna cerradura. Esto se abre de otra manera."));
             case PropKind.Tablet: case PropKind.Post: return OneLine(p.Text);
-            case PropKind.Door: return GreatDoor(f, p);
+            case PropKind.Door: return (f.Map is Hills) ? Act2.MineDoor(f, p) : GreatDoor(f, p);
+            case PropKind.Fence: return Act2.Fence(f);
+            case PropKind.Tree: return Act2.HeartwoodProp(f, p);
             }
             return null;
         }
@@ -252,6 +265,8 @@ namespace Qasira
             } else {
                 yield return Ember(f, "In the King's cold hand is the ember of the dune folk. Zahir's people!", "En la mano fría del Rey está la brasa de la gente de las dunas. ¡La de Zahir!");
                 yield return Rafi("A whole kingdom, so that one man would never have to see it get dark.", "Todo un reino, para que un solo hombre no tuviera que ver caer la noche.");
+                IEnumerator<int> rest = Act2.SamiraRests(f);
+                while (rest.MoveNext()) yield return rest.Current;
                 yield return Noor("That's three. Back to the cistern, then. To the great door.", "Con este son tres. Volvamos a la cisterna, a la gran puerta.");
             }
         }
@@ -415,7 +430,7 @@ namespace Qasira
         }
 
         // ---- the whistle
-        static readonly string[] places = { "town", "dunes", "canyon", "marsh" };
+        static readonly string[] places = { "town", "dunes", "canyon", "marsh", "wilds" };
         public static IEnumerator<int> Whistle(Field f)
         {
             if (f.Map.Indoors || f.Map.Dungeon >= 0 || f.Map is Cistern || f.Map is Deep || f.Afloat) {
@@ -426,9 +441,9 @@ namespace Qasira
             var names = new List<string>();
             var where = new List<string>();
             foreach (string p in places) {
-                if (p == f.Map.Name || (p == "canyon" && !Party.Is(Flag.SeenCanyon)) || (p == "marsh" && !Party.Is(Flag.SeenMarsh))) continue;
+                if (p == f.Map.Name || (p == "canyon" && !Party.Is(Flag.SeenCanyon)) || (p == "marsh" && !Party.Is(Flag.SeenMarsh)) || (p == "wilds" && !Party.Is(Flag.MetBashir))) continue;
                 where.Add(p);
-                names.Add(p == "town" ? "Nurabad" : p == "dunes" ? Tr("The oasis", "El oasis") : p == "canyon" ? Tr("Idris's camp", "El campamento de Idris") : Tr("The Reed Sea", "El Mar de Juncos"));
+                names.Add(p == "town" ? "Nurabad" : p == "dunes" ? Tr("The oasis", "El oasis") : p == "canyon" ? Tr("Idris's camp", "El campamento de Idris") : p == "wilds" ? Tr("Bashir's forge", "La fragua de Bashir") : Tr("The Reed Sea", "El Mar de Juncos"));
             }
             names.Add(Tr("Stay here", "Quedarse"));
             Synth.Sfx(Music.ready);
@@ -441,6 +456,7 @@ namespace Qasira
                 case "town": f.Enter("town", 29, 12, Dir.Down); break;
                 case "dunes": f.Enter("dunes", 18, 17, Dir.Down); break;
                 case "canyon": f.Enter("canyon", 31, 21, Dir.Down); break;
+                case "wilds": f.Enter("wilds", 45, 22, Dir.Up); break;
                 default: f.Enter("marsh", 49, 22, Dir.Left); break;
                 }
             });

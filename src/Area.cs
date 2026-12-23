@@ -32,7 +32,8 @@ namespace Qasira
         public int Order;                       // its turn, 1 and up; 0: any time
     }
 
-    public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post }
+    /// Fence: thorns that only Samira burns. Tree: heartwood, for the star-iron axe.
+    public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post, Fence, Tree }
 
     /// A thing one can do something to: see Field.Act and Area.Remove.
     public class Prop
@@ -56,9 +57,8 @@ namespace Qasira
     {
         public static readonly string[] Names = { "town", "inn", "shop", "guild", "dunes", "cistern", "deep",
             "canyon", "tower", "orrery", "marsh", "inn2", "shop2", "shrine", "pool", "palace", "throne",
-#if ACT2
-            "wilds", "mine", "mine2",
-#endif
+            // the second act; saves keep an area by its place here: only ever append
+            "wilds", "mine", "mine2", "graves", "hills", "mine3", "wood", "heart",
         };
         public static int IndexOf(string name)
         {
@@ -87,11 +87,14 @@ namespace Qasira
                 "pool" => new Pool(),
                 "palace" => new Palace(),
                 "throne" => new SunThrone(),
-#if ACT2
                 "wilds" => new Wilds(),
                 "mine" => new Mine(),
                 "mine2" => new Mine2(),
-#endif
+                "graves" => new Graves(),
+                "hills" => new Hills(),
+                "mine3" => new Mine3(),
+                "wood" => new Wood(),
+                "heart" => new Heart(),
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;
@@ -205,11 +208,27 @@ namespace Qasira
         int Mask(int x, int y)
         {
             char c = cells[y * W + x];
+            if (c == '"' || c == 'T') return (Green(x, y - 1) ? 1 : 0) | (Green(x + 1, y) ? 2 : 0) | (Green(x, y + 1) ? 4 : 0) | (Green(x - 1, y) ? 8 : 0);
             return (At(x, y - 1) == c ? 1 : 0) | (At(x + 1, y) == c ? 2 : 0) | (At(x, y + 1) == c ? 4 : 0) |
                    (At(x - 1, y) == c ? 8 : 0);
         }
 
-        /// Turns the kinds of ground into tiles: '.' sand, ',' paving, '"' grass, '~' water, '^' a
+        // grass runs on under the trees
+        bool Green(int x, int y) { char c = At(x, y); return c == '"' || c == 'T'; }
+
+        // a wood: crowns joined to their neighbours, and trunks along its lower edge
+        void PaintTree(int x, int y, int h)
+        {
+            int i = y * W + x;
+            Solid[i] = true;
+            if (Deco[i] >= 0) return;
+            bool up = At(x, y - 1) == 'T', right = At(x + 1, y) == 'T', left = At(x - 1, y) == 'T';
+            if (At(x, y + 1) != 'T') { Deco[i] = T.TRUNKS + h % 4; return; }
+            int m = (up ? 1 : 0) | (right ? 2 : 0) | 4 | (left ? 8 : 0);
+            Deco[i] = m == 15 && h % 3 != 0 ? T.LEAVES + h / 3 % 3 : T.TREES_A + m;
+        }
+
+        /// Turns the kinds of ground into tiles: 'T' a wood, '.' sand, ',' paving, '"' grass, '~' water, '^' a
         /// plateau (its cliff face takes the two rows below), '_' dungeon floor, '=' dark water, '#'
         /// wall (its lowest row is the face), '-' planks, ' ' nothing.
         void Paint()
@@ -227,6 +246,7 @@ namespace Qasira
                         break;
                     }
                     case '"': t = T.GRASS_A + Mask(x, y); break;
+                    case 'T': t = T.GRASS_A + Mask(x, y); PaintTree(x, y, h); break;
                     case '~': t = T.WATER_A + Mask(x, y); Water[i] = !Solid[i]; Solid[i] = true; break;
                     case '=': t = T.DWATER_A + Mask(x, y); Water[i] = !Solid[i]; Solid[i] = true; break;
                     case '^': t = T.CLIFF_A + Mask(x, y); Solid[i] = true; break;
@@ -463,12 +483,13 @@ namespace Qasira
         protected Prop AddProp(PropKind k, int x, int y, int id)
         {
             var p = new Prop { Kind = k, X = x, Y = y, Id = id };
-            bool lasts = k == PropKind.Rock || k == PropKind.Thorn || k == PropKind.Lock || k == PropKind.Gate || k == PropKind.Door;
+            bool lasts = k == PropKind.Rock || k == PropKind.Thorn || k == PropKind.Lock || k == PropKind.Gate || k == PropKind.Door || k == PropKind.Fence || k == PropKind.Tree;
             p.Gone = lasts && Party.IsDone(id);
             int i = y * W + x;
             switch (k) {
             case PropKind.Rock: if (!p.Gone) Put(T.ROCKC, x, y); break;
-            case PropKind.Thorn: if (!p.Gone) Put(T.THORN, x, y); break;
+            case PropKind.Thorn: case PropKind.Fence: if (!p.Gone) Put(T.THORN, x, y); break;
+            case PropKind.Tree: if (p.Gone) Flat(T.STUMP, x, y, 1, 1); else Put(T.HEARTW, x, y); break;
             case PropKind.Block: p.Under = Deco[i]; Put(T.BLOCK, x, y); break;
             case PropKind.Plate: Deco[i] = T.PLATE; break;
             case PropKind.Lock: case PropKind.Gate:
@@ -498,7 +519,7 @@ namespace Qasira
                 Open(p.X, p.Y);
                 Open(p.X, p.Y + 1);
             } else {
-                Deco[p.Y * W + p.X] = p.Kind == PropKind.Rock && !Wild ? T.RUBBLE : -1;
+                Deco[p.Y * W + p.X] = p.Kind == PropKind.Tree ? T.STUMP : p.Kind == PropKind.Rock && !Wild ? T.RUBBLE : -1;
                 Open(p.X, p.Y);
             }
         }
@@ -543,6 +564,7 @@ namespace Qasira
 
         /// A map from rows of letters: the kinds of ground of Paint, and things on `floor`:
         /// t torch, I pillar, u rubble, r rock, s jackal, k cobra, O obelisk, q reeds, w lily, p palm, m mangrove;
+        /// T a wood; H heartwood, a mushrooms that glow, e flowers;
         /// R cracked rock, X thorns, B block, o plate, L lock and G gate (two rows: l, g), b brazier, Y crystal,
         /// * tablet, C chest, S lantern, 1-9 packs of foes, f loners, n people, &lt; and &gt; stairs up and down.
         /// The lists say what each letter is, in reading order.
@@ -556,7 +578,7 @@ namespace Qasira
                     char c = row[x];
                     if (c == 't') c = '#';
                     else if (c == 'w') c = '~';
-                    if ("#_.,\"~=^- ".IndexOf(c) >= 0) cells[y * W + x] = c;
+                    if ("#_.,\"~=^- T".IndexOf(c) >= 0) cells[y * W + x] = c;
                 }
             }
             int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0;
@@ -578,6 +600,9 @@ namespace Qasira
                     case 'm': Put(T.MANGRO, x - 1, y - 2, 3, 3, 2, 0); Block(x, y, 1, 1); break;
                     case 'R': AddProp(PropKind.Rock, x, y, nextId++); break;
                     case 'X': AddProp(PropKind.Thorn, x, y, nextId++); break;
+                    case 'H': AddProp(PropKind.Tree, x, y, nextId++); break;
+                    case 'a': Put(T.MUSH, x, y); Lights.Add(new Light(x * 32 + 16, y * 32 + 18, 1.1f, 0xFF605820)); break;
+                    case 'e': Flat(T.FLOWER, x, y, 1, 1); break;
                     case 'L': AddProp(PropKind.Lock, x, y, nextId++); break;
                     case 'G': AddProp(PropKind.Gate, x, y, nextId++).When = GateWhen[gate++]; break;
                     case 'o': AddProp(PropKind.Plate, x, y, 0); break;

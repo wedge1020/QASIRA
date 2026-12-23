@@ -1,0 +1,284 @@
+# Embers of Qasira: hand-off
+
+This note lets a new session pick up the project. It describes the game as of 2026-12-23, after the author
+played the opening of the second act and it was laid out again (archive `QASIRA-project-20261223b.zip`): how it is built and tested, what the author
+wants next, and where each change goes in the code.
+
+## Where things stand
+
+The first act is whole: two towns, three open regions, five labyrinths, five bosses. The second act follows straight
+on in the same cartridge, as far as its first of three errands (the kindling), and stops at "to be continued": three more
+open regions, two labyrinths, two bosses. Three difficulty levels, English and Spanish. A test player (`src/Bot.cs`)
+plays all of it on Normal with the pad: about 47 minutes to the Shade and 30 for the second act, at level 17.
+
+Done on 2026-12-21 (each with its tests, all in this archive):
+
+- **Keyboard play**: a v32kbd on the third gamepad port acts as a second pad (`src/Keys.cs`, `Keys.Port = 2`).
+  The author counts ports from 1, as DesktopEmulator labels them: "port 3 (of 4)" is v32sim's port 2.
+- **Opening vignette**: five illustrated pages after New Game, English and Spanish, 16 s a page once the text is
+  typed; START skips (`src/Vignette.cs`). The story text was a first draft for the author to shape.
+- **Chapters**: `make CHAPTERS=1` adds a Chapters list to the title with fourteen start points
+  (`src/Chapters.cs`, `src/ChapterWalks.cs`). Chapter gear goes up one step every three levels, and the party gets all the gold; the author
+  chose to keep it that way.
+- **End credits** in their own file, `src/Credits.cs`.
+- **Level-ups** refill HP and MP on Easy only; fallen heroes stay down on Normal and Hard (table below).
+
+New on 2026-12-22/23: **all seven pictures are now the author's own art** (see "Pictures" below).
+
+New on 2026-12-23, after the author's playtest (all in the normal cartridge; there is no `ACT2` option any more):
+
+- **Samira** is no longer dropped into the square: she leaves the palace, sleeps in a graveyard, and is woken there.
+- **The land** was laid out again, with the smith, the mine and the Whisperwood in three corners of it, and signposts.
+- **The mine** has a third floor; **the Whisperwood** is a labyrinth of its own; the **Iron Warden** is gentler.
+- **The map page** (Start, Map; or Y in the field), in both acts.
+- **Dialog**: text keeps clear of the A button and never leaves a scrap for the next window.
+See "The second act so far" and "The map page" below.
+
+Difficulty (chosen after New Game; can be changed under Start, Options):
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| foes' strength and health | as designed | +25 to 30% | +50 to 60% (bosses less) |
+| a new level | heals HP and MP | adds the new maximum only: damage and spent MP stay | as Normal |
+| a friend who fell, after a battle won | gets up with 1/3 HP | stays down until Phoenix Ash (battle or bag) or a rest; Rafi gets up with 1 HP | as Normal |
+| gold lost when the party falls | 1/4 | 1/3 | 1/2 |
+| the rod's orbs (X) | 1 MP per 100 shots | 1 MP per 10 | 1 MP per shot |
+| save lanterns | everywhere they were placed | one at the start of each labyrinth (cistern, tower, shrine, palace, mine), and before the Iron Warden and the Old Root | none: inns only |
+
+Battles never pause for menus on Hard. Saves from older versions load as Easy.
+
+## Building and testing
+
+You need the author's v32 tools: v32cs (version `20261219-dev` or newer, because the game names a member after its
+type, like `public Trick Trick;`), v32cc, v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
+
+```
+make                 # C# -> v32cs -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> tools/pack.py -> bin/QASIRA.v32
+make check           # tests/play.sh: test scenes in v32sim; SCENES="world bot" picks some
+make map             # draws gfx/map.png again from the maps (tools/makemap.sh): after changing an open map
+make assets          # DON'T, for now: it redraws all of gfx/*.png from art/*.py (see "Pictures"), and the music
+make archive         # ../QASIRA-project-YYYYMMDD.zip
+```
+
+`make check` plays about 65 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
+vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
+monkey_ch13, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
+act2_wake, act2_save, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, and
+spanish_GRAVES, WILDS, WOOD.
+
+v32cs found wanting on the way (worked round in the game, not changed): `x is Type ? a : b` does not parse (it takes
+`Type?`; write `(x is Type) ? a : b`), and a nested class does not see the static members of the class round it without
+its name.
+
+Ask the author before changing v32cs; if the game needs something v32cs can't do, stop and say so first.
+
+- `world` (Debug.cs, `-DT_WORLD`; the solver is in Chapters.cs) is a solver: it walks every map with the tools given in story order and reports
+  anything unreachable, and any barrel, cart or stone that hangs on a wall or a cliff. Keep it passing: when you add a tool or a map, teach the solver.
+- `bot` plays the whole game through the pad (`-DT_BOT -DT_AUTO`). It knows the route, so a new region means new
+  steps in `Bot.cs` (in the second act: `Story` and `links`). This test is the slowest (several minutes in `v32sim --fast`), but it is the one that found the
+  real bugs.
+- **Chapters** (`src/Chapters.cs`): `make CHAPTERS=1` builds the cartridge with **Chapters** on the title. Pick one
+  of fourteen points in the story (the dunes, the cistern, the Red Canyon, the Reed Sea, the buried palace, the great
+  door, the deep, the Shade, Homecoming, the Lampwrights' Rest, the wilds, the mine, the Whisperwood, its heart), then the difficulty, and play from there with the party, levels, gear,
+  tools and flags the story gives by then, and the maps before it played through (chests opened, locks and gates
+  open, worked out by the world solver, which moved from Debug.cs to Chapters.cs). The normal cartridge has none
+  of it. Tests: `chapters` (from every chapter the rest is reachable and the field runs), `menu` (the title list
+  with the pad), `monkey_ch1` to `monkey_ch13`; `SCENES="bot_ch5"` has the test player finish from chapter 5.
+- Debug scenes: `v32cs ... -DDEBUGSTART -DT_TOWER` etc. (list in `src/Debug.cs`) start in the middle of the game.
+  `-DDEBUGSTART -DT_CHAPTER -DT_CH5` starts at chapter 5.
+  `-DT_MAPS` shows every map small, one after the other.
+- Screenshots: `v32sim --screenshot-at=N --screenshot-file=... --input="A@100-102,..."`.
+
+Limits to keep in mind: 250,000 cycles a frame (the busiest region uses about 15%); textures at most 1024x1024
+(eight are used, `map.png` the newest; `gfx/actors2.png` still has free space in its lower right); the BIOS font is cp1252 (no em dash,
+no curly quotes beyond cp1252).
+
+## Map of the code
+
+| file | what it holds |
+|---|---|
+| `src/Main.cs` | the game loop, fades (`Game.Blink`, then `yield return Wait.Fade` in scripts) |
+| `src/Field.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
+| `src/Area.cs` | the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
+| `src/Maps.cs` | town, rooms (inn/shop/guild, shared by Reedhaven), dunes, cistern, deep |
+| `src/World.cs` | canyon, tower, orrery, marsh, shrine, pool, palace, sun throne |
+| `src/Story.cs`, `src/Quest.cs` | scripts (C# iterators: `yield return` a frame count, `Wait.Talk`, `Wait.Walk`, `Wait.Fade`); `Quest.Hint()` is the Tools page's "what next" |
+| `src/Battle.cs` | battles on the field map, techs, guardians' tricks, victory and defeat |
+| `src/People.cs` | actors, NPCs, foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
+| `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3), items, gear, techs, flags, difficulty, saving (`Version = 0x5144`) |
+| `src/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
+| `src/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es)` everywhere for the two languages |
+| `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, English and Spanish; no count to keep in step |
+| `src/Keys.cs` | the v32kbd keyboard on the third gamepad port (`Keys.Port = 2`): its keys become the pad's buttons for `In` (Bot.cs) and `Pad` (Main.cs); the key list on the Options page |
+| `src/Vignette.cs` | the opening vignette before New Game; its pictures are `art/vignette.py` (gfx/story.png) |
+| `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (world test, chapters) |
+| `src/Act2.cs` | the second act: Samira's rest, Homecoming, the graveyard, the wilds, the Ironroot Hills and Mine (three floors), the Whisperwood; its scripts first, then its maps |
+| `src/Atlas.cs` | the map page: where each open map lies in the land, what has been seen, the marks |
+| `src/ChapterWalks.cs` | made by `tools/chapterwalks.sh`: what the maps before each chapter have opened, so a chapter starts at once; the `chapters` test says when to run it again |
+| `art/*.py` | the code that drew the first pictures and still writes the index files: `make_tiles.py` (tiles.png, title.png, `src/TileIndex.cs`), `make_sprites.py` (actors.png, ui.png, `src/SpriteIndex.cs`), `make_sprites2.py` (actors2.png, `src/SpriteIndex2.cs`), `make_glow.py`, `vignette.py` (story.png). The pictures in `gfx/` are now the author's, not these scripts' |
+| `music/` | songs written in code (see `music/README.md`) |
+
+Rules that matter when you add content:
+
+- **Flags** (`enum Flag` in Party.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95;
+  the second act's flags start at 96 (`LampFailed` ... `KindlingHome`, 113), and `Party.FlagCount = 128` leaves room
+  up to 127. Loops over the flags go to `FlagCount` and skip `Spanish` (Bot.Progress, Chapters.Record).
+- **Per-map state** (chests, broken rocks, opened locks) uses ids `map number * Party.PerMap + n`; `Party.Maps = 24`.
+  Numbers 0 to 7 are the first act's regions, 8 the cistern, 9 the dunes, 10 the wilds, 11, 15 and 12 the mine's
+  floors, 13 the graveyard, 14 the Ironroot Hills, 16 and 17 the Whisperwood; 18 to 23 are free. More than that changes the save size: bump `Version` and keep loading the older ones.
+- **Saves**: 0x5144 has 24 maps and what the map page shows. 0x5143 (still loads; its wilds and mine are shut again,
+  because they were laid out anew) had four heroes, the members in their walking order, 128 flags (last, so that
+  `PeekLanguage` can count back to `Spanish`) and 16 maps. 0x5142 (three heroes, 96 flags, 12 maps) and 0x5141 still
+  load.
+- **Heroes who leave**: `Party.Leave(id)`, then `Field.Regroup(x, y)`, which now also drops walkers and keeps
+  `Field.Walkers` in the order of `Party.Members` (a battle pairs them by index). `Hero.Row` and `Hero.Portrait`
+  say where a hero's pictures are (Samira's are in `actors2.png`: row `Actor.NewRows + 2`, portrait 22).
+- **A new area**: add its name to `Area.Names`, (at the end: saves keep its place) a case in `Area.Make`, and warps both ways. An
+  open map also needs its place in `Atlas.cs` (`Maps`, `X`, `Y`, `MW`, `MH`) and `make map`; one under a roof its door
+  (`inside`, `doorOn`, ...).
+- **A tool**: a `Flag`, an entry in `Quest.Tools`/names/help (both languages), a picture, its use in `Field.cs` or
+  `Quest.Touch`, a line in `Quest.Hint()`, and the solver. Tools 0 to 8 have their pictures in the first twelve
+  cells of `Gfx.Tool` (9 to 11 are the small key, the date and the fig); from the tenth tool on (Star Iron, the
+  axe, the heartwood; one cell is left) they are `Gfx.Tool2`, four cells at (640, 576) in `actors2.png`. `Quest.Icon(i)` maps one to the other, and
+  `Gfx.ToolIcon` draws either.
+
+## Portraits
+
+Each portrait is drawn as 48x48 art pixels and stored doubled, so it takes 96x96 in the texture. Indices 0 to 7 are
+in the UI texture (Rafi, Noor, Tik, Elder, innkeeper, Yusuf, Safa, the Shade). Indices 20 to 23 are in
+`actors2.png` (Ibis, Idris, Samira, Zahir).
+
+- In dialog they are drawn at 1:1, which is 96x96 on screen, so each art pixel is 2x2.
+- On the Party and Gear pages (`Scenes.cs`, two `Gfx.UiZoom(..., 0.81f, 0.81f)` calls) they are shrunk to 0.81, about
+  78x78. Because that is not a whole number, some art pixels come out one screen pixel wide and some two. That
+  uneven, "zoomed" look is what shows in the menus.
+
+To replace the portraits with new art:
+- **Same 48x48 resolution:** draw them doubled into the same places.
+- **Full 96x96 detail:** put them in the same 96x96 slots and they show crisply in dialog. In the menus, either
+  draw them at 1:1 (the boxes need a little more room) or at exactly 0.5 (48x48). Avoid 0.81.
+
+The portraits in `ui.png` are still the 2026-12-21 ones; the author's new art so far left them as they were. The
+party pages now draw portraits with `Gfx.PortraitZoom`, which takes either texture (Samira's is in `actors2.png`).
+
+## Pictures
+
+All textures in `gfx/` but `map.png` are the author's own art, made outside the art scripts (archive of 2026-12-23,
+files dated 2026-12-21 to 2026-12-22):
+
+| file | what changed |
+|---|---|
+| `tiles.png` (1024x512) | the whole tile set: ground, water, walls, props, town and labyrinth pieces |
+| `title.png` (640x360) | the title backdrop: Nurabad's palace in the dunes at dusk (also the ending's backdrop) |
+| `story.png` (960x360) | all five vignette pages, redrawn in the same 3x2 grid |
+| `actors.png` | the heroes' walking and action frames (Rafi, Noor, Tik) |
+| `actors2.png` | the tool and key item icons, large and small, and the A-button marks |
+| `ui.png` | the logo, item and talk icons, battle effects (slashes, fire, ice, sparks, rings, smoke) |
+| `glow.png` | a smoother light |
+
+Claude's additions are in the free parts of two of them: 27 tiles in the last row of `tiles.png` (woods, heartwood, a
+stump, mushrooms, an anvil: `art/act2_tiles.py`) and three tool pictures in `actors2.png` (`art/act2_icons.py`).
+`map.png` is made by `tools/makemap.py`, its ten marks too. All are stand-ins the author may redraw in place.
+
+Every texture kept its size and every picture its slot, so `src/TileIndex.cs` and `src/SpriteIndex*.cs` still
+match. The lights the code draws over the pictures still sit where they should: on the vignette pages the
+campfire, the tower's lamp, the Lamp over Nurabad, the oil lamp's flame and the palace tower; on the ending, the
+tower over the gate (`EndScene`, x 320, y 148).
+
+**`make assets` would overwrite all seven with the old pictures**, and rewrite the index files. Until that is
+changed, don't run it; to write only the music, run `python3 music/compose.py`. Ways to fix it (the author's
+call): take the pictures out of `make assets` and keep the scripts only for the index files, or have each script
+skip a picture that already exists. New pictures for the new act (the wick, the oil, Qamar) go into the free space of the author's files: `actors2.png` still has room
+along its bottom and lower right, and the index files need the new entries by hand or from a script that
+draws nothing over the rest.
+
+## The second act so far
+
+- **The palace** (`Act2.SamiraRests`, after the Sun King falls): her watch is over; she goes to lie down in the
+  lampwrights' graveyard, "if that Lamp ever gives you trouble, come and wake me".
+- **Homecoming**: the ember sinks to a red glow, the stores are bare, the keepers' book has one page (KEEP IT LIT). Tik
+  remembers who built the Lamp. Noor stays and sends Samira's rod back with Rafi. Flags `LampFailed`, `NoorStays`.
+- **The Lampwrights' Rest** (`Graves`, off the south-east of the dunes, shut until then; no foes): four graves with a lamp
+  each, lit in the order their stones tell. Samira wakes, says what a Great Lamp needs, takes her rod, and joins Rafi
+  and Tik (`SamiraJoined`).
+- **The wilds** (`Wilds`): out of the Red Canyon's far south-east, past the Bone Yard, behind a hedge of thorn
+  (`PropKind.Fence`) that only Samira burns. Signposts lead over a bridge to Bashir's forge in the far east.
+- **The Ironroot Hills** (`Hills`, north of the wilds; the author asked for a name that is not Tolkien's Iron Hills): a climb to
+  the mine's door, which Samira sealed and only she opens (`MineOpen`).
+- **The Ironroot Mine**: `mine`, `mine3` (the Flooded Galleries, new: two keys and two locks in a row, a hall to swim, a
+  store behind two stones), `mine2` with the Iron Warden, now with a save lantern before him on Normal.
+- **The axe**: "...and then the oil, which I'll tell you about when you're both sitting down." **The author likes this
+  line: it stays**, and the kindling scene answers it.
+- **The Whisperwood** (`Wood`, south of the Reed Sea's south-west island): eight by five glades of trees, whispers at the
+  forks that always lie (`Wood.lies`), heartwood across the way (`PropKind.Tree`, cut with A). In its heart (`Heart`) the
+  Old Root fights, then gives one branch (`Heartwood`).
+- **Home**: Noor lays the kindling (`KindlingHome`); "to be continued", an offer to save, the credits. That save goes on
+  from there when the story does.
+- **Balance** (`-DT_BALANCE -DT_ACT2 -DT_AUTO`, and `-DT_HUMAN`, a player who takes over a second to choose). The Warden
+  was so hard partly by mistake: with a Big foe's picture he got a common foe's bonus on Normal (+25/30%) and not a
+  boss's (+10/12%); see `Foe.IsGuardian`. He also has less health and slams every third turn, not every second. On
+  Normal, slow player, levels 15 to 17: before 44 to 57% HP left after 125 s and three vials; now about 70% after 85 s
+  and none.
+- **Stand-ins**: the Old Root is the Moon Serpent tinted green, the other new foes are tinted too, Bashir wears the
+  guard's picture; the wood has the marsh's song, the graveyard the inn's, the hills the canyon's.
+
+## The map page
+
+`src/Atlas.cs`. The land is one plane of 240 by 110 tiles, in which the open maps join where their ways out do. What the party
+has seen is kept in cells of 2 by 2 tiles and saved; the rest is bare parchment. A star marks where the story goes
+next (`Goals`, beside `Quest.Hint`) once that spot has been seen; until then a question mark stands just past the last
+known ground in its direction. Small coins are errands. Up and down pick the known places and name them. Labyrinths
+are not drawn, only their ways in; the Whisperwood, being open, is.
+
+## The expansion the author wants
+
+Story (the author's idea, to be shaped further with them):
+
+1. **Opening vignette** (done 2026-12-21, `src/Vignette.cs`), before the first scene: the story of the lamps of Qasira, told in a few illustrated screens.
+2. Once the embers are recovered, the lamps still can't be lit. The embers were away from their lamps too long, and
+   tending the Shade's needs used up the supplies, so new wick, kindling and oil are needed. The darkness goes on,
+   creatures grow bolder, and villages put up defenses.
+3. **Kindling** comes from a mystical wood. It can only be cut with an axe forged by a master blacksmith who lives in
+   the wilds.
+4. **Wick** is woven from a plant grown in a distant town.
+5. **Party changes:** Noor stays in Nurabad to keep the embers alive with her training. Later, Tik stays to defend a
+   town. New companions join, possibly Samira or someone like her.
+6. **Three more labyrinths.** (Two are done: the mine and the Whisperwood.)
+7. **The oil** (the author's idea, 2026-12-23, still a way off): it takes the help of the Shade, the first act's last foe, who
+   becomes an ally of sorts. It may be the oil of a plant guarded by some mythical creature, or of the creature
+   itself; not a dragon.
+
+Items 1, 2, 3 and the first half of 5 are done.
+
+Suggested way to build the rest:
+
+- **The ending:** `Story.Finale` is kept for when the Lamp burns again: set `LampLit` and enter the town. Nothing does yet.
+- **Tik stays to defend a town:** `Party.Leave(2)`, `Field.Regroup`. He is the boat and the ram (`Keel`, `Ram`): the roads
+  after that must not need them, or someone must take over.
+- **Darkness getting worse:** the tint of each map and a flag can make maps darker, with more foes, and barricades at
+  villages that open once that act is done (`PropKind.Fence` is one).
+- **Chapters:** add one to `Chapters.All` for each new part (it lists only what is new). After changing a map, chest, lock
+  or chapter, run `tools/chapterwalks.sh`; the `chapters` test says when it is needed.
+- **Test player and solver:** add to both as each piece lands. The party is at level 17 to 19 now.
+
+## Where to start next
+
+1. **Qamar and the wick**: the distant town, lampflax and weaving, a third labyrinth if it has one; on from
+   `KindlingHome` (the hint there says that it is still to come).
+2. **The oil**, with the Shade.
+3. Tik staying behind, darker maps and village barricades, and the new `Finale`.
+4. Portraits at full detail, if the author wants them, without the 0.81 zoom.
+5. `make assets` that keeps the author's pictures (see "Pictures").
+6. The unchecked items below.
+
+## Not yet checked by a person
+
+- The newest music has not been listened to.
+- `make packrom` has not been tried.
+- Everything has run only in v32sim, not the real emulator. Keyboard play has not been tried on a real v32kbd.
+- The Spanish has been read only by Claude, including the vignette's and the credits'.
+- On Hard, the rod costs 1 MP a shot. Nothing has played Hard to the end.
+- The second act as it is now has been played only by the test player and in Claude's screenshots, in v32sim. Its English
+  and Spanish are Claude's draft.
+- Whether the Warden is gentle enough, and the Old Root too, for a person on Normal.
+- The new tiles, tool pictures and map marks are stand-ins, and the new foes are tinted copies.

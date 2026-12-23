@@ -10,6 +10,7 @@
 #texture TitleTex "../gfx/title.png"
 #texture GlowTex "../gfx/glow.png"
 #texture StoryTex "../gfx/story.png"
+#texture MapTex "../gfx/map.png"
 #tone Music "../music/qasira.tone"
 using System;
 using System.Collections.Generic;
@@ -84,7 +85,9 @@ namespace Qasira
                 // nobody is watching: no pictures but one in 64, and no waiting
                 if (Frame % 64 != 0) continue;
 #endif
-                Gfx.Animate();
+#if !T_ATLAS
+                Gfx.Animate();                  // (still water for tools/makemap.sh)
+#endif
                 Current.Draw();
                 if (fade > 0)
                     Video.FillRect(0, 0, 640, 360, Color.RGBA(8, 5, 18, Math.Min(255, fade * 16)));

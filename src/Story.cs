@@ -65,8 +65,8 @@ namespace Qasira
                                "Antes de irte: toma estas rupias y visita a Yusuf, al este de la plaza. Más vale buen acero que buena suerte. Y en el Gremio de los Tres Caminos aprenderás otras formas de luchar.");
             Party.Gold += 60;
             Synth.Sfx(Music.coin);
-            yield return Tell("Received 60 rupees!\nPress START at any time to see your party, your gear, your techs, and what each item in your bag does.",
-                              "¡Recibes 60 rupias!\nPulsa START cuando quieras para ver tu grupo, tu equipo, tus técnicas y para qué sirve cada objeto de la bolsa.");
+            yield return Tell("Received 60 rupees!\nPress START at any time to see your party, your gear, your techs, and what each item in your bag does, or Y to see the map.",
+                              "¡Recibes 60 rupias!\nPulsa START cuando quieras para ver tu grupo, tu equipo, tus técnicas y para qué sirve cada objeto de la bolsa, o Y para ver el mapa.");
             Party.Set(Flag.MetElder);
             Party.Set(Flag.NoorJoined);
             f.PlayMusic();
@@ -408,31 +408,7 @@ namespace Qasira
         }
 
         // ---- the end
-        public static IEnumerator<int> Homecoming(Field f, Town town)
-        {
-            Synth.StopMusic();
-            yield return Wait.Fade;
-            Npc elder = Find(f, "elder");
-            f.Player.WalkTo(f.Player.X, f.Player.Y - 40, 1.5f);
-            yield return Wait.Walk;
-            elder.Face(f.Player);
-            elder.Show(0);
-            yield return 40;
-            yield return Elder("You did it. You really did it! Quick, Noor, before I cry on it and put it out.", "Lo habéis logrado. ¡De verdad lo habéis logrado! Rápido, Noor, antes de que llore encima y la apague.");
-            float lx = town.LampX * 32 + 48, ly = town.LampY * 32 + 60;
-            for (int i = 0; i < 40; i++) {
-                float p = i / 40f;
-                f.Burst(Gfx.Ember, 2, f.Player.X + (lx - f.Player.X) * p, f.Player.Y - 40 + (ly - f.Player.Y) * p - (float)Math.Sin(p * 3.14) * 60, 2);
-                yield return 2;
-            }
-            Synth.Sfx(Music.light);
-            for (int i = 0; i < 5; i++) f.Burst(Gfx.Fire, 4, lx + (i - 2) * 18, ly, 6 + i).Scale = 2;
-            yield return 20;
-            Party.Set(Flag.LampLit);
-            Game.Blink(() => { f.Enter("town", 21, 8, Dir.Up); f.Map.Song = Music.finale; f.PlayMusic(); });
-            yield return 600;
-        }
-
+        /// For when the Lamp burns again, at the end of the second act (Homecoming is in Act2.cs).
         public static IEnumerator<int> Finale(Field f)
         {
             yield return Wait.Fade;

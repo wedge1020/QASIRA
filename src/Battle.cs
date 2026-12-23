@@ -201,7 +201,14 @@ namespace Qasira
             if (chooser != null && !chooser.Alive) CloseMenu();
             if (menu == Menu.None) {
 #if T_AUTO
-                foreach (Unit u in party) if (u.Ready) { Auto(u); return; }
+                foreach (Unit u in party) if (u.Ready) {
+#if T_HUMAN
+                    if (++autoWait < 75) return;        // someone who reads the menu first
+                    autoWait = 0;
+#endif
+                    Auto(u);
+                    return;
+                }
 #endif
                 foreach (Unit u in party)
                     if (u.Ready) { chooser = u; menu = Menu.Command; at = 0; u.Guard = false; break; }
@@ -253,6 +260,9 @@ namespace Qasira
 #if T_AUTO
         /// A test's player: heals who needs it, uses every tech in turn, says how it went.
         static int autoTurn;
+#if T_HUMAN
+        static int autoWait;
+#endif
         void Auto(Unit u)
         {
             autoTurn++;
@@ -384,7 +394,7 @@ namespace Qasira
             if (el != Element.None && el == resist) power *= 0.5f;
             if (!t.IsFoe && (t.Guard || wall > 0)) power *= 0.5f;
             if (crit) power *= 1.6f;
-            if (!t.IsFoe) power *= Party.FoeForce(by.IsFoe && by.F.IsBoss);
+            if (!t.IsFoe) power *= Party.FoeForce(by.IsFoe && by.F.IsGuardian);
             int n = Math.Max(1, (int)power + Game.Roll(4));
             t.A.Flash = 18;
             t.A.Pose = Actor.Hurt;
@@ -788,42 +798,45 @@ namespace Qasira
                 yield return 24;
                 break;
             case Trick.Guardian: {
-                int look = u.F.Info.Row;        // 0 the Orrery, 1 the Serpent, 2 the Sun King
-                int fx = look == 0 ? Gfx.Spark : look == 1 ? Gfx.Ice : Gfx.Fire;
+                int look = u.F.Kind == FoeKind.OldRoot ? 3 : u.F.Info.Row;      // 0 the Orrery, 1 the Serpent, 2 the Sun King, 3 the Old Root
+                int fx = look == 0 ? Gfx.Spark : look == 1 ? Gfx.Ice : look == 2 ? Gfx.Fire : Gfx.Smoke;
+                int ink = look == 3 ? 0xFF50C070 : Color.White;
                 if (u.Charged) {
                     u.Charged = false;
                     Say(u.F.Info.TrickName + "!");
                     Synth.Sfx(Music.roar);
                     for (int i = 0; i < 18; i++) {
-                        field.Burst(fx, 4, CenterX + Game.Roll(380) - 190, CenterY + Game.Roll(140) - 50, 5).Scale = 1.4f;
+                        Fx f = field.Burst(fx, 4, CenterX + Game.Roll(380) - 190, CenterY + Game.Roll(140) - 50, 5);
+                        f.Scale = 1.4f; f.Tint = ink;
                         field.Shake = 9;
                         yield return 2;
                     }
-                    foreach (Unit p in party) if (p.Alive) Harm(u, p, Magic(u, p, 36), look == 1 ? Element.Ice : Element.Fire, false);
+                    foreach (Unit p in party) if (p.Alive) Harm(u, p, Magic(u, p, 36), look == 1 ? Element.Ice : look == 3 ? Element.None : Element.Fire, false);
                     yield return 30;
                 } else if (u.F.Hp * 2 < u.F.MaxHp && u.Turns % 4 == 0) {
                     u.Charged = true;
                     Say(look == 0 ? Tr("The planets stand in line... Guard!", "Los planetas se alinean... ¡Defiende!") :
                         look == 1 ? Tr("The water draws back... Guard!", "El agua se retira... ¡Defiende!") :
+                        look == 3 ? Tr("The whole wood breathes in... Guard!", "El bosque entero toma aire... ¡Defiende!") :
                                     Tr("The sun disc blazes... Guard!", "El disco solar arde... ¡Defiende!"));
                     Synth.Sfx(Music.light);
                     field.Burst(Gfx.Heal, 4, u.A.X, u.A.Y - 50, 12).Scale = 2;
                     yield return 60;
                 } else if (u.Turns % 6 == 2) {
                     // a blow for everyone who stands near the one it looks at
-                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda") : look == 1 ? Tr("Coil", "Abrazo") : Tr("Staff of Noon", "Báculo de Mediodía"));
+                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda") : look == 1 ? Tr("Coil", "Abrazo") : look == 3 ? Tr("Grasping Root", "Raíz Tenaz") : Tr("Staff of Noon", "Báculo de Mediodía"));
                     yield return 18;
                     field.Shake = 16;
                     Synth.Sfx(Music.crit);
                     foreach (Unit p in Reached(u, Aim.Circle, t)) Harm(u, p, Phys(u, p, 8), Element.None, false);
                     yield return 28;
                 } else {
-                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas") : look == 1 ? Tr("Mist", "Bruma") : Tr("Scorch", "Abrasar"));
+                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas") : look == 1 ? Tr("Mist", "Bruma") : look == 3 ? Tr("Leaf Storm", "Vendaval de Hojas") : Tr("Scorch", "Abrasar"));
                     yield return 14;
-                    Synth.Sfx(look == 0 ? Music.spark : look == 1 ? Music.ice : Music.fire);
+                    Synth.Sfx(look == 0 ? Music.spark : look == 1 ? Music.ice : look == 3 ? Music.slash : Music.fire);
                     foreach (Unit p in party) {
                         if (!p.Alive) continue;
-                        field.Burst(fx, 4, p.A.X, p.A.Y, 6);
+                        field.Burst(fx, 4, p.A.X, p.A.Y, 6).Tint = ink;
                         Harm(u, p, Magic(u, p, 8), Element.None, false);
                         if (look == 1) p.Gauge *= 0.6f;
                     }

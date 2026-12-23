@@ -158,11 +158,18 @@ namespace Qasira
         int page;
         int at, who;
         bool choosing;
-        const int PartyPage = 0, GearPage = 1, BagPage = 2, ToolPage = 3, TechPage = 4, OptionPage = 5, Pages = 6;
-        static readonly string[,] pages = { { "Party", "Gear", "Bag", "Tools", "Techs", "Options" }, { "Grupo", "Equipo", "Bolsa", "Útiles", "Técnicas", "Opciones" } };
+        const int PartyPage = 0, GearPage = 1, BagPage = 2, ToolPage = 3, TechPage = 4, OptionPage = 6, Pages = 7;
+        public const int MapPage = 5;
+        static readonly string[,] pages = { { "Party", "Gear", "Bag", "Tools", "Techs", "Map", "Options" }, { "Grupo", "Equipo", "Bolsa", "Útiles", "Técnicas", "Mapa", "Opciones" } };
         int scroll;                             // of the techs
 
-        public PauseMenu(Field f) { field = f; }
+        public PauseMenu(Field f) : this(f, PartyPage) { }
+        public PauseMenu(Field f, int page)
+        {
+            field = f;
+            this.page = page;
+            if (page == MapPage) Atlas.Open(f);
+        }
 
         public override void Update()
         {
@@ -173,13 +180,15 @@ namespace Qasira
                 return;
             }
             if (Game.Fading) return;
-            if (Pad.Back || In.IsPressed(Button.Start)) { Synth.Sfx(Music.cancel); Game.Current = field; return; }
+            if (Pad.Back || In.IsPressed(Button.Start) || (page == MapPage && In.IsPressed(Button.Y))) { Synth.Sfx(Music.cancel); Game.Current = field; return; }
             if (Pad.Left || Pad.Right) {
                 page = (page + (Pad.Right ? 1 : Pages - 1)) % Pages;
                 at = scroll = 0;
                 Synth.Sfx(Music.cursor);
+                if (page == MapPage) Atlas.Open(field);
                 return;
             }
+            if (page == MapPage) { Atlas.Update(); return; }
             if (page == ToolPage) {
                 int n = 0, pick = -1;
                 for (int i = 0; i < Quest.Tools.Length; i++) if (Quest.HasTool(i)) { if (n == at) pick = i; n++; }
@@ -253,10 +262,11 @@ namespace Qasira
             for (int i = 0; i < Pages; i++) {
                 string name = pages[Es ? 1 : 0, i];
                 Gfx.Text(tab, 22, name, i == page ? Gfx.GoldInk : Gfx.Dim);
-                tab += name.Length * 10 + (Es ? 18 : 28);
+                tab += name.Length * 10 + (Es ? 11 : 22);
             }
             Gfx.Ui(Gfx.Coin, 552, 32);
             Gfx.Text(564, 22, $"{Party.Gold}", Gfx.GoldInk);
+            if (page == MapPage) { Atlas.Draw(); return; }
             if (page == ToolPage) { DrawTools(); return; }
             if (page == OptionPage) { DrawOptions(); return; }
             if (page == GearPage) { DrawGear(); return; }

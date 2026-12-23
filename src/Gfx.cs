@@ -11,7 +11,7 @@ namespace Qasira
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
         // Actors2Tex: region numbers
         public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154, Beaten = 156,
-            Tool2 = 158;                        // the new act's tools (art/act2_icons.py), after the twelve of Tool
+            Tool2 = 158;                        // the second act's tools (art/act2_icons.py), after the twelve of Tool
         // UiTex: region numbers
         public const int Port = 0, Slash = 10, Bolt = 14, Fire = 18, Ice = 22, Spark = 26, Heal = 30, Smoke = 34, Shield = 38,
             Win = 40, Hand = 50, Arrow = 51, Shadow = 52, BigShadow = 53, Coin = 54, Heart = 56, Orb = 57, Emote = 58,
@@ -79,6 +79,11 @@ namespace Qasira
             Video.SelectTexture(GlowTex);
             Video.SelectRegion(0);
             Video.DefineRegionCenter(0, 0, 127, 127);
+            // the map page (Atlas.cs): 0 the empty sheet, 1 a strip of the drawn one, 2 and up the marks
+            Video.SelectTexture(MapTex);
+            Video.SelectRegion(0);
+            Video.DefineRegionTopLeft(0, 0, 479, 219);
+            Matrix(2, 480, 0, 20, 20, 10, 10, 1, 10);
         }
 
         static void Matrix(int first, int x, int y, int w, int h, int hx, int hy, int across, int down)
@@ -142,10 +147,10 @@ namespace Qasira
             else Ui(Port + p, x, y);
         }
 
-        /// Where art/act2_icons.py puts the new act's tool pictures in Actors2Tex (screen pixels).
+        /// Where art/act2_icons.py puts the second act's tool pictures in Actors2Tex (screen pixels).
         public const int ToolsX2 = 640, ToolsY2 = 576;
 
-        /// A tool's picture: 0 to 11 the first twelve (Quest.Icon), 12 and up the new act's.
+        /// A tool's picture: 0 to 11 the first twelve (Quest.Icon), 12 and up the second act's.
         public static void ToolIcon(int i, int x, int y) => Actor2(i < 12 ? Tool + i : Tool2 + i - 12, x, y);
 
         /// A portrait made smaller, for the party pages: 0 to 7 in UiTex, 20 and up in Actors2Tex.

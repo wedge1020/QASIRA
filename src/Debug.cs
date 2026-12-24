@@ -420,6 +420,26 @@ namespace Qasira
             Game.Current = new Field("town", 21, 11, Dir.Up);
 #endif
 #endif
+#elif T_STAIRS
+            // down from Halim's room with the wick, into the pack below, as the author met it: a battle won on the stairs
+            // must not send the party back up them
+            {
+                Chapters.Apply(17, Difficulty.Normal);
+                int again = 0;
+                for (int turn = 0; turn < 6; turn++) {
+                    Party.RestAll();
+                    var f = new Field("loom2", 35, 5, Dir.Down);
+                    Game.Current = f;
+                    int k = 0;
+                    foreach (Foe e in f.Map.Foes) if (e.Pack == 5) { e.X = e.HomeX = (k == 0 ? 30 : 33) * 32 + 16; e.Y = e.HomeY = (5 + k++) * 32 + 28; }
+                    f.StartFight(5, false);
+                    while (f.Fight != null) { Game.Frame++; f.Update(); }
+                    for (int i = 0; i < 90; i++) { Game.Frame++; f.Update(); }
+                    if (Game.Fading) again++;
+                    v32.GCCollect();
+                }
+                Debug.Stop($"battles that end on the stairs: {again} of 6");
+            }
 #elif T_SEA
             // the oil (Sea.cs): one scene after the other
 #if T_SHADELAMP

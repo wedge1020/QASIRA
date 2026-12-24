@@ -142,7 +142,7 @@ namespace Qasira
             for (int r = 0; r <= 6; r++)
                 for (int k = 0; k < 8; k++) {
                     float tx = x + ring[k * 2] * r * 14, ty = y + ring[k * 2 + 1] * r * 14;
-                    if (!field.Map.Free(tx, ty) || !near[(int)(ty - 4) / 32 * field.Map.W + (int)tx / 32] || Taken(party, tx, ty) || Taken(foes, tx, ty)) continue;
+                    if (!field.Map.Free(tx, ty) || !near[(int)(ty - 4) / 32 * field.Map.W + (int)tx / 32] || field.Map.WayOut(tx, ty) || Taken(party, tx, ty) || Taken(foes, tx, ty)) continue;
                     u.HomeX = tx; u.HomeY = ty;
                     return;
                 }

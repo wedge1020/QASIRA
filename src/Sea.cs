@@ -184,8 +184,8 @@ namespace Qasira
             yield return One("You said: hold it. Nobody said: stop. Yunus said: hold it until I'm back. One is holding it.", "Dijiste: aguanta. Nadie dijo: para. Yunus dijo: aguanta hasta que vuelva. Uno aguanta.",
                              "Vous avez dit : tiens bon. Personne n'a dit : arrête. Yunus a dit : tiens bon jusqu'à mon retour. Un tient bon.");
             yield return 40;
-            yield return Tell("Samira opens her mouth, and shuts it again. In Rafi's hand, the small lamp has gone very low.", "Samira abre la boca, y la vuelve a cerrar. En la mano de Rafi, la lamparita ha bajado mucho.",
-                              "Samira ouvre la bouche, et la referme. Dans la main de Rafi, la petite lampe a beaucoup baissé.");
+            yield return Tell("Samira opens her mouth, and shuts it again. Tik, who asks about everything, doesn't ask. In Rafi's hand, the small lamp has gone very low.", "Samira abre la boca, y la vuelve a cerrar. Tik, que lo pregunta todo, no pregunta. En la mano de Rafi, la lamparita ha bajado mucho.",
+                              "Samira ouvre la bouche, et la referme. Tik, qui demande toujours tout, ne demande rien. Dans la main de Rafi, la petite lampe a beaucoup baissé.");
             Synth.Sfx(Music.roar);
             f.Shake = 26;
             one.Pose = Actor.Hurt;
@@ -914,10 +914,10 @@ namespace Qasira
                 "######======########========########_#########",
                 "######======########========########_#########",
                 "######_________=============########_#########",
-                "######_C_______======_______###__________#####",
-                "######___3_____======_*_____###__________#####",
-                "######_____3___======___f___###_____4____#####",
-                "######__3______======_______###____4__4__#####",
+                "######_C_______======_______###______4___#####",
+                "######___3_____======_*_____###_______4__#####",
+                "######_____3___======___f___###__________#####",
+                "######__3______======_______###________4_#####",
                 "###############################__________#####",
                 "###############################__>______S#####",
                 "##############################################",

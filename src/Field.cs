@@ -52,6 +52,7 @@ namespace Qasira
 
         IEnumerator<int> script;
         int scriptWait;
+        bool stay;                              // a battle ended on a way out: it waits until the player has stepped off
         int swing, rod, safe;                   // frames left of a sabre cut, a rod cast, of no harm
         int banner;                             // frames the map's name shows
         string areaTitle;
@@ -131,6 +132,8 @@ namespace Qasira
             platesDone = false;
             LookUp = 0;
             hurtX = hurtY = 0;
+            stay = false;
+            safe = 60;                          // a breath at the door before anybody attacks
             Afloat = Map.IsWater(tx * 32 + 16, ty * 32 + 28);
             foreach (Actor a in Walkers) {
                 a.X = tx * 32 + 16; a.Y = ty * 32 + 28; a.Dir = dir; a.Pose = -1; a.Steps = 0; a.Walking = false;
@@ -690,6 +693,10 @@ namespace Qasira
         void CheckWarps(Actor p)
         {
             int x = (int)p.X / 32, y = (int)(p.Y - 5) / 32;
+            bool on = false;
+            foreach (Warp w in Map.Warps) if (x >= w.X && y >= w.Y && x < w.X + w.W && y < w.Y + w.H) on = true;
+            if (!on) stay = false;
+            if (stay) return;
             foreach (Warp w in Map.Warps) {
                 if (x < w.X || y < w.Y || x >= w.X + w.W || y >= w.Y + w.H) continue;
                 if (w.Locked && !Party.Is(w.Needs)) {
@@ -724,6 +731,7 @@ namespace Qasira
         {
             Battle b = Fight;
             Fight = null;
+            stay = true;
             if (b.Lost) { Run(Story.Fallen(this)); return; }
             foreach (Actor a in Walkers) { a.Pose = -1; a.Steps = 0; }
             foreach (Foe f in Map.Foes) if (f.Dead && f.Kind == FoeKind.Bandit) { ZahirX = f.X; ZahirY = f.Y; }

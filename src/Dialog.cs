@@ -144,7 +144,7 @@ namespace Qasira
 
         public static void Update()
         {
-#if T_BALANCE
+#if T_BALANCE || T_STAIRS
             if (options == null) { Close(0); return; }
 #endif
             int all = PageLetters();

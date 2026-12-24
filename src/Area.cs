@@ -585,6 +585,13 @@ namespace Qasira
             return !(Dry(x - 10, y + 3) || Dry(x + 9, y + 3) || Dry(x - 10, y - 10) || Dry(x + 9, y - 10));
         }
 
+        /// Is there a way out here, or a step from it?
+        public bool WayOut(float x, float y)
+        {
+            foreach (Warp w in Warps) if (x > w.X * 32 - 14 && x < (w.X + w.W) * 32 + 14 && y > w.Y * 32 - 4 && y < (w.Y + w.H) * 32 + 20) return true;
+            return false;
+        }
+
         // ---- things to push, break, burn and open
         /// A save lantern. Easy has them all; Normal only the one at the start of each labyrinth;
         /// Hard none (the inns still save).

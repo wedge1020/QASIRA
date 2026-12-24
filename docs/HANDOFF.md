@@ -19,7 +19,7 @@ wants next, and where each change goes in the code.
   He has played up to the heart of the wood; his notes on the wick are still to come too. Earlier that day he asked for French, the credits, the cast, permanent chapters and the art guard: all done, see "Third round" below; and for lines about the past
   that leave room for a prequel ("Fourth round"). His own
   save may have been spoiled by the save bug (see "Memory card"); the chapter "The Salt" starts where he stopped.
-- **Before sending**: `OPT= SCENES="world chapters texts" sh tests/play.sh`, the scenes of what changed, and `SCENES=bot_saves` in the background
+- **Before sending**: `OPT= SCENES="world stairs chapters texts" sh tests/play.sh`, the scenes of what changed, and `SCENES=bot_saves` in the background
   (it plays the whole game, and saves at every door; about 10 minutes). `make check` builds every scene with
   `-O3`, which takes well over a minute each: `OPT=` as above skips v32opt, and the scenes take seconds.
 
@@ -362,6 +362,16 @@ Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
   rows at (0, 896) in `actors.png`; three people of Marsa with 12 cells at (640, 576); lampfish, goad and crab at (640, 720); the Weeper, 2 by 2 cells of
   192x112, at (640, 608) in `actors2.png`; two tool pictures at (768, 576); tiles 510 and 511 (**`tiles.png` is full now**); Number One's portrait at (400, 288) in `ui.png`.
 - **Songs**: `marsa` and `deep` (`music/compose.py`).
+
+## After the oil: the stairs (2026-12-24, 15:30)
+
+- **The author was caught on the stairs** between Halim's room and the Loose Ends: a pack stood within its own reach of the arrival (78 pixels, `Field.StepFoes`), the
+  battle put the party on the stairs, winning took them up again, and on the way down the pack was back. Six floors had a pack too near a door (three in the mine,
+  the Loose Ends, the Whisperwood's way out to the marsh, the Black Water): all moved. Besides, `Battle.Place` puts nobody on a way out (`Area.WayOut`), a way out that a
+  battle ended on waits until the player has stepped off it (`Field.stay`), and nobody attacks in the first second after a door (`safe` in `Enter`).
+  The `world` test now fails on a pack that is too near an arrival, and `stairs` plays his case.
+- **Tik and Yunus** (the author): nobody ever told Tik. See `docs/PREQUEL.md`, "Decided". One sentence for it in Marsa.
+- `BEFORELAMP` has a copy of this engine from before the fix: carry `Battle.Place`, `Area.WayOut`, `Field.CheckWarps`, `EndFight` and `Enter` across.
 
 ## The expansion the author wanted (all done)
 

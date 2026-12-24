@@ -28,7 +28,7 @@ scene() {
     "$V32CS" src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" $SIMARGS --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
-    if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|never fought" "$o.txt" "$o.err" ||
+    if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|ends beside\|never fought" "$o.txt" "$o.err" ||
         { [ -n "$want" ] && ! grep -q "$want" "$o.txt"; }; then
         echo "FAIL $name"; grep . "$o.txt" | head -12; fail=1
     else echo "ok   $name"; fi
@@ -141,6 +141,8 @@ scene seer 200 "" "27 fortunes" -DT_SEER
 scene act2_kindling 4000 "$(mash a 3800 1)" "the kindling is home, next The wick is woven in Qamar" -DT_KINDLING -DT_AUTO
 # the wick: spun at the three spools in their order; and home with it
 scene spin 3000 "X@20-22,DOWN@60-95,LEFT@100-190,X@200-202,UP@215-262,LEFT@268-285,X@295-297,$(taps 340 2900)" "the wick is spun: True, next Take the wick home" -DT_SPIN
+# a battle beside the stairs down from Halim's room does not send the party back up them
+scene stairs 6000 "" "end on the stairs: 0 of 6" -DT_STAIRS -DT_AUTO
 scene wickhome 5000 "$(mash a 4800 1)" "the wick is home, next The oil. Ask the Shade" -DT_WICKHOME -DT_AUTO
 # the oil (src/Sea.cs): the Shade in his lamp; Tik stays and the Shade takes his place; the goads are put out; and the ending
 scene sea_lamp 6000 "UP@20-60,$(mash a 5800 70)" "in his lamp, next East over the Salt" -DT_SEA -DT_SHADELAMP

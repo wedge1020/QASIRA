@@ -284,7 +284,7 @@ namespace Qasira
 
             AddFoe(FoeKind.Toad, 29, 6, 1); AddFoe(FoeKind.Toad, 31, 7, 1); AddFoe(FoeKind.BogCobra, 32, 5, 1);
             AddFoe(FoeKind.Croc, 48, 38, 2); AddFoe(FoeKind.Toad, 46, 40, 2); AddFoe(FoeKind.Toad, 50, 37, 2);
-            AddFoe(FoeKind.MarshWisp, 10, 37, 3); AddFoe(FoeKind.BogCobra, 11, 40, 3); AddFoe(FoeKind.MarshWisp, 8, 39, 3);
+            AddFoe(FoeKind.MarshWisp, 10, 37, 3); AddFoe(FoeKind.BogCobra, 11, 39, 3); AddFoe(FoeKind.MarshWisp, 8, 39, 3);
             AddFoe(FoeKind.Croc, 9, 12, 4); AddFoe(FoeKind.MarshWisp, 7, 13, 4);
             AddFoe(FoeKind.Toad, 57, 9, 0); AddFoe(FoeKind.BogCobra, 43, 37, 0); AddFoe(FoeKind.BogCobra, 13, 9, 0);
             Chest(0, 28, 3, Loot.Date, 1);

@@ -470,6 +470,13 @@ namespace Qasira
                     Seen t = world[w.To];
                     int i = w.ToY * t.A.W + w.ToX;
                     if (t.A.Solid[i] && !t.A.Water[i]) { Console.WriteLine($"{n}: the warp to {w.To} ends in a wall"); bad++; }
+                    // whoever comes in must not stand in a pack's reach (Field.StepFoes: 78 pixels, and a pack wanders 24 or so)
+                    foreach (Foe e in t.A.Foes) {
+                        float dx = e.X - (w.ToX * 32 + 16), dy = e.Y - (w.ToY * 32 + 28);
+                        if (e.Pack == 0 || (w.To == "shore" && e.Pack == 5) || e.IsBoss || e.Kind == FoeKind.Goad || dx * dx + dy * dy >= 116 * 116) continue;
+                        Console.WriteLine($"{n}: the warp to {w.To} {w.ToX},{w.ToY} ends beside pack {e.Pack}, {(int)Math.Sqrt(dx * dx + dy * dy)}");
+                        bad++;
+                    }
                     foreach (Warp v in t.A.Warps) if (w.ToX >= v.X && w.ToY >= v.Y && w.ToX < v.X + v.W && w.ToY < v.Y + v.H) { Console.WriteLine($"{n}: the warp to {w.To} lands on a warp"); bad++; }
                 }
             }

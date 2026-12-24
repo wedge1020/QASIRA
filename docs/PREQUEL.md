@@ -68,6 +68,10 @@ So the prequel's victory, the lighting of the Lamp, is the wrong that QASIRA put
 - **Number one is still at its post**, in the town where Tik decides to stay: it has held it there alone for nine hundred years, and that is why he stays.
   It is the oldest of the seven, and the one who knew Yunus. (It may say his name in QASIRA; what became of him is the prequel's.)
 
+- **Nobody ever told Tik about Yunus.** Samira said "he's gone on ahead", and Tik, who asks about everything, noticed that she did not want to be asked. So he
+  passes the stone in the graveyard without a word, and QASIRA never explains it. In Marsa, when Number One says the name, he does not ask then either. No
+  line in QASIRA may have Tik speak of Yunus, or Samira tell him.
+
 ## Lines that did not agree (put right on 2026-12-24, in all three languages)
 
 - Tik slept nine hundred years, not four hundred: he does not know that Samira is dead.

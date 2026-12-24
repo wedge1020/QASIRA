@@ -31,6 +31,13 @@ write new lines so that neither game trips the other. (Started 2026-12-24.)
 | Numbers one to six were left at their posts, and nobody told them to stop | Samira, the Iron Vein |
 | In the graveyard: Yunus the apprentice (first in, before the birds), Dalila the glassblower (came with the bread), Omar the foreman (came when the work was done, every day for thirty years), Samira | the graveyard |
 | A miner called Hamid, who was used as a weight on a plate at least once | the mine tablet |
+| The oil is wept by the last creature of a sea that left (before Samira was born). It has never seen a sun and cannot bear a light; what it weeps, burns. The lampwrights set four lamps on hooks in its side, "for one night", and left them there | the bed of the sea |
+| The Shade carried up some four thousand jars, alone. Samira thanked him, and never asked why he was crying | the bed of the sea |
+| Somebody told the lampwrights that its tears burn, and was sorry afterwards. The tablet is not signed | the Black Water |
+| Someone who signs "Y." stood on the dark before anybody believed it, wrote "It isn't angry", and "Somebody should come back and put them out" | tablets under the Salt |
+| Omar the foreman went down with the jars, and counted jars and hands | tablets under the Salt |
+| Yunus told Number One: "Hold it until I'm back." He has held the stair in Marsa ever since. Samira told him in the end only that he may stop | Marsa |
+| Marsa was a harbour; it was left off the maps, though people still lived there | the far shore |
 | The Lamp is lit, the night draws back, and it burns for nine hundred years | the opening |
 
 So the prequel's victory, the lighting of the Lamp, is the wrong that QASIRA puts right. Its player wins, and knows.
@@ -47,7 +54,10 @@ So the prequel's victory, the lighting of the Lamp, is the wrong that QASIRA put
 - What Tik knew. He remembers the door and where its three seals went, but never says what is behind it; and he was left there asleep, "knight
   of this cistern". Was he its guard? Did anybody tell him what he was guarding?
 - Who built the Orrery, and who asked the Moon Serpent to keep a seal.
-- Where the oil comes from: the oil chapter of QASIRA will settle this one.
+- What happened to Yunus. Number One asks "Is he with you?", and Samira answers only "No, dear". Nobody in the game says more.
+- Who "Y." is, for a player who has not put the two together, and who left the tablet without a name.
+- Why the sea left. The Salt calls it older than Samira; nobody blames the Lamp for it.
+- Who thought of the hooks, and who carried them down.
 
 ## Decided (the author, 2026-12-24)
 
@@ -74,7 +84,8 @@ So the prequel's victory, the lighting of the Lamp, is the wrong that QASIRA put
   just that, without the prequel; with it, we know whose hand it is.
 - **The Shade as an ally** can speak of "the one who opened the shutters": Yunus, who was kind to him.
 
-## When writing the oil
+## The oil (written 2026-12-24)
 
-Every new line about the past goes through the three rules, and into the tables above: settled, or kept open. The oil chapter is where the two
-games touch: it should say where the oil comes from and what it cost, and leave who paid for the prequel to tell.
+The oil chapter (`src/Sea.cs`) is where the two games touch. It says where the oil comes from and what it cost the Weeper and the Shade, and leaves who
+else paid for the prequel to tell. Every new line about the past still goes through the three rules, and into the tables above: settled, or kept open.
+"The one who opened the shutters" was not used, so that idea is still free.

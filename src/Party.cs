@@ -6,10 +6,10 @@ using static Qasira.Lang;
 
 namespace Qasira
 {
-    public enum Element { None, Fire, Ice, Spark, Light }
+    public enum Element { None, Fire, Ice, Spark, Light, Dark }
     public enum Aim { Foe, Circle, Line, AllFoes, Ally, Party, Self }
     public enum Role { Fighter, Magician, Saint }
-    public enum Anim { Slash, Leap, Spin, Fire, Ice, Spark, Heal, Shield, Quake, Ember, Toss, Steam }
+    public enum Anim { Slash, Leap, Spin, Fire, Ice, Spark, Heal, Shield, Quake, Ember, Toss, Steam, Dark, Drain, Hush }
 
     public class Tech
     {
@@ -27,7 +27,8 @@ namespace Qasira
 
     public class Hero
     {
-        public string Name;
+        readonly string name;
+        public string Name => Id == 4 ? Tr("Shade", "Sombra", "Ombre") : name;
         public int Id;
         public int Level = 1, Xp;
         public int Hp, MaxHp, Mp, MaxMp, Str, Mag, Def, Spd;
@@ -41,7 +42,7 @@ namespace Qasira
         public Hero(int id, string name, int hp, int mp, int str, int mag, int def, int spd,
                     int gHp, int gMp, int gStr, int gMag, int gDef)
         {
-            Id = id; Name = name;
+            Id = id; this.name = name;
             Hp = MaxHp = hp; Mp = MaxMp = mp; Str = str; Mag = mag; Def = def; Spd = spd;
             hp0 = hp; mp0 = mp; str0 = str; mag0 = mag; def0 = def; spd0 = spd;
             this.gHp = gHp; this.gMp = gMp; this.gStr = gStr; this.gMag = gMag; this.gDef = gDef;
@@ -51,8 +52,8 @@ namespace Qasira
             14 * level * level + 6 * level + (level > 6 ? 22 * (level - 6) * (level - 6) * (level - 6) : 0);
         public bool Alive => Hp > 0;
         /// Its People row (Actor.Row) and its portrait (Gfx.Portrait): Samira's are in Actors2Tex.
-        public int Row => Id == 3 ? Actor.NewRows + 2 : Id;
-        public int Portrait => Id == 3 ? 22 : Id;
+        public int Row => Id == 3 ? Actor.NewRows + 2 : Id == 4 ? Actor.ShadeRow : Id;
+        public int Portrait => Id == 3 ? 22 : Id == 4 ? 7 : Id;
         /// Rods for the magicians, sabres and fists for the others.
         public bool Mage => Id == 1 || Id == 3;
 
@@ -95,7 +96,7 @@ namespace Qasira
         /// For a hero whose stats were changed after a save was made: those of the level, with the same share of HP and MP.
         public void Restat()
         {
-            Hero h = new Hero(Id, Name, hp0, mp0, str0, mag0, def0, spd0, gHp, gMp, gStr, gMag, gDef);
+            Hero h = new Hero(Id, name, hp0, mp0, str0, mag0, def0, spd0, gHp, gMp, gStr, gMag, gDef);
             while (h.Level < Level) h.Gain(XpFor(h.Level) - h.Xp);
             Hp = Hp <= 0 ? 0 : Math.Max(1, Hp * h.MaxHp / Math.Max(1, MaxHp));
             Mp = Mp * h.MaxMp / Math.Max(1, MaxMp);
@@ -141,53 +142,62 @@ namespace Qasira
 
         // gear by hero and tier: a name and a word about it, in all three languages
         static readonly string[,] weapons = {
-            { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer", "Crescent" },
-            { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod", "Moonwater Rod", "Samira's Rod", "Keeper's Distaff" },
-            { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston", "Orrery Fist", "Sun Hammer", "Loom Weight" },
-            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole", "Glassblower's Pipe", "Kiln Rod", "Samira's Rod", "Silver Shuttle" },
-            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar", "Sable Cometa", "Alba", "Creciente" },
-            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera", "Vara de Agua", "Vara de Samira", "Rueca Guardiana" },
-            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán", "Puño Astral", "Martillo Solar", "Pesa de Telar" },
-            { "Despabiladera", "Apagavelas", "Pértiga de Farolero", "Caña de Vidriero", "Vara del Horno", "Vara de Samira", "Lanzadera de Plata" },
-            { "Sabre Usé", "Sabre de Bronze", "Sabre Faucon", "Sabre Solaire", "Sabre Comète", "Porte-Aurore", "Croissant" },
-            { "Bâton d'Olivier", "Bâton de Verre", "Bâton Comète", "Bâton de Lampiste", "Bâton d'Eau", "Bâton de Samira", "Quenouille" },
-            { "Vieux Rouage", "Poing de Laiton", "Piston Bélier", "Piston Titan", "Poing Astral", "Marteau Solaire", "Poids de Métier" },
-            { "Mouchettes", "Éteignoir", "Perche d'Allumeur", "Canne de Verrier", "Bâton du Four", "Bâton de Samira", "Navette d'Argent" },
+            { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer", "Crescent", "Tidebreaker" },
+            { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod", "Moonwater Rod", "Samira's Rod", "Keeper's Distaff", "Beacon Rod" },
+            { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston", "Orrery Fist", "Sun Hammer", "Loom Weight", "Harbour Anchor" },
+            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole", "Glassblower's Pipe", "Kiln Rod", "Samira's Rod", "Silver Shuttle", "Sea-Glass Rod" },
+            { "Bare Hands", "Cold Fingers", "Smoke Hook", "Long Arm", "Dusk Claw", "Edge of Night", "Moonless Claw", "Undertow" },
+            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar", "Sable Cometa", "Alba", "Creciente", "Rompeolas" },
+            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera", "Vara de Agua", "Vara de Samira", "Rueca Guardiana", "Vara del Faro" },
+            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán", "Puño Astral", "Martillo Solar", "Pesa de Telar", "Ancla del Puerto" },
+            { "Despabiladera", "Apagavelas", "Pértiga de Farolero", "Caña de Vidriero", "Vara del Horno", "Vara de Samira", "Lanzadera de Plata", "Vara de Mar" },
+            { "Manos Vacías", "Dedos Fríos", "Gancho de Humo", "Brazo Largo", "Garra del Ocaso", "Filo de Noche", "Garra sin Luna", "Resaca" },
+            { "Sabre Usé", "Sabre de Bronze", "Sabre Faucon", "Sabre Solaire", "Sabre Comète", "Porte-Aurore", "Croissant", "Brise-Lames" },
+            { "Bâton d'Olivier", "Bâton de Verre", "Bâton Comète", "Bâton de Lampiste", "Bâton d'Eau", "Bâton de Samira", "Quenouille", "Bâton du Phare" },
+            { "Vieux Rouage", "Poing de Laiton", "Piston Bélier", "Piston Titan", "Poing Astral", "Marteau Solaire", "Poids de Métier", "Ancre du Port" },
+            { "Mouchettes", "Éteignoir", "Perche d'Allumeur", "Canne de Verrier", "Bâton du Four", "Bâton de Samira", "Navette d'Argent", "Bâton de Mer" },
+            { "Mains Vides", "Doigts Froids", "Croc de Fumée", "Long Bras", "Griffe du Soir", "Fil de Nuit", "Griffe sans Lune", "Ressac" },
         };
         static readonly string[,] weaponWords = {
-            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled.", "Idris swears it fell out of the sky.", "The night steps aside for it.", "Ground thin by nine hundred years of moon." },
-            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time.", "Cold to hold, kind to the hand.", "She made it for whoever came after.", "It spins light as other rods spin wool." },
-            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these.", "Ticks very slightly ahead of time.", "Tik calls it Gerald.", "Kept the cloth straight. Keeps jackals flat." },
-            { "Her first tool. She never lost it.", "Puts out a fire. Or a bandit.", "Long enough to reach any lamp.", "Breathes on a spark until it sings.", "Still warm from the lampwrights' kiln.", "Back in the hand that made it.", "She knows whose it was. She isn't saying." },
-            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado.", "Idris jura que cayó del cielo.", "La noche se aparta a su paso.", "Afilado por novecientos años de luna." },
-            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez.", "Fría al tacto, amable con la mano.", "La hizo para quien viniera después.", "Hila luz como otras hilan lana." },
-            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto.", "Va siempre un poquito adelantado.", "Tik lo llama Gerardo.", "Enderezaba telas. Aplana chacales." },
-            { "Su primera herramienta. Nunca la perdió.", "Apaga un fuego. O a un bandido.", "Llega a cualquier lámpara.", "Sopla una chispa hasta que canta.", "Aún tibia del horno de los lampareros.", "De vuelta en la mano que la hizo.", "Sabe de quién era. No lo dice." },
-            { "À ton oncle. Il a connu de meilleurs oncles.", "Lourd, honnête, et bien affûté.", "Léger comme l'aile, vif comme le bec.", "Forgé à midi. Il n'a jamais refroidi.", "Idris jure qu'il est tombé du ciel.", "La nuit s'écarte sur son passage.", "Affiné par neuf cents ans de lune." },
-            { "Taillé dans l'arbre derrière la Lampe.", "Garde l'étincelle comme un pot le miel.", "Au bout, un morceau d'étoile tombée.", "Il alluma la Grande Lampe, la première fois.", "Froid au toucher, doux à la main.", "Elle l'a fait pour qui viendrait après.", "File la lumière comme d'autres la laine." },
-            { "Il lui manque une dent. Il tourne.", "Pour frapper aux portes. Ou aux chacals.", "Part vite. Revient lentement.", "Les lampistes en déplaçaient les collines.", "Toujours un tout petit peu en avance.", "Tik l'appelle Gérard.", "Tenait la toile. Aplatit les chacals." },
-            { "Son premier outil. Jamais perdu.", "Éteint un feu. Ou un bandit.", "Assez long pour toutes les lampes.", "Souffle l'étincelle jusqu'à ce qu'elle chante.", "Encore tiède du four des lampistes.", "De retour dans la main qui l'a fait.", "Elle sait à qui elle était. Elle se tait." },
+            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled.", "Idris swears it fell out of the sky.", "The night steps aside for it.", "Ground thin by nine hundred years of moon.", "It was a ship's. She sailed without it." },
+            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time.", "Cold to hold, kind to the hand.", "She made it for whoever came after.", "It spins light as other rods spin wool.", "It called boats home. It still tries." },
+            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these.", "Ticks very slightly ahead of time.", "Tik calls it Gerald.", "Kept the cloth straight. Keeps jackals flat.", "He never could resist an anchor." },
+            { "Her first tool. She never lost it.", "Puts out a fire. Or a bandit.", "Long enough to reach any lamp.", "Breathes on a spark until it sings.", "Still warm from the lampwrights' kiln.", "Back in the hand that made it.", "She knows whose it was. She isn't saying.", "Rolled smooth by a sea that left." },
+            { "All they left him with.", "You'll know them if they touch your neck.", "Goes round corners.", "Reaches from here to over there.", "The last thing the sun sees.", "Cuts what isn't lit.", "Good on the darkest nights.", "It pulls. It doesn't let go." },
+            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado.", "Idris jura que cayó del cielo.", "La noche se aparta a su paso.", "Afilado por novecientos años de luna.", "Era de un barco. Zarpó sin él." },
+            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez.", "Fría al tacto, amable con la mano.", "La hizo para quien viniera después.", "Hila luz como otras hilan lana.", "Guiaba barcos a casa. Aún lo intenta." },
+            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto.", "Va siempre un poquito adelantado.", "Tik lo llama Gerardo.", "Enderezaba telas. Aplana chacales.", "Nunca supo resistirse a un ancla." },
+            { "Su primera herramienta. Nunca la perdió.", "Apaga un fuego. O a un bandido.", "Llega a cualquier lámpara.", "Sopla una chispa hasta que canta.", "Aún tibia del horno de los lampareros.", "De vuelta en la mano que la hizo.", "Sabe de quién era. No lo dice.", "Lo pulió un mar que ya se fue." },
+            { "Lo único que le dejaron.", "Los reconoces si te tocan la nuca.", "Dobla las esquinas.", "Llega desde aquí hasta allí.", "Lo último que ve el sol.", "Corta lo que no está iluminado.", "Para las noches más oscuras.", "Tira de ti. Y no te suelta." },
+            { "À ton oncle. Il a connu de meilleurs oncles.", "Lourd, honnête, et bien affûté.", "Léger comme l'aile, vif comme le bec.", "Forgé à midi. Il n'a jamais refroidi.", "Idris jure qu'il est tombé du ciel.", "La nuit s'écarte sur son passage.", "Affiné par neuf cents ans de lune.", "Il était à un navire. Parti sans lui." },
+            { "Taillé dans l'arbre derrière la Lampe.", "Garde l'étincelle comme un pot le miel.", "Au bout, un morceau d'étoile tombée.", "Il alluma la Grande Lampe, la première fois.", "Froid au toucher, doux à la main.", "Elle l'a fait pour qui viendrait après.", "File la lumière comme d'autres la laine.", "Il guidait les bateaux. Il essaie encore." },
+            { "Il lui manque une dent. Il tourne.", "Pour frapper aux portes. Ou aux chacals.", "Part vite. Revient lentement.", "Les lampistes en déplaçaient les collines.", "Toujours un tout petit peu en avance.", "Tik l'appelle Gérard.", "Tenait la toile. Aplatit les chacals.", "Une ancre, il n'a jamais su résister." },
+            { "Son premier outil. Jamais perdu.", "Éteint un feu. Ou un bandit.", "Assez long pour toutes les lampes.", "Souffle l'étincelle jusqu'à ce qu'elle chante.", "Encore tiède du four des lampistes.", "De retour dans la main qui l'a fait.", "Elle sait à qui elle était. Elle se tait.", "Poli par une mer qui est partie." },
+            { "Tout ce qu'on lui a laissé.", "On les connaît quand ils touchent la nuque.", "Il tourne au coin des rues.", "Il va d'ici jusque là-bas.", "La dernière chose que voit le soleil.", "Il coupe ce qui n'est pas éclairé.", "Pour les nuits les plus noires.", "Il tire. Il ne lâche pas." },
         };
         static readonly string[,] armors = {
-            { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail", "Meteor Mail", "Sunscale Mail", "Moonthread Mail" },
-            { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe", "Heron Robe", "Keeper's Robe", "Moonthread Robe" },
-            { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell", "Pearl Shell", "Lampwright Shell", "Quilted Shell" },
-            { "Work Apron", "Soot Apron", "Glazier's Coat", "Kiln Coat", "Starlight Shawl", "Lampwright's Mantle", "Weaver's Veil" },
-            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León", "Malla Meteoro", "Malla Solar", "Malla Lunar" },
-            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna", "Toga de Garza", "Toga Guardiana", "Toga Lunar" },
-            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo", "Concha Perla", "Concha Maestra", "Concha Guateada" },
-            { "Delantal", "Delantal de Hollín", "Bata de Vidriero", "Bata del Horno", "Chal Estelar", "Manto Lamparero", "Velo de Tejedora" },
-            { "Tunique", "Gilet Matelassé", "Cotte d'Écailles", "Maille du Lion", "Maille Météore", "Maille Solaire", "Maille Lunaire" },
-            { "Robe", "Robe du Soir", "Robe Étoilée", "Robe de Lune", "Robe du Héron", "Robe de Gardienne", "Robe Fil-de-Lune" },
-            { "Coque Terne", "Coque Cirée", "Coque Rivetée", "Coque Miroir", "Coque Nacrée", "Coque de Lampiste", "Coque Matelassée" },
-            { "Tablier", "Tablier de Suie", "Blouse de Verrier", "Blouse du Four", "Châle d'Étoiles", "Manteau Lampiste", "Voile de Tisseuse" },
+            { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail", "Meteor Mail", "Sunscale Mail", "Moonthread Mail", "Tideworn Mail" },
+            { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe", "Heron Robe", "Keeper's Robe", "Moonthread Robe", "Harbour Robe" },
+            { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell", "Pearl Shell", "Lampwright Shell", "Quilted Shell", "Anchor Shell" },
+            { "Work Apron", "Soot Apron", "Glazier's Coat", "Kiln Coat", "Starlight Shawl", "Lampwright's Mantle", "Weaver's Veil", "Sea-Glass Shawl" },
+            { "Soot", "Thick Soot", "Smoke", "Thick Smoke", "Dusk Coat", "Midnight Coat", "Moonless Coat", "Black-Water Coat" },
+            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León", "Malla Meteoro", "Malla Solar", "Malla Lunar", "Malla de Marea" },
+            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna", "Toga de Garza", "Toga Guardiana", "Toga Lunar", "Toga del Puerto" },
+            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo", "Concha Perla", "Concha Maestra", "Concha Guateada", "Concha del Ancla" },
+            { "Delantal", "Delantal de Hollín", "Bata de Vidriero", "Bata del Horno", "Chal Estelar", "Manto Lamparero", "Velo de Tejedora", "Chal de Mar" },
+            { "Hollín", "Hollín Espeso", "Humo", "Humo Espeso", "Capa del Ocaso", "Capa Nocturna", "Capa sin Luna", "Capa de Agua Negra" },
+            { "Tunique", "Gilet Matelassé", "Cotte d'Écailles", "Maille du Lion", "Maille Météore", "Maille Solaire", "Maille Lunaire", "Maille de Marée" },
+            { "Robe", "Robe du Soir", "Robe Étoilée", "Robe de Lune", "Robe du Héron", "Robe de Gardienne", "Robe Fil-de-Lune", "Robe du Port" },
+            { "Coque Terne", "Coque Cirée", "Coque Rivetée", "Coque Miroir", "Coque Nacrée", "Coque de Lampiste", "Coque Matelassée", "Coque de l'Ancre" },
+            { "Tablier", "Tablier de Suie", "Blouse de Verrier", "Blouse du Four", "Châle d'Étoiles", "Manteau Lampiste", "Voile de Tisseuse", "Châle de Mer" },
+            { "Suie", "Suie Épaisse", "Fumée", "Fumée Épaisse", "Manteau du Soir", "Manteau de Minuit", "Manteau sans Lune", "Manteau d'Eau Noire" },
         };
-        const int Heroes = 4;                   // the rows of each language in the tables above
+        const int Heroes = 5;                   // the rows of each language in the tables above
         public static string Weapon(Hero h, int tier) => weapons[h.Id + Now * Heroes, tier];
         public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + Now * Heroes, tier];
         public static string Armor(Hero h, int tier) => armors[h.Id + Now * Heroes, tier];
-        public const int BestTier = 6, SamirasRod = 5;
-        public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500, 1900 };
+        public const int BestTier = 7, QamarTier = 6, SamirasRod = 5;
+        public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500, 1900, 2600 };
     }
 
     /// Things that have happened. The numbers are in the save file: add at the end.
@@ -210,7 +220,10 @@ namespace Qasira
         // the wick: the Salt, Qamar, the House of Looms
         SeenSalt, SeenQamar, MetZaynab, MetLayl, SeenLoom, MothHealed, VeilBeaten, Wick, WickHome,
         // 124: the language again
-        French
+        French,
+        // the oil (Sea.cs): the Shade's small lamp, the far side of the Salt, and what is under it. 128 on: 0x5146
+        ShadeLamp = 128, SeenWhite, SeenShore, SiegeLifted, SeenMarsa, MetOne, TikStays, ShadeJoined, SeenStair, SeenBlack, SeenSeabed,
+        BeastCalm, Oil, OilHome, Spring, ShadeSwam, OneRests
     }
 
     public class SaveException : Exception
@@ -239,7 +252,7 @@ namespace Qasira
         public static int DefeatCost => Mode == Difficulty.Easy ? 4 : Mode == Difficulty.Normal ? 3 : 2;
 
         // doors opened, rocks broken, chests emptied on the maps that are drawn (World.cs): PerMap a map
-        public const int PerMap = 32, Maps = 24;
+        public const int PerMap = 32, Maps = 40;
         static bool[] done;
         public static bool IsDone(int id) => done[id];
         public static void SetDone(int id) { done[id] = true; }
@@ -387,6 +400,34 @@ namespace Qasira
             new Tech { En = "Kiln Burst", Es = "Horno Abierto", Fr = "Four Ouvert", HelpEn = "SAMIRA + TIK: her old kiln, wide open.", HelpEs = "SAMIRA + TIK: su viejo horno, abierto.",
                        HelpFr = "SAMIRA + TIK : son vieux four, ouvert.",
                        User = 3, Partner = 2, Level = 16, Mp = 12, Power = 60, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
+            // the Shade, who joins when Tik stays (Sea.cs): he comes at about level 22, so most of these he knows at once
+            new Tech { En = "Cold Hand", Es = "Mano Fría", Fr = "Main Froide", HelpEn = "A cold that goes right through one foe.", HelpEs = "Un frío que atraviesa a un enemigo.",
+                       HelpFr = "Un froid qui traverse un ennemi.",
+                       User = 4, Level = 1, Mp = 3, Power = 30, Magic = true, El = Element.Ice, Aim = Aim.Foe, Anim = Anim.Ice },
+            new Tech { En = "Snuff", Es = "Apagón", Fr = "Extinction", HelpEn = "The dark closes round the target.", HelpEs = "La oscuridad rodea al objetivo.",
+                       HelpFr = "Le noir se referme autour de la cible.",
+                       User = 4, Level = 4, Mp = 6, Power = 36, Magic = true, El = Element.Dark, Aim = Aim.Circle, Anim = Anim.Dark },
+            new Tech { En = "Drink Light", Es = "Beber Luz", Fr = "Boit-Lumière", HelpEn = "Takes HP and MP from one foe.", HelpEs = "Le quita PV y PM a un enemigo.",
+                       HelpFr = "Prend des PV et des PM à un ennemi.",
+                       User = 4, Level = 10, Mp = 4, Power = 48, Magic = true, El = Element.Dark, Aim = Aim.Foe, Anim = Anim.Drain },
+            new Tech { En = "Hush", Es = "Silencio", Fr = "Silence", HelpEn = "Every foe forgets what it was doing.", HelpEs = "Todos olvidan lo que iban a hacer.",
+                       HelpFr = "Tous oublient ce qu'ils faisaient.",
+                       User = 4, Level = 14, Mp = 9, Aim = Aim.AllFoes, Anim = Anim.Hush },
+            new Tech { En = "Under Doors", Es = "Bajo Puertas", Fr = "Sous la Porte", HelpEn = "Up through the floor, under one foe.", HelpEs = "Sale del suelo, bajo un enemigo.",
+                       HelpFr = "Il surgit du sol, sous un ennemi.",
+                       User = 4, Level = 16, Mp = 11, Power = 100, El = Element.Dark, Aim = Aim.Foe, Anim = Anim.Leap },
+            new Tech { En = "Smoke Wave", Es = "Ola de Humo", Fr = "Mer de Fumée", HelpEn = "Smoke rolls over every foe.", HelpEs = "El humo cubre a todos los enemigos.",
+                       HelpFr = "La fumée déferle sur tous les ennemis.",
+                       User = 4, Level = 18, Mp = 14, Power = 62, Magic = true, El = Element.Dark, Aim = Aim.AllFoes, Anim = Anim.Dark },
+            new Tech { En = "Endless Night", Es = "Noche Eterna", Fr = "Nuit sans Fin", HelpEn = "All the dark he has, on every foe.", HelpEs = "Toda su oscuridad, sobre todos.",
+                       HelpFr = "Tout le noir qu'il a, sur tous.",
+                       User = 4, Level = 24, Mp = 22, Power = 98, Magic = true, El = Element.Dark, Aim = Aim.AllFoes, Anim = Anim.Dark },
+            new Tech { En = "Eclipse", Es = "Eclipse", Fr = "Éclipse", HelpEn = "RAFI + SHADE: the sabre goes dark.", HelpEs = "RAFI + SOMBRA: el sable se oscurece.",
+                       HelpFr = "RAFI + OMBRE : le sabre s'éteint.",
+                       User = 0, Partner = 4, Level = 18, Mp = 12, Power = 112, El = Element.Dark, Aim = Aim.Foe, Anim = Anim.Ember },
+            new Tech { En = "Chiaroscuro", Es = "Claroscuro", Fr = "Clair-Obscur", HelpEn = "SAMIRA + SHADE: light and dark at once.", HelpEs = "SAMIRA + SOMBRA: luz y sombra a la vez.",
+                       HelpFr = "SAMIRA + OMBRE : lumière et noir ensemble.",
+                       User = 3, Partner = 4, Level = 20, Mp = 16, Power = 84, Magic = true, El = Element.Light, Aim = Aim.AllFoes, Anim = Anim.Steam },
         };
 
         public static void NewGame()
@@ -396,11 +437,12 @@ namespace Qasira
                 new Hero(1, "Noor", 44, 24, 6, 13, 4, 11, 82, 30, 9, 27, 9),
                 new Hero(2, "Tik", 80, 10, 13, 5, 10, 7, 140, 11, 24, 9, 19),
                 new Hero(3, "Samira", 44, 40, 3, 15, 16, 12, 74, 46, 4, 31, 24),   // she joins in the second act
+                new Hero(4, "Shade", 54, 20, 12, 13, 5, 14, 100, 26, 23, 25, 11),   // and he when Tik stays in Marsa
             };
             Members.Clear();
             flags = new bool[FlagCount];
             done = new bool[PerMap * Maps];
-            Keys = new int[4];
+            Keys = new int[5];
             Bag = new int[Items.Count];
             Bag[0] = 5;
             Bag[2] = 1;
@@ -418,7 +460,8 @@ namespace Qasira
         public static bool IsLanguage(int flag) => flag == (int)Flag.Spanish || flag == (int)Flag.French;
 
         /// The flags kept: Spanish (95) is not the last any more, since the second act's start at 96.
-        public const int FlagCount = 128;
+        public const int FlagCount = 160;
+        static int FlagsIn(int version) => version >= Version ? FlagCount : version >= Version3 ? 128 : 96;
 
         /// Someone stays behind: they keep their level and gear, and can join again.
         public static void Leave(int id)
@@ -479,9 +522,9 @@ namespace Qasira
         }
 
         // ---- the save file: one int[], its first word a version and its last a checksum
-        // 0x5145: what was seen of the labyrinths (Floors). 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
+        // 0x5146: five heroes, 40 maps, 160 flags. 0x5145: what was seen of the labyrinths (Floors). 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
         // heroes, 96 flags, 12 maps. 0x5141: as 0x5142, but four items, and no regions past the cistern
-        const int Version = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
+        const int Version = 0x5146, Version5 = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
         static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
         const string File = "game";
 
@@ -550,7 +593,7 @@ namespace Qasira
         {
             int[] d = HasSave() ? MemoryCard.Load(File) : null;
             if (d != null && d.Length > 40 && KnownVersion(d[0]) && Sum(d, d.Length - 1) == d[d.Length - 1]) {
-                int first = d.Length - 1 - (d[0] >= Version3 ? FlagCount : 96);     // the flags come last
+                int first = d.Length - 1 - FlagsIn(d[0]);     // the flags come last
                 Now = d[first + (int)Flag.Spanish] != 0 ? 1 : d[0] >= Version3 && d[first + (int)Flag.French] != 0 ? 2 : 0;
             }
         }
@@ -578,7 +621,7 @@ namespace Qasira
                 Members.Clear();
                 var order = new List<Hero>();
                 foreach (Hero h in All) {
-                    if (h.Id == 3 && d[0] < Version3) break;       // Samira came with 0x5143
+                    if (h.Id == 3 && d[0] < Version3 || h.Id == 4 && d[0] < Version) break;       // Samira came with 0x5143, the Shade with 0x5146
                     h.Joined = d[at++] != 0;
                     h.Level = d[at++]; h.Xp = d[at++]; h.Hp = d[at++]; h.MaxHp = d[at++]; h.Mp = d[at++]; h.MaxMp = d[at++];
                     h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
@@ -588,20 +631,20 @@ namespace Qasira
                 if (d[0] != OldVersion) {
                     Mode = (Difficulty)d[at++];
                     Rested = Area.Names[d[at++]];
-                    for (int i = 0; i < Keys.Length; i++) Keys[i] = d[at++];
-                    for (int i = 0; i < PerMap * (d[0] >= Version4 ? Maps : d[0] == Version3 ? 16 : 12); i += 32) {
+                    for (int i = 0; i < (d[0] >= Version ? 5 : 4); i++) Keys[i] = d[at++];
+                    for (int i = 0; i < PerMap * (d[0] >= Version ? Maps : d[0] >= Version4 ? 24 : d[0] == Version3 ? 16 : 12); i += 32) {
                         int bits = d[at++];
                         for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
                     }
                 } else Mode = Difficulty.Easy;
                 if (d[0] >= Version4) at = Atlas.Load(d, at);
-                if (d[0] >= Version) at = Floors.Load(d, at);
+                if (d[0] >= Version5) at = Floors.Load(d, at);
                 if (d[0] >= Version3) {
                     int n = d[at++];
                     for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
                 } else foreach (Hero h in order) Members.Add(h);
-                for (int i = 0; i < (d[0] >= Version3 ? FlagCount : 96); i++) flags[i] = d[at++] != 0;
-                if (d[0] < Version) Floors.FromStory();
+                for (int i = 0; i < FlagsIn(d[0]); i++) flags[i] = d[at++] != 0;
+                if (d[0] < Version5) Floors.FromStory();
                 if (d[0] < Version4) {
                     Atlas.FromStory();
                     // the wilds and the mine were laid out again after 0x5143: what was opened there is shut again

@@ -12,7 +12,7 @@ namespace Qasira
     public static class Floors
     {
         /// Saves keep a floor by its place here: only ever append.
-        public static readonly string[] All = { "cistern", "deep", "tower", "orrery", "shrine", "pool", "palace", "throne", "mine", "mine3", "mine2", "wood", "heart", "loom", "loom2", "veil" };
+        public static readonly string[] All = { "cistern", "deep", "tower", "orrery", "shrine", "pool", "palace", "throne", "mine", "mine3", "mine2", "wood", "heart", "loom", "loom2", "veil", "stair", "black", "seabed" };
         const int Wide = 64, High = 48, Words = Wide * High / 32;
         static int[] seen = new int[0];
 
@@ -240,6 +240,10 @@ namespace Qasira
             "loom2" => Tr("the Loose Ends", "los Cabos Sueltos", "les Bouts de Fil"),
             "veil" => Tr("Halim's room", "el cuarto de Halim", "la chambre de Halim"),
             "qamar" => "Qamar",
+            "marsa" => "Marsa",
+            "stair" => Tr("the Drowned Stair", "la Escalera Hundida", "l'Escalier Noyé"),
+            "black" => Tr("the Black Water", "el Agua Negra", "l'Eau Noire"),
+            "seabed" => Tr("the bed of the sea", "el lecho del mar", "le lit de la mer"),
             _ => a
         };
     }

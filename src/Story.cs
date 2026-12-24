@@ -14,7 +14,7 @@ namespace Qasira
         // who says it, in each language
         static int Rafi(string en, string es, string fr) => Dialog.Say("RAFI", PRafi, Tr(en, es, fr));
         static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
-        static int Tik(string en, string es, string fr) => Dialog.Say("TIK", PTik, Tr(en, es, fr));
+        static int Tik(string en, string es, string fr) => Party.Is(Flag.TikStays) ? 0 : Dialog.Say("TIK", PTik, Tr(en, es, fr));
         static int Elder(string en, string es, string fr) => Dialog.Say(Tr("ELDER", "ANCIANO", "ANCIEN"), PElder, Tr(en, es, fr));
         static int Keeper(string en, string es, string fr) => Dialog.Say(Tr("KEEPER", "POSADERA", "AUBERGISTE"), PKeeper, Tr(en, es, fr));
         static int Yusuf(string en, string es, string fr) => Dialog.Say("YUSUF", PMerch, Tr(en, es, fr));
@@ -92,6 +92,13 @@ namespace Qasira
         /// (the weak spots are those of FoeInfo; tests/play.sh, seer).
         public static string Fortune()
         {
+            if (Party.Is(Flag.OilHome)) return Tr("I see... oh. Oh, look at that. No charge.", "Veo... oh. Oh, mirad eso. Invita la casa.", "Je vois... oh. Oh, regardez ça. C'est offert.");
+            if (Party.Is(Flag.Oil)) return Tr("Something very sad that somebody gave you, and it isn't sad any more. Hurry home, dear. She's burning the last of the kindling.", "Algo muy triste que alguien os ha dado, y ya no es triste. Corred a casa. La chica está quemando las últimas astillas.",
+                                              "Quelque chose de très triste, qu'on vous a donné, et qui n'est plus triste. Rentrez vite. Elle brûle le dernier petit bois.");
+            if (Party.Is(Flag.TikStays)) return Tr("Four little lights at the bottom of everything. They bite. Lights hate the dark, dear, so take some with you. Oh. You have. Good evening, sir.", "Cuatro lucecitas en el fondo de todo. Muerden. Las luces odian la oscuridad, así que lleva un poco contigo. Ah. Ya la llevas. Buenas noches, señor.",
+                                                   "Quatre petites lumières au fond de tout. Elles mordent. Les lumières détestent le noir, alors emportes-en un peu. Oh. C'est fait. Bonsoir, monsieur.");
+            if (Party.Is(Flag.ShadeLamp)) return Tr("White. Just white. I'm not being mysterious, that's all there is. Follow the only thing in it that isn't.", "Blanco. Solo blanco. No me hago la misteriosa, es que no hay más. Seguid lo único que no lo sea.",
+                                                    "Du blanc. Rien que du blanc. Je ne fais pas de mystères, il n'y a que ça. Suivez la seule chose qui n'est pas blanche.");
             if (Party.Is(Flag.WickHome)) return Tr("I see... a chair. Three chairs. Sit down before she tells you. That's all I'm saying. That's all I CAN say. Off you go.", "Veo... una silla. Tres sillas. Sentaos antes de que os lo cuente. No digo más. No PUEDO decir más. Hala, marchaos.",
                                                    "Je vois... une chaise. Trois chaises. Asseyez-vous avant qu'elle parle. Je n'en dis pas plus. Je ne PEUX pas en dire plus. Allez, filez.");
             if (Party.Is(Flag.Wick)) return Tr("Something in your pocket is humming. That's not a vision. I can hear it from here. Take it to the girl at the Lamp!", "Algo tararea en vuestro bolsillo. No es una visión, lo oigo desde aquí. ¡Llevádselo a la chica de la Lámpara!",
@@ -277,6 +284,11 @@ namespace Qasira
                 }
                 yield break;
             }
+            if (f.Map.Name == "shop4") {
+                IEnumerator<int> daoud = Sea.Shop(f);
+                while (daoud.MoveNext()) yield return daoud.Current;
+                yield break;
+            }
             if (f.Map.Name == "shop3") {
                 IEnumerator<int> nizar = Qamar.Nizar(f);
                 while (nizar.MoveNext()) yield return nizar.Current;
@@ -357,16 +369,17 @@ namespace Qasira
                 else if (c.Item >= Loot.Gear) {
                     Hero h = Party.All[(c.Item - Loot.Gear) / 2];
                     bool arm = (c.Item - Loot.Gear) % 2 == 1;
-                    if ((arm ? h.Armor : h.Weapon) >= Items.BestTier) {
-                        Party.Gold += Items.GearPrice[Items.BestTier];
-                        yield return Dialog.Tell((Fr ? $"La même chose que ce que porte déjà {h.Name}. Ça se vendra {Items.GearPrice[Items.BestTier]} roupies." : Es ? $"Lo mismo que ya lleva {h.Name}. Lo venderéis por {Items.GearPrice[Items.BestTier]} rupias." : $"The same as {h.Name} has on already. It'll sell for {Items.GearPrice[Items.BestTier]} rupees."));
+                    int tier = f.Map.Number >= 23 ? Items.BestTier : Items.QamarTier;       // the far side of the Salt has better
+                    if ((arm ? h.Armor : h.Weapon) >= tier) {
+                        Party.Gold += Items.GearPrice[tier];
+                        yield return Dialog.Tell((Fr ? $"La même chose que ce que porte déjà {h.Name}. Ça se vendra {Items.GearPrice[tier]} roupies." : Es ? $"Lo mismo que ya lleva {h.Name}. Lo venderéis por {Items.GearPrice[tier]} rupias." : $"The same as {h.Name} has on already. It'll sell for {Items.GearPrice[tier]} rupees."));
                         f.Player.Pose = -1;
                         yield break;
                     }
                     int was = arm ? h.Defense : h.Attack, magic = h.Magic;
-                    if (arm) h.Armor = Items.BestTier; else h.Weapon = Items.BestTier;
-                    string g = arm ? Items.Armor(h, Items.BestTier) : Items.Weapon(h, Items.BestTier);
-                    yield return Dialog.Tell((Fr ? $"{g}, pour {h.Name} !" : Es ? $"¡{g}, para {h.Name}!" : $"The {g}, for {h.Name}!") + "\n" + (arm ? $"{Tr("Defense", "Defensa", "Défense")} {was} > {h.Defense}." : $"{Tr("Attack", "Ataque", "Attaque")} {was} > {h.Attack}, {Tr("Magic", "Magia", "Magie")} {magic} > {h.Magic}. {Items.WeaponWord(h, Items.BestTier)}"));
+                    if (arm) h.Armor = tier; else h.Weapon = tier;
+                    string g = arm ? Items.Armor(h, tier) : Items.Weapon(h, tier);
+                    yield return Dialog.Tell((Fr ? $"{g}, pour {h.Name} !" : Es ? $"¡{g}, para {h.Name}!" : $"The {g}, for {h.Name}!") + "\n" + (arm ? $"{Tr("Defense", "Defensa", "Défense")} {was} > {h.Defense}." : $"{Tr("Attack", "Ataque", "Attaque")} {was} > {h.Attack}, {Tr("Magic", "Magia", "Magie")} {magic} > {h.Magic}. {Items.WeaponWord(h, tier)}"));
                 }
                 else if (c.Item == Loot.Date) { foreach (Hero h in Party.All) { h.MaxHp += 12; h.Hp += 12; } yield return Tell("A Golden Date! You share it. Everyone's HP goes up by 12 for good.", "¡Un Dátil Dorado! Lo compartís. Los PV de todos suben 12 para siempre.",
                                                             "Une Datte Dorée ! Vous la partagez. Chacun gagne 12 PV pour toujours."); }
@@ -548,29 +561,6 @@ namespace Qasira
             Party.Set(Flag.ShadeBeaten);
             Party.RestAll();
             Game.Blink(() => f.Enter("town", 21, 10, Dir.Up));
-            yield return 600;
-        }
-
-        // ---- the end
-        /// For when the Lamp burns again, at the end of the second act (Homecoming is in Act2.cs).
-        public static IEnumerator<int> Finale(Field f)
-        {
-            yield return Wait.Fade;
-            foreach (Actor a in f.Walkers) a.Dir = Dir.Up;
-            yield return 60;
-            yield return Tell("The Great Lamp was burning again. And all over Qasira, one after another, small lights came on, each in its own window, each a little different.", "La Gran Lámpara volvía a arder. Y por toda Qasira, una tras otra, se fueron encendiendo luces pequeñas, cada una en su ventana, cada una un poco distinta.",
-                              "La Grande Lampe brûlait de nouveau. Et dans tout Qasira, l'une après l'autre, de petites lumières s'allumèrent, chacune à sa fenêtre, chacune un peu différente.");
-            yield return Tik("It's warm. Is it always this warm?", "Qué calorcito. ¿Siempre es así?", "Il fait bon. C'est toujours aussi chaud ?");
-            yield return Noor("It is now. And there's a light on in the cistern, too. I'll go and see to it on Thursdays.", "Ahora sí. Y en la cisterna también hay una luz encendida. Iré a cuidarla los jueves.",
-                              "Maintenant, oui. Et il y a de la lumière dans la citerne, aussi. J'irai m'en occuper le jeudi.");
-            yield return Elder("What are you three doing out here? There's a feast! There's dancing! And, Tik, I'm told there is soup.", "¿Qué hacéis los tres aquí fuera? ¡Hay un banquete! ¡Hay baile! Y, Tik, me dicen que hay sopa.",
-                               "Qu'est-ce que vous faites là, tous les trois ? C'est la fête ! On danse ! Et, Tik, on me dit qu'il y a de la soupe.");
-            foreach (Actor a in f.Walkers) { a.Pose = Actor.Cheer; a.Dir = Dir.Down; }
-            f.Walkers[f.Walkers.Count - 1].Show(2);
-            yield return 120;
-            foreach (Actor a in f.Walkers) a.Pose = -1;
-            Party.Set(Flag.Ended);
-            Game.Go(new CastScene());
             yield return 600;
         }
     }

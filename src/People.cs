@@ -20,6 +20,9 @@ namespace Qasira
         public const int Attack = 12, Cast = 16, Hurt = 17, Down = 18, Cheer = 19;
         public const int NewRows = 20;          // a Row from here up is in Actors2Tex
         public const int QamarRows = 40;        // and from here up in ActorsTex again: a weaver, a merchant, Master Layl, an old man
+        public const int ShadeRow = 44, OneRow = 45;    // the Shade as a hero, and Tik's eldest brother (art/sea_art.py)
+        public const int ShortRows = 50;        // people of Marsa, with the walking cells only
+        public const int WeeperRow = 62;        // the Weeper at peace
         public const int LoomRow = 60, MothRow = 61;    // the great loom, which stands still; the hurt moth
         static readonly int[] walk = { 0, 1, 0, 2 };
 
@@ -60,9 +63,17 @@ namespace Qasira
             int cell = Pose >= 0 ? Pose : Dir * 3 + walk[Steps / 8 & 3];
             if (Row == LoomRow) Gfx.Actor2(Gfx.Loom, x, y);
             else if (Row == MothRow) Gfx.Actor2(Gfx.Small3 + (Z > 0 ? Game.Frame / 6 & 1 : 0), x, y);
-            else if (Row >= QamarRows) Gfx.Actor(Gfx.People3 + (Row - QamarRows) * 20 + cell, x, y);
-            else if (Row < NewRows) Gfx.Actor(Gfx.People + Row * 20 + cell, x, y);
-            else Gfx.Actor2(Gfx.People2 + (Row - NewRows) * 20 + cell, x, y);
+            else if (Row == WeeperRow) Gfx.Actor2(Gfx.Boss4 + (Pose >= 0 ? Pose : 3), x, y + (Game.Frame / 50 & 1) * 2);
+            else Cell(Row, cell, x, y);
+        }
+
+        /// One cell of a People row, wherever its picture is.
+        public static void Cell(int row, int cell, int x, int y)
+        {
+            if (row >= ShortRows) Gfx.Actor(Gfx.People4 + (row - ShortRows) * 12 + (cell < 12 ? cell : 0), x, y);
+            else if (row >= QamarRows) Gfx.Actor(Gfx.People3 + (row - QamarRows) * 20 + cell, x, y);
+            else if (row < NewRows) Gfx.Actor(Gfx.People + row * 20 + cell, x, y);
+            else Gfx.Actor2(Gfx.People2 + (row - NewRows) * 20 + cell, x, y);
         }
 
         public void Show(int emote) { Emote = emote; EmoteTime = 60; }
@@ -131,13 +142,15 @@ namespace Qasira
         DuskWolf, GloomBat, CinderWisp, OreSpider, CoalGolem, IronWarden,
         BrambleToad, MossGolem, Lantern, OldRoot,
         // the Salt and the House of Looms
-        SaltScorp, Mirage, SaltGolem, ClothMoth, LoomSpider, RagKing, LongVeil }
+        SaltScorp, Mirage, SaltGolem, ClothMoth, LoomSpider, RagKing, LongVeil,
+        // the far side of the Salt, and what is under it (Sea.cs)
+        BrineHound, SaltCrab, Glare, Drowned, Lampfish, BrineJelly, BlackEel, AnchorGolem, Goad, Weeper }
 
     /// How a foe fights when it does not just strike (Battle.FoeAct plays them).
     public enum Trick { None, Fire, Venom, Dance, Curse, Slam, Shade, Bolt, Wave, Guardian }
 
     /// Which pictures a foe has: sheets of ActorsTex and of Actors2Tex.
-    public enum Sheet { Small, Big, Boss, Small2, Big2, Boss2, Small3, Boss3 }
+    public enum Sheet { Small, Big, Boss, Small2, Big2, Boss2, Small3, Boss3, Small4, Boss4 }
 
     public class FoeInfo
     {
@@ -151,11 +164,12 @@ namespace Qasira
         public int Row, Tint = Color.White;
         public Trick Trick;
         public bool Woven;                      // made of thread: what a blade cuts, closes again; magic does not (Battle.Phys)
+        public bool Calm;                       // nobody can hurt it (Battle: Unit.Safe); it is still when the others are gone
         public int Every = 2;                   // the trick comes each so many turns
         readonly string trickEn, trickEs, trickFr;
         public string TrickName => Tr(trickEn, trickEs, trickFr);
         public bool IsBig => Sheet == Sheet.Big || Sheet == Sheet.Big2;
-        public bool IsBoss => Sheet == Sheet.Boss || Sheet == Sheet.Boss2 || Sheet == Sheet.Boss3;
+        public bool IsBoss => Sheet == Sheet.Boss || Sheet == Sheet.Boss2 || Sheet == Sheet.Boss3 || Sheet == Sheet.Boss4;
 
         public FoeInfo(string en, string es, string fr, int hp, int atk, int mag, int def, int spd, int xp, int gold, float speed,
                        Element weak, Element resist, int drop,
@@ -213,6 +227,17 @@ namespace Qasira
             new FoeInfo("Loom Spider", "Araña del Telar", "Araignée du Métier", 210, 86, 50, 24, 15, 210, 190, 1.3f, Element.Spark, Element.None, 4, Sheet.Small2, 4, 0xFFFFD0C0, Trick.Bolt, 3, "Tight Thread", "Hilo Tenso", "Fil Tendu") { Woven = true },
             new FoeInfo("Patchwork King", "Rey de Retales", "Roi de Chiffons", 640, 92, 66, 26, 10, 460, 480, 0.8f, Element.Fire, Element.Ice, 3, Sheet.Big, 1, 0xFFFFD8C0, Trick.Curse, 2, "Loose Ends", "Cabos Sueltos", "Bouts de Fil") { Woven = true },
             new FoeInfo("The Long Veil", "El Velo Largo", "Le Long Voile", 2800, 78, 52, 26, 15, 2400, 2400, 0f, Element.Light, Element.Ice, -1, Sheet.Boss3, 0, Color.White, Trick.Guardian, 2, "Nine Hundred Years", "Novecientos Años", "Neuf Cents Ans") { Woven = true },
+            // the far side of the Salt, and what is under it
+            new FoeInfo("Brine Hound", "Can de Salmuera", "Chien de Saumure", 250, 96, 30, 24, 18, 260, 190, 1.7f, Element.Fire, Element.Ice, 0, Sheet.Small, 4, 0xFFFFE8D0, Trick.Dance, 4, "Double Bite", "Doble Dentellada", "Double Morsure"),
+            new FoeInfo("Salt Crab", "Cangrejo de Sal", "Crabe de Sel", 280, 92, 20, 40, 11, 270, 220, 0.9f, Element.Spark, Element.Ice, 1, Sheet.Small4, 2, Color.White, Trick.None, 0, "", "", ""),
+            new FoeInfo("Glare", "Resol", "Éclat", 210, 50, 88, 18, 17, 260, 200, 1.2f, Element.Dark, Element.Light, 2, Sheet.Small, 5, 0xFFF0FFFF, Trick.Fire, 2, "White Noon", "Mediodía Blanco", "Midi Blanc"),
+            new FoeInfo("Drowned Sailor", "Marinero Ahogado", "Matelot Noyé", 300, 100, 40, 30, 13, 300, 260, 1.0f, Element.Light, Element.Ice, 1, Sheet.Small, 6, 0xFFE0E090, Trick.Venom, 4, "Old Shanty", "Vieja Saloma", "Vieille Chanson"),
+            new FoeInfo("Lampfish", "Pez Farol", "Poisson-Lanterne", 260, 84, 74, 24, 15, 300, 240, 1.1f, Element.Dark, Element.Light, 2, Sheet.Small4, 0, Color.White, Trick.Bolt, 2, "Come Closer", "Acércate", "Approche Donc"),
+            new FoeInfo("Brine Jelly", "Gelatina Salobre", "Gelée Saumâtre", 330, 80, 66, 20, 10, 290, 210, 0.8f, Element.Spark, Element.Ice, 0, Sheet.Small, 0, 0xFFFFC890, Trick.Venom, 3, "Sting", "Picadura", "Piqûre"),
+            new FoeInfo("Black Eel", "Anguila Negra", "Anguille Noire", 270, 100, 60, 22, 19, 310, 250, 1.5f, Element.Spark, Element.Dark, 4, Sheet.Small, 3, 0xFFA07868, Trick.Bolt, 3, "Slow Lightning", "Rayo Lento", "Éclair Lent"),
+            new FoeInfo("Anchor Golem", "Gólem del Ancla", "Golem à l'Ancre", 900, 112, 30, 38, 9, 700, 620, 0.7f, Element.Spark, Element.Ice, 3, Sheet.Big, 2, 0xFFD8B880, Trick.Slam, 3, "Drop Anchor", "Echar el Ancla", "Jeter l'Ancre"),
+            new FoeInfo("Goad", "Aguijón", "Aiguillon", 850, 60, 58, 26, 10, 700, 400, 0f, Element.Dark, Element.Light, -1, Sheet.Small4, 1, Color.White, Trick.Bolt, 1, "Look at the Light", "Mira la Luz", "Regarde la Lumière"),
+            new FoeInfo("The Weeper", "La Que Llora", "La Pleureuse", 4000, 92, 53, 30, 14, 1200, 0, 0f, Element.None, Element.None, -1, Sheet.Boss4, 0, Color.White, Trick.Guardian, 2, "The Whole Sea", "El Mar Entero", "La Mer Entière") { Calm = true },
         };
     }
 
@@ -251,7 +276,7 @@ namespace Qasira
         {
             int x = (int)X - camX, y = (int)Y - camY;
             if (Hidden || x < -90 || y < -20 || x > 730 || y > 500) return;
-            Gfx.Ui(IsBig || IsBoss ? Gfx.BigShadow : Gfx.Shadow, x, y - 2);
+            if (Info.Sheet != Sheet.Boss4) Gfx.Ui(IsBig || IsBoss ? Gfx.BigShadow : Gfx.Shadow, x, y - 2);
             Sprite(x, y - (int)Z - Lift());
         }
 
@@ -260,7 +285,7 @@ namespace Qasira
         /// How high it floats now, if it is one that does.
         int Lift()
         {
-            return     Kind == FoeKind.Batty || Kind == FoeKind.Wisp || Kind == FoeKind.Vulture || Kind == FoeKind.MarshWisp || Kind == FoeKind.Imp || Kind == FoeKind.GloomBat || Kind == FoeKind.CinderWisp || Kind == FoeKind.Lantern || Kind == FoeKind.Mirage || Kind == FoeKind.ClothMoth ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) :
+            return     Kind == FoeKind.Batty || Kind == FoeKind.Wisp || Kind == FoeKind.Vulture || Kind == FoeKind.MarshWisp || Kind == FoeKind.Imp || Kind == FoeKind.GloomBat || Kind == FoeKind.CinderWisp || Kind == FoeKind.Lantern || Kind == FoeKind.Mirage || Kind == FoeKind.ClothMoth || Kind == FoeKind.Glare || Kind == FoeKind.Lampfish ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) :
                        Kind == FoeKind.Shade || Kind == FoeKind.Orrery || Kind == FoeKind.LongVeil ? 4 + (int)(Math.Sin(Game.Frame * 0.05) * 5) : 0;
         }
 
@@ -281,6 +306,8 @@ namespace Qasira
             case Sheet.Boss2: Gfx.Actor2(Gfx.Boss2 + Info.Row * 4 + c, x, y); break;
             case Sheet.Small3: Gfx.Actor2(Gfx.Small3 + c, x, y); break;
             case Sheet.Boss3: Gfx.Actor2(Gfx.Boss3 + c, x, y); break;
+            case Sheet.Small4: Gfx.Actor(Gfx.Small4 + Info.Row * 6 + c, x, y); break;
+            case Sheet.Boss4: Gfx.Actor2(Gfx.Boss4 + c, x, y); break;
             }
             Video.SetMultiplyColor(Color.White);
         }
@@ -295,6 +322,7 @@ namespace Qasira
             }
             if (Stun > 0) { Stun--; return; }
             float d = Distance(player);
+            if (Info.Calm || Kind == FoeKind.Goad) return;
             if (Pack == 0 && d < 150) {
                 vx = (player.X - X) / (d + 0.1f) * Info.Speed;
                 vy = (player.Y - Y) / (d + 0.1f) * Info.Speed;

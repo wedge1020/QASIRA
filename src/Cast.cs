@@ -42,9 +42,9 @@ namespace Qasira
 
         static readonly CastRole[] Heroes = {
             new CastRole(0, "Rafi", "Rafi", "Rafi",
-                      "Camel racer, sabre and all. Went out for one ember, and came home with a tortoise, a ghost and a wick.",
-                      "Corredor de camellos, con sable y todo. Salió a por una brasa y volvió con una tortuga, un fantasma y una mecha.",
-                      "Coureur de chameaux, sabre compris. Parti chercher une braise, revenu avec une tortue, un fantôme et une mèche."),
+                      "Camel racer, sabre and all. Went out for one ember, and came home with a tortoise, a ghost and a shadow.",
+                      "Corredor de camellos, con sable y todo. Salió a por una brasa y volvió con una tortuga, un fantasma y una sombra.",
+                      "Coureur de chameaux, sabre compris. Parti chercher une braise, revenu avec une tortue, un fantôme et une ombre."),
             new CastRole(1, "Noor", "Noor", "Noor",
                       "Keeper of the flame. She knows what light does to shadows, and she keeps her promises, on Thursdays too.",
                       "Guardiana de la llama. Sabe lo que la luz les hace a las sombras, y cumple sus promesas, también los jueves.",
@@ -57,6 +57,10 @@ namespace Qasira
                       "Lampwright of the Great Lamp. Dead for nine hundred years, and very nice about it. Late for the spring.",
                       "Lamparera de la Gran Lámpara. Muerta hace novecientos años, y lo lleva muy bien. Llegó tarde a la primavera.",
                       "Lampiste de la Grande Lampe. Morte depuis neuf cents ans, et elle le prend très bien. En retard pour le printemps."),
+            new CastRole(Actor.ShadeRow, "The Shade", "La Sombra", "L'Ombre",
+                      "What was left over. Fetched four thousand jars, and was given one lamp. Has the seat by the wall.",
+                      "Lo que sobró. Subió cuatro mil tinajas, y le dieron una lamparita. Tiene el sitio junto a la pared.",
+                      "Ce qui restait. A remonté quatre mille jarres, et reçu une petite lampe. A la place près du mur."),
         };
 
         static readonly CastRole[] Friends = {
@@ -87,6 +91,12 @@ namespace Qasira
             new CastRole(Q + 1, "Nizar", "Nizar", "Nizar", "Yusuf's cousin. His prices are worse.", "Primo de Yusuf. Sus precios son peores.", "Cousin de Yusuf. Ses prix sont pires."),
             new CastRole(Q + 3, "The old man", "El viejo", "Le vieil homme", "Dreamed about a goat.", "Soñó con una cabra.", "A rêvé d'une chèvre."),
             new CastRole(Actor.LoomRow, "Halim", "Halim", "Halim", "Master weaver. He waited.", "Maestro tejedor. Esperó.", "Maître tisserand. Il a attendu."),
+            // Marsa
+            new CastRole(Actor.OneRow, "Number One", "Número Uno", "Numéro Un", "Held a door for nine hundred years. Has sat down.", "Sujetó una puerta novecientos años. Se ha sentado.", "A tenu une porte neuf cents ans. S'est assis."),
+            new CastRole(Sea.Captain, "Hafsa", "Hafsa", "Hafsa", "Captain of the wall. Would like to be bored.", "Capitana de la muralla. Le gustaría aburrirse.", "Capitaine du mur. Aimerait s'ennuyer."),
+            new CastRole(Sea.Fisher, "The fisherman", "El pescador", "Le pêcheur", "Early for the tide. By about a millennium.", "Llegó pronto a la marea. Un milenio antes.", "En avance sur la marée. D'un millénaire."),
+            new CastRole(Sea.Fisher, "Daoud", "Daoud", "Daoud", "Ship's goods. Ships expected any day.", "Efectos navales. Barcos, cualquier día.", "Articles de marine. Navires attendus."),
+            new CastRole(Sea.Keeper, "The well-keeper", "La pocera", "Gardienne du puits", "Knows what every well tastes of.", "Sabe a qué sabe cada pozo.", "Connaît le goût de chaque puits."),
         };
 
         static readonly CastRole[] Foes = {
@@ -127,6 +137,15 @@ namespace Qasira
             new CastRole(FoeKind.ClothMoth, "Ate your good coat.", "Se comió tu mejor abrigo.", "A mangé votre beau manteau."),
             new CastRole(FoeKind.LoomSpider, "Does the difficult corners.", "Hace las esquinas difíciles.", "Fait les coins difficiles."),
             new CastRole(FoeKind.RagKing, "Made of everything that was left.", "Hecho de todo lo que sobró.", "Fait de tout ce qui restait."),
+            new CastRole(FoeKind.BrineHound, "Good at one trick. Biting.", "Sabe un solo truco: morder.", "Connaît un seul tour : mordre."),
+            new CastRole(FoeKind.SaltCrab, "Will meet you halfway, sideways.", "Va a tu encuentro. De lado.", "Vient à votre rencontre. De côté."),
+            new CastRole(FoeKind.Glare, "Has never blinked.", "No ha parpadeado nunca.", "N'a jamais cligné des yeux."),
+            new CastRole(FoeKind.Drowned, "Still knows the chorus.", "Aún se sabe el estribillo.", "Se rappelle encore le refrain."),
+            new CastRole(FoeKind.Lampfish, "Reads in bed.", "Lee en la cama.", "Lit au lit."),
+            new CastRole(FoeKind.BrineJelly, "Jelly, but salted.", "Gelatina, pero salada.", "De la gelée, mais salée."),
+            new CastRole(FoeKind.BlackEel, "Shocking.", "Da calambre.", "Tient tout le monde au courant."),
+            new CastRole(FoeKind.AnchorGolem, "Very hard to move on from.", "Cuesta mucho moverlo.", "Difficile à faire bouger."),
+            new CastRole(FoeKind.Goad, "Should have burned for one night.", "Debía arder solo una noche.", "Devait brûler une seule nuit."),
         };
 
         static readonly CastRole[] Guardians = {
@@ -139,9 +158,9 @@ namespace Qasira
             new CastRole(FoeKind.SunKing, "Asked for a day without evening. Has gone to bed at last.",
                       "Pidió un día sin tarde. Por fin se ha ido a la cama.",
                       "Il voulait un jour sans soir. Il est enfin allé se coucher."),
-            new CastRole(FoeKind.Shade, "What was left over. It has a small lamp now.",
-                      "Lo que sobró. Ahora tiene una lamparita.",
-                      "Ce qui restait. Elle a une petite lampe, maintenant."),
+            new CastRole(FoeKind.Shade, "Lamp-eater, for one night. You have met him since.",
+                      "Devoró una lámpara, una noche. Ya os conocéis.",
+                      "Mangeuse de lampe, une nuit. Vous vous connaissez."),
             new CastRole(FoeKind.IronWarden, "Watched the mine for nine hundred years. End of shift.",
                       "Vigiló la mina novecientos años. Fin del turno.",
                       "A veillé sur la mine neuf cents ans. Fin du service."),
@@ -151,6 +170,9 @@ namespace Qasira
             new CastRole(FoeKind.LongVeil, "Nine hundred years of waiting. It was nearly spring.",
                       "Novecientos años de espera. Ya casi era primavera.",
                       "Neuf cents ans d'attente. C'était presque le printemps."),
+            new CastRole(FoeKind.Weeper, "The last of the sea. Has gone out to look at the rain.",
+                      "La última del mar. Ha salido a ver llover.",
+                      "La dernière de la mer. Est sortie voir la pluie."),
         };
 
         // ---- the show: act by act, a few at a time
@@ -288,7 +310,7 @@ namespace Qasira
             string[] w = words[i];
             int x = Spot(i), y = Feet + 22;
             if (act == 0) {
-                Gfx.Portrait(stage[i].Row == N + 2 ? 22 : stage[i].Row, 36, y);
+                Gfx.Portrait(stage[i].Row == N + 2 ? 22 : stage[i].Row == Actor.ShadeRow ? 7 : stage[i].Row, 36, y);
                 Gfx.Text(150, y, names[i], Gfx.GoldInk);
                 for (int k = 0; k < w.Length; k++) Gfx.Text(150, y + 24 + k * 21, w[k]);
                 return;

@@ -101,8 +101,7 @@ namespace Qasira
             }
         }
 
-        // Finale is for the end of the second act, when the Lamp burns again: nothing sets LampLit yet
-        public override IEnumerator<int> Arrive() => Party.Is(Flag.LampLit) && !Party.Is(Flag.Ended) ? Story.Finale(Field.Now) :
+        public override IEnumerator<int> Arrive() => Party.Is(Flag.LampLit) && !Party.Is(Flag.Spring) ? Sea.Finale(Field.Now) :
             Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed) ? Act2.Homecoming(Field.Now, this) :
             Party.Is(Flag.MetElder) ? null : Story.Opening(Field.Now);
         // with the heartwood in hand, before the Lamp
@@ -113,7 +112,8 @@ namespace Qasira
                 else f.Burst(Gfx.Ember, 2, FlameX, FlameY, 10);
             }
             if (f.Player.Y >= 12 * 32) return null;
-            return Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) ? Act2.Kindling(f, this) : Party.Is(Flag.Wick) && !Party.Is(Flag.WickHome) ? Qamar.WickHome(f, this) : null;
+            return Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) ? Act2.Kindling(f, this) : Party.Is(Flag.Wick) && !Party.Is(Flag.WickHome) ? Qamar.WickHome(f, this) :
+                   Party.Is(Flag.Oil) && !Party.Is(Flag.OilHome) ? Sea.Home(f, this) : null;
         }
         public override IEnumerator<int> Talk(Npc n) => Party.Is(Flag.LampFailed) && (n.Id == "noor" || n.Id == "elder" || n.Id == "guard" || n.Id == "lady") ? Act2.Town(Field.Now, n) : Story.Town(Field.Now, n);
     }
@@ -130,7 +130,7 @@ namespace Qasira
             Rect('-', 2, 3, 11, 6);
             Flat(T.MAT, 7, 9, 1, 1);
             cells[9 * W + 7] = '-';
-            AddWarp(7, 9, 1, 1, Name == "inn3" || Name == "shop3" || Name == "guild2" ? "qamar" : Name == "inn2" || Name == "shop2" ? "marsh" : "town", backX, backY, Dir.Down);
+            AddWarp(7, 9, 1, 1, Name == "inn4" || Name == "shop4" ? "marsa" : Name == "inn3" || Name == "shop3" || Name == "guild2" ? "qamar" : Name == "inn2" || Name == "shop2" ? "marsh" : "town", backX, backY, Dir.Down);
         }
 
         protected void Rug(int x, int y, int w, int h)
@@ -146,15 +146,15 @@ namespace Qasira
         protected override void Build()
         {
             bool reeds = Name == "inn2";
-            bool qamar = Name == "inn3";
-            Title = qamar ? Tr("The Long Night's Rest", "El Descanso de la Noche Larga", "Le Repos de la Longue Nuit") : reeds ? Tr("The Sleeping Heron", "La Garza Dormida", "Le Héron Endormi") : Tr("The Crescent Pillow", "La Luna Mullida", "L'Oreiller du Croissant");
-            Shell(reeds ? 19 : 7, qamar ? 9 : reeds ? 18 : 16);
+            bool qamar = Name == "inn3", marsa = Name == "inn4";
+            Title = marsa ? Tr("The Patient Anchor", "El Ancla Paciente", "L'Ancre Patiente") : qamar ? Tr("The Long Night's Rest", "El Descanso de la Noche Larga", "Le Repos de la Longue Nuit") : reeds ? Tr("The Sleeping Heron", "La Garza Dormida", "Le Héron Endormi") : Tr("The Crescent Pillow", "La Luna Mullida", "L'Oreiller du Croissant");
+            Shell(marsa ? 6 : reeds ? 19 : 7, marsa ? 8 : qamar ? 9 : reeds ? 18 : 16);
             Rug(6, 5, 3, 3);
             Put(T.BED, 2, 3, 1, 2, 0, 2); Put(T.BED, 4, 3, 1, 2, 0, 2); Put(T.BED, 2, 6, 1, 2, 0, 2);
             Put(T.STOVE, 12, 2, 1, 2, 0, 1);
             Put(T.COUNTER, 9, 4, 3, 1, 0, 1);
             Put(T.PLANT, 12, 8); Put(T.TABLE, 10, 7, 2, 1, 0, 1);
-            AddNpc("keeper", qamar ? Qamar.Weaver : 4, 10, 3, Dir.Down);
+            AddNpc("keeper", marsa ? Sea.Keeper : qamar ? Qamar.Weaver : 4, 10, 3, Dir.Down);
         }
         public override IEnumerator<int> Talk(Npc n) => Story.Inn(Field.Now);
     }
@@ -164,14 +164,14 @@ namespace Qasira
         protected override void Build()
         {
             bool reeds = Name == "shop2";
-            bool qamar = Name == "shop3";
-            Title = qamar ? Tr("Nizar's Moonlit Goods", "Géneros de Luna de Nizar", "Nizar, Articles de Lune") : reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila", "Naila, Filets et Lames") : Tr("Yusuf's Wares", "La Tienda de Yusuf", "Chez Yusuf");
-            Shell(qamar ? 39 : reeds ? 32 : 36, qamar ? 9 : reeds ? 18 : 16);
+            bool qamar = Name == "shop3", marsa = Name == "shop4";
+            Title = marsa ? Tr("Daoud's Ship Chandlery", "Efectos Navales Daoud", "Daoud, Articles de Marine") : qamar ? Tr("Nizar's Moonlit Goods", "Géneros de Luna de Nizar", "Nizar, Articles de Lune") : reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila", "Naila, Filets et Lames") : Tr("Yusuf's Wares", "La Tienda de Yusuf", "Chez Yusuf");
+            Shell(marsa ? 19 : qamar ? 39 : reeds ? 32 : 36, marsa ? 8 : qamar ? 9 : reeds ? 18 : 16);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
             Put(T.COUNTER, 6, 4, 3, 1, 0, 1);
             Rug(6, 5, 3, 3);
             Put(T.CRATE, 12, 8); Put(T.BARREL, 12, 7); Put(T.POT, 2, 8); Put(T.SACK, 3, 8);
-            AddNpc("merch", qamar ? Qamar.Merchant : reeds ? Actor.NewRows + 3 : 5, 7, 3, Dir.Down);
+            AddNpc("merch", marsa ? Sea.Fisher : qamar ? Qamar.Merchant : reeds ? Actor.NewRows + 3 : 5, 7, 3, Dir.Down);
         }
         public override IEnumerator<int> Talk(Npc n) => Story.Shop(Field.Now);
     }
@@ -453,10 +453,19 @@ namespace Qasira
             AddFoe(FoeKind.SandMummy, 13, 29, 1); AddFoe(FoeKind.Imp, 11, 30, 1); AddFoe(FoeKind.Imp, 15, 30, 1);
             AddFoe(FoeKind.RedGolem, 24, 21, 2); AddFoe(FoeKind.Imp, 22, 20, 2); AddFoe(FoeKind.Imp, 26, 22, 2);
             if (!Party.Is(Flag.ShadeBeaten)) AddFoe(FoeKind.Shade, 18, 5, 9);
+            // the small lamp that Noor lit, and who sleeps beside it (Sea.cs)
+            if (Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.ShadeLamp)) {
+                Flat(T.SMALLLAMP, 19, 5, 1, 1);
+                Lights.Add(new Light(19 * 32 + 16, 5 * 32 + 16, 3f, 0xFF306898));
+                if (Party.Is(Flag.LampFailed)) AddNpc("shade", Actor.ShadeRow, 18, 5, Dir.Down);
+            }
             AddChest(9, 12, 26, (int)Item.Ash, 2);
             AddChest(10, 25, 26, (int)Item.Honey, 2);
         }
 
+        /// The Shade took his lamp with him.
+        public void LampGone() { Deco[5 * W + 19] = -1; Lights.RemoveAt(Lights.Count - 1); }
+        public override IEnumerator<int> Talk(Npc n) => n.Id != "shade" ? null : Party.Is(Flag.WickHome) ? Sea.Awake(Field.Now, n) : Sea.Asleep();
         public override IEnumerator<int> BossSpeaks(Foe boss) => Story.ShadeSpeaks(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Story.ShadeFalls(Field.Now) : null;
     }

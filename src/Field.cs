@@ -57,6 +57,7 @@ namespace Qasira
         string areaTitle;
         float hurtX, hurtY;
         public int Shake;
+        public bool Rain;                       // a scene's: it rains
         public int Held = -1;                   // a tool the hero holds up: its picture
         public float ZahirX, ZahirY;            // where he sat down
         int tintNow = Color.White;
@@ -92,6 +93,11 @@ namespace Qasira
             case "loom": return new Field(area, 21, 28, Dir.Up);
             case "loom2": return new Field(area, 7, 26, Dir.Up);
             case "veil": return new Field(area, 20, 21, Dir.Up);
+            case "shore": return new Field(area, 4, 17, Dir.Right);
+            case "marsa": case "inn4": return new Field("inn4", 8, 6, Dir.Down);
+            case "stair": return new Field(area, 21, 5, Dir.Down);
+            case "black": return new Field(area, 8, 5, Dir.Down);
+            case "seabed": return new Field(area, 17, 24, Dir.Up);
             case "heart": return new Field(area, 13, 29, Dir.Down);
             default: return new Field("inn", 8, 6, Dir.Down);
             }
@@ -305,6 +311,7 @@ namespace Qasira
                 Afloat = wet;
                 Synth.Sfx(Music.splash);
                 if (wet && !Party.Is(Flag.Swam)) { Party.Set(Flag.Swam); Run(Quest.FirstSwim()); return; }
+                if (wet && Party.Is(Flag.TikStays) && !Party.Is(Flag.ShadeSwam)) { Party.Set(Flag.ShadeSwam); Run(Sea.FirstSwim()); return; }
             }
             StepSparks();
             if (script != null) return;
@@ -485,6 +492,8 @@ namespace Qasira
                 IEnumerator<int> s = Quest.Touch(this, what);
                 if (s != null) { p.Steps = 0; Run(s); return true; }
             }
+            foreach (Lamp l in Map.Lamps)
+                if (l.Shadow && l.Lit && l.X == tx && l.Y == ty) { p.Steps = 0; Run(Sea.Snuff(this, l)); return true; }
             if (Afloat) return false;
             foreach (Chest c in Map.Chests)
                 if (c.X == tx && c.Y == ty && !Party.IsChest(c.Id)) { Run(Story.OpenChest(this, c)); return true; }
@@ -516,6 +525,14 @@ namespace Qasira
             // a point of Rafi's MP every 100 shots on Easy, every 10 on Normal, every shot on Hard
             int every = Party.Mode == Difficulty.Easy ? 100 : Party.Mode == Difficulty.Normal ? 10 : 1;
             Hero rafi = Party.All[0];
+            if (Map.NoLight) {
+                rod = 26;
+                p.Pose = Actor.Attack + (p.Dir == Dir.Down ? 0 : p.Dir == Dir.Up ? 1 : p.Dir);
+                Synth.Sfx(Music.fail);
+                Burst(Gfx.Smoke, 4, p.X + Dir.DX[p.Dir] * 18, p.Y - 4 + Dir.DY[p.Dir] * 12, 4);
+                Float(Tr("No light down here", "Aquí no hay luz", "Pas de lumière ici"), p.X, p.Y - 56, Gfx.Dim);
+                return;
+            }
             if (shots + 1 >= every && rafi.Mp < 1) { Synth.Sfx(Music.buzz); rod = 12; return; }
             if (++shots >= every) { shots = 0; rafi.Mp--; }
             rod = 26;
@@ -550,7 +567,7 @@ namespace Qasira
                 foreach (Lamp l in Map.Lamps) {
                     if (gone || Math.Abs(l.X * 32 + 16 - s.X) > 20 || Math.Abs(l.Y * 32 + 12 - s.Y) > 24) continue;
                     gone = true;
-                    if (l.Lit) continue;
+                    if (l.Lit || l.Shadow) continue;
                     if (l.Spool && Party.Class != Role.Magician) { Synth.Sfx(Music.fail); Float(Tr("It wants a magician's light", "Pide la luz de un mago", "Il faut la lumière d'un mage"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     if (l.Spool && !Map.SpoolsTurn) { Float(Tr("It doesn't turn yet", "Aún no gira", "Elle ne tourne pas encore"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     if (l.Crystal && !Party.Is(Flag.Lens)) { Float(Tr("It only glimmers", "Solo titila", "Ça luit à peine"), s.X, s.Y - 20, Gfx.Ink); continue; }
@@ -787,6 +804,12 @@ namespace Qasira
                     Gfx.Glow(x, y, l.Size + ((Game.Frame + l.X) / 6 % 3) * 0.04f, l.Color);
                 }
 
+            if (Map.NoLight) Gfx.Glow((int)Player.X - cx, (int)Player.Y - cy - 16, 2.6f, 0xFF483828);
+            if (Rain)
+                for (int i = 0; i < 110; i++) {
+                    int rx = (i * 97 + Game.Frame * 3) % 680 - 20, ry = (i * 53 + Game.Frame * 11) % 380 - 10;
+                    Video.FillRect(640 - rx, ry, 2, 16, 0xA0F8E8D8);
+                }
             foreach (Spark s in sparks) {
                 Gfx.Glow((int)s.X - cx, (int)s.Y - cy, 0.6f, 0xFF306090);
                 Gfx.Ui(Gfx.Bolt + (Game.Frame / 4 & 1), (int)s.X - cx, (int)s.Y - cy);
@@ -823,13 +846,21 @@ namespace Qasira
             int x = (int)Player.X - cx, y = (int)Player.Y - cy + (Game.Frame / 20 & 1);
             Gfx.Glow(x, y, 0.5f, 0xFF403020);
             int legs = Player.Steps / 10 & 1;
-            Gfx.Actor(Gfx.People + 2 * 20 + Actor.Down, x, y + 6);
+            bool tik = Party.All[2].Joined;
+            if (tik) Gfx.Actor(Gfx.People + 2 * 20 + Actor.Down, x, y + 6);
+            else {
+                // the Shade spreads out on the water, and keeps an eye on them
+                Video.SetMultiplyColor(0xFF603040);
+                Gfx.UiZoom(Gfx.BigShadow, x, y + 4, 1.1f, 1.2f);
+                Gfx.UiZoom(Gfx.BigShadow, x, y + 4, 0.9f, 1f);
+                Video.SetMultiplyColor(Color.White);
+                Gfx.Glow(x - 24, y + 6, 0.07f, 0xFF60C0FF); Gfx.Glow(x - 14, y + 7, 0.07f, 0xFF60C0FF);
+            }
             // the second rider: Noor, and in the second act Samira, when there is one
             foreach (Actor a in Walkers) {
-                if (a == Player || a.Row == 2) continue;
+                if (a == Player || a.Row == 2 || a.Row == Actor.ShadeRow) continue;
                 int rx = x + (Player.Dir == Dir.Left ? 10 : Player.Dir == Dir.Right ? -10 : 8), ry = y - 9 - legs;
-                if (a.Row < Actor.NewRows) Gfx.Actor(Gfx.People + a.Row * 20 + Player.Dir * 3, rx, ry);
-                else Gfx.Actor2(Gfx.People2 + (a.Row - Actor.NewRows) * 20 + Player.Dir * 3, rx, ry);
+                Actor.Cell(a.Row, Player.Dir * 3, rx, ry);
             }
             if (Player.Flash <= 0 || --Player.Flash / 3 % 2 == 0)
                 Gfx.Actor(Gfx.People + Player.Dir * 3, x + (Player.Dir == Dir.Left ? -8 : Player.Dir == Dir.Right ? 8 : -6), y - 6 - legs);

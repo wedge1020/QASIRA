@@ -70,11 +70,11 @@ scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 scene world 60000 "" "the world is whole" -DT_WORLD
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,
 # and the field runs
-scene chapters 120000 "" "all 17 chapters start" -DT_CHAPTERS
+scene chapters 120000 "" "all 21 chapters start" -DT_CHAPTERS
 # the title's Chapters list, with the pad: Chapters, the sixth, Normal
 scene menu 600 "DOWN@60-62,DOWN@70-72,A@80-82,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DT_MENU
-# the test player from a chapter to the end: bot_ch1 ... bot_ch16 (by name in SCENES only; bot covers them)
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+# the test player from a chapter to the end: bot_ch1 ... bot_ch20 (by name in SCENES only; bot covers them)
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     case " $SCENES " in *" bot_ch$n "*) scene "bot_ch$n" 320000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH$n;; esac
 done
 # the opening vignette, from the title's New Game: paged with A, in Spanish, and skipped with START
@@ -97,7 +97,7 @@ for s in TOWN DUNES CISTERN DEEP SHOP CANYON TOWER VILLAGE SHRINE PALACE THRONE;
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
 # ... and at the start of each chapter (Chapters.cs)
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     scene "monkey_ch$n" 12000 "$(mash monkey 12000 6)" "" -DT_CHAPTER -DT_CH$n
 done
 for s in TOWN DUNES SHOP VILLAGE; do
@@ -107,7 +107,7 @@ for s in TOWN DUNES SHOP VILLAGE; do
     scene "french_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_FRENCH
 done
 # the cast bows, all of them, by itself; in French, whose names are the longest
-scene cast 14000 "" "the cast has bowed: 71 of 71" -DT_CAST -DT_FRENCH
+scene cast 14000 "" "the cast has bowed: 87 of 87" -DT_CAST -DT_FRENCH
 scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "homecoming: Rafi Tik, Noor stays" -DT_BOSS -DT_AUTO -DT_HOMEACT2 -DT_SPANISH
 
 # ---- the second act (src/Act2.cs)
@@ -126,21 +126,32 @@ scene act2_plate 400 "UP@20-36,RIGHT@60-76,DOWN@90-130,LEFT@140-156,UP@170-300" 
 $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" tests/out/blank.memc
 SIMARGS="-M tests/out/blank.memc"
 scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, language 1, wilds, map kept" -DT_SAVE
+scene sea_save 200 "" "loaded: Rafi Samira Shade, True, True, keys 1, rests True, inn4" -DT_SAVESEA
 scene act2_save_fr 200 "" "axe False, language 2, wilds, map kept" -DT_SAVE -DT_FRENCH
 SIMARGS=""
 # the branch, cut with the axe; and the labyrinths' own maps
 scene branch 4000 "$(mash a 3800 1)" "the branch is cut: True, in the marsh" -DT_BRANCH
 # ... and not before the Old Root has fought: the heartwood on the way in is only cut down
 scene rootgate 12000 "$($PY -c "print(','.join('A@%d-%d,UP@%d-%d' % (t, t + 1, t + 3, t + 24) for t in range(30, 11900, 30)))")" "yields, the branch is cut: False" -DT_BRANCH -DT_ROOTGATE -DT_AUTO
-scene floors 3500 "" "16 floors are drawn" -DT_FLOORS
+scene floors 3500 "" "19 floors are drawn" -DT_FLOORS
 # without a card the player is told so; and the seer has a new fortune after every step of the story
 scene nocard 200 "" "There is no memory card" -DT_NOCARD
-scene seer 200 "" "23 fortunes" -DT_SEER
+scene seer 200 "" "27 fortunes" -DT_SEER
 # the heartwood is home, and the way goes on to Qamar
 scene act2_kindling 4000 "$(mash a 3800 1)" "the kindling is home, next The wick is woven in Qamar" -DT_KINDLING -DT_AUTO
-# the wick: spun at the three spools in their order; and home with it: "to be continued"
+# the wick: spun at the three spools in their order; and home with it
 scene spin 3000 "X@20-22,DOWN@60-95,LEFT@100-190,X@200-202,UP@215-262,LEFT@268-285,X@295-297,$(taps 340 2900)" "the wick is spun: True, next Take the wick home" -DT_SPIN
-scene wickhome 5000 "$(mash a 4800 1)" "the ending was reached" -DT_WICKHOME -DT_AUTO
+scene wickhome 5000 "$(mash a 4800 1)" "the wick is home, next The oil. Ask the Shade" -DT_WICKHOME -DT_AUTO
+# the oil (src/Sea.cs): the Shade in his lamp; Tik stays and the Shade takes his place; the goads are put out; and the ending
+scene sea_lamp 6000 "UP@20-60,$(mash a 5800 70)" "in his lamp, next East over the Salt" -DT_SEA -DT_SHADELAMP
+scene sea_tik 6000 "DOWN@20-60,$(mash a 5800 70)" "Tik stays: Rafi Samira Shade level 22" -DT_SEA -DT_TIKSTAYS
+scene sea_calm 9000 "$(mash a 8800 1)" "up again, the oil True, next Take the tear home" -DT_SEA -DT_SEABED -DT_CALM -DT_AUTO
+for l in ENGLISH SPANISH FRENCH; do
+    scene "sea_end_$l" 9000 "UP@20-70,$(mash a 8800 80)" "the ending was reached" -DT_SEA -DT_OILHOME -DT_AUTO -DT_$l
+done
+for s in WHITE SIEGE MARSA STAIR BLACK SEABED; do
+    scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_SEA -DT_$s
+done
 for s in GRAVES WILDS HILLS MINEDOOR MINE MINE3 MINE2 WOOD HEART ROOT SALT QAMAR LOOM LOOM2 VEIL; do
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done

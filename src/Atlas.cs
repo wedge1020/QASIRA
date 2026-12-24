@@ -16,15 +16,15 @@ namespace Qasira
         static bool[] seen = new bool[W * H];
 
         // the open maps: where each one's top left tile lies in the land, and its size
-        public static readonly string[] Maps = { "town", "dunes", "canyon", "marsh", "graves", "wilds", "hills", "wood", "salt", "qamar" };
-        public static readonly int[] X = { 74, 64, 128, 0, 96, 184, 184, 0, 184, 136 }, Y = { 0, 36, 36, 29, 84, 43, 7, 75, 85, 85 };
-        static readonly int[] MW = { 44, 64, 56, 64, 36, 56, 56, 56, 56, 48 }, MH = { 36, 48, 42, 46, 26, 42, 36, 35, 25, 25 };
+        public static readonly string[] Maps = { "town", "dunes", "canyon", "marsh", "graves", "wilds", "hills", "wood", "salt", "qamar", "shore", "marsa" };
+        public static readonly int[] X = { 74, 64, 128, 0, 96, 184, 184, 0, 184, 136, 131, 157 }, Y = { 0, 36, 36, 29, 84, 43, 7, 75, 85, 85, 3, 3 };
+        static readonly int[] MW = { 44, 64, 56, 64, 36, 56, 56, 56, 56, 48, 26, 26 }, MH = { 36, 48, 42, 46, 26, 42, 36, 35, 25, 25, 30, 30 };
 
         // the maps under a roof or a hill: the way in to each, on an open one
-        static readonly string[] inside = { "inn", "shop", "guild", "cistern", "deep", "tower", "orrery", "inn2", "shop2", "shrine", "pool", "palace", "throne", "mine", "mine3", "mine2", "heart", "inn3", "shop3", "guild2", "loom", "loom2", "veil" };
-        static readonly string[] doorOn = { "town", "town", "town", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "marsh", "marsh", "dunes", "dunes", "hills", "hills", "hills", "wood", "qamar", "qamar", "qamar", "qamar", "qamar", "qamar" };
-        static readonly int[] doorX = { 7, 36, 29, 34, 34, 42, 42, 19, 32, 9, 9, 6, 6, 45, 45, 45, 52, 7, 39, 9, 24, 24, 24 };
-        static readonly int[] doorY = { 15, 15, 27, 40, 40, 6, 6, 17, 17, 6, 6, 31, 31, 8, 8, 8, 31, 8, 8, 17, 5, 5, 5 };
+        static readonly string[] inside = { "inn", "shop", "guild", "cistern", "deep", "tower", "orrery", "inn2", "shop2", "shrine", "pool", "palace", "throne", "mine", "mine3", "mine2", "heart", "inn3", "shop3", "guild2", "loom", "loom2", "veil", "inn4", "shop4", "stair", "black", "seabed" };
+        static readonly string[] doorOn = { "town", "town", "town", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "marsh", "marsh", "dunes", "dunes", "hills", "hills", "hills", "wood", "qamar", "qamar", "qamar", "qamar", "qamar", "qamar", "marsa", "marsa", "marsa", "marsa", "marsa" };
+        static readonly int[] doorX = { 7, 36, 29, 34, 34, 42, 42, 19, 32, 9, 9, 6, 6, 45, 45, 45, 52, 7, 39, 9, 24, 24, 24, 6, 19, 13, 13, 13 };
+        static readonly int[] doorY = { 15, 15, 27, 40, 40, 6, 6, 17, 17, 6, 6, 31, 31, 8, 8, 8, 31, 8, 8, 17, 5, 5, 5, 7, 7, 24, 24, 24 };
 
         // ---- what has been seen
         public static void Clear()
@@ -104,16 +104,16 @@ namespace Qasira
 
         // ---- the places with a name, each known once its spot has been seen
         const int Town = 0, Door = 1, Camp = 2, Grave = 3, Forge = 4, Tree = 5, Star = 6, Unknown = 7, You = 8, Side = 9;
-        static readonly string[] placeOn = { "town", "dunes", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "graves", "wilds", "hills", "wood", "qamar", "qamar" };
-        static readonly int[] placeX = { 21, 34, 51, 6, 42, 35, 26, 9, 18, 46, 45, 52, 30, 24 }, placeY = { 13, 40, 14, 31, 6, 18, 21, 6, 19, 18, 8, 31, 14, 5 };
-        static readonly int[] placeIcon = { Town, Door, Camp, Door, Door, Camp, Town, Door, Grave, Forge, Door, Tree, Town, Door };
+        static readonly string[] placeOn = { "town", "dunes", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "graves", "wilds", "hills", "wood", "qamar", "qamar", "marsa", "marsa" };
+        static readonly int[] placeX = { 21, 34, 51, 6, 42, 35, 26, 9, 18, 46, 45, 52, 30, 24, 12, 13 }, placeY = { 13, 40, 14, 31, 6, 18, 21, 6, 19, 18, 8, 31, 14, 5, 12, 23 };
+        static readonly int[] placeIcon = { Town, Door, Camp, Door, Door, Camp, Town, Door, Grave, Forge, Door, Tree, Town, Door, Town, Door };
         static readonly string[,] placeNames = {
             { "Nurabad", "The Sunken Cistern", "Zahir's camp", "The Buried Palace", "The Star Tower", "Idris's camp", "Reedhaven", "The Moon Shrine",
-              "The Lampwrights' Rest", "Bashir's forge", "The Ironroot Mine", "The heart of the Whisperwood", "Qamar", "The House of Looms" },
+              "The Lampwrights' Rest", "Bashir's forge", "The Ironroot Mine", "The heart of the Whisperwood", "Qamar", "The House of Looms", "Marsa", "The Drowned Stair" },
             { "Nurabad", "La Cisterna Hundida", "El campamento de Zahir", "El Palacio Enterrado", "La Torre de las Estrellas", "El campamento de Idris", "Juncal", "El Santuario de la Luna",
-              "El Descanso de los Lampareros", "La fragua de Bashir", "La Mina de Raíz de Hierro", "El corazón del Bosque Susurrante", "Qamar", "La Casa de los Telares" },
+              "El Descanso de los Lampareros", "La fragua de Bashir", "La Mina de Raíz de Hierro", "El corazón del Bosque Susurrante", "Qamar", "La Casa de los Telares", "Marsa", "La Escalera Hundida" },
             { "Nurabad", "La Citerne Engloutie", "Le camp de Zahir", "Le Palais Enseveli", "La Tour des Étoiles", "Le camp d'Idris", "Roselière", "Le Sanctuaire de la Lune",
-              "Le Repos des Lampistes", "La forge de Bashir", "La Mine de Racine-de-Fer", "Le coeur du Bois aux Murmures", "Qamar", "La Maison des Métiers" },
+              "Le Repos des Lampistes", "La forge de Bashir", "La Mine de Racine-de-Fer", "Le coeur du Bois aux Murmures", "Qamar", "La Maison des Métiers", "Marsa", "L'Escalier Noyé" },
         };
 
         static void Add(List<int> to, string map, int x, int y)
@@ -134,6 +134,10 @@ namespace Qasira
                 else if (!Party.Is(Flag.KindlingHome)) Add(to, "town", 21, 7);
                 else if (!Party.Is(Flag.MetZaynab)) Add(to, "qamar", 30, 17);
                 else if (!Party.Is(Flag.Wick)) Add(to, "loom", 0, 0);
+                else if (!Party.Is(Flag.WickHome)) Add(to, "town", 21, 7);
+                else if (!Party.Is(Flag.ShadeLamp)) Add(to, "deep", 0, 0);
+                else if (!Party.Is(Flag.SeenShore)) Add(to, "salt", 54, 13);
+                else if (!Party.Is(Flag.Oil)) Add(to, "marsa", 13, 22);
                 else Add(to, "town", 21, 7);
             }
             else if (Party.Is(Flag.ShadeBeaten)) Add(to, "town", 21, 7);

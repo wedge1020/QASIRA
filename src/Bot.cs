@@ -95,7 +95,7 @@ namespace Qasira
                 Party.Bag[0] = Math.Max(Party.Bag[0], 5);
                 Party.Bag[3] = Math.Max(Party.Bag[3], 1);
                 if (Party.All[0].Level > 6) Party.Bag[1] = Math.Max(Party.Bag[1], 3);
-                foreach (Hero h in Party.Members) { h.Weapon = Math.Max(h.Weapon, Math.Min(Party.Is(Flag.SeenQamar) ? 6 : 5, Party.All[0].Level / 3)); h.Armor = h.Weapon; }
+                foreach (Hero h in Party.Members) { h.Weapon = Math.Max(h.Weapon, Math.Min(Party.Is(Flag.SeenMarsa) ? 7 : Party.Is(Flag.SeenQamar) ? 6 : 5, Party.All[0].Level / 3)); h.Armor = h.Weapon; }
             }
             int mark = Progress();
             if (mark != lastMark) { lastMark = mark; idle = 0; }
@@ -237,12 +237,14 @@ namespace Qasira
         // in every corner of the first act again before each step of the second
         static readonly string[] links = { "town", "dunes", "dunes", "graves", "dunes", "canyon", "canyon", "wilds", "wilds", "hills", "hills", "mine", "mine", "mine3", "mine3", "mine2",
             "dunes", "marsh", "marsh", "wood", "wood", "heart", "dunes", "cistern", "dunes", "palace", "canyon", "tower", "marsh", "shrine", "town", "inn", "town", "shop", "town", "guild", "marsh", "inn2", "marsh", "shop2",
-            "wilds", "salt", "salt", "qamar", "qamar", "loom", "loom", "loom2", "loom2", "veil", "qamar", "inn3", "qamar", "shop3", "qamar", "guild2" };
+            "wilds", "salt", "salt", "qamar", "qamar", "loom", "loom", "loom2", "loom2", "veil", "qamar", "inn3", "qamar", "shop3", "qamar", "guild2",
+            "cistern", "deep", "salt", "shore", "shore", "marsa", "marsa", "inn4", "marsa", "shop4", "marsa", "stair", "stair", "black", "black", "seabed" };
 
         static string Story(string here)
         {
             string goal = !Party.Is(Flag.LampFailed) ? null : !Party.Is(Flag.SamiraJoined) ? "graves" : !Party.Is(Flag.MetBashir) ? "wilds" : !Party.Is(Flag.StarIron) ? "mine2" :
-                          !Party.Is(Flag.Axe) ? "wilds" : !Party.Is(Flag.Heartwood) ? "heart" : !Party.Is(Flag.KindlingHome) ? "town" : !Party.Is(Flag.MetZaynab) ? "qamar" : !Party.Is(Flag.Wick) ? "veil" : "town";
+                          !Party.Is(Flag.Axe) ? "wilds" : !Party.Is(Flag.Heartwood) ? "heart" : !Party.Is(Flag.KindlingHome) ? "town" : !Party.Is(Flag.MetZaynab) ? "qamar" : !Party.Is(Flag.Wick) ? "veil" : !Party.Is(Flag.WickHome) ? "town" :
+                          !Party.Is(Flag.ShadeLamp) ? "deep" : !Party.Is(Flag.TikStays) ? "marsa" : !Party.Is(Flag.Oil) ? "seabed" : "town";
             if (goal == null || goal == here) return null;
             // from the goal outwards until here: the map before it is the next one
             var q = new Queue<string>();
@@ -311,16 +313,19 @@ namespace Qasira
                 int y = p.Kind == PropKind.Lock && Can(a, p.X, p.Y + 2) ? p.Y + 1 : p.Y;
                 if (Use(f, p.X, y, p.Kind == PropKind.Thorn ? Button.X : Button.A, 1)) { Say($"{a.Name}: {p.Kind} at {p.X},{p.Y}"); return true; }
             }
+            foreach (Lamp l in a.Lamps)
+                if (l.Shadow && l.Lit && Party.Is(Flag.ShadeJoined) && Use(f, l.X, l.Y, Button.A, 1)) { Say($"{a.Name}: the Shade at {l.X},{l.Y}"); return true; }
             // the lamps, each in its turn
             int lit = 0;
             foreach (Lamp l in a.Lamps) if (l.Lit) lit++;
             foreach (Lamp l in a.Lamps)
-                if (!l.Lit && a.Name != "canyon" && a.Name != "marsh" && a.Name != "dunes" && (!l.Crystal || Party.Is(Flag.Lens)) && (l.Order == 0 || l.Order == lit + 1) && (!l.Spool || a.SpoolsTurn) && Use(f, l.X, l.Y, Button.X, l.Spool ? 7 : 3)) { Say($"{a.Name}: lamp at {l.X},{l.Y}"); return true; }
+                if (!l.Lit && !l.Shadow && a.Name != "canyon" && a.Name != "marsh" && a.Name != "dunes" && (!l.Crystal || Party.Is(Flag.Lens)) && (l.Order == 0 || l.Order == lit + 1) && (!l.Spool || a.SpoolsTurn) && Use(f, l.X, l.Y, Button.X, l.Spool ? 7 : 3)) { Say($"{a.Name}: lamp at {l.X},{l.Y}"); return true; }
             foreach (Npc n in a.Npcs) {
                 bool ask = n.Id == "driver" ? Party.Is(Flag.CamelBell) && !Party.Is(Flag.BellGiven) : n.Id == "ibis" ? !Party.Is(Flag.MetIbis) : n.Id == "zahir" ? Party.Is(Flag.SealSun) && !Party.Is(Flag.ZahirsEmber) :
                            n.Id == "merch" && a.Name == "town" ? (Party.Is(Flag.SealStar) && !Party.Is(Flag.FigsAsked)) || (Party.Is(Flag.Figs) && !Party.Is(Flag.FigsDone)) :
                            n.Id == "cook" && Party.Is(Flag.FigsAsked) && !Party.Is(Flag.Figs) ||
-                           n.Id == "noor" && (Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) || Party.Is(Flag.Wick) && !Party.Is(Flag.WickHome)) ||
+                           n.Id == "noor" && (Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) || Party.Is(Flag.Wick) && !Party.Is(Flag.WickHome) || Party.Is(Flag.Oil) && !Party.Is(Flag.OilHome)) ||
+                           n.Id == "shade" && Party.Is(Flag.WickHome) || n.Id == "one" && !Party.Is(Flag.TikStays) ||
                            n.Id == "zaynab" && !Party.Is(Flag.MetZaynab) || n.Id == "moth" ||
                            n.Id == "bashir" && (!Party.Is(Flag.MetBashir) || Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe));
                 if (ask && n.Id == "moth" && Math.Abs(px - (int)n.X / 32) + Math.Abs(py - (int)(n.Y - 4) / 32) < 3) Party.Class = Role.Saint;
@@ -329,6 +334,7 @@ namespace Qasira
             foreach (Foe e in a.Foes) {
                 if (e.Dead || e.Pack == 0 || fought.ContainsKey(a.Name + e.Pack)) continue;
                 if (e.Pack == 5 && a.Name == "dunes" && Party.All[0].Level < 3) continue;
+                if (e.Info.Calm || e.Kind == FoeKind.Goad) { if (!Can(a, 17, 13)) continue; Say("seabed: the Weeper"); Go(f, 17, 13); return true; }
                 int x = (int)e.X / 32, y = (int)(e.Y - 4) / 32;
                 for (int d = 0; d < 4; d++)
                     if (Can(a, x + Dir.DX[d], y + Dir.DY[d]) && !a.Water[(y + Dir.DY[d]) * a.W + x + Dir.DX[d]]) { Say($"{a.Name}: pack {e.Pack} of {e.Info.Name}, level {Party.All[0].Level}"); Go(f, x + Dir.DX[d], y + Dir.DY[d]); return true; }

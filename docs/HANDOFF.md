@@ -1,7 +1,7 @@
 # Embers of Qasira: hand-off
 
-This note lets a new session pick up the project. It describes the game as of 2026-12-24, after the author
-played the second act up to the kindling, and the wick, French, the cast and the new credits were added (archive `QASIRA-project-20261224.zip`, the latest one of that day: it has `docs/PREQUEL.md`): how it is built and tested, what the author
+This note lets a new session pick up the project. It describes the game as of 2026-12-24, evening: **the story is complete**, from the opening to the lit
+Lamp; the oil chapter (`src/Sea.cs`) was the last piece (archive `QASIRA-project-20261224.zip`, the latest one of that day: it has `src/Sea.cs`): how it is built and tested, what the author
 wants next, and where each change goes in the code.
 
 ## Starting a new chat
@@ -15,8 +15,8 @@ wants next, and where each change goes in the code.
 - **His standing wishes**: fix a bug found in a v32 tool in the tool; everything goes in the normal cartridge; no names out of Tolkien; dialog
   keeps clear of the A button and leaves no scrap for a second window; Samira's "sitting down" line stays; every text in English, Spanish and French;
   his pictures in `gfx/` are never drawn over.
-- **State on 2026-12-24, 11:40**: the wick was built and sent in the morning, and he is playing it now; his notes come next. In the
-  meantime he asked for French, the credits, the cast, permanent chapters and the art guard: all done, see "Third round" below; and for lines about the past
+- **State on 2026-12-24, evening**: the oil chapter and the ending were built and sent; the author has not played them yet, and his notes come next.
+  He has played up to the heart of the wood; his notes on the wick are still to come too. Earlier that day he asked for French, the credits, the cast, permanent chapters and the art guard: all done, see "Third round" below; and for lines about the past
   that leave room for a prequel ("Fourth round"). His own
   save may have been spoiled by the save bug (see "Memory card"); the chapter "The Salt" starts where he stopped.
 - **Before sending**: `OPT= SCENES="world chapters texts" sh tests/play.sh`, the scenes of what changed, and `SCENES=bot_saves` in the background
@@ -26,9 +26,9 @@ wants next, and where each change goes in the code.
 ## Where things stand
 
 The first act is whole: two towns, three open regions, five labyrinths, five bosses. The second act follows straight
-on in the same cartridge, as far as the second of three errands (the kindling, the wick), and stops at "to be continued": four more
-open regions, a third town, three labyrinths, three bosses. Three difficulty levels; English, Spanish and French. A test player (`src/Bot.cs`)
-plays all of it on Normal with the pad: about 100 minutes in all, 50 of them the second act, to level 20.
+on in the same cartridge: three errands (the kindling, the wick, the oil) and the ending: five more
+open regions, two more towns, four labyrinths, four bosses. Three difficulty levels; English, Spanish and French. A test player (`src/Bot.cs`)
+plays all of it on Normal with the pad: about 114 minutes in all, to level 21.
 
 Done on 2026-12-21 (each with its tests, all in this archive):
 
@@ -36,7 +36,7 @@ Done on 2026-12-21 (each with its tests, all in this archive):
   The author counts ports from 1, as DesktopEmulator labels them: "port 3 (of 4)" is v32sim's port 2.
 - **Opening vignette**: five illustrated pages after New Game, English and Spanish, 16 s a page once the text is
   typed; START skips (`src/Vignette.cs`). The story text was a first draft for the author to shape.
-- **Chapters**: a list on the title with seventeen start points (in every cartridge since 2026-12-24; `CHAPTERS=1` is gone)
+- **Chapters**: a list on the title with twenty-one start points (in every cartridge since 2026-12-24; `CHAPTERS=1` is gone)
   (`src/Chapters.cs`, `src/ChapterWalks.cs`). Chapter gear goes up one step every three levels, and the party gets all the gold; the author
   chose to keep it that way.
 - **End credits** in their own file, `src/Credits.cs`.
@@ -78,11 +78,11 @@ make music           # writes music/qasira.tone again (make assets only says tha
 make archive         # ../QASIRA-project-YYYYMMDD.zip
 ```
 
-`make check` plays about 97 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
+`make check` plays about 115 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
-monkey_ch16, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, rootgate, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
+monkey_ch20, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, rootgate, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
 act2_wake, act2_save, act2_plate, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, SALT, QAMAR, LOOM, LOOM2, VEIL, and
-spanish_GRAVES, WILDS, WOOD, QAMAR, LOOM2. By name only: bot_ch1 to bot_ch16, and `bot_saves`.
+spanish_GRAVES, WILDS, WOOD, QAMAR, LOOM2, and the oil's: sea_lamp, sea_tik, sea_calm, sea_save, sea_end_ENGLISH/SPANISH/FRENCH, monkey_WHITE, SIEGE, MARSA, STAIR, BLACK, SEABED. By name only: bot_ch1 to bot_ch20, and `bot_saves`.
 
 When a bug turns up in one of the v32 tools, fix it in the tool, with a test and a line in its change log, bump its version
 (`YYYYMMDD-dev`), and give the author a commit blurb for it (the author's wish, 2026-12-23). Two were fixed that way in
@@ -97,11 +97,11 @@ ask first.
   steps in `Bot.cs` (in the second act: `Story` and `links`). This test is the slowest (several minutes in `v32sim --fast`), but it is the one that found the
   real bugs.
 - **Chapters** (`src/Chapters.cs`): **Chapters** is on the title, between Continue and the language. Pick one
-  of seventeen points in the story (the dunes, the cistern, the Red Canyon, the Reed Sea, the buried palace, the great
-  door, the deep, the Shade, Homecoming, the Lampwrights' Rest, the wilds, the mine, the Whisperwood, its heart, the Salt, the House of Looms, Halim's room), then the difficulty, and play from there with the party, levels, gear,
+  of twenty-one points in the story (the dunes, the cistern, the Red Canyon, the Reed Sea, the buried palace, the great
+  door, the deep, the Shade, Homecoming, the Lampwrights' Rest, the wilds, the mine, the Whisperwood, its heart, the Salt, the House of Looms, Halim's room, an old acquaintance, over the white, the Drowned Stair, the bed of the sea), then the difficulty, and play from there with the party, levels, gear,
   tools and flags the story gives by then, and the maps before it played through (chests opened, locks and gates
   open, worked out by the world solver, which moved from Debug.cs to Chapters.cs). Tests: `chapters` (from every chapter the rest is reachable and the field runs), `menu` (the title list
-  with the pad), `monkey_ch1` to `monkey_ch16`; `SCENES="bot_ch5"` has the test player finish from chapter 5.
+  with the pad), `monkey_ch1` to `monkey_ch20`; `SCENES="bot_ch5"` has the test player finish from chapter 5.
 - Debug scenes: `v32cs ... -DDEBUGSTART -DT_TOWER` etc. (list in `src/Debug.cs`) start in the middle of the game.
   `-DDEBUGSTART -DT_CHAPTER -DT_CH5` starts at chapter 5.
   `-DT_MAPS` shows every map small, one after the other.
@@ -123,7 +123,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Story.cs`, `src/Quest.cs` | scripts (C# iterators: `yield return` a frame count, `Wait.Talk`, `Wait.Walk`, `Wait.Fade`); `Quest.Hint()` is the Tools page's "what next" |
 | `src/Battle.cs` | battles on the field map, techs, guardians' tricks, victory and defeat |
 | `src/People.cs` | actors, NPCs, foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
-| `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3), items, gear, techs, flags, difficulty, saving (`Version = 0x5145`) |
+| `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3, the Shade 4), items, gear, techs, flags, difficulty, saving (`Version = 0x5146`) |
 | `src/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
 | `src/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es, fr)` everywhere for the three languages (`src/Lang.cs`) |
 | `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, in three languages; a line that begins with `*` is a gold heading; no count to keep in step |
@@ -133,6 +133,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Chapters.cs` | the chapters, and the solver that walks the maps (world test, chapters) |
 | `src/Act2.cs` | the second act: Samira's rest, Homecoming, the graveyard, the wilds, the Ironroot Hills and Mine (three floors), the Whisperwood; its scripts first, then its maps |
 | `src/Qamar.cs` | the wick: the Salt, Qamar, the House of Looms; its scripts first, then its maps |
+| `src/Sea.cs` | the oil and the ending: the Shade's lamp, the far shore, Marsa, the Drowned Stair, the Black Water, the bed of the sea; its scripts first, then its maps |
 | `src/Floors.cs` | the map page inside a labyrinth |
 | `src/Atlas.cs` | the map page: where each open map lies in the land, what has been seen, the marks |
 | `src/ChapterWalks.cs` | made by `tools/chapterwalks.sh`: what the maps before each chapter have opened, so a chapter starts at once; the `chapters` test says when to run it again |
@@ -143,12 +144,12 @@ Rules that matter when you add content:
 
 - **Flags** (`enum Flag` in Party.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95, `French` is 124
   (neither: English; `Party.IsLanguage` knows both);
-  the second act's flags start at 96 (`LampFailed` ... `WickHome`, 123), and `Party.FlagCount = 128` leaves room
-  for three more, 125 to 127 (then: a new save version). Loops over the flags go to `FlagCount` and skip the language (Bot.Progress, Chapters.Record).
-- **Per-map state** (chests, broken rocks, opened locks) uses ids `map number * Party.PerMap + n`; `Party.Maps = 24`.
+  the second act's flags start at 96 (`LampFailed` ... `WickHome`, 123), the oil's at 128 (`ShadeLamp` ... `OneRests`, 144), and `Party.FlagCount = 160` leaves room
+  for 125 to 127 and 145 to 159 (then: a new save version). Loops over the flags go to `FlagCount` and skip the language (Bot.Progress, Chapters.Record).
+- **Per-map state** (chests, broken rocks, opened locks) uses ids `map number * Party.PerMap + n`; `Party.Maps = 40`.
   Numbers 0 to 7 are the first act's regions, 8 the cistern, 9 the dunes, 10 the wilds, 11, 15 and 12 the mine's
-  floors, 13 the graveyard, 14 the Ironroot Hills, 16 and 17 the Whisperwood, 18 the Salt, 19 Qamar, 20 to 22 the House of Looms; 23 is free. More than that changes the save size: bump `Version` and keep loading the older ones.
-- **Saves**: 0x5145 adds what was seen of the labyrinths. 0x5144 has 24 maps and what the map page shows. 0x5143 (still loads; its wilds and mine are shut again,
+  floors, 13 the graveyard, 14 the Ironroot Hills, 16 and 17 the Whisperwood, 18 the Salt, 19 Qamar, 20 to 22 the House of Looms, 23 the far shore, 24 Marsa, 25 to 27 under the Salt; 28 to 39 are free. More than that changes the save size: bump `Version` and keep loading the older ones.
+- **Saves**: 0x5146 has five heroes, 40 maps, 160 flags and a fifth place for small keys. 0x5145 adds what was seen of the labyrinths. 0x5144 has 24 maps and what the map page shows. 0x5143 (still loads; its wilds and mine are shut again,
   because they were laid out anew) had four heroes, the members in their walking order, 128 flags (last, so that
   `PeekLanguage` can count back to `Spanish`) and 16 maps. 0x5142 (three heroes, 96 flags, 12 maps) and 0x5141 still
   load.
@@ -165,7 +166,7 @@ Rules that matter when you add content:
 - **A tool**: a `Flag`, an entry in `Quest.Tools`/names/help (all languages), a picture, its use in `Field.cs` or
   `Quest.Touch`, a line in `Quest.Hint()`, and the solver. Tools 0 to 8 have their pictures in the first twelve
   cells of `Gfx.Tool` (9 to 11 are the small key, the date and the fig); from the tenth tool on (Star Iron, the
-  axe, the heartwood, the wick; all four cells are used) they are `Gfx.Tool2`, four cells at (640, 576) in `actors2.png`. `Quest.Icon(i)` maps one to the other, and
+  axe, the heartwood, the wick) they are `Gfx.Tool2`, four cells at (640, 576) in `actors2.png`. The fourteenth and fifteenth (the small lamp, the tear) are `Gfx.Tool3`, four cells at (768, 576), two of them free. `Quest.Icon(i)` maps one to the other, and
   `Gfx.ToolIcon` draws either.
 
 ## Portraits
@@ -241,8 +242,7 @@ a central role (2026-12-24). When they come: a row of regions, and draw them at 
 - **The Whisperwood** (`Wood`, south of the Reed Sea's south-west island): eight by five glades of trees, whispers at the
   forks that always lie (`Wood.lies`), heartwood across the way (`PropKind.Tree`, cut with A). In its heart (`Heart`) the
   Old Root fights, then gives one branch (`Heartwood`).
-- **Home**: Noor lays the kindling (`KindlingHome`), and Samira sends everyone on to Qamar. The "to be continued", with its offer to
-  save and the credits, is `Act2.ToBeContinued`, called now at the end of the wick (`Qamar.WickHome`). A save made there goes on when the story does.
+- **Home**: Noor lays the kindling (`KindlingHome`), and Samira sends everyone on to Qamar. A save made at the old "to be continued" (the end of the wick) goes on with the oil.
 - **Balance** (`-DT_BALANCE -DT_ACT2 -DT_AUTO`, and `-DT_HUMAN`, a player who takes over a second to choose). The Warden
   was so hard partly by mistake: with a Big foe's picture he got a common foe's bonus on Normal (+25/30%) and not a
   boss's (+10/12%); see `Foe.IsGuardian`. He also has less health and slams every third turn, not every second. On
@@ -267,7 +267,7 @@ a central role (2026-12-24). When they come: a row of regions, and draw them at 
   end up in a walled-off pocket, or past a shut gate. The test player found it in the Whisperwood.
 
 - **Second round, the same day.** Bashir heats the star iron in the hearth, then walks round and hammers it on the **anvil**.
-  The **seer** has 23 fortunes (`Story.Fortune`), one for each step of both acts, with a true hint about the next guardian;
+  The **seer** has 27 fortunes (`Story.Fortune`), one for each step of both acts, with a true hint about the next guardian;
   add one with each new part of the story (the `seer` test counts them). **Master Safa** shows what a change of class does
   to attack, magic and defense, and says that a road's own techs work only on that road.
 - **Memory card**: the author could not save any more ("the card is full"). The cause was in v32cc: `fwrite` took a word of -1 for
@@ -286,7 +286,7 @@ a central role (2026-12-24). When they come: a row of regions, and draw them at 
   - **French**: every text, table and name; in the title and Options the language goes round (Left goes back). The Lampwrights are
     *lampistes*, the Whisperwood is *le Bois aux Murmures*, Ironroot *Racine-de-Fer*, the House of Looms *la Maison des Métiers*, Reedhaven
     *Roselière*, a Fighter a *Guerrier*. Older saves load, in English or Spanish as they were.
-  - **The cast** (`src/Cast.cs`), as at the end of Super Mario Bros. 2 (the author's idea): 71 of them walk on, stand with a name and a word,
+  - **The cast** (`src/Cast.cs`), as at the end of Super Mario Bros. 2 (the author's idea): all of them (87 with the oil) walk on, stand with a name and a word,
     and walk off. A goes to the next, START to the credits. About three minutes if nobody presses anything.
   - **Credits**, as the author gave them: Matthew Haas, Creative Director, Story Editor, Play Tester; Carra, Graphics Enhancement, Gameplay
     Consultant, Play Tester, Creator of the Vircon32; and "Written in C# for v32cs".
@@ -312,7 +312,7 @@ The author asked for the wick next, with a need to become a Magician, and more p
   the key of the House of Looms (`MetZaynab`). The Long Veil is his waiting, not him. Samira ends it; Rafi has to spin the
   wick himself, for the dead cannot make new things. At home the ember stands up as a small flame. Then Samira asks them to
   **sit down** (the author's line is answered), and says who used to fetch the oil: the Shade. Nothing about where the oil comes from is
-  settled but that light cannot go there; the author has ideas (item 7 below).
+  settled there but that light cannot go; the next part (`src/Sea.cs`) shows it.
 - **Three roads**: the House of Looms (`Loom`, `Loom2`, `VeilHall`) asks for all of Rafi's classes. A Magician's spark turns a **spool**
   (`AddSpool`), which weaves a bridge of light over a drop, for good; a Fighter cuts **knots** (`PropKind.Knot`); a Saint mends the hurt
   moth (optional, +10 HP and +4 MP for all). **Road stones** (`PropKind.Stone`) change the class. A blank in a labyrinth's letters is a drop.
@@ -333,7 +333,37 @@ next (`Goals`, beside `Quest.Hint`) once that spot has been seen; until then a q
 known ground in its direction. Small coins are errands. Up and down pick the known places and name them. Labyrinths
 are not drawn there, only their ways in (the Whisperwood, being open, is); each floor has a map of its own, see `src/Floors.cs`.
 
-## The expansion the author wants
+## The oil and the ending (`src/Sea.cs`, 2026-12-24)
+
+The author chose, from a card of questions: the oil is **wept by a sea-beast** that is calmed, not killed; the **Shade joins the party** in Tik's place;
+Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
+
+- **The Shade** sleeps by Noor's small lamp in the Deep (`Deep`, npc "shade"). With the wick at home he wakes, Samira says she is sorry, and he will not tell
+  what the oil is, only show it. He travels in the lamp (`ShadeLamp`, a tool) so that the party stays three.
+- **Over the white**: the Salt's east end (shut without the lamp) leads to the far shore (`Shore`) and **Marsa** (`Marsa`), a harbour whose sea left: walled,
+  barricaded, inn, shop (`Daoud`, tier 7), a road stone, and the camel comes there. Three brine hounds hold its gate (pack 5, `SiegeLifted`). On the map page both
+  are an inset at the top, east of nothing: the sheet has no more room in the east.
+- **Number One** holds the lampwrights' stair (`Sea.TikDecides`). If it opens for the party it opens for what is below, so Tik takes the left side. `TikStays`,
+  and at once the Shade steps out of his lamp and into the line (`ShadeJoined`). Later lines of Tik's elsewhere are skipped once he has stayed (the `Tik` helpers).
+- **What Tik did, the Shade does**: he spreads out on the water (`Field.DrawRaft`) and goes into a cracked rock. So every old road stays open.
+- **The Drowned Stair** (`DrownedStair`): **lamps to put out** (letter `D`, `Area.AddShadow`): face one, press A, and a bridge of dark holds where its light
+  was, for good. A stone and plate, a key, chests. **The Black Water** (`BlackWater`): `NoLight`, the rod does nothing; islands, and the Shade as the raft.
+- **The Weeper** (`Seabed`): nobody can hurt it (`FoeInfo.Calm`, `Unit.Safe`); the fight is against four **goads**, the lamps in its side. The fewer are left,
+  the quieter it lies (`Battle.Goads`). It weeps one more tear by itself: `Oil`.
+- **The ending** (`Sea.Home`, `Sea.Finale`; the old `Story.Finale` is gone): the Shade pours; the Lamp burns "like a lamp"; his place is right under it, where it is
+  always darkest; Marsa sees a morning and Number One stops; it rains on the Salt; Samira is back in Qamar "in the spring. I didn't say which", and **sits down**;
+  Tik comes home with his brother, and there is soup. Then the cast (87 now) and the credits.
+- **The Shade as a hero** (id 4, row `Actor.ShadeRow`, portrait 7): quick, strong and thin. A new element, Dark. Seven techs, the last at level 24, and one each
+  with Rafi (Eclipse) and Samira (Chiaroscuro). New ways: `Anim.Dark`, `Drain`, `Hush`.
+- **Gear, tier 7** for everybody (2600 rupees at Daoud's; three pieces in chests). Chests before the Salt's far side still give tier 6.
+- **Balance** (`-DT_BALANCE -DT_OIL -DT_AUTO`, Normal): packs leave 75 to 90% HP. The Weeper is meant for level 23 with tier 7: about nine fights in ten won by the
+  test player, who never guards.
+- **Pictures** (`art/sea_art.py`, all stand-ins, only in places that were empty; every other pixel of the author's files is as it was): the Shade's and Number One's
+  rows at (0, 896) in `actors.png`; three people of Marsa with 12 cells at (640, 576); lampfish, goad and crab at (640, 720); the Weeper, 2 by 2 cells of
+  192x112, at (640, 608) in `actors2.png`; two tool pictures at (768, 576); tiles 510 and 511 (**`tiles.png` is full now**); Number One's portrait at (400, 288) in `ui.png`.
+- **Songs**: `marsa` and `deep` (`music/compose.py`).
+
+## The expansion the author wanted (all done)
 
 Story (the author's idea, to be shaped further with them):
 
@@ -358,25 +388,14 @@ Story (the author's idea, to be shaped further with them):
    settled, what stays open, lines that disagree today and ideas are in `docs/PREQUEL.md` (in the claude.ai project: `qasira/PREQUEL.md`).
    **Read it before writing any line about the past.**
 
-Items 1, 2, 3, the wick, and the first half of 5 are done.
-
-Suggested way to build the rest:
-
-- **The ending:** `Story.Finale` is kept for when the Lamp burns again: set `LampLit` and enter the town. Nothing does yet.
-- **Tik stays to defend a town:** `Party.Leave(2)`, `Field.Regroup`. He is the boat and the ram (`Keel`, `Ram`): the roads
-  after that must not need them, or someone must take over.
-- **Darkness getting worse:** the tint of each map and a flag can make maps darker, with more foes, and barricades at
-  villages that open once that act is done (`PropKind.Fence` is one).
-- **Chapters:** add one to `Chapters.All` for each new part (it lists only what is new). After changing a map, chest, lock
-  or chapter, run `tools/chapterwalks.sh`; the `chapters` test says when it is needed.
-- **Test player and solver:** add to both as each piece lands. The party is at level 20 to 22 now.
+All of it is in the game now, items 1 to 7; item 8 is kept to in every line.
 
 ## Where to start next
 
-1. The author's thoughts after he has played the wick.
-2. **The oil**, with the Shade.
-3. Tik staying behind, darker maps and village barricades, and the new `Finale`.
-4. Portraits at full detail, if the author wants them, without the 0.81 zoom.
+1. The author's notes on the wick, and then on the oil and the ending.
+2. The menu portraits he is having made (78x78, with Samira): see "Pictures". The Shade and Number One would need theirs too.
+3. His own pictures for the stand-ins, if he wants them.
+4. Perhaps darker maps as the second act goes on: only Marsa has barricades, and no map gets darker yet.
 5. The unchecked items below.
 
 ## Not yet checked by a person
@@ -390,5 +409,6 @@ Suggested way to build the rest:
 - The second act as it is now has been played only by the test player and in Claude's screenshots, in v32sim. Its English
   and Spanish are Claude's draft.
 - Qamar, the House of Looms and the Long Veil have been played only by the test player. Whether the Veil lasts too long for a person is open.
-- The songs `qamar` and `loom` have not been listened to, only checked (lint, levels, lengths).
+- The oil chapter and the ending have been played only by the test player and seen in Claude's screenshots. Its texts, in all three languages, are Claude's draft.
+- The songs `qamar`, `loom`, `marsa` and `deep` have not been listened to, only checked (lint, levels, lengths).
 - The new tiles, tool pictures and map marks are stand-ins, and the new foes are tinted copies.

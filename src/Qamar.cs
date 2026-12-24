@@ -2,7 +2,7 @@
 // weavers, where it has never been day. The wick of the Great Lamp was woven there, of lampflax, by Halim, who waited for Samira.
 // His loom never stopped: the House of Looms is full of cloth that walks, and blades do nothing to it. Rafi has to walk all three
 // roads in there: a Magician turns the spools that weave bridges of light, a Fighter cuts the knots, a Saint mends a hurt moth. At the
-// end he spins the wick himself, for the dead cannot make new things. Then home to Noor: "to be continued", with the oil.
+// end he spins the wick himself, for the dead cannot make new things. Then home to Noor. The oil comes next (Sea.cs).
 using System;
 using System.Collections.Generic;
 using Vircon32;
@@ -17,7 +17,7 @@ namespace Qasira
 
         static int Rafi(string en, string es, string fr) => Dialog.Say("RAFI", PRafi, Tr(en, es, fr));
         static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
-        static int Tik(string en, string es, string fr) => Dialog.Say("TIK", PTik, Tr(en, es, fr));
+        static int Tik(string en, string es, string fr) => Party.Is(Flag.TikStays) ? 0 : Dialog.Say("TIK", PTik, Tr(en, es, fr));
         static int Elder(string en, string es, string fr) => Dialog.Say(Tr("ELDER", "ANCIANO", "ANCIEN"), PElder, Tr(en, es, fr));
         static int Samira(string en, string es, string fr) => Dialog.Say("SAMIRA", PSamira, Tr(en, es, fr));
         static int Zaynab(string en, string es, string fr) => Dialog.Say("ZAYNAB", -1, Tr(en, es, fr));
@@ -146,7 +146,7 @@ namespace Qasira
             yield return Dialog.Ask("NIZAR", -1, Tr("Moonthread, silver, good dark steel. You won't find better, because there isn't any.", "Hilo de luna, plata, buen acero oscuro. No encontraréis nada mejor, porque no lo hay.",
                                                     "Fil de lune, argent, bon acier sombre. Vous ne trouverez pas mieux, parce qu'il n'y en a pas."), Tr("Show me", "A ver", "Montrez-moi"), Tr("Goodbye", "Adiós", "Au revoir"));
             if (Dialog.Picked == 0) {
-                Game.Current = new ShopMenu(f, f.Map.Title, Items.BestTier);
+                Game.Current = new ShopMenu(f, f.Map.Title, Items.QamarTier);
                 yield return 2;
                 yield return Dialog.Say("NIZAR", -1, Tr("Tell my cousin Yusuf that his prices are a crime. Then tell him mine.", "Dile a mi primo Yusuf que sus precios son un crimen. Y luego dile los míos.",
                                                         "Dites à mon cousin Yusuf que ses prix sont un crime. Ensuite, dites-lui les miens."));
@@ -383,9 +383,12 @@ namespace Qasira
             yield return 50;
             yield return Noor("...I'm glad I'm sitting down.", "...Menos mal que estoy sentada.", "...Je suis contente d'être assise.");
             foreach (Actor a in f.Walkers) a.Pose = -1;
-            IEnumerator<int> end = Act2.ToBeContinued(f, Tr("TO BE CONTINUED\nThe oil, and an old acquaintance, are the next part of the story.", "CONTINUARÁ\nEl aceite, y un viejo conocido, son la siguiente parte de la historia.",
-                                                            "À SUIVRE\nL'huile, et une vieille connaissance, seront la suite de l'histoire."));
-            while (end.MoveNext()) yield return end.Current;
+            yield return Samira("He'll be where you left him. Through the cistern, behind the big door. I'd like to do the talking. ...I'd like to try.", "Estará donde lo dejasteis. En la cisterna, tras la puerta grande. Me gustaría hablar a mí. ...Me gustaría intentarlo.",
+                                "Il sera là où vous l'avez laissé. Dans la citerne, derrière la grande porte. J'aimerais parler, moi. ...J'aimerais essayer.");
+            f.FillTrail();
+#if T_WICKHOME
+            Debug.Stop($"the wick is home, next {Quest.Hint()}");
+#endif
         }
     }
 
@@ -403,6 +406,7 @@ namespace Qasira
             Flats(44, 0, 8, 9);                 // down from the wilds
             Flats(30, 4, 22, 8);
             Flats(38, 11, 14, 9);               // a pocket, south-east
+            Flats(50, 14, 6, 3);                // and on, over the white
             Flats(17, 8, 20, 8);
             Flats(20, 15, 10, 7);
             Flats(3, 4, 12, 7);                 // north-west
@@ -430,6 +434,14 @@ namespace Qasira
             Chest(3, 6, 19, (int)Item.Ash, 2);
             AddWarp(46, 0, 3, 1, "wilds", 47, 39, Dir.Up);
             AddWarp(0, 11, 1, 3, "qamar", 45, 12, Dir.Left);
+            AddProp(PropKind.Post, 51, 11, 0).Text = Tr("EAST: nothing. We have been to look. You walk all day in the white, and come out where you went in.", "ESTE: nada. Hemos ido a mirar. Andas todo el día por lo blanco, y sales por donde entraste.",
+                                                       "EST : rien. Nous sommes allés voir. On marche tout le jour dans le blanc, et on ressort où l'on est entré.");
+            AddWarp(55, 12, 1, 5, "shore", 2, 15, Dir.Right);
+            Warp white = Warps[Warps.Count - 1];
+            white.Locked = true;
+            white.Needs = Flag.ShadeLamp;
+            white.LockedText = Tr("White ground, white sky, and no line between them. After a while you meet some footprints. They're yours.", "Suelo blanco, cielo blanco, y ninguna raya entre los dos. Al cabo de un rato encontráis unas huellas. Son vuestras.",
+                                  "Du sol blanc, du ciel blanc, et pas de ligne entre les deux. Au bout d'un moment, vous trouvez des traces de pas. Ce sont les vôtres.");
         }
 
         // salt, and room for the cliff's face above it
@@ -529,7 +541,7 @@ namespace Qasira
             Title = Tr("The House of Looms", "La Casa de los Telares", "La Maison des Métiers");
             Song = Music.loom;
             Tint = 0xFFF0C8B8;
-            Dungeon = 4;
+            Dungeon = 9;                        // no small keys here
             GateWhen = "o";
             Goods = new[] { (int)Item.Honey, 3, -1, 900, Loot.Gear + 5, 1 };
             Loners = new[] { FoeKind.ClothMoth, FoeKind.ClothMoth };
@@ -603,7 +615,7 @@ namespace Qasira
             Title = Tr("The Loose Ends", "Los Cabos Sueltos", "Les Bouts de Fil");
             Song = Music.loom;
             Tint = 0xFFF0C0B8;
-            Dungeon = 4;
+            Dungeon = 9;                        // no small keys here
             Goods = new[] { Loot.Fig, 1, Loot.Gear + 6, 1, (int)Item.Ash, 2, Loot.Date, 1 };
             Loners = new[] { FoeKind.ClothMoth };
             Packs = new[] { FoeKind.RagKing, FoeKind.ClothMoth, FoeKind.LoomSpider, FoeKind.RagKing, FoeKind.ClothMoth, FoeKind.LoomSpider, FoeKind.LoomSpider, FoeKind.LoomSpider, FoeKind.ClothMoth, FoeKind.ClothMoth, FoeKind.RagKing, FoeKind.LoomSpider, FoeKind.ClothMoth, FoeKind.ClothMoth, FoeKind.ClothMoth };
@@ -675,7 +687,7 @@ namespace Qasira
             Title = Tr("Halim's Room", "El Cuarto de Halim", "La Chambre de Halim");
             Song = Music.loom;
             Tint = 0xFFE8C0C0;
-            Dungeon = 4;
+            Dungeon = 9;                        // no small keys here
             Goods = new[] { (int)Item.Honey, 3, (int)Item.Leaf, 4 };
             Letters('_', new[] {
                 "###################################",

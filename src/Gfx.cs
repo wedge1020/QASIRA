@@ -9,15 +9,16 @@ namespace Qasira
     {
         // ActorsTex: region numbers
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
+        public const int People4 = 450, Small4 = 486;       // ActorsTex: people of Marsa (12 cells each), foes of the deep (art/sea_art.py)
         // Actors2Tex: region numbers
         public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154, Beaten = 156,
             Tool2 = 158,                        // the second act's tools (art/act2_icons.py), after the twelve of Tool
-            Boss3 = 162, Small3 = 166, Loom = 172;      // art/wick_art.py
+            Boss3 = 162, Small3 = 166, Loom = 172, Boss4 = 176, Tool3 = 180;      // art/wick_art.py
         public const int People3 = 330;         // ActorsTex: the people of Qamar (art/wick_art.py)
         // UiTex: region numbers
         public const int Port = 0, Slash = 10, Bolt = 14, Fire = 18, Ice = 22, Spark = 26, Heal = 30, Smoke = 34, Shield = 38,
             Win = 40, Hand = 50, Arrow = 51, Shadow = 52, BigShadow = 53, Coin = 54, Heart = 56, Orb = 57, Emote = 58,
-            Ember = 62, Logo = 64, Icon = 66;
+            Ember = 62, Logo = 64, Icon = 66, PortOne = 80;
 
         public const int Ink = 0xFFE8F4FF;          // warm white, for text
         public const int Dim = 0xFFB09890;
@@ -35,7 +36,9 @@ namespace Qasira
             Matrix(People, S.PEOPLE_X, S.PEOPLE_Y, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 20, 11);
             Matrix(Small, S.SMALL_X, S.SMALL_Y, S.SMALL_W, S.SMALL_H, S.SMALL_W / 2, S.SMALL_H - 4, 6, 7);
             Matrix(Big, S.BIG_X, S.BIG_Y, S.BIG_W, S.BIG_H, S.BIG_W / 2, S.BIG_H - 4, 4, 3);
-            Matrix(People3, 0, 704, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 20, 4);
+            Matrix(People3, 0, 704, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 20, 6);
+            Matrix(People4, 640, 576, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 12, 3);
+            Matrix(Small4, 640, 720, 48, 48, 24, 44, 6, 3);
             Matrix(Boss, S.BOSS_X, S.BOSS_Y, S.BOSS_W, S.BOSS_H, S.BOSS_W / 2, S.BOSS_H - 10, 4, 1);
 
             Video.SelectTexture(Actors2Tex);
@@ -52,9 +55,12 @@ namespace Qasira
             Matrix(Boss3, 0, 832, 160, 160, 80, 150, 4, 1);
             Matrix(Small3, 640, 832, 48, 48, 24, 44, 6, 1);
             Matrix(Loom, 640, 896, 96, 96, 48, 92, 1, 1);
+            Matrix(Boss4, 640, 608, 192, 112, 96, 104, 2, 2);
+            Matrix(Tool3, 768, 576, 32, 32, 16, 16, 4, 1);
 
             Video.SelectTexture(UiTex);
             Matrix(Port, S.PORT_X, S.PORT_Y, 96, 96, 0, 0, 4, 2);
+            Matrix(PortOne, 400, 288, 96, 96, 0, 0, 1, 1);
             Matrix(Slash, S.SLASH_X, S.SLASH_Y, 48, 48, 24, 24, 3, 1);
             Matrix(Bolt, S.BOLT_X, S.BOLT_Y, 48, 48, 24, 24, 2, 1);
             Matrix(Fire, S.FIRE_X, S.FIRE_Y, 48, 48, 24, 40, 4, 1);
@@ -151,18 +157,18 @@ namespace Qasira
             else { Video.SetDrawingScale(Size, Size); Video.DrawRegionZoomedAt(x, y); }
         }
 
-        /// A portrait: 0 to 7 in UiTex, 20 and up in Actors2Tex.
+        /// A portrait: 0 to 7 in UiTex (and 8, Number One), 20 and up in Actors2Tex.
         public static void Portrait(int p, int x, int y)
         {
             if (p >= 20) Actor2(Port2 + p - 20, x, y);
-            else Ui(Port + p, x, y);
+            else Ui(p == 8 ? PortOne : Port + p, x, y);
         }
 
         /// Where art/act2_icons.py puts the second act's tool pictures in Actors2Tex (screen pixels).
         public const int ToolsX2 = 640, ToolsY2 = 576;
 
         /// A tool's picture: 0 to 11 the first twelve (Quest.Icon), 12 and up the second act's.
-        public static void ToolIcon(int i, int x, int y) => Actor2(i < 12 ? Tool + i : Tool2 + i - 12, x, y);
+        public static void ToolIcon(int i, int x, int y) => Actor2(i < 12 ? Tool + i : i < 16 ? Tool2 + i - 12 : Tool3 + i - 16, x, y);
 
         /// A portrait made smaller, for the party pages: 0 to 7 in UiTex, 20 and up in Actors2Tex.
         public static void PortraitZoom(int p, int x, int y, float s)

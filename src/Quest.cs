@@ -13,7 +13,7 @@ namespace Qasira
 
         static int Rafi(string en, string es, string fr) => Dialog.Say("RAFI", PRafi, Tr(en, es, fr));
         static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
-        static int Tik(string en, string es, string fr) => Dialog.Say("TIK", PTik, Tr(en, es, fr));
+        static int Tik(string en, string es, string fr) => Party.Is(Flag.TikStays) ? 0 : Dialog.Say("TIK", PTik, Tr(en, es, fr));
         static int IdrisSays(string en, string es, string fr) => Dialog.Say("IDRIS", PIdris, Tr(en, es, fr));
         static int Ibis(string en, string es, string fr) => Dialog.Say(Tr("MOTHER IBIS", "MADRE IBIS", "MÈRE IBIS"), PIbis, Tr(en, es, fr));
         static int SamiraSays(string en, string es, string fr) => Dialog.Say("SAMIRA", PSamira, Tr(en, es, fr));
@@ -22,13 +22,13 @@ namespace Qasira
 
         // ---- the tools
         public static readonly Flag[] Tools = { Flag.KeyTaken, Flag.Ram, Flag.Keel, Flag.Lens, Flag.Whistle, Flag.CamelBell,
-                                                Flag.SealStar, Flag.SealMoon, Flag.SealSun, Flag.StarIron, Flag.Axe, Flag.Heartwood, Flag.Wick };
+                                                Flag.SealStar, Flag.SealMoon, Flag.SealSun, Flag.StarIron, Flag.Axe, Flag.Heartwood, Flag.Wick, Flag.ShadeLamp, Flag.Oil };
         /// A tool's picture (Gfx.ToolIcon): the second act's come after the key, the date and the fig.
         public static int Icon(int i) => i < 9 ? i : 12 + i - 9;
         static readonly string[,] toolNames = {
-            { "Bronze Key", "Ram's Head", "Cork Keel", "Sun Lens", "Bone Whistle", "Camel Bell", "Star Seal", "Moon Seal", "Sun Seal", "Star Iron", "Star-Iron Axe", "Heartwood", "The Wick" },
-            { "Llave de Bronce", "Testuz", "Quilla de Corcho", "Lente Solar", "Silbato", "Cencerro", "Sello Estelar", "Sello Lunar", "Sello Solar", "Hierro Estelar", "Hacha Estelar", "Madera de Corazón", "La Mecha" },
-            { "Clé de Bronze", "Tête de Bélier", "Quille de Liège", "Lentille Solaire", "Sifflet d'Os", "Cloche de Chameau", "Sceau de l'Étoile", "Sceau de la Lune", "Sceau du Soleil", "Fer Stellaire", "Hache Stellaire", "Bois de Coeur", "La Mèche" },
+            { "Bronze Key", "Ram's Head", "Cork Keel", "Sun Lens", "Bone Whistle", "Camel Bell", "Star Seal", "Moon Seal", "Sun Seal", "Star Iron", "Star-Iron Axe", "Heartwood", "The Wick", "The Small Lamp", "One Tear" },
+            { "Llave de Bronce", "Testuz", "Quilla de Corcho", "Lente Solar", "Silbato", "Cencerro", "Sello Estelar", "Sello Lunar", "Sello Solar", "Hierro Estelar", "Hacha Estelar", "Madera de Corazón", "La Mecha", "La Lamparita", "Una Lágrima" },
+            { "Clé de Bronze", "Tête de Bélier", "Quille de Liège", "Lentille Solaire", "Sifflet d'Os", "Cloche de Chameau", "Sceau de l'Étoile", "Sceau de la Lune", "Sceau du Soleil", "Fer Stellaire", "Hache Stellaire", "Bois de Coeur", "La Mèche", "La Petite Lampe", "Une Larme" },
         };
         static readonly string[,] toolHelp = {
             { "Opens the gate of the cistern, south in the dunes.", "Tik wears it. Face cracked rock and press A: no more rock.",
@@ -37,21 +37,24 @@ namespace Qasira
               "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.", "One of the three seals of the lampwrights' door.",
               "A lump of iron that fell from the sky. Bashir the smith can make an axe of it.", "Forged by Bashir from star iron. It cuts heartwood, which nothing else will. Face it and press A.",
               "One branch from the oldest tree in the Whisperwood. It is warm, and it smells of summer.",
-              "The last thread of lampflax, spun from light by Rafi's own hand. It hums a little." },
+              "The last thread of lampflax, spun from light by Rafi's own hand. It hums a little.",
+              "Noor lit it for him. He travels in it, curled up at the bottom, where it's warm.", "It wasn't fetched. It was given. It weighs nothing, and nobody wants to put it down." },
             { "Abre la puerta de la cisterna, al sur de las dunas.", "Lo lleva Tik. Ponte ante una roca agrietada y pulsa A: adiós, roca.",
               "¡Tik flota! Entra en el agua y os lleva a todos.", "La chispa de la vara (X) quema zarzas y despierta cristales.",
               "Acude el camello. Pulsa A aquí, al aire libre, para ir a un lugar conocido.", "Lleva un nombre: Duquesa. Alguien en el pueblo lo echará de menos.",
               "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.", "Uno de los tres sellos de la puerta de los lampareros.",
               "Un trozo de hierro caído del cielo. Bashir el herrero puede hacer un hacha con él.", "Forjada por Bashir con hierro estelar. Corta la madera de corazón, que nada más corta. Ponte delante y pulsa A.",
               "Una rama del árbol más viejo del Bosque Susurrante. Está tibia y huele a verano.",
-              "El último hilo de lino de lámpara, hilado con luz por la mano de Rafi. Tararea un poco." },
+              "El último hilo de lino de lámpara, hilado con luz por la mano de Rafi. Tararea un poco.",
+              "Noor la encendió para él. Viaja dentro, acurrucado al fondo, donde hace calor.", "Nadie la ha sacado. La han dado. No pesa nada, y nadie quiere soltarla." },
             { "Ouvre la grille de la citerne, au sud des dunes.", "Tik la porte. Face à un rocher fendu, appuyez sur A : plus de rocher.",
               "Tik flotte ! Entrez dans l'eau, et il porte tout le monde.", "L'étincelle du bâton (X) brûle les épines et éveille les cristaux.",
               "Le chameau y accourt. Appuyez sur A ici, dehors, pour aller en un lieu connu.", "Un nom est gravé dessus : Duchesse. Elle doit manquer à quelqu'un en ville.",
               "Un des trois sceaux de la porte des lampistes.", "Un des trois sceaux de la porte des lampistes.", "Un des trois sceaux de la porte des lampistes.",
               "Un morceau de fer tombé du ciel. Bashir le forgeron peut en faire une hache.", "Forgée par Bashir en fer stellaire. Rien d'autre ne coupe le bois de coeur. Mettez-vous en face et appuyez sur A.",
               "Une branche du plus vieil arbre du Bois aux Murmures. Elle est tiède, et sent l'été.",
-              "Le dernier fil de lin de lampe, filé avec de la lumière par la main de Rafi. Elle fredonne un peu." },
+              "Le dernier fil de lin de lampe, filé avec de la lumière par la main de Rafi. Elle fredonne un peu.",
+              "Noor l'a allumée pour lui. Il voyage dedans, roulé en boule au fond, au chaud.", "On ne l'a pas prise. On nous l'a donnée. Elle ne pèse rien, et personne ne veut la poser." },
         };
         public static string ToolName(int i) => toolNames[Now, i];
         public static string ToolHelp(int i) => toolHelp[Now, i];
@@ -60,7 +63,8 @@ namespace Qasira
         {
             Flag t = Tools[i];
             return Party.Is(t) && !(t == Flag.CamelBell && Party.Is(Flag.BellGiven)) && !(t == Flag.StarIron && Party.Is(Flag.Axe)) &&
-                   !(t == Flag.Heartwood && Party.Is(Flag.KindlingHome)) && !(t == Flag.Wick && Party.Is(Flag.WickHome)) && !(t >= Flag.SealStar && t <= Flag.SealSun && Party.Is(Flag.SealsSet));
+                   !(t == Flag.Heartwood && Party.Is(Flag.KindlingHome)) && !(t == Flag.Wick && Party.Is(Flag.WickHome)) && !(t == Flag.ShadeLamp && Party.Is(Flag.ShadeJoined)) && !(t == Flag.Oil && Party.Is(Flag.OilHome)) &&
+                   !((t == Flag.Ram || t == Flag.Keel) && Party.Is(Flag.TikStays)) && !(t >= Flag.SealStar && t <= Flag.SealSun && Party.Is(Flag.SealsSet));
         }
 
         /// What to do next, for the Tools page.
@@ -93,8 +97,19 @@ namespace Qasira
                 if (!Party.Is(Flag.Wick)) return Tr("Spin the wick at the great loom: as a Magician, wake the three spools in their order. The verse is on the stone.", "Hila la mecha en el gran telar: como Mago, despierta los tres carretes en su orden. El verso está en la piedra.",
                                                     "Filer la mèche au grand métier : en Mage, éveillez les trois bobines dans l'ordre. Les vers sont sur la pierre.");
                 if (!Party.Is(Flag.WickHome)) return Tr("Take the wick home to Noor.", "Lleva la mecha a casa, con Noor.", "Rapporter la mèche à Noor.");
-                return Tr("The oil. Samira says you already know who to ask. That part of the story is still to come.", "El aceite. Samira dice que ya sabéis a quién preguntar. Esa parte de la historia está por venir.",
-                          "L'huile. Samira dit que vous savez déjà à qui demander. Cette partie de l'histoire reste à venir.");
+                if (!Party.Is(Flag.ShadeLamp)) return Tr("The oil. Ask the Shade: he's where you left him, behind the great door, north in the cistern.", "El aceite. Preguntad a la Sombra: sigue tras la gran puerta, al norte de la cisterna.",
+                                                         "L'huile. Demandez à l'Ombre : derrière la grande porte, au nord de la citerne.");
+                if (!Party.Is(Flag.SeenMarsa)) return !Party.Is(Flag.SeenShore) ? Tr("East over the Salt, past the last sign, into the white. The Shade will lead you.", "Al este por la Sal, pasado el último cartel, hacia lo blanco. La Sombra os guiará.",
+                                                            "À l'est par le Sel, passé le dernier écriteau, dans le blanc. L'Ombre vous guidera.") :
+                    Tr("Marsa, east along the far shore. There's something with teeth in front of the gate.", "Marsa, al este por la otra orilla. Delante de la puerta hay algo con dientes.",
+                       "Marsa, à l'est le long de l'autre rive. Devant la porte, il y a quelque chose avec des dents.");
+                if (!Party.Is(Flag.TikStays)) return Tr("The lampwrights' stair, at the old harbour in Marsa. Somebody is holding the door.", "La escalera de los lampareros, en el puerto viejo de Marsa. Alguien sujeta la puerta.",
+                                                        "L'escalier des lampistes, au vieux port de Marsa. Quelqu'un tient la porte.");
+                if (!Party.Is(Flag.BeastCalm)) return !Party.Is(Flag.SeenBlack) ? Tr("Down the stair. Where a lamp burns, face it and press A: the Shade puts it out, and the dark makes a bridge.", "Escaleras abajo. Ante una lámpara encendida, pulsa A: la Sombra la apaga, y la oscuridad hace de puente.",
+                                                            "Descendre l'escalier. Face à une lampe allumée, appuyez sur A : l'Ombre l'éteint, et le noir fait un pont.") :
+                    Tr("Over the black water. The Shade carries you. The way on is in the south-east, behind a lock.", "Por el agua negra. La Sombra os lleva. El camino sigue al sureste, tras una cerradura.",
+                       "Par l'eau noire. L'Ombre vous porte. La suite est au sud-est, derrière une serrure.");
+                return Tr("Take the tear home to Noor. Duchess comes to the whistle.", "Llevad la lágrima a casa, con Noor. Duquesa acude al silbato.", "Rapporter la larme à Noor. Duchesse accourt au sifflet.");
             }
             if (!Party.Is(Flag.KeyTaken)) return Tr("Zahir camps in the east of the dunes. He has the key to the cistern.", "Zahir acampa al este de las dunas. Él tiene la llave de la cisterna.",
                                                     "Zahir campe à l'est des dunes. Il a la clé de la citerne.");
@@ -170,7 +185,7 @@ namespace Qasira
             if (!Party.Is(Flag.Ram)) { yield return Tell("The rock is cracked right through. One good knock would do it... a much harder one than you have.", "La roca está rajada de arriba abajo. Bastaría un buen golpe... mucho mejor que los tuyos.",
                                                          "Le rocher est fendu de part en part. Un bon coup suffirait... bien plus dur que les vôtres."); yield break; }
             Actor tik = f.Player;               // Tik wears the Ram's Head, wherever he walks in the line
-            foreach (Actor w in f.Walkers) if (w.Row == 2) tik = w;
+            foreach (Actor w in f.Walkers) if (w.Row == 2 || w.Row == Actor.ShadeRow) tik = w;     // or the Shade goes in by the crack
             float x = p.X * 32 + 16, y = p.Y * 32 + 28, hx = tik.X, hy = tik.Y;
             Synth.Sfx(Music.run);
             tik.WalkTo(x - Dir.DX[f.Player.Dir] * 26, y - Dir.DY[f.Player.Dir] * 22, 8);
@@ -541,7 +556,7 @@ namespace Qasira
         }
 
         // ---- the whistle
-        static readonly string[] places = { "town", "dunes", "canyon", "marsh", "wilds", "qamar" };
+        static readonly string[] places = { "town", "dunes", "canyon", "marsh", "wilds", "qamar", "marsa" };
         public static IEnumerator<int> Whistle(Field f)
         {
             if (f.Map.Indoors || f.Map.Dungeon >= 0 || f.Map is Cistern || f.Map is Deep || f.Afloat) {
@@ -552,9 +567,9 @@ namespace Qasira
             var names = new List<string>();
             var where = new List<string>();
             foreach (string p in places) {
-                if (p == f.Map.Name || (p == "canyon" && !Party.Is(Flag.SeenCanyon)) || (p == "marsh" && !Party.Is(Flag.SeenMarsh)) || (p == "wilds" && !Party.Is(Flag.MetBashir)) || (p == "qamar" && !Party.Is(Flag.SeenQamar))) continue;
+                if (p == f.Map.Name || (p == "canyon" && !Party.Is(Flag.SeenCanyon)) || (p == "marsh" && !Party.Is(Flag.SeenMarsh)) || (p == "wilds" && !Party.Is(Flag.MetBashir)) || (p == "qamar" && !Party.Is(Flag.SeenQamar)) || (p == "marsa" && !Party.Is(Flag.SeenMarsa))) continue;
                 where.Add(p);
-                names.Add(p == "town" ? "Nurabad" : p == "dunes" ? Tr("The oasis", "El oasis", "L'oasis") : p == "canyon" ? Tr("Idris's camp", "El campamento de Idris", "Le camp d'Idris") : p == "wilds" ? Tr("Bashir's forge", "La fragua de Bashir", "La forge de Bashir") : p == "qamar" ? "Qamar" : Tr("The Reed Sea", "El Mar de Juncos", "La Mer de Roseaux"));
+                names.Add(p == "town" ? "Nurabad" : p == "dunes" ? Tr("The oasis", "El oasis", "L'oasis") : p == "canyon" ? Tr("Idris's camp", "El campamento de Idris", "Le camp d'Idris") : p == "marsa" ? "Marsa" : p == "wilds" ? Tr("Bashir's forge", "La fragua de Bashir", "La forge de Bashir") : p == "qamar" ? "Qamar" : Tr("The Reed Sea", "El Mar de Juncos", "La Mer de Roseaux"));
             }
             names.Add(Tr("Stay here", "Quedarse", "Rester ici"));
             Synth.Sfx(Music.ready);
@@ -569,6 +584,7 @@ namespace Qasira
                 case "dunes": f.Enter("dunes", 18, 17, Dir.Down); break;
                 case "canyon": f.Enter("canyon", 31, 21, Dir.Down); break;
                 case "wilds": f.Enter("wilds", 45, 22, Dir.Up); break;
+                case "marsa": f.Enter("marsa", 20, 13, Dir.Left); break;
                 case "qamar": f.Enter("qamar", 24, 17, Dir.Up); break;
                 default: f.Enter("marsh", 49, 22, Dir.Left); break;
                 }

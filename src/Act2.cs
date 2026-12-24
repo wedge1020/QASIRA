@@ -19,7 +19,7 @@ namespace Qasira
 
         static int Rafi(string en, string es, string fr) => Dialog.Say("RAFI", PRafi, Tr(en, es, fr));
         static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
-        static int Tik(string en, string es, string fr) => Dialog.Say("TIK", PTik, Tr(en, es, fr));
+        static int Tik(string en, string es, string fr) => Party.Is(Flag.TikStays) ? 0 : Dialog.Say("TIK", PTik, Tr(en, es, fr));
         static int Elder(string en, string es, string fr) => Dialog.Say(Tr("ELDER", "ANCIANO", "ANCIEN"), PElder, Tr(en, es, fr));
         static int Samira(string en, string es, string fr) => Dialog.Say("SAMIRA", PSamira, Tr(en, es, fr));
         static int Bashir(string en, string es, string fr) => Dialog.Say("BASHIR", -1, Tr(en, es, fr));
@@ -266,7 +266,10 @@ namespace Qasira
         {
             switch (n.Id) {
             case "noor":
-                yield return Party.Is(Flag.WickHome) ? Noor("It stands up by itself now! I caught it leaning over to look at the square.", "¡Ya se tiene en pie sola! La he pillado asomándose a mirar la plaza.",
+                yield return Party.Is(Flag.TikStays) ? Noor("It's quiet without Tik. I keep leaving room for him.", "Sin Tik hay mucho silencio. Le sigo dejando sitio.", "C'est calme, sans Tik. Je continue à lui laisser de la place.") :
+                    Party.Is(Flag.ShadeLamp) ? Noor("Is he in there? ...Hello! Is it warm enough? He's nodding. The flame's nodding.", "¿Está ahí dentro? ...¡Hola! ¿Tienes bastante calor? Dice que sí. La llama dice que sí.",
+                                                    "Il est là-dedans ? ...Bonjour ! Tu as assez chaud ? Il hoche la tête. La flamme hoche la tête.") :
+                    Party.Is(Flag.WickHome) ? Noor("It stands up by itself now! I caught it leaning over to look at the square.", "¡Ya se tiene en pie sola! La he pillado asomándose a mirar la plaza.",
                                                             "Elle tient debout toute seule, maintenant ! Je l'ai surprise à se pencher pour regarder la place.") :
                     Party.Is(Flag.SeenQamar) && !Party.Is(Flag.Wick) ? Noor("Is it true about Qamar? That it's always night? I'd never get anything done. Or I'd get everything done.", "¿Es verdad lo de Qamar? ¿Que siempre es de noche? Yo no haría nada. O lo haría todo.",
                                                             "C'est vrai, pour Qamar ? Qu'il y fait toujours nuit ? Je n'y ferais jamais rien. Ou alors j'y ferais tout.") :
@@ -354,25 +357,6 @@ namespace Qasira
 #if T_KINDLING
             Debug.Stop($"the kindling is home, next {Quest.Hint()}");
 #endif
-        }
-
-        /// The end of what there is of the story: save, then the credits.
-        public static IEnumerator<int> ToBeContinued(Field f, string words)
-        {
-            yield return 30;
-            Synth.Play(Music.treasure);
-            yield return Dialog.Tell(words);
-            yield return Dialog.Ask(null, -1, Tr("Save your story here, so that it can go on from this point?", "¿Guardar aquí tu historia, para que pueda seguir desde este punto?",
-                                                 "Sauvegarder votre histoire ici, pour qu'elle reprenne de ce point ?"), Tr("Save", "Guardar", "Sauvegarder"), Tr("Not now", "Ahora no", "Pas maintenant"));
-            if (Dialog.Picked == 0) {
-                Party.RestAll();
-                Party.Rested = "inn";
-                string wrong = TrySave();
-                Synth.Sfx(wrong == null ? Music.save : Music.buzz);
-                yield return Dialog.Tell(wrong ?? Tr("Your story is saved.", "Tu historia está guardada.", "Votre histoire est sauvegardée."));
-            }
-            Game.Go(new CastScene());
-            yield return 600;
         }
 
         // null, or what went wrong (the credits roll all the same)

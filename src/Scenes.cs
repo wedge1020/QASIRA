@@ -284,7 +284,7 @@ namespace Qasira
                 Gfx.PortraitZoom(h.Portrait, x + 8, y + 8, 0.81f);
                 int tx = x + 100;
                 Gfx.Text(tx, y + 10, h.Name, Gfx.GoldInk);
-                Gfx.Text(tx + 72, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga", "Gardienne") : h.Id == 3 ? Tr("Lampwright", "Lamparera", "Lampiste") : Tr("Knight", "Caballero", "Chevalier"));
+                Gfx.Text(tx + 72, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga", "Gardienne") : h.Id == 3 ? Tr("Lampwright", "Lamparera", "Lampiste") : h.Id == 4 ? Tr("Smoke", "Humo", "Fumée") : Tr("Knight", "Caballero", "Chevalier"));
                 Gfx.Text(tx, y + 32, $"{Tr("Level", "Nivel", "Niveau")} {h.Level}");
                 Gfx.Text(tx, y + 52, $"{Tr("HP", "PV", "PV")} {h.Hp,3}/{h.MaxHp,3}", h.Hp * 4 < h.MaxHp ? Gfx.RedInk : Gfx.Ink);
                 Gfx.Text(tx + 120, y + 52, $"{Tr("MP", "PM", "PM")} {h.Mp,2}/{h.MaxMp,2}", Gfx.BlueInk);
@@ -517,7 +517,7 @@ namespace Qasira
             Console.WriteLine("the ending was reached");
 #if T_BOT
             // whoever gets here has met every guardian (a short cut past one is a bug)
-            if (!Party.Is(Flag.ShadeBeaten) || !Party.Is(Flag.WardenBeaten) || !Party.Is(Flag.RootYielded) || !Party.Is(Flag.VeilBeaten))
+            if (!Party.Is(Flag.ShadeBeaten) || !Party.Is(Flag.WardenBeaten) || !Party.Is(Flag.RootYielded) || !Party.Is(Flag.VeilBeaten) || !Party.Is(Flag.BeastCalm))
                 Console.WriteLine("a guardian was never fought");
 #endif
 #if T_SAVES

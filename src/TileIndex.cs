@@ -135,5 +135,6 @@ namespace Qasira
         public const int LIGHTB = 507;
         public const int FLAX = 508;
         public const int ROADST = 509;
+        public const int SHADEB = 510, SMALLLAMP = 511;       // art/sea_art.py
     }
 }

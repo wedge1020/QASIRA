@@ -32,6 +32,8 @@ namespace Qasira
         public int Order;                       // its turn, 1 and up; 0: any time
         // a spool: only a magician's spark turns it. One with a bridge weaves it, for good (Id: Party.IsDone)
         public bool Spool;
+        // a lamp that burns already: the Shade puts it out, and where its light was a bridge of dark holds, for good
+        public bool Shadow;
         public int Id = -1, BX, BY, BW, BH;
     }
 
@@ -64,6 +66,8 @@ namespace Qasira
             // the second act; saves keep an area by its place here: only ever append
             "wilds", "mine", "mine2", "graves", "hills", "mine3", "wood", "heart",
             "salt", "qamar", "inn3", "shop3", "guild2", "loom", "loom2", "veil",
+            // the oil (Sea.cs)
+            "shore", "marsa", "inn4", "shop4", "stair", "black", "seabed",
         };
         public static int IndexOf(string name)
         {
@@ -108,6 +112,13 @@ namespace Qasira
                 "loom" => new Loom(),
                 "loom2" => new Loom2(),
                 "veil" => new VeilHall(),
+                "shore" => new Shore(),
+                "marsa" => new Marsa(),
+                "inn4" => new Inn(),
+                "shop4" => new Shop(),
+                "stair" => new DrownedStair(),
+                "black" => new BlackWater(),
+                "seabed" => new Seabed(),
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;
@@ -161,6 +172,8 @@ namespace Qasira
         public virtual IEnumerator<int> PackDone(int pack) => OpenGates((char)('0' + pack));
         /// Do this map's spools answer to a magician now?
         public virtual bool SpoolsTurn => true;
+        /// Too deep for light: the rod gives none.
+        public bool NoLight;
         /// The boss lets the party come near.
         public virtual IEnumerator<int> BossSpeaks(Foe boss) => null;
 
@@ -444,6 +457,33 @@ namespace Qasira
             return l;
         }
 
+        /// A lamp that keeps a way shut: put out, it leaves a bridge of dark over a drop.
+        protected Lamp AddShadow(int x, int y, int id, int bx, int by, int bw, int bh)
+        {
+            var l = new Lamp { X = x, Y = y, Shadow = true, Lit = true, Id = id, BX = bx, BY = by, BW = bw, BH = bh };
+            Lamps.Add(l);
+            Put(T.BRAZ_L, x, y);
+            Lights.Add(new Light(x * 32 + 16, y * 32 + 8, 2.2f, 0xFF184470));
+            return l;
+        }
+
+        /// The Shade drinks a lamp's light.
+        public void Snuff(Lamp l)
+        {
+            l.Lit = false;
+            Party.SetDone(l.Id);
+            Deco[l.Y * W + l.X] = T.BRAZ;
+            for (int i = Lights.Count - 1; i >= 0; i--) if (Lights[i].X == l.X * 32 + 16 && Lights[i].Y == l.Y * 32 + 8) Lights.RemoveAt(i);
+            for (int y = l.BY; y < l.BY + l.BH; y++)
+                for (int x = l.BX; x < l.BX + l.BW; x++) { Deco[y * W + x] = T.SHADEB; Solid[y * W + x] = false; }
+        }
+
+        // the lamps put out before
+        protected void Darks()
+        {
+            foreach (Lamp l in Lamps) if (l.Shadow && Party.IsDone(l.Id)) Snuff(l);
+        }
+
         // when the ground is there (Painted): the bridges woven before
         protected void Bridges()
         {
@@ -669,7 +709,7 @@ namespace Qasira
 
         /// A map from rows of letters: the kinds of ground of Paint, and things on `floor`:
         /// t torch, I pillar, u rubble, r rock, s jackal, k cobra, O obelisk, q reeds, w lily, p palm, m mangrove;
-        /// K knot, Z road stone, P spool, x lampflax, : salt; a blank is a drop; T a wood; H heartwood, a mushrooms that glow, e flowers;
+        /// D a lamp for the Shade to put out; K knot, Z road stone, P spool, x lampflax, : salt; a blank is a drop; T a wood; H heartwood, a mushrooms that glow, e flowers;
         /// R cracked rock, X thorns, B block, o plate, L lock and G gate (two rows: l, g), b brazier, Y crystal,
         /// * tablet, C chest, S lantern, 1-9 packs of foes, f loners, n people, &lt; and &gt; stairs up and down.
         /// The lists say what each letter is, in reading order.
@@ -686,7 +726,7 @@ namespace Qasira
                     if ("#_.,\"~=^- T:".IndexOf(c) >= 0) cells[y * W + x] = c;
                 }
             }
-            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0, spool = 0;
+            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0, spool = 0, dark = 0;
             for (int y = 0; y < H; y++) {
                 string row = rows[y];
                 for (int x = 0; x < W; x++) {
@@ -709,6 +749,7 @@ namespace Qasira
                     case 'K': AddProp(PropKind.Knot, x, y, nextId++); break;
                     case 'Z': AddProp(PropKind.Stone, x, y, 0); break;
                     case 'P': SpoolAt(spool++, x, y, nextId++); break;
+                    case 'D': ShadowAt(dark++, x, y, nextId++); break;
                     case 'x': Flat(T.FLAX, x, y, 1, 1); Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 0.8f, 0xFF604818)); break;
                     case 'a': Put(T.MUSH, x, y); Lights.Add(new Light(x * 32 + 16, y * 32 + 18, 1.1f, 0xFF605820)); break;
                     case 'e': Flat(T.FLOWER, x, y, 1, 1); break;
@@ -757,6 +798,7 @@ namespace Qasira
         protected virtual void Person(int n, int x, int y) { }
         protected virtual void Stair(int n, int x, int y) { }
         protected virtual void SpoolAt(int n, int x, int y, int id) { }
+        protected virtual void ShadowAt(int n, int x, int y, int id) { }
 
         // the braziers burn already when the gate they open is open
         bool LampsStart()

@@ -85,14 +85,15 @@ namespace Qasira
 
 #if T_BALANCE
         /// Fights many battles without drawing them (Battle.Auto plays) and says how they went.
-        static bool samira;
+        static bool samira, shade;
         static void Try(string name, int level, int tier, int friends, params FoeKind[] pack)
         {
             const int Times = 20;
             int won = 0, left = 0, frames = 0, vials = 0;
             for (int n = 0; n < Times; n++) {
                 Party.NewGame();
-                if (samira) { Party.Join(2); Party.Join(3); }       // the second act's party: Rafi, Tik, Samira
+                if (shade) { Party.Join(3); Party.Join(4); }
+                else if (samira) { Party.Join(2); Party.Join(3); }       // the second act's party: Rafi, Tik, Samira
                 else for (int i = 1; i < friends; i++) Party.Join(i);
                 Grow(level);
                 foreach (Hero h in Party.Members) { h.Weapon = h.Armor = tier; }
@@ -105,7 +106,7 @@ namespace Qasira
                 Party.Bag[0] = 4; Party.Bag[1] = level > 4 ? 2 : 0; Party.Bag[2] = 1; Party.Bag[3] = level > 5 ? 1 : 0;
                 var f = new Field("dunes", 26, 30, Dir.Right);
                 f.Map.Foes.Clear();
-                for (int i = 0; i < pack.Length; i++) f.Map.Foes.Add(new Foe(pack[i], f.Player.X + 90, f.Player.Y - 40 + i * 30, 77));
+                for (int i = 0; i < pack.Length; i++) f.Map.Foes.Add(new Foe(pack[i], f.Player.X + 90 + (shade && pack.Length == 5 ? i % 4 * 60 : 0), f.Player.Y - 40 + (shade && pack.Length == 5 ? 0 : i * 30), 77));
                 f.StartFight(77, false);
                 while (f.Fight != null && !f.Fight.Over) { Game.Frame++; frames++; f.Update(); }
                 int hp = 0, max = 0;
@@ -168,6 +169,14 @@ namespace Qasira
             n = 15;
 #elif T_CH16
             n = 16;
+#elif T_CH17
+            n = 17;
+#elif T_CH18
+            n = 18;
+#elif T_CH19
+            n = 19;
+#elif T_CH20
+            n = 20;
 #endif
 #if T_CHWALK
             // tools/chapterwalks.sh: chapter n's walk, as Solver.Walk makes it, for ChapterWalks.cs
@@ -197,7 +206,7 @@ namespace Qasira
             // the seer has something new to say after every step of the story
             {
                 var road = new[] { Flag.KeyTaken, Flag.TikJoined, Flag.SawDoor, Flag.SeenCanyon, Flag.SealStar, Flag.SeenMarsh, Flag.SealMoon, Flag.SeenPalace,
-                                   Flag.SealSun, Flag.LampFailed, Flag.SamiraJoined, Flag.MetBashir, Flag.StarIron, Flag.Axe, Flag.SeenWood, Flag.Heartwood, Flag.KindlingHome, Flag.SeenQamar, Flag.SeenLoom, Flag.VeilBeaten, Flag.Wick, Flag.WickHome };
+                                   Flag.SealSun, Flag.LampFailed, Flag.SamiraJoined, Flag.MetBashir, Flag.StarIron, Flag.Axe, Flag.SeenWood, Flag.Heartwood, Flag.KindlingHome, Flag.SeenQamar, Flag.SeenLoom, Flag.VeilBeaten, Flag.Wick, Flag.WickHome, Flag.ShadeLamp, Flag.TikStays, Flag.Oil, Flag.OilHome };
                 var said = new List<string>();
                 said.Add(Story.Fortune());
                 foreach (Flag step in road) {
@@ -411,6 +420,56 @@ namespace Qasira
             Game.Current = new Field("town", 21, 11, Dir.Up);
 #endif
 #endif
+#elif T_SEA
+            // the oil (Sea.cs): one scene after the other
+#if T_SHADELAMP
+            Chapters.Apply(17, Difficulty.Normal);
+            Game.Current = new Field("deep", 18, 8, Dir.Up);
+#elif T_WHITE
+            Chapters.Apply(18, Difficulty.Normal);
+            Game.Current = new Field("salt", 52, 15, Dir.Right);
+#elif T_SIEGE
+            Chapters.Apply(18, Difficulty.Normal);
+            Party.Set(Flag.SeenShore);
+            Game.Current = new Field("shore", 19, 12, Dir.Right);
+#elif T_MARSA
+            Chapters.Apply(18, Difficulty.Normal);
+            Party.Set(Flag.SeenShore); Party.Set(Flag.SiegeLifted);
+            Game.Current = new Field("marsa", 2, 12, Dir.Right);
+#elif T_TIKSTAYS
+            Chapters.Apply(18, Difficulty.Normal);
+            Party.Set(Flag.SeenShore); Party.Set(Flag.SiegeLifted); Party.Set(Flag.SeenMarsa);
+            Game.Current = new Field("marsa", 13, 17, Dir.Down);
+#elif T_STAIR
+            Chapters.Apply(19, Difficulty.Normal);
+            Game.Current = new Field("stair", 21, 5, Dir.Down);
+#elif T_BLACK
+            Chapters.Apply(19, Difficulty.Normal);
+            Party.Set(Flag.SeenStair);
+            Game.Current = new Field("black", 8, 5, Dir.Down);
+#elif T_SEABED
+            Chapters.Apply(20, Difficulty.Normal);
+#if T_CALM
+            Party.Set(Flag.SeenSeabed);
+            Game.Current = new Field("seabed", 17, 14, Dir.Up);
+            foreach (Foe e in Field.Now.Map.Foes) if (e.Kind == FoeKind.Goad) e.Hp = 1;
+#else
+            Game.Current = new Field("seabed", 17, 17, Dir.Up);
+#endif
+#else
+            Chapters.Apply(20, Difficulty.Normal);
+            Party.Set(Flag.SeenSeabed); Party.Set(Flag.BeastCalm); Party.Set(Flag.Oil);
+#if T_UPAGAIN
+            Game.Current = new Field("marsa", 13, 18, Dir.Down);
+#elif T_OILHOME
+            Party.Set(Flag.OneRests);
+            Game.Current = new Field("town", 21, 12, Dir.Up);
+#else
+            // the ending
+            Party.Set(Flag.OneRests); Party.Set(Flag.OilHome); Party.Set(Flag.LampLit);
+            Game.Current = new Field("town", 21, 10, Dir.Up);
+#endif
+#endif
 #elif T_BRANCH
             // the Old Root has given in: the branch, for the axe
             Act2Party(19);
@@ -469,13 +528,26 @@ namespace Qasira
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
             Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, language {Lang.Now}, {Party.AreaName}, map {(Atlas.Count() == cells ? "kept" : "lost")}");
+#elif T_SAVESEA
+            // the same with the Shade in Tik's place, small keys, and what is past 0x5145
+            Chapters.Apply(20, Difficulty.Normal);
+            Party.Keys[4] = 1; Party.Set(Flag.OneRests);
+            int hp = Party.All[4].MaxHp, was = 0, now = 0;
+            for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) was++;
+            Party.Save("inn4");
+            Party.NewGame();
+            Party.Load();
+            for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) now++;
+            string who = "";
+            foreach (Hero h in Party.Members) who += " " + h.Name;
+            Debug.Stop($"loaded:{who}, {Party.All[4].MaxHp == hp}, {was == now}, keys {Party.Keys[4]}, rests {Party.Is(Flag.OneRests)}, {Party.AreaName}");
 #elif T_LOADOLD
             // a save of version 0x5142 or 0x5143 still loads
             Party.PeekLanguage();
             Party.Load();
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
-            Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, language {Lang.Now}, {Party.AreaName}");
+            Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, language {Lang.Now}, {Party.AreaName}, map {Atlas.Count()}, wilds {Party.Is(Flag.MetBashir)}, Samira {Party.All[3].Level}, Shade {Party.All[4].Level}");
 #elif T_HOMEACT2
             // Homecoming: the Lamp will not take, Noor stays, Rafi and Tik go on
             Party.Join(2);
@@ -484,7 +556,17 @@ namespace Qasira
             Grow(15);
             Game.Current = new Field("town", 21, 10, Dir.Up);
 #elif T_BALANCE
-#if T_ACT2
+#if T_OIL
+            // the Shade in Tik's place, from Marsa on
+            shade = true;
+            Try("eels", 22, 6, 3, FoeKind.BlackEel, FoeKind.BlackEel, FoeKind.BrineJelly);
+            Try("drowned", 22, 6, 3, FoeKind.Drowned, FoeKind.Drowned, FoeKind.Lampfish);
+            Try("anchor", 23, 6, 3, FoeKind.AnchorGolem, FoeKind.BlackEel, FoeKind.BlackEel);
+            for (int l = 21; l <= 25; l += 2) Try("WEEPER", l, 7, 3, FoeKind.Goad, FoeKind.Goad, FoeKind.Goad, FoeKind.Goad, FoeKind.Weeper);
+            shade = false; samira = true;
+            Try("hounds", 21, 6, 3, FoeKind.BrineHound, FoeKind.BrineHound, FoeKind.BrineHound);
+            Try("crabs", 21, 6, 3, FoeKind.SaltCrab, FoeKind.SaltCrab, FoeKind.Glare);
+#elif T_ACT2
             samira = true;
             Try("wolves", 15, 5, 3, FoeKind.DuskWolf, FoeKind.DuskWolf, FoeKind.GloomBat);
             Try("golem+wolf", 16, 5, 3, FoeKind.CoalGolem, FoeKind.DuskWolf);

@@ -103,6 +103,24 @@ namespace Qasira
                           Level = 22, Tier = 5, Gold = 9000,
                           Flags = new[] { Flag.SeenLoom, Flag.MothHealed },
                           Done = new[] { "loom", "loom2" }, Minutes = 104 },
+            // the oil (Sea.cs)
+            new Chapter { En = "An old acquaintance", Es = "Un viejo conocido", Fr = "Une vieille connaissance", Area = "deep", X = 18, Y = 11, Dir = Qasira.Dir.Up,
+                          Level = 22, Tier = 6, Gold = 9000,
+                          Flags = new[] { Flag.VeilBeaten, Flag.Wick, Flag.WickHome },
+                          Done = new[] { "veil" }, Minutes = 112 },
+            new Chapter { En = "Over the white", Es = "Por lo blanco", Fr = "Dans le blanc", Area = "salt", X = 49, Y = 13, Dir = Qasira.Dir.Right,
+                          Level = 22, Tier = 6, Gold = 9000,
+                          Flags = new[] { Flag.ShadeLamp },
+                          Done = new string[0], Minutes = 116 },
+            new Chapter { En = "The Drowned Stair", Es = "La Escalera Hundida", Fr = "L'Escalier Noyé", Area = "stair", X = 21, Y = 6, Dir = Qasira.Dir.Down,
+                          Level = 23, Tier = 6, Gold = 11000, Bag = new[] { 6, 8, 8, 5, 1, 1, 1 }, Rested = "inn4",
+                          Flags = new[] { Flag.SeenWhite, Flag.SeenShore, Flag.SiegeLifted, Flag.SeenMarsa, Flag.MetOne, Flag.TikStays, Flag.ShadeJoined },
+                          Leave = new[] { 2 }, Join = new[] { 4 },
+                          Done = new[] { "shore", "marsa", "inn4", "shop4" }, Minutes = 126 },
+            new Chapter { En = "The bed of the sea", Es = "El lecho del mar", Fr = "Le lit de la mer", Area = "seabed", X = 17, Y = 23, Dir = Qasira.Dir.Up,
+                          Level = 25, Tier = 7, Gold = 12000, Bag = new[] { 6, 8, 8, 5, 1, 1, 1 }, Rested = "inn4",
+                          Flags = new[] { Flag.SeenStair, Flag.SeenBlack },
+                          Done = new[] { "stair", "black" }, Minutes = 140 },
         };
 
         /// Sets the party as the story has it at chapter n, in this difficulty.
@@ -127,6 +145,7 @@ namespace Qasira
             if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.SamirasRod;   // Samira's Rod
             if (Party.Is(Flag.NoorStays)) Party.All[1].Weapon = Items.SamirasRod - 1;
             if (Party.Is(Flag.SamiraJoined)) Act2.JoinGear();
+            if (Party.Is(Flag.ShadeJoined)) Sea.JoinGear();
             foreach (string a in done) Atlas.Reveal(a);
             for (int i = 0; i < Items.Count && bag != null; i++) Party.Bag[i] = bag[i];
             Party.Gold = c.Gold;
@@ -326,6 +345,7 @@ namespace Qasira
                 else if (all && name == "cistern" && l == a.Lamps[0] && !Party.Is(Flag.TikJoined)) { Party.Join(2); Party.Set(Flag.TikJoined); news = true; if (talk) Console.WriteLine("cistern: Tik"); }
             }
             foreach (Lamp l in a.Lamps) if (l.Spool && l.BW > 0 && !l.Lit && Spark(s, l)) { a.LightLamp(l); news = true; }
+            foreach (Lamp l in a.Lamps) if (l.Shadow && l.Lit && Party.Is(Flag.ShadeJoined) && By(s, l.X, l.Y, 1)) { a.Snuff(l); news = true; }
             foreach (Prop p in a.Props) if (p.Kind == PropKind.Plate) plates = true;
             foreach (Prop p in a.Props) if ((p.Kind == PropKind.Plate && !s.At[p.Y * a.W + p.X]) || (p.Kind == PropKind.Block && !By(s, p.X, p.Y, 1))) plates = false;
             if (all && name == "cistern" && lamps && !Party.Is(Flag.GateOpen)) { Party.Set(Flag.GateOpen); ((Cistern)a).OpenGate(); news = true; }
@@ -366,6 +386,19 @@ namespace Qasira
             if (all && name == "graves" && lamps && !Party.Is(Flag.SamiraJoined)) {
                 Party.Join(3); Party.Set(Flag.SamiraJoined); news = true;
                 if (talk) Console.WriteLine("graves: Samira wakes");
+            }
+            if (all && name == "deep" && Party.Is(Flag.Wick) && !Party.Is(Flag.ShadeLamp) && By(s, 18, 5, 2)) {
+                Party.Set(Flag.WickHome); Party.Set(Flag.ShadeLamp); news = true;
+                if (talk) Console.WriteLine("deep: the Shade in his lamp");
+            }
+            if (all && name == "shore" && !Party.Is(Flag.SiegeLifted) && By(s, 22, 12, 2)) { Party.Set(Flag.SiegeLifted); news = true; }
+            if (all && name == "marsa" && !Party.Is(Flag.TikStays) && By(s, 13, 20, 2)) {
+                Party.Set(Flag.TikStays); Party.Leave(2); Party.Set(Flag.ShadeJoined); Party.Join(4); news = true;
+                if (talk) Console.WriteLine("marsa: Tik stays, the Shade joins");
+            }
+            if (all && name == "seabed" && !Party.Is(Flag.Oil) && By(s, 17, 13, 2)) {
+                Party.Set(Flag.BeastCalm); Party.Set(Flag.Oil); news = true;
+                if (talk) Console.WriteLine("seabed: the tear");
             }
             if (all && name == "wilds")
                 foreach (Npc p in a.Npcs)
@@ -428,7 +461,7 @@ namespace Qasira
                 if (!world.ContainsKey(n)) { Console.WriteLine($"{n} cannot be reached"); bad++; continue; }
                 Seen s = world[n];
                 foreach (Chest c in s.A.Chests) if (!Party.IsChest(c.Id)) { Console.WriteLine($"{n}: chest at {c.X},{c.Y} cannot be reached"); bad++; }
-                foreach (Foe e in s.A.Foes) if (!s.At[(int)e.Y / 32 * s.A.W + (int)e.X / 32]) { Console.WriteLine($"{n}: {e.Info.Name} at {(int)e.X / 32},{(int)e.Y / 32} is walled in"); bad++; }
+                foreach (Foe e in s.A.Foes) if (!e.Info.Calm && e.Kind != FoeKind.Goad && !s.At[(int)e.Y / 32 * s.A.W + (int)e.X / 32]) { Console.WriteLine($"{n}: {e.Info.Name} at {(int)e.X / 32},{(int)e.Y / 32} is walled in"); bad++; }
                 foreach (Npc p in s.A.Npcs) if (!By(s, (int)p.X / 32, (int)p.Y / 32, 2)) { Console.WriteLine($"{n}: {p.Id} cannot be reached"); bad++; }
                 foreach (Prop p in s.A.Props) if ((p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) && !p.Gone) { Console.WriteLine($"{n}: no way to open {p.X},{p.Y}"); bad++; }
                 foreach (Prop p in s.A.Props) if ((p.Kind == PropKind.Tablet || p.Kind == PropKind.Post) && !By(s, p.X, p.Y, 1)) { Console.WriteLine($"{n}: sign at {p.X},{p.Y} cannot be reached"); bad++; }
@@ -447,6 +480,7 @@ namespace Qasira
             if (!Party.Is(Flag.ShadeBeaten)) { Console.WriteLine("the Shade cannot be reached"); bad++; }
             if (!Party.Is(Flag.Heartwood)) { Console.WriteLine("the heartwood cannot be had"); bad++; }
             if (!Party.Is(Flag.Wick)) { Console.WriteLine("the wick cannot be had"); bad++; }
+            if (!Party.Is(Flag.Oil)) { Console.WriteLine("the oil cannot be had"); bad++; }
             world.Clear();
             return bad;
         }

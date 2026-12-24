@@ -6,11 +6,11 @@ of Nurabad, and tonight something made of smoke has stolen them all. Rafi, the l
 a clockwork tortoise, go to fetch them back: through the dunes, the Red Canyon and its star tower, the
 Reed Sea and its shrine, and the buried palace of a king who sent the evening away.
 
-And when the ember is home, the Lamp will not take it: the second act, as far as it goes, looks for what a Great Lamp
-burns, with a ghost who built it.
+And when the ember is home, the Lamp will not take it: the second act looks for what a Great Lamp
+burns, with a ghost who built it, and in the end with the smoke itself.
 
-Three towns, seven open regions, eight dungeons, eight bosses. A test player that never stops to look at
-anything needs about 100 minutes from the title to "to be continued". In English, Spanish and French, in three
+Four towns, eight open regions, nine dungeons, nine bosses. A test player that never stops to look at
+anything needs about 114 minutes from the title to the ending. In English, Spanish and French, in three
 difficulty levels; both can be changed at any time (Start, Options). A new game opens with the story of
 the lamps of Qasira, told in five pictures ([one of them](docs/screenshots/vignette.png)): A turns the page,
 Start skips it. After the ending everybody in the game, foes and all, comes on to take a bow, each with a name and a word
@@ -135,18 +135,22 @@ up, with the screen dark.
 | The Salt | the way to Qamar, the kindling at home | 19 |
 | The House of Looms | inside, with the key | 20 |
 | Halim's room | before the Long Veil | 22 |
+| An old acquaintance | the Shade's room, the wick at home | 22 |
+| Over the white | the east end of the Salt, the Shade in his lamp | 22 |
+| The Drowned Stair | under Marsa, the Shade in Tik's place | 23 |
+| The bed of the sea | before the Weeper | 25 |
 
 The chapters are a table in `src/Chapters.cs`: each one lists only what is
 new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
-`chapters`, `menu` and `monkey_ch1` to `monkey_ch16`); `SCENES="bot_ch5"` has the test player finish the game from
-chapter 5, and so on for 1 to 16.
+`chapters`, `menu` and `monkey_ch1` to `monkey_ch20`); `SCENES="bot_ch5"` has the test player finish the game from
+chapter 5, and so on for 1 to 20.
 
 ### The second act
 
-It follows straight on from the first (`src/Act2.cs`, `src/Qamar.cs`), and stops for now, with an offer to save, at "to be continued"; a
-later version goes on from that save. What happens in it, and where, is in [docs/HANDOFF.md](docs/HANDOFF.md).
+It follows straight on from the first (`src/Act2.cs`, `src/Qamar.cs`, `src/Sea.cs`), and goes on to the ending of the game; a
+save made at the old "to be continued" goes on from there. What happens in it, and where, is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-Saves are version `0x5145` from this version on: what was seen of the labyrinths. Older ones (`0x5144`, `0x5143`, `0x5142`,
+Saves are version `0x5146` from this version on: five heroes, 40 maps, 160 flags. Older ones (`0x5145`, `0x5144`, `0x5143`, `0x5142`,
 `0x5141`) still load.
 
 What the maps before a chapter have opened (chests, locks, gates) is worked out ahead of time by
@@ -173,6 +177,7 @@ a chest, a lock or a chapter: the `chapters` test says when it is needed.
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters on the title, and the solver that walks the maps (the world test uses it too) |
 | `src/Atlas.cs`, `src/Floors.cs` | the map page: the land, and the floors of the labyrinths |
+| `src/Sea.cs` | the oil: the far side of the Salt, Marsa, what is under it, and the ending |
 | `src/Qamar.cs` | the wick: the Salt, Qamar and the House of Looms |
 | `src/Act2.cs` | the second act: the graveyard, the wilds and Bashir, the Ironroot Hills and Mine, the Whisperwood |
 | `art/`, `music/` | the programs that drew the first `gfx/`, and the one that writes `music/qasira.tone` (see [music/README.md](music/README.md)). The pictures in `gfx/` are the author's own now: whoever runs a script of `art/` finds its pictures in `obj/art/`, and `gfx/` stays as it is (`art/handmade.py`) |

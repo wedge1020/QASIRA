@@ -1541,15 +1541,78 @@ def song_loom():
     return S
 
 
+# ------------------------------------------------------------------------------------------ marsa
+# 76 bpm, A dorian, C major in B: a hauling song with nobody left to haul. The harp rocks like a boat at its rope.
+MAR_A = ("o4 a4. b8 o5 c4 e4 | o5 d4. c8 o4 b2 | o4 g4. a8 b4 o5 d4 | o5 e2. r4 | "
+         "o5 e4. d8 c4 o4 a4 | o4 b4 o5 d4 f+4. e8 | o5 e4 d4 o4 b4 g4 | o4 a1")
+MAR_B = ("o5 g4. e8 c4 e4 | o5 g2 a4 g4 | o5 f+4. d8 o4 a4 o5 d4 | o5 e2. r4 | "
+         "o5 c4. d8 e4 g4 | o5 a4 g4 e2 | o5 d4 e4 f+4 d4 | o5 e2 o4 b2")
+
+
+def song_marsa():
+    S = Song('marsa', 76)
+    pI = Prog('Am D')
+    pA = Prog('Am G G Em Am Bm G Am')
+    pB = Prog('C C D Em C Am D E')
+    hA, hB = bars(MAR_A, 8), bars(MAR_B, 8)
+    rock = lambda pr, v: arp(pr, ['0 2 4 2 3 2 4 2', '0 2 4 5 4 2 3 2'], 12, 'harp', 45, v=v, g=1.0)
+    low = lambda pr, v: bass(pr, '1 - - 5 - - 1 -', 12, 'bass', v=v)
+    rope = [('tock', 'x.....x...x.....', 5), ('shaker', '....x.......x...', 3)]
+    sect(S, pI, c4=rock(pI, swell(0, 2 * BAR, 5, 9)), c5=rests(pI.len), c7=perc(2, rope))
+    for lead, up in (('reed', None), ('flute', 'oboe')):
+        sect(S, pA,
+             c1=voice(hA, lead, 11),
+             c2=voice(harm(hA, {9, 11, 0, 2, 4, 6, 7}, -2, pA), up, 6) if up else rests(pA.len),
+             c3=pad(pA, 1, 'strings', 50, 66, 6),
+             c4=rock(pA, 8), c5=low(pA, 7), c7=perc(8, rope))
+        sect(S, pB,
+             c1=voice(hB, 'oboe' if up is None else 'piano2', 11),
+             c2=rests(pB.len) if up is None else voice(hB, 'flute', 5, oct=1),
+             c3=pad(pB, 1, 'choir', 50, 66, 6),
+             c4=rock(pB, 8), c5=low(pB, 8), c7=perc(8, rope))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ deep
+# 52 bpm, C minor: under the Salt. Choir like a tide a long way off, drops, and something very large calling, twice a verse.
+DEP_A = ("o4 c1 | o4 g2. f8 e-8 | o4 d1 | r1 | o4 e-1 | o4 b-2. a-4 | o4 g1 | r1")
+DEP_B = ("r2 o5 c2 | o5 e-2. d4 | o5 c2 o4 a-2 | o4 b2. r4 | r2 o5 c2 | o5 f2. e-4 | o5 d2 o4 b2 | o5 c1")
+
+
+def song_deep():
+    S = Song('deep', 52)
+    pA = Prog('Cm Cm G G Eb Bb G G')
+    pB = Prog('Ab Ab Fm G Ab Fm G Cm')
+    hA, hB = bars(DEP_A, 8), bars(DEP_B, 8)
+    drop = lambda pr, v: drips(pr, ['0 . . 3 . . 2 .', '. 4 . . . 1 . .', '. . 5 . . . . 2'], 'drop', 63, v)
+    low = lambda pr, v: bass(pr, '1 - - - - - - -', 12, 'bass', v=v)
+    for turn in (0, 1):
+        sect(S, pA,
+             c1=voice(hA, 'choir', 11),
+             c2=rests(pA.len) if turn == 0 else voice(hA, 'strings', 6, oct=1),
+             c3=pad(pA, 1, 'strings', 43, 58, 6),
+             c4=drop(pA, 7), c5=low(pA, 9), c6=wind(8, 3))
+        sect(S, pB,
+             c1=voice(hB, 'flute' if turn == 0 else 'oboe', 9),
+             c2=rests(pB.len),
+             c3=pad(pB, 1, 'choir', 46, 62, 6),
+             c4=drop(pB, 6), c5=low(pB, 9), c6=wind(8, 3))
+    S.melodic = [(1, 'lead')]
+    return S
+
+
 def build():
     songs = [song_title(), song_dunes(), song_cistern(), song_battle(), song_boss(), song_inn(), song_finale(),
              song_victory(), song_levelup(), song_rest(), song_gameover(), song_join(), song_treasure(),
              song_canyon(), song_marsh(), song_tower(), song_palace(), song_guardian(), song_tool(), song_seal(),
-             song_qamar(), song_loom()]
+             song_qamar(), song_loom(), song_marsa(), song_deep()]
     return songs
 
 
 DESC = {
+    'marsa': 'A dorian, 76 bpm: a hauling song over a rocking harp',
+    'deep': 'C minor, 52 bpm: a far choir, drops, and something very large calling',
     'qamar': 'E minor, the middle in G, 66 bpm: harp and flute, a town without a morning',
     'loom': 'D minor, 88 bpm: two marimba hands over and under, a knocking shuttle, a tune hummed at work',
     'title': 'D Phrygian dominant / D minor, 84 bpm: flute theme over choir and plucked triangle',

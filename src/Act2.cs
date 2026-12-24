@@ -73,21 +73,23 @@ namespace Qasira
             elder.Show(0);
             yield return 40;
             yield return Elder("You did it. You really did it! Quick, Noor, before I cry on it and put it out.", "Lo habéis logrado. ¡De verdad lo habéis logrado! Rápido, Noor, antes de que llore encima y la apague.");
-            float lx = town.LampX * 32 + 48, ly = town.LampY * 32 + 60;
+            float lx = town.FlameX, ly = town.FlameY;
+            f.LookUp = 200;                     // the whole Lamp, for once
+            yield return 40;
             for (int i = 0; i < 40; i++) {
                 float p = i / 40f;
-                f.Burst(Gfx.Ember, 2, f.Player.X + (lx - f.Player.X) * p, f.Player.Y - 40 + (ly - f.Player.Y) * p - (float)Math.Sin(p * 3.14) * 60, 2);
+                f.Burst(Gfx.Ember, 2, f.Player.X + (lx - f.Player.X) * p, f.Player.Y - 40 + (ly - f.Player.Y + 40) * p - (float)Math.Sin(p * 3.14) * 40, 2);
                 yield return 2;
             }
             Synth.Sfx(Music.light);
-            for (int i = 0; i < 5; i++) f.Burst(Gfx.Fire, 4, lx + (i - 2) * 18, ly, 6 + i).Scale = 2;
-            yield return 50;
-            // it leaps up, and shrinks, and goes down into the bowl
-            for (int i = 0; i < 3; i++) { f.Burst(Gfx.Fire, 4, lx, ly + 6, 4).Scale = 1.4f - i * 0.4f; yield return 24; }
+            for (int i = 0; i < 4; i++) { f.Burst(Gfx.Fire, 4, lx, ly - 8, 5).Scale = 1.5f; yield return 12; }
+            // it leaps up at the spout, and shrinks, and goes down into it
+            for (int i = 0; i < 3; i++) { f.Burst(Gfx.Fire, 4, lx, ly - 6 + i * 3, 5).Scale = 1.1f - i * 0.35f; yield return 20; }
             Synth.Sfx(Music.fail);
-            for (int i = 0; i < 4; i++) { f.Burst(Gfx.Smoke, 4, lx + (i - 2) * 14, ly - 10, 5); yield return 8; }
+            for (int i = 0; i < 4; i++) { f.Burst(Gfx.Smoke, 4, lx + i * 3 - 4, ly - 8 - i * 7, 5).Scale = 0.7f; yield return 8; }
             yield return 30;
-            yield return Tell("The flame leaps up... shrinks... and sinks into the bowl, a red glow and no more.", "La llama se alza... se encoge... y se hunde en el cuenco: un brillo rojo y nada más.");
+            yield return Tell("The flame leaps up... shrinks... and sinks back into the spout, a red glow and no more.", "La llama se alza... se encoge... y se hunde en el pico de la lámpara: un brillo rojo y nada más.");
+            f.LookUp = 0;
             yield return Noor("No, no, no. Come on, little one. You're home!", "No, no, no. Vamos, pequeña. ¡Estás en casa!");
             yield return Elder("What's wrong with it? It's the right ember. I'd know it anywhere.", "¿Qué le pasa? Es la brasa buena. La reconocería en cualquier parte.");
             yield return Noor("It was away from its lamp too long. It's cold at the heart, and the old wick has gone to ash. It's like lighting a candle with a memory.", "Ha estado demasiado tiempo lejos de su lámpara. Tiene el corazón frío, y la mecha vieja se ha hecho ceniza. Es como encender una vela con un recuerdo.");
@@ -126,6 +128,7 @@ namespace Qasira
             noor.Dir = Dir.Up;
             Party.Set(Flag.NoorStays);
             Party.Set(Flag.LampFailed);
+            town.Glow();
             yield return Tell("Noor stays in Nurabad to keep the ember alive.\nPress Y at any time to see the map.", "Noor se queda en Nurabad para mantener viva la brasa.\nPulsa Y cuando quieras para ver el mapa.");
             yield return Elder("Be quick, you two. That glow is all the light we have.", "Daos prisa los dos. Ese brillo es toda la luz que nos queda.");
             f.PlayMusic();
@@ -258,19 +261,22 @@ namespace Qasira
             yield return Wait.Walk;
             f.Player.Dir = Dir.Up;
             f.FillTrail();
-            float lx = town.LampX * 32 + 48, ly = town.LampY * 32 + 60;
+            f.LookUp = 200;
+            yield return 40;
+            float lx = town.FlameX, ly = town.FlameY;
             for (int i = 0; i < 40; i++) {
                 float p = i / 40f;
-                f.Burst(Gfx.Ember, 2, f.Player.X + (lx - f.Player.X) * p, f.Player.Y - 40 + (ly - f.Player.Y) * p - (float)Math.Sin(p * 3.14) * 50, 2);
+                f.Burst(Gfx.Ember, 2, f.Player.X + (lx - f.Player.X) * p, f.Player.Y - 40 + (ly - f.Player.Y + 40) * p - (float)Math.Sin(p * 3.14) * 40, 2);
                 yield return 2;
             }
             Synth.Sfx(Music.light);
-            for (int i = 0; i < 4; i++) { f.Burst(Gfx.Fire, 4, lx + (i - 2) * 14, ly + 4, 6).Scale = 1.4f; yield return 10; }
+            for (int i = 0; i < 5; i++) { f.Burst(Gfx.Fire, 4, lx, ly - 4, 5).Scale = 0.6f + i * 0.12f; yield return 12; }
             Party.Set(Flag.Heartwood);
             Party.Set(Flag.KindlingHome);
-            f.Map.Lights.Add(new Light(town.LampX * 32 + 48, town.LampY * 32 + 60, 4f, 0xFF183870));
+            town.Glow();
             yield return 40;
             yield return Tell("The ember takes hold of the heartwood. It isn't a flame yet. But it's awake.", "La brasa prende en la madera de corazón. Aún no es una llama. Pero ha despertado.");
+            f.LookUp = 0;
             elder.Face(f.Player);
             yield return Elder("I can see my own hands! I'd forgotten how old they are.", "¡Me veo las manos! Se me había olvidado lo viejas que son.");
             yield return Samira("That will hold it. So: kindling, done. Now the wick, from Qamar.", "Con eso aguantará. Bien: las astillas, listas. Ahora la mecha, de Qamar.");

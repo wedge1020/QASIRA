@@ -10,6 +10,14 @@ namespace Qasira
     {
         const int Night = 0xFFB88C90, Day = 0xFFF4F8FF;
         public int LampX, LampY;
+        public int FlameX => LampX * 32 + 7;    // the tip of the Lamp's spout
+        public int FlameY => LampY * 32 + 36;
+
+        /// The ember in the spout, red and small; brighter once it has its kindling.
+        public void Glow()
+        {
+            Lights.Add(new Light(FlameX, FlameY, Party.Is(Flag.KindlingHome) ? 2.6f : 1.2f, Party.Is(Flag.KindlingHome) ? 0xFF183870 : 0xFF102058));
+        }
 
         protected override void Build()
         {
@@ -61,7 +69,7 @@ namespace Qasira
             Flat(T.FLOWER, 6, 25, 1, 1); Flat(T.FLOWER, 7, 29, 1, 1); Flat(T.FLOWER, 35, 30, 1, 1);
             Flat(T.REEDS, 36, 26, 1, 1);
             Palm(4, 28); Palm(8, 26); Palm(35, 26); Palm(41, 27); Palm(2, 5); Palm(41, 5); Palm(17, 9); Palm(26, 9);
-            Palm(18, 25); Palm(25, 32);
+            Palm(17, 25); Palm(26, 32);
             for (int i = 0; i < 6; i++) { Put(T.FENCE, 1 + i * 3, 34, 3, 1, 0, 1); Put(T.FENCE, 25 + i * 3, 34, 3, 1, 0, 1); }
             Lantern(19, 11, true); Lantern(24, 11, true); Lantern(12, 21, lit); Lantern(31, 21, true);
             Lantern(19, 24, lit); Lantern(24, 24, true); Lantern(19, 32, true); Lantern(24, 32, lit);
@@ -88,7 +96,7 @@ namespace Qasira
             if (Party.Is(Flag.NoorStays) && !lit) {
                 // the second act: Noor at the Lamp, keeping the ember
                 AddNpc("noor", 1, 21, 7, Dir.Up);
-                Lights.Add(new Light(LampX * 32 + 48, LampY * 32 + 60, Party.Is(Flag.KindlingHome) ? 4f : 2.2f, Party.Is(Flag.KindlingHome) ? 0xFF183870 : 0xFF102058));
+                Glow();
             }
         }
 
@@ -97,7 +105,14 @@ namespace Qasira
             Party.Is(Flag.ShadeBeaten) && !Party.Is(Flag.LampFailed) ? Act2.Homecoming(Field.Now, this) :
             Party.Is(Flag.MetElder) ? null : Story.Opening(Field.Now);
         // with the heartwood in hand, before the Lamp
-        public override IEnumerator<int> Step(Field f) => Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) && f.Player.Y < 12 * 32 ? Act2.Kindling(f, this) : null;
+        public override IEnumerator<int> Step(Field f)
+        {
+            if (Party.Is(Flag.NoorStays) && Game.Frame % 20 == 0 && f.CamY < FlameY + 20) {
+                if (Party.Is(Flag.KindlingHome)) f.Burst(Gfx.Fire, 4, FlameX, FlameY - 4, 5).Scale = 0.6f;
+                else f.Burst(Gfx.Ember, 2, FlameX, FlameY, 10);
+            }
+            return Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) && f.Player.Y < 12 * 32 ? Act2.Kindling(f, this) : null;
+        }
         public override IEnumerator<int> Talk(Npc n) => Party.Is(Flag.LampFailed) && (n.Id == "noor" || n.Id == "elder" || n.Id == "guard" || n.Id == "lady") ? Act2.Town(Field.Now, n) : Story.Town(Field.Now, n);
     }
 

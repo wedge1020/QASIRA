@@ -329,6 +329,11 @@ namespace Qasira
             Act2Party(17);
             Party.Set(Flag.MetBashir); Party.Set(Flag.MineOpen);
             Game.Current = new Field("mine", 17, 18, Dir.Up);
+#elif T_PLATE
+            // on the plate, off it again, and then the stone
+            Act2Party(17);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.MineOpen); Party.Set(Flag.SeenMine);
+            Game.Current = new Field("mine", 27, 11, Dir.Up);
 #elif T_MINE3
             Act2Party(17);
             Party.Set(Flag.MetBashir); Party.Set(Flag.MineOpen);

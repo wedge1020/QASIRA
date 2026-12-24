@@ -59,7 +59,8 @@ prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad
   while you read a list or pick a target. Strike a pack first and the party's gauges start full.
 - **Tools** open the land: the Ram's Head breaks cracked rock, the Cork Keel floats the party over water, the
   Sun Lens makes the rod's spark burn thorns and wake crystals. In the dungeons there are small keys, stones to
-  push onto plates and fires to light in the right order. A stone stuck in a corner is back after one leaves the room.
+  push onto plates and fires to light in the right order. A foot on a plate holds its gate up only while it stays
+  there; a stone keeps it open. A stone stuck in a corner is back after one leaves the room.
 - **The map** shows only the land the party has seen. A star marks where the story goes next; a question mark, just past
   the last known ground, says which way to look for it.
 - **Defeat** costs some rupees (a quarter in Easy, a third in Normal, half in Hard): the party wakes at the inn, or at

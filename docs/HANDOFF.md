@@ -1,7 +1,7 @@
 # Embers of Qasira: hand-off
 
-This note lets a new session pick up the project. It describes the game as of 2026-12-23, after the author
-played the opening of the second act and it was laid out again (archive `QASIRA-project-20261223b.zip`): how it is built and tested, what the author
+This note lets a new session pick up the project. It describes the game as of 2026-12-24, after the author
+played the opening of the second act and it was laid out again (archive `QASIRA-project-20261224.zip`): how it is built and tested, what the author
 wants next, and where each change goes in the code.
 
 ## Where things stand
@@ -9,7 +9,7 @@ wants next, and where each change goes in the code.
 The first act is whole: two towns, three open regions, five labyrinths, five bosses. The second act follows straight
 on in the same cartridge, as far as its first of three errands (the kindling), and stops at "to be continued": three more
 open regions, two labyrinths, two bosses. Three difficulty levels, English and Spanish. A test player (`src/Bot.cs`)
-plays all of it on Normal with the pad: about 47 minutes to the Shade and 30 for the second act, at level 17.
+plays all of it on Normal with the pad: about 80 minutes in all, 30 of them the second act, to level 17 or 18.
 
 Done on 2026-12-21 (each with its tests, all in this archive):
 
@@ -60,10 +60,10 @@ make assets          # DON'T, for now: it redraws all of gfx/*.png from art/*.py
 make archive         # ../QASIRA-project-YYYYMMDD.zip
 ```
 
-`make check` plays about 65 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
+`make check` plays about 70 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
 monkey_ch13, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
-act2_wake, act2_save, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, and
+act2_wake, act2_save, act2_plate, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, and
 spanish_GRAVES, WILDS, WOOD.
 
 When a bug turns up in one of the v32 tools, fix it in the tool, with a test and a line in its change log, bump its version
@@ -221,6 +221,21 @@ draws nothing over the rest.
   and none.
 - **Stand-ins**: the Old Root is the Moon Serpent tinted green, the other new foes are tinted too, Bashir wears the
   guard's picture; the wood has the marsh's song, the graveyard the inn's, the hills the canyon's.
+
+## Changed on 2026-12-24, after the author played it
+
+- **Plates**: standing on one holds the gate up, and it falls again behind you (`Area.HoldGates`); only stones on every plate
+  open it for good. Both acts. Before, one step opened it for ever.
+- **The Lamp's flame** is at the tip of the spout (`Town.FlameX`, `FlameY`; the author's Lamp is a spouted oil lamp), and
+  the camera goes up to show the whole Lamp while it matters (`Field.LookUp`, a scene's to set and to put back to 0). The
+  ember stays there as a glow, and as a small flame once the kindling is home.
+- **Things that overlap** (a palm and a lantern) no longer cut each other out: a second tile in a cell goes to `Area.Tops`
+  (drawn after `Over`) or `Area.Under` (before `Deco`).
+- **Samira is a ghost** (`Hero.Ghost`): high defense, weak blows, strong magic, much MP. Her defense counts only half against
+  magic (`Hero.Ward`). At level 16: MP 109 (was 64), attack about 14 (was 53), defense 72 (was 40), a little less HP. Saves made
+  before get the new stats when they load (`Hero.Restat`).
+- **Battles** place everyone only on ground that joins on to where the party stands (`Battle.Spread`). Before, a hero could
+  end up in a walled-off pocket, or past a shut gate. The test player found it in the Whisperwood.
 
 ## The map page
 

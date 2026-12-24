@@ -108,6 +108,8 @@ esac
 scene act2_home 4000 "$(mash a 3800 1)" "homecoming: Rafi Tik, Noor stays, next Wake Samira" -DT_HOMEACT2
 # her grave: she wakes and joins
 scene act2_wake 4000 "$(mash a 3800 1)" "awake: Rafi Tik Samira, next Bashir" -DT_GRAVES -DT_WAKE
+# a plate: a foot holds the gate up only while it is there; a stone keeps it open
+scene act2_plate 400 "UP@20-36,RIGHT@60-76,DOWN@90-130,LEFT@140-156,UP@170-300" "plate: up down and a stone keeps it open" -DT_PLATE
 # a save loads back as it was, with what the map page shows
 # (on a blank memory card: "V32-MEMC" and 262144 words)
 $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" tests/out/blank.memc

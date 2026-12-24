@@ -292,7 +292,7 @@ namespace Qasira
                 Gfx.PortraitZoom(h.Portrait, x + 8, y + 8, 0.81f);
                 int tx = x + 100;
                 Gfx.Text(tx, y + 10, h.Name, Gfx.GoldInk);
-                Gfx.Text(tx + 60, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga") : h.Id == 3 ? Tr("Lampwright", "Lamparera") : Tr("Knight", "Caballero"));
+                Gfx.Text(tx + 72, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga") : h.Id == 3 ? Tr("Lampwright", "Lamparera") : Tr("Knight", "Caballero"));
                 Gfx.Text(tx, y + 32, $"{Tr("Level", "Nivel")} {h.Level}");
                 Gfx.Text(tx, y + 52, $"{Tr("HP", "PV")} {h.Hp,3}/{h.MaxHp,3}", h.Hp * 4 < h.MaxHp ? Gfx.RedInk : Gfx.Ink);
                 Gfx.Text(tx + 120, y + 52, $"{Tr("MP", "PM")} {h.Mp,2}/{h.MaxMp,2}", Gfx.BlueInk);
@@ -364,7 +364,7 @@ namespace Qasira
                 Gfx.PortraitZoom(h.Portrait, 24, y + 8, 0.81f);
                 Gfx.Ui(Gfx.Icon + (h.Mage ? 1 : 0), 114, y + 10);
                 Gfx.Text(136, y + 8, Items.Weapon(h, h.Weapon), Gfx.GoldInk);
-                Gfx.Text(330, y + 8, $"{Tr("Attack", "Ataque")} +{h.Weapon * 6}  {Tr("Magic", "Magia")} +{h.Weapon * 4}");
+                Gfx.Text(330, y + 8, $"{Tr("Attack", "Ataque")} +{h.WeaponAttack}  {Tr("Magic", "Magia")} +{h.WeaponMagic}");
                 Gfx.Text(136, y + 28, Items.WeaponWord(h, h.Weapon), Gfx.Dim);
                 Gfx.Ui(Gfx.Icon + 2, 114, y + 58);
                 Gfx.Text(136, y + 56, Items.Armor(h, h.Armor), Gfx.GoldInk);

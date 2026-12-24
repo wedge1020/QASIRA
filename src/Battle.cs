@@ -79,6 +79,7 @@ namespace Qasira
             int side = px <= ex ? 1 : -1;       // where the foes stand
             float cx = (px + ex) / 2, cy = (py + ey) / 2;
             CenterX = (int)cx; CenterY = (int)cy;
+            Spread((int)px / 32, (int)(py - 4) / 32);
             int i = 0;
             foreach (Actor a in f.Walkers) {
                 var u = new Unit { A = a, H = Party.Members[i] };
@@ -103,6 +104,28 @@ namespace Qasira
             if (first) Say(Tr("First strike!", "¡Primer golpe!"));
         }
 
+        // the ground that joins on to where the party is: nobody may be put behind a wall, a lock or a tree, where
+        // they could not walk out again after the battle (or would be past a gate that is still shut)
+        bool[] near;
+        void Spread(int sx, int sy)
+        {
+            Area m = field.Map;
+            near = new bool[m.W * m.H];
+            var q = new Queue<int>();
+            near[sy * m.W + sx] = true;
+            q.Enqueue(sy * m.W + sx);
+            while (q.Count > 0) {
+                int c = q.Dequeue(), x = c % m.W, y = c / m.W;
+                for (int d = 0; d < 4; d++) {
+                    int nx = x + Dir.DX[d], ny = y + Dir.DY[d], n = ny * m.W + nx;
+                    if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H || Math.Abs(nx - sx) > 14 || Math.Abs(ny - sy) > 10) continue;
+                    if (near[n] || (m.Solid[n] && !m.Water[n])) continue;
+                    near[n] = true;
+                    q.Enqueue(n);
+                }
+            }
+        }
+
         // a place to stand near x, y
         void Place(Unit u, float x, float y)
         {
@@ -110,7 +133,7 @@ namespace Qasira
             for (int r = 0; r <= 6; r++)
                 for (int k = 0; k < 8; k++) {
                     float tx = x + ring[k * 2] * r * 14, ty = y + ring[k * 2 + 1] * r * 14;
-                    if (!field.Map.Free(tx, ty) || Taken(party, tx, ty) || Taken(foes, tx, ty)) continue;
+                    if (!field.Map.Free(tx, ty) || !near[(int)(ty - 4) / 32 * field.Map.W + (int)tx / 32] || Taken(party, tx, ty) || Taken(foes, tx, ty)) continue;
                     u.HomeX = tx; u.HomeY = ty;
                     return;
                 }
@@ -435,7 +458,7 @@ namespace Qasira
         static float Phys(Unit by, Unit t, int power) =>
             power + (by.IsFoe ? by.F.Info.Atk : by.H.Attack * 1.25f) - t.Def * (by.IsFoe ? 1f : 0.6f);
         static float Magic(Unit by, Unit t, int power) =>
-            power + (by.IsFoe ? by.F.Info.Mag : by.H.Magic) - t.Def * 0.4f;
+            power + (by.IsFoe ? by.F.Info.Mag : by.H.Magic) - (t.IsFoe ? t.Def : t.H.Ward) * 0.4f;
 
         static int Swing(Unit u) => Actor.Attack + (u.IsFoe ? 0 : u.A.Dir);
 

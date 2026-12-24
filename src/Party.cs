@@ -36,12 +36,14 @@ namespace Qasira
 
         // growth a level, in tenths
         readonly int gHp, gMp, gStr, gMag, gDef;
+        readonly int hp0, mp0, str0, mag0, def0, spd0;     // at level 1
 
         public Hero(int id, string name, int hp, int mp, int str, int mag, int def, int spd,
                     int gHp, int gMp, int gStr, int gMag, int gDef)
         {
             Id = id; Name = name;
             Hp = MaxHp = hp; Mp = MaxMp = mp; Str = str; Mag = mag; Def = def; Spd = spd;
+            hp0 = hp; mp0 = mp; str0 = str; mag0 = mag; def0 = def; spd0 = spd;
             this.gHp = gHp; this.gMp = gMp; this.gStr = gStr; this.gMag = gMag; this.gDef = gDef;
         }
 
@@ -54,10 +56,18 @@ namespace Qasira
         /// Rods for the magicians, sabres and fists for the others.
         public bool Mage => Id == 1 || Id == 3;
 
+        /// Samira: blows mostly pass through her, and hers through them; her strength is in her magic.
+        public bool Ghost => Id == 3;
+
         int RoleBonus(Role r, int stat) => Id == 0 && Party.Class == r ? stat / 4 + 2 : 0;
-        public int Attack => Str + Weapon * 6 + RoleBonus(Role.Fighter, Str);
-        public int Magic => Mag + Weapon * 4 + RoleBonus(Role.Magician, Mag) * 2;
+        public int WeaponAttack => Weapon * (Ghost ? 1 : 6);
+        public int WeaponMagic => Weapon * (Ghost ? 5 : 4);
+        public int Attack => Str + WeaponAttack + RoleBonus(Role.Fighter, Str);
+        public int Magic => Mag + WeaponMagic + RoleBonus(Role.Magician, Mag) * 2;
         public int Defense => Def + Armor * 4 + RoleBonus(Role.Saint, Def);
+
+        /// Against magic, which a ghost feels like anyone else.
+        public int Ward => Ghost ? Defense / 2 : Defense;
 
         /// Adds experience; the number of levels gained.
         public int Gain(int xp)
@@ -80,6 +90,16 @@ namespace Qasira
                 else { Hp += MaxHp - hp; Mp += MaxMp - mp; }
             }
             return ups;
+        }
+
+        /// For a hero whose stats were changed after a save was made: those of the level, with the same share of HP and MP.
+        public void Restat()
+        {
+            Hero h = new Hero(Id, Name, hp0, mp0, str0, mag0, def0, spd0, gHp, gMp, gStr, gMag, gDef);
+            while (h.Level < Level) h.Gain(XpFor(h.Level) - h.Xp);
+            Hp = Hp <= 0 ? 0 : Math.Max(1, Hp * h.MaxHp / Math.Max(1, MaxHp));
+            Mp = Mp * h.MaxMp / Math.Max(1, MaxMp);
+            MaxHp = h.MaxHp; MaxMp = h.MaxMp; Str = h.Str; Mag = h.Mag; Def = h.Def; Spd = h.Spd;
         }
 
         public void Heal(int hp, int mp)
@@ -300,7 +320,7 @@ namespace Qasira
                 new Hero(0, "Rafi", 62, 12, 11, 7, 6, 10, 112, 16, 22, 14, 13),
                 new Hero(1, "Noor", 44, 24, 6, 13, 4, 11, 82, 30, 9, 27, 9),
                 new Hero(2, "Tik", 80, 10, 13, 5, 10, 7, 140, 11, 24, 9, 19),
-                new Hero(3, "Samira", 48, 22, 7, 14, 5, 12, 86, 28, 11, 28, 10),   // she joins in the second act
+                new Hero(3, "Samira", 44, 40, 3, 15, 16, 12, 74, 46, 4, 31, 24),   // she joins in the second act
             };
             Members.Clear();
             flags = new bool[FlagCount];
@@ -471,6 +491,7 @@ namespace Qasira
                     h.Level = d[at++]; h.Xp = d[at++]; h.Hp = d[at++]; h.MaxHp = d[at++]; h.Mp = d[at++]; h.MaxMp = d[at++];
                     h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
                     if (h.Joined) order.Add(h);
+                    if (h.Id == 3) h.Restat();
                 }
                 if (d[0] != OldVersion) {
                     Mode = (Difficulty)d[at++];

@@ -36,6 +36,7 @@ namespace Qasira
         public Actor Player => Walkers[0];
         public List<Actor> Walkers = new List<Actor>();     // the party, the hero first
         public int CamX, CamY;
+        public int LookUp;                      // a scene's: how far above the party the camera looks
         public Battle Fight;
 
         readonly List<Fx> fxs = new List<Fx>();
@@ -117,6 +118,7 @@ namespace Qasira
             swing = rod = slide = pushTime = 0;
             pushed = null;
             platesDone = false;
+            LookUp = 0;
             hurtX = hurtY = 0;
             Afloat = Map.IsWater(tx * 32 + 16, ty * 32 + 28);
             foreach (Actor a in Walkers) {
@@ -158,7 +160,7 @@ namespace Qasira
         {
             int cx, cy;
             if (Fight != null) { cx = Fight.CenterX - 320; cy = Fight.CenterY - 150; }
-            else { cx = (int)Player.X - 320; cy = (int)Player.Y - 190; }
+            else { cx = (int)Player.X - 320; cy = (int)Player.Y - 190 - LookUp; }
             int mw = Map.W * 32 - 640, mh = Map.H * 32 - 360;
             cx = mw < 0 ? mw / 2 : Math.Clamp(cx, 0, mw);
             cy = mh < 0 ? mh / 2 : Math.Clamp(cy, 0, mh);
@@ -410,7 +412,10 @@ namespace Qasira
         bool platesDone;
         void CheckPlates()
         {
-            bool down = Map.PlatesDown((int)Player.X / 32, (int)(Player.Y - 4) / 32);
+            // only stones open a gate for good; a foot on the plate holds it up as long as it stays there
+            bool down = Map.PlatesDown(-1, -1);
+            bool held = Map.PlatesDown((int)Player.X / 32, (int)(Player.Y - 4) / 32) && !down;
+            if (!down) Map.HoldGates(this, held);
             if (down && !platesDone) {
                 IEnumerator<int> s = Map.PlatesDone();
                 if (s != null) Run(s);
@@ -706,6 +711,16 @@ namespace Qasira
             return Color.RGB(r, g, l);
         }
 
+        static void Pieces(List<Area.Piece> list, int cx, int cy)
+        {
+            for (int i = 0; i < list.Count; i++) {
+                int x = list[i].X * 32 - cx, y = list[i].Y * 32 - cy;
+                if (x <= -32 || y <= -32 || x >= 640 || y >= 360) continue;
+                Video.SelectRegion(list[i].Tile);
+                Video.DrawRegionAt(x, y);
+            }
+        }
+
         public override void Draw()
         {
             int cx = CamX, cy = CamY;
@@ -715,6 +730,7 @@ namespace Qasira
             Video.SetMultiplyColor(tint);
             Video.SelectTexture(TilesTex);
             Video.DrawTiles(Map.Ground, Map.W, cx, cy, 32, 32);
+            Pieces(Map.Under, cx, cy);
             Video.DrawTiles(Map.Deco, Map.W, cx, cy, 32, 32);
             Video.SetMultiplyColor(Color.White);
 
@@ -737,6 +753,7 @@ namespace Qasira
             Video.SetMultiplyColor(tint);
             Video.SelectTexture(TilesTex);
             Video.DrawTiles(Map.Over, Map.W, cx, cy, 32, 32);
+            Pieces(Map.Tops, cx, cy);
             Video.SetMultiplyColor(Color.White);
 
             if (Map.Dark)

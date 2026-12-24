@@ -156,6 +156,7 @@ namespace Qasira
             Ground = new int[w * h];
             Deco = new int[w * h];
             Over = new int[w * h];
+            feet = new int[w * h];
             Solid = new bool[w * h];
             Water = new bool[w * h];
             Array.Fill(cells, fill);
@@ -286,14 +287,40 @@ namespace Qasira
 
         /// Puts a block of tiles; its upper `over` rows go over the people, and its lowest `solid`
         /// rows cannot be walked on.
+        /// Tiles that share a cell of a layer with another: Under is drawn before Deco, Tops after Over.
+        public struct Piece { public int Tile, X, Y; }
+        public readonly List<Piece> Under = new List<Piece>(), Tops = new List<Piece>();
+        int[] feet;                             // for each cell of Over, the row where its thing stands
+
+        static bool IsPalm(int t) => t % 32 >= T.PALM % 32 && t % 32 < T.PALM % 32 + 3 && t / 32 >= T.PALM / 32 && t / 32 < T.PALM / 32 + 3;
+
+        // two tall things in one cell: the one that stands farther down is in front
+        void PutOver(int at, int tile, int foot)
+        {
+            if (Over[at] >= 0) {
+                int front = foot >= feet[at] ? tile : Over[at];
+                if (foot < feet[at]) Over[at] = tile;
+                Tops.Add(new Piece { Tile = front, X = at % W, Y = at / W });
+                feet[at] = Math.Max(foot, feet[at]);
+                return;
+            }
+            Over[at] = tile;
+            feet[at] = foot;
+        }
+
         protected void Put(int tile, int x, int y, int w, int h, int over, int solid)
         {
             for (int j = 0; j < h; j++)
                 for (int i = 0; i < w; i++) {
                     int at = (y + j) * W + x + i;
                     if (x + i < 0 || x + i >= W || y + j < 0 || y + j >= H) continue;
-                    if (j < over) Over[at] = tile + j * 32 + i;
-                    else Deco[at] = tile + j * 32 + i;
+                    if (j < over) PutOver(at, tile + j * 32 + i, y + h);
+                    else {
+                        // a palm's shadow or trunk stays behind what is put beside it, and is not cut out by it
+                        if (IsPalm(Deco[at])) Under.Add(new Piece { Tile = Deco[at], X = at % W, Y = at / W });
+                        else if (Deco[at] >= 0 && IsPalm(tile) && i != 1) { Under.Add(new Piece { Tile = tile + j * 32 + i, X = at % W, Y = at / W }); continue; }
+                        Deco[at] = tile + j * 32 + i;
+                    }
                     if (j >= h - solid) Solid[at] = true;
                 }
         }
@@ -336,7 +363,7 @@ namespace Qasira
                 for (int i = 0; i < w; i++) {
                     int part = i == 0 ? 0 : i == w - 1 ? 2 : 1;
                     int up = (y + j) * W + x + i, low = (y + j + 2) * W + x + i;
-                    if (j == 0) Over[up] = roof + part;
+                    if (j == 0) PutOver(up, roof + part, y + 4);
                     else { Deco[up] = roof + 32 + part; Solid[up] = true; }
                     Deco[low] = T.WALL + j * 32 + part;
                     Solid[low] = true;
@@ -514,6 +541,9 @@ namespace Qasira
         {
             p.Gone = true;
             Party.SetDone(p.Id);
+#if T_PLATE
+            Debug.Stop($"plate: {feetSeen}and a stone keeps it open");
+#endif
             if (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) {
                 Flat(T.GATEO, p.X, p.Y, 1, 2);
                 Open(p.X, p.Y);
@@ -532,6 +562,28 @@ namespace Qasira
         }
 
         /// Do all the plates carry something? (none: no)
+        /// While someone stands where a stone should lie, the gate is up; it falls again behind them.
+        public bool GatesHeld;
+#if T_PLATE
+        string feetSeen = "";
+#endif
+        public void HoldGates(Field f, bool up)
+        {
+            if (GatesHeld == up) return;
+            GatesHeld = up;
+#if T_PLATE
+            feetSeen += up ? "up " : "down ";
+#endif
+            foreach (Prop p in Props) {
+                if (p.Kind != PropKind.Gate || p.When != 'o' || p.Gone) continue;
+                if (up) { Flat(T.GATEO, p.X, p.Y, 1, 2); Open(p.X, p.Y); Open(p.X, p.Y + 1); }
+                else Put(T.GATE, p.X, p.Y, 1, 2, 0, 2);
+                f.Shake = 6;
+                Synth.Sfx(up ? Music.switchon : Music.door);
+                if (!up) f.Burst(Gfx.Smoke, 4, p.X * 32 + 16, p.Y * 32 + 60, 5);
+            }
+        }
+
         public bool PlatesDown(int px, int py)
         {
             int n = 0;

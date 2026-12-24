@@ -1,7 +1,7 @@
 # Embers of Qasira: music (V32SYNTH)
 
 `compose.py` (Python 3, standard library, deterministic) writes `qasira.tone`: instruments, 32 sound effects and
-21 songs. Melodies, chords, bass and drum patterns are data in `compose.py`; the program voices and arranges them
+23 songs. Melodies, chords, bass and drum patterns are data in `compose.py`; the program voices and arranges them
 and asserts the bar arithmetic, so all channels of a song have the same length. `town.mml` (the song `dream` of
 hullabahue.tone, lines unchanged, renamed `town`) is included as it is. Do not edit `qasira.tone` by hand.
 
@@ -27,6 +27,8 @@ hullabahue.tone, lines unchanged, renamed `town`) is included as it is. Do not e
 | palace | C harmonic minor, B in C Phrygian dominant | 72 | 80 | the buried palace of the sun king: choir, timpani, reed |
 | guardian | E Phrygian dominant | 152 | 63 | the three guardians (boss): sixteenth gallop, four on the floor |
 | tool | D major | 120 | 3 | an important tool is found (no loop) |
+| qamar | E minor, G major in B | 66 | 95 | Qamar, the town of the weavers |
+| loom | D minor | 88 | 98 | the House of Looms (dungeon) |
 | seal | C minor to C major | 72 | 5 | a seal is broken, solemn (no loop) |
 
 Sound effects (`Synth.Sfx`): cursor confirm cancel buzz text slash hit crit hurt bolt fire ice spark heal guard

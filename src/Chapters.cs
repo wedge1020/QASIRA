@@ -91,6 +91,19 @@ namespace Qasira
                           Level = 19, Tier = 5, Gold = 3600,
                           Flags = new[] { Flag.SeenWood },
                           Done = new[] { "wood" }, Minutes = 75 },
+            // the wick (Qamar.cs)
+            new Chapter { En = "The Salt", Es = "La Sal", Area = "salt", X = 47, Y = 2, Dir = Qasira.Dir.Down,
+                          Level = 19, Tier = 5, Gold = 6000, Bag = new[] { 6, 6, 6, 4, 1, 1, 1 },
+                          Flags = new[] { Flag.RootYielded, Flag.Heartwood, Flag.KindlingHome },
+                          Done = new[] { "heart" }, Minutes = 85 },
+            new Chapter { En = "The House of Looms", Es = "La Casa de los Telares", Area = "loom", X = 21, Y = 30, Dir = Qasira.Dir.Up,
+                          Level = 20, Tier = 5, Gold = 7000,
+                          Flags = new[] { Flag.SeenSalt, Flag.SeenQamar, Flag.MetZaynab, Flag.MetLayl },
+                          Done = new[] { "salt", "qamar", "inn3", "shop3", "guild2" }, Minutes = 92 },
+            new Chapter { En = "Halim's room", Es = "El cuarto de Halim", Area = "veil", X = 17, Y = 22, Dir = Qasira.Dir.Up,
+                          Level = 22, Tier = 5, Gold = 9000,
+                          Flags = new[] { Flag.SeenLoom, Flag.MothHealed },
+                          Done = new[] { "loom", "loom2" }, Minutes = 104 },
         };
 
         /// Sets the party as the story has it at chapter n, in this difficulty.
@@ -112,8 +125,8 @@ namespace Qasira
                 while (h.Level < c.Level) h.Gain(Hero.XpFor(h.Level) - h.Xp);
                 h.Weapon = h.Armor = Math.Min(c.Tier, Items.BestTier);
             }
-            if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.BestTier;     // Samira's Rod
-            if (Party.Is(Flag.NoorStays)) Party.All[1].Weapon = Items.BestTier - 1;
+            if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.SamirasRod;   // Samira's Rod
+            if (Party.Is(Flag.NoorStays)) Party.All[1].Weapon = Items.SamirasRod - 1;
             if (Party.Is(Flag.SamiraJoined)) Act2.JoinGear();
             foreach (string a in done) Atlas.Reveal(a);
             for (int i = 0; i < Items.Count && bag != null; i++) Party.Bag[i] = bag[i];
@@ -241,6 +254,7 @@ namespace Qasira
                 if (p.Kind == PropKind.Thorn) return Party.Is(Flag.Lens);
                 if (p.Kind == PropKind.Fence) return Party.Is(Flag.SamiraJoined);
                 if (p.Kind == PropKind.Tree) return Party.Is(Flag.Axe);
+                if (p.Kind == PropKind.Knot) return true;
                 if (p.Kind == PropKind.Plate) return true;
                 if (p.Kind == PropKind.Block) return false;
             }
@@ -266,6 +280,20 @@ namespace Qasira
                 for (int k = 1; k <= far; k++) {
                     int nx = x + Dir.DX[d] * k, ny = y + Dir.DY[d] * k;
                     if (nx >= 0 && ny >= 0 && nx < s.A.W && ny < s.A.H && s.At[ny * s.A.W + nx] && !s.A.Water[ny * s.A.W + nx]) return true;
+                }
+            return false;
+        }
+
+        /// Can a spark get to this spool from somewhere on its row or column?
+        static bool Spark(Seen s, Lamp l)
+        {
+            Area a = s.A;
+            for (int d = 0; d < 4; d++)
+                for (int k = 1; k <= 7; k++) {
+                    int n = (l.Y + Dir.DY[d] * k) * a.W + l.X + Dir.DX[d] * k;
+                    if (n < 0 || n >= a.Solid.Length || a.Wall[n]) break;
+                    if (s.At[n]) return true;
+                    if (a.Solid[n] && a.Deco[n] >= 0) break;
                 }
             return false;
         }
@@ -298,6 +326,7 @@ namespace Qasira
                 if (!By(s, l.X, l.Y, 3) || (l.Crystal && !Party.Is(Flag.Lens))) lamps = false;
                 else if (all && name == "cistern" && l == a.Lamps[0] && !Party.Is(Flag.TikJoined)) { Party.Join(2); Party.Set(Flag.TikJoined); news = true; if (talk) Console.WriteLine("cistern: Tik"); }
             }
+            foreach (Lamp l in a.Lamps) if (l.Spool && l.BW > 0 && !l.Lit && Spark(s, l)) { a.LightLamp(l); news = true; }
             foreach (Prop p in a.Props) if (p.Kind == PropKind.Plate) plates = true;
             foreach (Prop p in a.Props) if ((p.Kind == PropKind.Plate && !s.At[p.Y * a.W + p.X]) || (p.Kind == PropKind.Block && !By(s, p.X, p.Y, 1))) plates = false;
             if (all && name == "cistern" && lamps && !Party.Is(Flag.GateOpen)) { Party.Set(Flag.GateOpen); ((Cistern)a).OpenGate(); news = true; }
@@ -319,7 +348,7 @@ namespace Qasira
                 foreach (Foe e in a.Foes) {
                     if (!s.At[(int)e.Y / 32 * a.W + (int)e.X / 32]) continue;
                     Flag f = e.Kind == FoeKind.Bandit ? Flag.KeyTaken : e.Kind == FoeKind.Orrery ? Flag.SealStar : e.Kind == FoeKind.Serpent ? Flag.SealMoon : e.Kind == FoeKind.SunKing ? Flag.SealSun : e.Kind == FoeKind.Shade ? Flag.ShadeBeaten :
-                             e.Kind == FoeKind.IronWarden ? Flag.StarIron : e.Kind == FoeKind.OldRoot ? Flag.Heartwood : Flag.MetElder;
+                             e.Kind == FoeKind.IronWarden ? Flag.StarIron : e.Kind == FoeKind.OldRoot ? Flag.Heartwood : e.Kind == FoeKind.LongVeil ? Flag.VeilBeaten : Flag.MetElder;
                     if (f == Flag.MetElder || Party.Is(f)) continue;
                     Party.Set(f);
                     news = true;
@@ -332,6 +361,9 @@ namespace Qasira
                 news = true;
                 if (talk) Console.WriteLine("town: the Lamp will not take it; Noor stays");
             }
+            if (all && name == "town" && Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome)) { Party.Set(Flag.KindlingHome); news = true; if (talk) Console.WriteLine("town: the kindling"); }
+            if (all && name == "qamar" && !Party.Is(Flag.MetZaynab)) { Party.Set(Flag.MetZaynab); news = true; if (talk) Console.WriteLine("qamar: the key of the House of Looms"); }
+            if (all && name == "veil" && lamps && Party.Is(Flag.VeilBeaten) && !Party.Is(Flag.Wick)) { Party.Set(Flag.Wick); news = true; if (talk) Console.WriteLine("veil: the wick"); }
             if (all && name == "graves" && lamps && !Party.Is(Flag.SamiraJoined)) {
                 Party.Join(3); Party.Set(Flag.SamiraJoined); news = true;
                 if (talk) Console.WriteLine("graves: Samira wakes");
@@ -415,6 +447,7 @@ namespace Qasira
             }
             if (!Party.Is(Flag.ShadeBeaten)) { Console.WriteLine("the Shade cannot be reached"); bad++; }
             if (!Party.Is(Flag.Heartwood)) { Console.WriteLine("the heartwood cannot be had"); bad++; }
+            if (!Party.Is(Flag.Wick)) { Console.WriteLine("the wick cannot be had"); bad++; }
             world.Clear();
             return bad;
         }

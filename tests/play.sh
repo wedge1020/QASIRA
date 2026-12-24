@@ -24,7 +24,7 @@ scene() {
     name=$1; frames=$2; input=$3; want=$4; shift 4
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
-    start=-DDEBUGSTART; case $name in bot|menu*|vignette*) start= ;; esac
+    start=-DDEBUGSTART; case $name in bot|bot_saves|menu*|vignette*) start= ;; esac
     "$V32CS" src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" $SIMARGS --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
@@ -70,11 +70,11 @@ scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 scene world 60000 "" "the world is whole" -DT_WORLD
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,
 # and the field runs
-scene chapters 120000 "" "all 14 chapters start" -DT_CHAPTERS
+scene chapters 120000 "" "all 17 chapters start" -DT_CHAPTERS
 # the title's Chapters list, with the pad (make CHAPTERS=1): Chapters, the sixth, Normal
 scene menu 600 "DOWN@60-62,DOWN@70-72,A@80-82,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DCHAPTERS -DT_MENU
-# the test player from a chapter to the end: bot_ch1 ... bot_ch13 (by name in SCENES only; bot covers them)
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+# the test player from a chapter to the end: bot_ch1 ... bot_ch16 (by name in SCENES only; bot covers them)
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
     case " $SCENES " in *" bot_ch$n "*) scene "bot_ch$n" 320000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH$n;; esac
 done
 # the opening vignette, from the title's New Game: paged with A, in Spanish, and skipped with START
@@ -83,7 +83,12 @@ scene vignette 1500 "$(taps 60 1400)" "the vignette was told, 5 of 5 pages, in E
 scene vignette_es 1500 "DOWN@40-41,DOWN@50-51,A@60-61,UP@70-71,UP@80-81,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in Spanish" -DT_VIGNETTE
 scene vignette_skip 400 "A@60-61,A@100-101,START@200-201" "the vignette was told, 1 of 5 pages" -DT_VIGNETTE
 # Bot.cs plays the whole game with the pad, from the title to the ending (some minutes)
-scene bot 320000 "" "the ending was reached" -DT_BOT -DT_AUTO
+scene bot 400000 "" "the ending was reached" -DT_BOT -DT_AUTO
+# the same, saving at every door on a memory card (by name in SCENES only)
+case " $SCENES " in *" bot_saves "*)
+    $PY -I "${MKCART:-../v32cs/tests/mkcart.py}" --blank-card tests/out/saves.memc; SIMARGS="-M tests/out/saves.memc"
+    scene bot_saves 400000 "" "saves, none failed" -DT_BOT -DT_AUTO -DT_SAVES; SIMARGS="";;
+esac
 # the Shade, the way home and Homecoming, by a player who tries every tech
 scene boss 16000 "UP@5-60,$(mash a 15500 1)" "homecoming: Rafi Tik, Noor stays" -DT_BOSS -DT_AUTO -DT_HOMEACT2
 # a monkey at the pad
@@ -91,7 +96,7 @@ for s in TOWN DUNES CISTERN DEEP SHOP CANYON TOWER VILLAGE SHRINE PALACE THRONE;
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
 # ... and at the start of each chapter (Chapters.cs)
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
     scene "monkey_ch$n" 12000 "$(mash monkey 12000 6)" "" -DT_CHAPTER -DT_CH$n
 done
 for s in TOWN DUNES SHOP VILLAGE; do
@@ -116,12 +121,21 @@ $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144
 SIMARGS="-M tests/out/blank.memc"
 scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, es True, wilds, map kept" -DT_SAVE
 SIMARGS=""
-# the heartwood is home: "to be continued"
-scene act2_kindling 4000 "$(mash a 3800 1)" "the ending was reached" -DT_KINDLING -DT_AUTO
-for s in GRAVES WILDS HILLS MINEDOOR MINE MINE3 MINE2 WOOD HEART ROOT; do
+# the branch, cut with the axe; and the labyrinths' own maps
+scene branch 4000 "$(mash a 3800 1)" "the branch is cut: True, in the marsh" -DT_BRANCH
+scene floors 3500 "" "16 floors are drawn" -DT_FLOORS
+# without a card the player is told so; and the seer has a new fortune after every step of the story
+scene nocard 200 "" "There is no memory card" -DT_NOCARD
+scene seer 200 "" "23 fortunes" -DT_SEER
+# the heartwood is home, and the way goes on to Qamar
+scene act2_kindling 4000 "$(mash a 3800 1)" "the kindling is home, next The wick is woven in Qamar" -DT_KINDLING -DT_AUTO
+# the wick: spun at the three spools in their order; and home with it: "to be continued"
+scene spin 3000 "X@20-22,DOWN@60-95,LEFT@100-190,X@200-202,UP@215-262,LEFT@268-285,X@295-297,$(taps 340 2900)" "the wick is spun: True, next Take the wick home" -DT_SPIN
+scene wickhome 5000 "$(mash a 4800 1)" "the ending was reached" -DT_WICKHOME -DT_AUTO
+for s in GRAVES WILDS HILLS MINEDOOR MINE MINE3 MINE2 WOOD HEART ROOT SALT QAMAR LOOM LOOM2 VEIL; do
     scene "monkey_$s" 12000 "$(mash monkey 12000 3)" "" -DT_$s
 done
-for s in GRAVES WILDS WOOD; do
+for s in GRAVES WILDS WOOD QAMAR LOOM2; do
     scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
 done
 [ $fail = 0 ] && echo "all played"

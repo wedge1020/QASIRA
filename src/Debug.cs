@@ -160,6 +160,12 @@ namespace Qasira
             n = 12;
 #elif T_CH13
             n = 13;
+#elif T_CH14
+            n = 14;
+#elif T_CH15
+            n = 15;
+#elif T_CH16
+            n = 16;
 #endif
 #if T_CHWALK
             // tools/chapterwalks.sh: chapter n's walk, as Solver.Walk makes it, for ChapterWalks.cs
@@ -185,6 +191,27 @@ namespace Qasira
             Game.Current = new Field("town", 28, 23, Dir.Right);
 #elif T_TOWN
             Game.Current = new Field("town", 21, 12, Dir.Down);
+#elif T_SEER
+            // the seer has something new to say after every step of the story
+            {
+                var road = new[] { Flag.KeyTaken, Flag.TikJoined, Flag.SawDoor, Flag.SeenCanyon, Flag.SealStar, Flag.SeenMarsh, Flag.SealMoon, Flag.SeenPalace,
+                                   Flag.SealSun, Flag.LampFailed, Flag.SamiraJoined, Flag.MetBashir, Flag.StarIron, Flag.Axe, Flag.SeenWood, Flag.Heartwood, Flag.KindlingHome, Flag.SeenQamar, Flag.SeenLoom, Flag.VeilBeaten, Flag.Wick, Flag.WickHome };
+                var said = new List<string>();
+                said.Add(Story.Fortune());
+                foreach (Flag step in road) {
+                    Party.Set(step);
+                    string s = Story.Fortune();
+                    if (said.Contains(s)) Console.WriteLine($"nothing new at {(int)step}");
+                    else said.Add(s);
+                }
+                Stop($"{said.Count} fortunes");
+            }
+#elif T_NOCARD
+            // no card, or a bad one: which words does the player get?
+            try { Party.Save("inn"); Stop("saved"); } catch (SaveException e) { Stop(e.Message.Replace("\n", " ")); }
+#elif T_SEERTALK
+            Party.Gold = 50;
+            Game.Current = new Field("town", 11, 20, Dir.Left);
 #elif T_TALK
             // beside the camel driver, who has one thing to say
             Game.Current = new Field("town", 29, 11, Dir.Up);
@@ -354,6 +381,39 @@ namespace Qasira
             Act2Party(19);
             Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe);
             Game.Current = new Field("heart", 17, 13, Dir.Up);
+#elif T_SALT || T_QAMAR || T_LOOM || T_LOOM2 || T_VEIL || T_SPIN || T_WICKHOME
+            // the wick (Qamar.cs)
+            Act2Party(20);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe); Party.Set(Flag.RootYielded); Party.Set(Flag.Heartwood); Party.Set(Flag.KindlingHome);
+#if T_SALT
+            Game.Current = new Field("salt", 47, 2, Dir.Down);
+#elif T_QAMAR
+            Game.Current = new Field("qamar", 44, 13, Dir.Left);
+#else
+            Party.Set(Flag.SeenSalt); Party.Set(Flag.SeenQamar); Party.Set(Flag.MetZaynab);
+            Party.Class = Role.Magician;
+#if T_LOOM
+            Game.Current = new Field("loom", 21, 30, Dir.Up);
+#elif T_LOOM2
+            Party.Set(Flag.SeenLoom);
+            Game.Current = new Field("loom2", 7, 27, Dir.Up);
+#elif T_VEIL
+            Party.Set(Flag.SeenLoom);
+            Game.Current = new Field("veil", 17, 16, Dir.Up);
+#elif T_SPIN
+            // the veil is undone: the spools, east, middle, west
+            Party.Set(Flag.SeenLoom); Party.Set(Flag.VeilBeaten);
+            Game.Current = new Field("veil", 22, 9, Dir.Right);
+#elif T_WICKHOME
+            Party.Set(Flag.SeenLoom); Party.Set(Flag.VeilBeaten); Party.Set(Flag.Wick);
+            Game.Current = new Field("town", 21, 11, Dir.Up);
+#endif
+#endif
+#elif T_BRANCH
+            // the Old Root has given in: the branch, for the axe
+            Act2Party(19);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe); Party.Set(Flag.SeenMarsh); Party.Set(Flag.RootYielded);
+            Game.Current = new Field("heart", 17, 6, Dir.Up);
 #elif T_KINDLING
             // home with the heartwood: the end of what there is of the second act
             Act2Party(19);
@@ -381,6 +441,10 @@ namespace Qasira
             for (int i = 13; i < 21; i++) Atlas.Look("dunes", 24, i);
 #endif
             Game.Current = new PauseMenu(Field.Now, PauseMenu.MapPage);
+#elif T_FLOORS
+            // the map page on every floor of every labyrinth, all of it seen, 20 frames each
+            Act2Party(19);
+            Game.Current = new FloorShow();
 #elif T_SAVE
             // a save (0x5144) comes back as it went: who walks, in which order, the flags, the language, the map
             Act2Party(16);
@@ -424,6 +488,15 @@ namespace Qasira
             Try("moss+toad", 18, 5, 3, FoeKind.MossGolem, FoeKind.BrambleToad, FoeKind.Lantern);
             Try("toads", 18, 5, 3, FoeKind.BrambleToad, FoeKind.BrambleToad, FoeKind.Lantern);
             for (int l = 18; l <= 20; l++) Try("OLD ROOT", l, 5, 3, FoeKind.OldRoot);
+            Try("salt", 19, 5, 3, FoeKind.SaltScorp, FoeKind.SaltScorp, FoeKind.Mirage);
+            Try("salt golem", 19, 5, 3, FoeKind.SaltGolem, FoeKind.Mirage);
+            Party.Class = Role.Magician;
+            Try("moths", 19, 5, 3, FoeKind.ClothMoth, FoeKind.LoomSpider, FoeKind.ClothMoth);
+            Try("patchwork", 20, 5, 3, FoeKind.RagKing, FoeKind.LoomSpider);
+            for (int l = 20; l <= 22; l++) Try("LONG VEIL, magician", l, 5, 3, FoeKind.LongVeil);
+            Try("LONG VEIL, magician, new gear", 21, 6, 3, FoeKind.LongVeil);
+            Party.Class = Role.Fighter;
+            Try("LONG VEIL, fighter", 21, 5, 3, FoeKind.LongVeil);
             samira = false;
             for (int l = 14; l <= 15; l++) Try("SHADE (Noor)", l, 5, 3, FoeKind.Shade);
 #elif !T_LATE

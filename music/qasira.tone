@@ -1265,3 +1265,119 @@ song seal tempo=72
 7: r1 | @chime v5 o6 c2
 8: @swell v7 o3 c1 &c2
 end
+
+# qamar: E minor, the middle in G, 66 bpm: harp and flute, a town without a morning, 94.5 s
+song qamar loop tempo=66
+1: r1 r1 | @flute v11 o4 b2 o5 e4. f+8 | g2 e2 | d4. e8 d4 o4 b4 | o5 d2. r4 | o4 b2 o5 e4. g8 | b2 g4 e4 | c4. d8 e4 c4 | o4 b2. r4 | @oboe v10 o5 d2
+1: g4. a8 | b2 a4 g4 | e4. f+8 g4 e4 | e2 d+2 | c4. e8 a4 g4 | f+2 d2 | g4 f+4 e4 b4 | e1 | @piano2 v12 o4 b2 o5 e4. f+8 | g2 e2 | d4. e8 d4 o4 b4 | o5
+1: d2. r4 | o4 b2 o5 e4. g8 | b2 g4 e4 | c4. d8 e4 c4 | o4 b2. r4
+2: r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 | @flute v6 o4 b2 o5 d4. f+8 | g2 g4 e4 | c4. d8 e4 c4 | o4 b2 b2 | a4. o5 c8 e4 e4 | d2 o4 a2 | o5 e4 d4 o4 b4 o5 g4 |
+2: o4 b1 | v5 o5 b2 o6 e4. f+8 | g2 e2 | d4. e8 d4 o5 b4 | o6 d2. r4 | o5 b2 o6 e4. g8 | b2 g4 e4 | c4. d8 e4 c4 | o5 b2. r4
+3: r1 r1 | @strings v7 o3 g1 | e1 | b1 | f+1 | g1 &g1 | o4 c1 | d+1 | @choir o3 b1 &b1 | o4 e1 | d+1 | c1 | o3 f+1 | g2 d+2 | g1 | @strings v6 g1 | e1 |
+3: b1 | f+1 | g1 &g1 | o4 c1 | d+1
+4: @harp v6 o2 e8 b8 o3 e8 v7 e8 g8 e8 e8 o2 b8 | v8 o3 c8 g8 o4 c8 e8 c8 c8 v9 o3 g8 o4 c8 | o2 e8 b8 o3 e8 e8 g8 e8 e8 o2 b8 | o3 c8 g8 o4 c8 e8 c8
+4: c8 o3 g8 o4 c8 | o2 g8 o3 d8 g8 g8 b8 g8 g8 d8 | d8 a8 o4 d8 f+8 d8 d8 o3 a8 o4 d8 | o2 e8 b8 o3 e8 e8 g8 e8 e8 o2 b8 | e8 b8 o3 e8 g8 e8 e8 o2 b8
+4: o3 e8 | o2 a8 o3 e8 a8 a8 o4 c8 o3 a8 a8 e8 | o2 b8 o3 f+8 a8 o4 d+8 o3 b8 a8 f+8 a8 | o2 g8 o3 d8 g8 g8 b8 g8 g8 d8 | o2 g8 o3 d8 g8 b8 g8 g8 d8 g8 |
+4: c8 g8 o4 c8 c8 e8 c8 c8 o3 g8 | o2 b8 o3 f+8 a8 o4 d+8 o3 b8 a8 f+8 a8 | o2 a8 o3 e8 a8 a8 o4 c8 o3 a8 a8 e8 | d8 a8 o4 d8 f+8 d8 d8 o3 a8 o4 d8 |
+4: o2 e8 b8 o3 e8 e8 o4 d+8 o3 b8 a8 f+8 | o2 e8 b8 o3 e8 g8 e8 e8 o2 b8 o3 e8 | v8 o2 e8 b8 o3 e8 e8 g8 e8 e8 o2 b8 | o3 c8 g8 o4 c8 e8 c8 c8 o3 g8 o4
+4: c8 | o2 g8 o3 d8 g8 g8 b8 g8 g8 d8 | d8 a8 o4 d8 f+8 d8 d8 o3 a8 o4 d8 | o2 e8 b8 o3 e8 e8 g8 e8 e8 o2 b8 | e8 b8 o3 e8 g8 e8 e8 o2 b8 o3 e8 | o2 a8
+4: o3 e8 a8 a8 o4 c8 o3 a8 a8 e8 | o2 b8 o3 f+8 a8 o4 d+8 o3 b8 a8 f+8 a8
+5: r1 r1 | @bass v6 o2 e2 b2 | o3 c2 g2 | o2 g2 o3 d2 | o2 d2 a2 | e2 b2 | e2 b2 | a2 o3 e2 | o2 b2 o3 f+2 | v7 o2 g2 o3 d2 | o2 g2 o3 d2 | c2 g2 | o2
+5: b2 o3 f+2 | o2 a2 o3 e2 | o2 d2 a2 | e2 o3 f+2 | o2 e2 b2 | v6 e2 b2 | o3 c2 g2 | o2 g2 o3 d2 | o2 d2 a2 | e2 b2 | e2 b2 | a2 o3 e2 | o2 b2 o3 f+2
+6: @chime v4 o5 g2 r2 | g2 r2 | g2 r2 | g2 r2 | b2 r2 | a2 r2 | g2 r2 | b2 r2 | c2 r2 | f+2 r2 | v5 b2 r2 | d2 r2 | e2 r2 | f+2 r2 | c2 r2 | a2 r2 | g2
+6: r2 | b2 r2 | v4 g2 r2 | g2 r2 | b2 r2 | a2 r2 | g2 r2 | b2 r2 | c2 r2 | f+2 r2
+end
+
+# loom: D minor, 88 bpm: two marimba hands over and under, a knocking shuttle, a tune hummed at work, 98.2 s
+song loom loop tempo=88
+1: r1 r1 r1 r1 | @oboe v11 o4 a2 o5 d4 f4 | e4. d8 o4 a2 | a+4 o5 d4 g4 f4 | e1 | o4 a2 o5 d4 f4 | a4. g8 f2 | g4 f4 e4 c+4 | d1 | @flute f2 a4. g8 |
+1: e2 c2 | d4. e8 f4 g4 | a2. r4 | a+4. a8 g4 f4 | e4 f4 g2 | f4 e4 d4 o4 a4 | a2 o5 c+2 | @piano2 o4 a2 o5 d4 f4 | e4. d8 o4 a2 | a+4 o5 d4 g4 f4 | e1 |
+1: o4 a2 o5 d4 f4 | a4. g8 f2 | g4 f4 e4 c+4 | d1 | @oboe f2 a4. g8 | e2 c2 | d4. e8 f4 g4 | a2. r4 | a+4. a8 g4 f4 | e4 f4 g2 | f4 e4 d4 o4 a4 | a2 o5
+1: c+2
+2: r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 | @flute v5 o5 a2 o6 d4 f4 | e4. d8 o5 a2 | a+4 o6 d4 g4 f4 | e1 | o5 a2 o6 d4 f4 | a4.
+2: g8 f2 | g4 f4 e4 c+4 | d1 | v6 o5 c2 f4. e8 | c2 o4 g2 | a+4. o5 c8 d4 e4 | f2. r4 | g4. f8 d4 d4 | c4 d4 e2 | d4 c4 o4 a4 f4 | g2 a2
+3: r1 r1 r1 r1 | @choir v6 o3 f1 | c1 | a+1 | o4 c+1 | o3 f1 &f1 | c+1 | f1 | @strings v7 a1 | e1 | d1 | a1 | a+1 | e1 | f1 | o4 c+1 | @choir v6 o3 f1 |
+3: c1 | a+1 | o4 c+1 | o3 f1 &f1 | c+1 | f1 | @strings v7 a1 | e1 | d1 | a1 | a+1 | e1 | f1 | o4 c+1
+4: @drop v6 o3 d32 r32 v4 o4 d32 r32 o3 f32 r32 o4 d32 r32 v6 o3 a32 r32 v4 o4 d32 r32 o3 f32 r32 o4 d32 r32 v6 o3 d32 r32 v4 o4 d32 r32 o3 f32 r32 v5
+4: o4 d32 r32 v7 o3 a32 r32 v5 o4 d32 r32 o3 f32 r32 o4 d32 r32 | v7 d32 r32 v5 o3 d32 r32 o4 d32 r32 o3 f32 r32 v7 o4 d32 r32 v5 o3 a32 r32 o4 d32 r32
+4: o3 f32 r32 v7 o4 d32 r32 v5 o3 d32 r32 o4 d32 r32 o3 f32 r32 v7 o4 d32 r32 v5 o3 a32 r32 o4 d32 r32 o3 f32 r32 | v8 g32 r32 v6 o4 g32 r32 o3 a+32
+4: r32 o4 g32 r32 v8 d32 r32 v6 g32 r32 o3 a+32 r32 o4 g32 r32 v8 o3 g32 r32 v6 o4 g32 r32 o3 a+32 r32 o4 g32 r32 v8 d32 r32 v6 g32 r32 o3 a+32 r32 o4
+4: g32 r32 | v8 g32 r32 v6 o3 a32 r32 o4 g32 r32 c+32 r32 v8 g32 r32 v6 e32 r32 v7 g32 r32 c+32 r32 v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32
+4: r32 v7 e32 r32 g32 r32 c+32 r32 | v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 d32 r32
+4: v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 | v9 a32 r32 v7 o3 a32 r32 o4 a32 r32 c32 r32 v9 a32 r32 v7
+4: e32 r32 a32 r32 c32 r32 v9 a32 r32 v7 o3 a32 r32 o4 a32 r32 c32 r32 v9 a32 r32 v7 e32 r32 a32 r32 c32 r32 | v9 o3 g32 r32 v7 o4 g32 r32 o3 a+32 r32
+4: o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32 r32 o4 g32 r32 v9 o3 g32 r32 v7 o4 g32 r32 o3 a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32 r32 o4 g32
+4: r32 | v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32 c+32 r32 v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7
+4: e32 r32 g32 r32 c+32 r32 | v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 d32 r32 v7 o4
+4: d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 | v9 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3
+4: a32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 a32 r32 o4 d32 r32 o3 f32 r32 | v9 a32 r32 v7 o4
+4: g32 r32 c+32 r32 g32 r32 v9 e32 r32 v7 g32 r32 c+32 r32 g32 r32 v9 o3 a32 r32 v7 o4 g32 r32 c+32 r32 g32 r32 v9 e32 r32 v7 g32 r32 c+32 r32 g32 r32 |
+4: v9 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 a32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32
+4: v9 o4 d32 r32 v7 o3 a32 r32 o4 d32 r32 o3 f32 r32 | v9 f32 r32 v7 o4 f32 r32 o3 a32 r32 o4 f32 r32 v9 c32 r32 v7 f32 r32 o3 a32 r32 o4 f32 r32 v9 o3
+4: f32 r32 v7 o4 f32 r32 o3 a32 r32 o4 f32 r32 v9 c32 r32 v7 f32 r32 o3 a32 r32 o4 f32 r32 | v9 o5 c32 r32 v7 o4 c32 r32 o5 c32 r32 o4 e32 r32 v9 o5
+4: c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 c32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 | v9
+4: o3 a+32 r32 v7 o4 a+32 r32 d32 r32 a+32 r32 v9 f32 r32 v7 a+32 r32 d32 r32 a+32 r32 v9 o3 a+32 r32 v7 o4 a+32 r32 d32 r32 a+32 r32 v9 f32 r32 v7
+4: a+32 r32 d32 r32 a+32 r32 | v9 f32 r32 v7 o3 f32 r32 o4 f32 r32 o3 a32 r32 v9 o4 f32 r32 v7 c32 r32 f32 r32 o3 a32 r32 v9 o4 f32 r32 v7 o3 f32 r32
+4: o4 f32 r32 o3 a32 r32 v9 o4 f32 r32 v7 c32 r32 f32 r32 o3 a32 r32 | v9 g32 r32 v7 o4 g32 r32 o3 a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32
+4: r32 o4 g32 r32 v9 o3 g32 r32 v7 o4 g32 r32 o3 a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32 r32 o4 g32 r32 | v9 o5 c32 r32 v7 o4 c32 r32 o5 c32
+4: r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 c32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5
+4: c32 r32 o4 e32 r32 | v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 d32 r32 v7 o4 d32 r32
+4: o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 | v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32
+4: c+32 r32 v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32 c+32 r32 | v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9
+4: o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 |
+4: v9 a32 r32 v7 o3 a32 r32 o4 a32 r32 c32 r32 v9 a32 r32 v7 e32 r32 a32 r32 c32 r32 v9 a32 r32 v7 o3 a32 r32 o4 a32 r32 c32 r32 v9 a32 r32 v7 e32 r32
+4: a32 r32 c32 r32 | v9 o3 g32 r32 v7 o4 g32 r32 o3 a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32 r32 o4 g32 r32 v9 o3 g32 r32 v7 o4 g32 r32 o3
+4: a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32 r32 o4 g32 r32 | v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32 c+32
+4: r32 v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32 c+32 r32 | v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3
+4: a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 | v9
+4: d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 a32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9
+4: o4 d32 r32 v7 o3 a32 r32 o4 d32 r32 o3 f32 r32 | v9 a32 r32 v7 o4 g32 r32 c+32 r32 g32 r32 v9 e32 r32 v7 g32 r32 c+32 r32 g32 r32 v9 o3 a32 r32 v7
+4: o4 g32 r32 c+32 r32 g32 r32 v9 e32 r32 v7 g32 r32 c+32 r32 g32 r32 | v9 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 a32 r32 o4
+4: d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 d32 r32 o4 d32 r32 o3 f32 r32 v9 o4 d32 r32 v7 o3 a32 r32 o4 d32 r32 o3 f32 r32 | v9 f32 r32 v7 o4 f32 r32 o3
+4: a32 r32 o4 f32 r32 v9 c32 r32 v7 f32 r32 o3 a32 r32 o4 f32 r32 v9 o3 f32 r32 v7 o4 f32 r32 o3 a32 r32 o4 f32 r32 v9 c32 r32 v7 f32 r32 o3 a32 r32 o4
+4: f32 r32 | v9 o5 c32 r32 v7 o4 c32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 c32 r32 o5 c32 r32
+4: o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 | v9 o3 a+32 r32 v7 o4 a+32 r32 d32 r32 a+32 r32 v9 f32 r32 v7 a+32 r32 d32 r32 a+32
+4: r32 v9 o3 a+32 r32 v7 o4 a+32 r32 d32 r32 a+32 r32 v9 f32 r32 v7 a+32 r32 d32 r32 a+32 r32 | v9 f32 r32 v7 o3 f32 r32 o4 f32 r32 o3 a32 r32 v9 o4
+4: f32 r32 v7 c32 r32 f32 r32 o3 a32 r32 v9 o4 f32 r32 v7 o3 f32 r32 o4 f32 r32 o3 a32 r32 v9 o4 f32 r32 v7 c32 r32 f32 r32 o3 a32 r32 | v9 g32 r32 v7
+4: o4 g32 r32 o3 a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32 r32 o3 a+32 r32 o4 g32 r32 v9 o3 g32 r32 v7 o4 g32 r32 o3 a+32 r32 o4 g32 r32 v9 d32 r32 v7 g32
+4: r32 o3 a+32 r32 o4 g32 r32 | v9 o5 c32 r32 v7 o4 c32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4
+4: c32 r32 o5 c32 r32 o4 e32 r32 v9 o5 c32 r32 v7 o4 g32 r32 o5 c32 r32 o4 e32 r32 | v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7
+4: o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 d32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 v9 o3 a32 r32 v7 o4 d32 r32 o3 f32 r32 o4 d32 r32 | v9 g32 r32 v7
+4: o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32 c+32 r32 v9 g32 r32 v7 o3 a32 r32 o4 g32 r32 c+32 r32 v9 g32 r32 v7 e32 r32 g32 r32
+4: c+32 r32
+5: r1 r1 | @bassb v6 o2 g16 r16 r4 g16 r16 o3 d16 r16 r4. | o2 a16 r16 r4 a16 r16 o3 e16 r16 r8 a16 r16 r8 | v7 o2 d16 r16 r4 d16 r16 a16 r16 r4. | a16
+5: r16 r4 a16 r16 o3 e16 r16 r8 a16 r16 r8 | o2 g16 r16 r4 g16 r16 o3 d16 r16 r4. | o2 a16 r16 r4 a16 r16 o3 e16 r16 r8 a16 r16 r8 | o2 d16 r16 r4 d16
+5: r16 a16 r16 r4. | d16 r16 r4 d16 r16 a16 r16 r8 o3 d16 r16 r8 | o2 a16 r16 r4 a16 r16 o3 e16 r16 r4. | o2 d16 r16 r4 d16 r16 a16 r16 r8 o3 d16 r16
+5: r8 | v8 o2 f16 r16 r4 f16 r16 o3 c16 r16 r4. | c16 r16 r4 c16 r16 g16 r16 r8 o4 c16 r16 r8 | o2 a+16 r16 r4 a+16 r16 o3 f16 r16 r4. | o2 f16 r16 r4
+5: f16 r16 o3 c16 r16 r8 f16 r16 r8 | o2 g16 r16 r4 g16 r16 o3 d16 r16 r4. | c16 r16 r4 c16 r16 g16 r16 r8 o4 c16 r16 r8 | o2 d16 r16 r4 d16 r16 a16
+5: r16 r4. | a16 r16 r4 a16 r16 o3 e16 r16 r8 a16 r16 r8 | v7 o2 d16 r16 r4 d16 r16 a16 r16 r4. | a16 r16 r4 a16 r16 o3 e16 r16 r8 a16 r16 r8 | o2 g16
+5: r16 r4 g16 r16 o3 d16 r16 r4. | o2 a16 r16 r4 a16 r16 o3 e16 r16 r8 a16 r16 r8 | o2 d16 r16 r4 d16 r16 a16 r16 r4. | d16 r16 r4 d16 r16 a16 r16 r8
+5: o3 d16 r16 r8 | o2 a16 r16 r4 a16 r16 o3 e16 r16 r4. | o2 d16 r16 r4 d16 r16 a16 r16 r8 o3 d16 r16 r8 | v8 o2 f16 r16 r4 f16 r16 o3 c16 r16 r4. |
+5: c16 r16 r4 c16 r16 g16 r16 r8 o4 c16 r16 r8 | o2 a+16 r16 r4 a+16 r16 o3 f16 r16 r4. | o2 f16 r16 r4 f16 r16 o3 c16 r16 r8 f16 r16 r8 | o2 g16 r16
+5: r4 g16 r16 o3 d16 r16 r4. | c16 r16 r4 c16 r16 g16 r16 r8 o4 c16 r16 r8 | o2 d16 r16 r4 d16 r16 a16 r16 r4. | a16 r16 r4 a16 r16 o3 e16 r16 r8 a16
+5: r16 r8
+7: @tick v7 o4 c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16
+7: r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. |
+7: @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8.
+7: @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. |
+7: @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r16 @shaker v3 c16 r16
+7: @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16 r8. @tock c16 r8. @tick
+7: c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick
+7: c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16
+7: r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16 r8. @tock c16 r8. @tick c16 r8. @tock c16 r8. | @tick c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 | @tick v7 c16
+7: r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16 @tick v7 c16 r16 @shaker v3 c16 r16 @tock v7 c16 r16 @shaker v3 c16 r16
+end

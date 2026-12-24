@@ -16,7 +16,7 @@ namespace Qasira
         /// The ember in the spout, red and small; brighter once it has its kindling.
         public void Glow()
         {
-            Lights.Add(new Light(FlameX, FlameY, Party.Is(Flag.KindlingHome) ? 2.6f : 1.2f, Party.Is(Flag.KindlingHome) ? 0xFF183870 : 0xFF102058));
+            Lights.Add(new Light(FlameX, FlameY, Party.Is(Flag.WickHome) ? 4f : Party.Is(Flag.KindlingHome) ? 2.6f : 1.2f, Party.Is(Flag.KindlingHome) ? 0xFF183870 : 0xFF102058));
         }
 
         protected override void Build()
@@ -108,10 +108,11 @@ namespace Qasira
         public override IEnumerator<int> Step(Field f)
         {
             if (Party.Is(Flag.NoorStays) && Game.Frame % 20 == 0 && f.CamY < FlameY + 20) {
-                if (Party.Is(Flag.KindlingHome)) f.Burst(Gfx.Fire, 4, FlameX, FlameY - 4, 5).Scale = 0.6f;
+                if (Party.Is(Flag.KindlingHome)) f.Burst(Gfx.Fire, 4, FlameX, FlameY - 4, 5).Scale = Party.Is(Flag.WickHome) ? 1.2f : 0.6f;
                 else f.Burst(Gfx.Ember, 2, FlameX, FlameY, 10);
             }
-            return Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) && f.Player.Y < 12 * 32 ? Act2.Kindling(f, this) : null;
+            if (f.Player.Y >= 12 * 32) return null;
+            return Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) ? Act2.Kindling(f, this) : Party.Is(Flag.Wick) && !Party.Is(Flag.WickHome) ? Qamar.WickHome(f, this) : null;
         }
         public override IEnumerator<int> Talk(Npc n) => Party.Is(Flag.LampFailed) && (n.Id == "noor" || n.Id == "elder" || n.Id == "guard" || n.Id == "lady") ? Act2.Town(Field.Now, n) : Story.Town(Field.Now, n);
     }
@@ -128,7 +129,7 @@ namespace Qasira
             Rect('-', 2, 3, 11, 6);
             Flat(T.MAT, 7, 9, 1, 1);
             cells[9 * W + 7] = '-';
-            AddWarp(7, 9, 1, 1, Name == "inn2" || Name == "shop2" ? "marsh" : "town", backX, backY, Dir.Down);
+            AddWarp(7, 9, 1, 1, Name == "inn3" || Name == "shop3" || Name == "guild2" ? "qamar" : Name == "inn2" || Name == "shop2" ? "marsh" : "town", backX, backY, Dir.Down);
         }
 
         protected void Rug(int x, int y, int w, int h)
@@ -144,14 +145,15 @@ namespace Qasira
         protected override void Build()
         {
             bool reeds = Name == "inn2";
-            Title = reeds ? Tr("The Sleeping Heron", "La Garza Dormida") : Tr("The Crescent Pillow", "La Luna Mullida");
-            Shell(reeds ? 19 : 7, reeds ? 18 : 16);
+            bool qamar = Name == "inn3";
+            Title = qamar ? Tr("The Long Night's Rest", "El Descanso de la Noche Larga") : reeds ? Tr("The Sleeping Heron", "La Garza Dormida") : Tr("The Crescent Pillow", "La Luna Mullida");
+            Shell(reeds ? 19 : 7, qamar ? 9 : reeds ? 18 : 16);
             Rug(6, 5, 3, 3);
             Put(T.BED, 2, 3, 1, 2, 0, 2); Put(T.BED, 4, 3, 1, 2, 0, 2); Put(T.BED, 2, 6, 1, 2, 0, 2);
             Put(T.STOVE, 12, 2, 1, 2, 0, 1);
             Put(T.COUNTER, 9, 4, 3, 1, 0, 1);
             Put(T.PLANT, 12, 8); Put(T.TABLE, 10, 7, 2, 1, 0, 1);
-            AddNpc("keeper", 4, 10, 3, Dir.Down);
+            AddNpc("keeper", qamar ? Qamar.Weaver : 4, 10, 3, Dir.Down);
         }
         public override IEnumerator<int> Talk(Npc n) => Story.Inn(Field.Now);
     }
@@ -161,13 +163,14 @@ namespace Qasira
         protected override void Build()
         {
             bool reeds = Name == "shop2";
-            Title = reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila") : Tr("Yusuf's Wares", "La Tienda de Yusuf");
-            Shell(reeds ? 32 : 36, reeds ? 18 : 16);
+            bool qamar = Name == "shop3";
+            Title = qamar ? Tr("Nizar's Moonlit Goods", "Géneros de Luna de Nizar") : reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila") : Tr("Yusuf's Wares", "La Tienda de Yusuf");
+            Shell(qamar ? 39 : reeds ? 32 : 36, qamar ? 9 : reeds ? 18 : 16);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
             Put(T.COUNTER, 6, 4, 3, 1, 0, 1);
             Rug(6, 5, 3, 3);
             Put(T.CRATE, 12, 8); Put(T.BARREL, 12, 7); Put(T.POT, 2, 8); Put(T.SACK, 3, 8);
-            AddNpc("merch", reeds ? Actor.NewRows + 3 : 5, 7, 3, Dir.Down);
+            AddNpc("merch", qamar ? Qamar.Merchant : reeds ? Actor.NewRows + 3 : 5, 7, 3, Dir.Down);
         }
         public override IEnumerator<int> Talk(Npc n) => Story.Shop(Field.Now);
     }
@@ -176,12 +179,13 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Guild of Three Roads", "El Gremio de los Tres Caminos");
-            Shell(29, 28);
+            bool qamar = Name == "guild2";
+            Title = qamar ? Tr("The Other Guild of Three Roads", "El Otro Gremio de los Tres Caminos") : Tr("The Guild of Three Roads", "El Gremio de los Tres Caminos");
+            Shell(qamar ? 9 : 29, qamar ? 18 : 28);
             Rug(5, 4, 5, 4);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 11, 2, 2, 2, 0, 1);
             Put(T.CUSHION, 3, 6); Put(T.CUSHION, 11, 6); Put(T.PLANT, 2, 8); Put(T.PLANT, 12, 8);
-            AddNpc("master", 6, 7, 4, Dir.Down);
+            AddNpc("master", qamar ? Qamar.Layl : 6, 7, 4, Dir.Down);
         }
         public override IEnumerator<int> Talk(Npc n) => Story.Guild(Field.Now);
     }

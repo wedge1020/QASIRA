@@ -16,15 +16,15 @@ namespace Qasira
         static bool[] seen = new bool[W * H];
 
         // the open maps: where each one's top left tile lies in the land, and its size
-        public static readonly string[] Maps = { "town", "dunes", "canyon", "marsh", "graves", "wilds", "hills", "wood" };
-        public static readonly int[] X = { 74, 64, 128, 0, 96, 184, 184, 0 }, Y = { 0, 36, 36, 29, 84, 43, 7, 75 };
-        static readonly int[] MW = { 44, 64, 56, 64, 36, 56, 56, 56 }, MH = { 36, 48, 42, 46, 26, 42, 36, 35 };
+        public static readonly string[] Maps = { "town", "dunes", "canyon", "marsh", "graves", "wilds", "hills", "wood", "salt", "qamar" };
+        public static readonly int[] X = { 74, 64, 128, 0, 96, 184, 184, 0, 184, 136 }, Y = { 0, 36, 36, 29, 84, 43, 7, 75, 85, 85 };
+        static readonly int[] MW = { 44, 64, 56, 64, 36, 56, 56, 56, 56, 48 }, MH = { 36, 48, 42, 46, 26, 42, 36, 35, 25, 25 };
 
         // the maps under a roof or a hill: the way in to each, on an open one
-        static readonly string[] inside = { "inn", "shop", "guild", "cistern", "deep", "tower", "orrery", "inn2", "shop2", "shrine", "pool", "palace", "throne", "mine", "mine3", "mine2", "heart" };
-        static readonly string[] doorOn = { "town", "town", "town", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "marsh", "marsh", "dunes", "dunes", "hills", "hills", "hills", "wood" };
-        static readonly int[] doorX = { 7, 36, 29, 34, 34, 42, 42, 19, 32, 9, 9, 6, 6, 45, 45, 45, 52 };
-        static readonly int[] doorY = { 15, 15, 27, 40, 40, 6, 6, 17, 17, 6, 6, 31, 31, 8, 8, 8, 31 };
+        static readonly string[] inside = { "inn", "shop", "guild", "cistern", "deep", "tower", "orrery", "inn2", "shop2", "shrine", "pool", "palace", "throne", "mine", "mine3", "mine2", "heart", "inn3", "shop3", "guild2", "loom", "loom2", "veil" };
+        static readonly string[] doorOn = { "town", "town", "town", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "marsh", "marsh", "dunes", "dunes", "hills", "hills", "hills", "wood", "qamar", "qamar", "qamar", "qamar", "qamar", "qamar" };
+        static readonly int[] doorX = { 7, 36, 29, 34, 34, 42, 42, 19, 32, 9, 9, 6, 6, 45, 45, 45, 52, 7, 39, 9, 24, 24, 24 };
+        static readonly int[] doorY = { 15, 15, 27, 40, 40, 6, 6, 17, 17, 6, 6, 31, 31, 8, 8, 8, 31, 8, 8, 17, 5, 5, 5 };
 
         // ---- what has been seen
         public static void Clear()
@@ -103,15 +103,15 @@ namespace Qasira
         }
 
         // ---- the places with a name, each known once its spot has been seen
-        const int Town = 0, Door = 1, Camp = 2, Grave = 3, Forge = 4, Tree = 5, Star = 6, Unknown = 7, Here = 8, Side = 9;
-        static readonly string[] placeOn = { "town", "dunes", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "graves", "wilds", "hills", "wood" };
-        static readonly int[] placeX = { 21, 34, 51, 6, 42, 35, 26, 9, 18, 46, 45, 52 }, placeY = { 13, 40, 14, 31, 6, 18, 21, 6, 19, 18, 8, 31 };
-        static readonly int[] placeIcon = { Town, Door, Camp, Door, Door, Camp, Town, Door, Grave, Forge, Door, Tree };
+        const int Town = 0, Door = 1, Camp = 2, Grave = 3, Forge = 4, Tree = 5, Star = 6, Unknown = 7, You = 8, Side = 9;
+        static readonly string[] placeOn = { "town", "dunes", "dunes", "dunes", "canyon", "canyon", "marsh", "marsh", "graves", "wilds", "hills", "wood", "qamar", "qamar" };
+        static readonly int[] placeX = { 21, 34, 51, 6, 42, 35, 26, 9, 18, 46, 45, 52, 30, 24 }, placeY = { 13, 40, 14, 31, 6, 18, 21, 6, 19, 18, 8, 31, 14, 5 };
+        static readonly int[] placeIcon = { Town, Door, Camp, Door, Door, Camp, Town, Door, Grave, Forge, Door, Tree, Town, Door };
         static readonly string[,] placeNames = {
             { "Nurabad", "The Sunken Cistern", "Zahir's camp", "The Buried Palace", "The Star Tower", "Idris's camp", "Reedhaven", "The Moon Shrine",
-              "The Lampwrights' Rest", "Bashir's forge", "The Ironroot Mine", "The heart of the Whisperwood" },
+              "The Lampwrights' Rest", "Bashir's forge", "The Ironroot Mine", "The heart of the Whisperwood", "Qamar", "The House of Looms" },
             { "Nurabad", "La Cisterna Hundida", "El campamento de Zahir", "El Palacio Enterrado", "La Torre de las Estrellas", "El campamento de Idris", "Juncal", "El Santuario de la Luna",
-              "El Descanso de los Lampareros", "La fragua de Bashir", "La Mina de Raíz de Hierro", "El corazón del Bosque Susurrante" },
+              "El Descanso de los Lampareros", "La fragua de Bashir", "La Mina de Raíz de Hierro", "El corazón del Bosque Susurrante", "Qamar", "La Casa de los Telares" },
         };
 
         static void Add(List<int> to, string map, int x, int y)
@@ -129,6 +129,9 @@ namespace Qasira
                 else if (!Party.Is(Flag.StarIron)) Add(to, "mine", 0, 0);
                 else if (!Party.Is(Flag.Axe)) Add(to, "wilds", 46, 18);
                 else if (!Party.Is(Flag.Heartwood)) Add(to, "heart", 0, 0);
+                else if (!Party.Is(Flag.KindlingHome)) Add(to, "town", 21, 7);
+                else if (!Party.Is(Flag.MetZaynab)) Add(to, "qamar", 30, 17);
+                else if (!Party.Is(Flag.Wick)) Add(to, "loom", 0, 0);
                 else Add(to, "town", 21, 7);
             }
             else if (Party.Is(Flag.ShadeBeaten)) Add(to, "town", 21, 7);
@@ -156,6 +159,8 @@ namespace Qasira
         public static void Open(Field f)
         {
             at = 0;
+            floor = indoors = Floors.Has(f.Map.Name);
+            if (floor) Floors.Open(f);
             runs.Clear(); goals.Clear(); marks.Clear(); known.Clear();
             for (int y = 0; y < H; y++) {
                 int from = -1;
@@ -182,7 +187,23 @@ namespace Qasira
             }
         }
 
-        public static void Update() { at = Pad.Move(at, known.Count + 1, 1); }
+        static bool floor, indoors;             // the labyrinth's own map is shown; there is one
+
+        public static void Update()
+        {
+            if (indoors && Pad.Ok) { floor = !floor; Synth.Sfx(Music.cursor); return; }
+            if (floor) Floors.Update();
+            else at = Pad.Move(at, known.Count + 1, 1);
+        }
+
+        /// The marks that Floors.cs uses too: the party (x, y on the screen), and its line of the legend.
+        public static void Here(int x, int y)
+        {
+            Video.SelectTexture(MapTex);
+            Video.SelectRegion(2 + You);
+            Video.DrawRegionAt(x, y);
+        }
+        public static void Legend(int y, string s) { Mark(You, y, s); }
 
         static void Icon(int i, int wx, int wy)
         {
@@ -192,6 +213,7 @@ namespace Qasira
 
         public static void Draw()
         {
+            if (floor) { Floors.Draw(); return; }
             Gfx.Window(16, 56, 500, 240);
             Gfx.Window(522, 56, 102, 240);
             Gfx.Window(16, 300, 608, 56);
@@ -211,9 +233,9 @@ namespace Qasira
             }
             bool blink = Game.Frame / 16 % 4 != 0;
             for (int i = marks.Count - 3; i >= 0; i -= 3) if (blink) Icon(marks[i + 2], marks[i], marks[i + 1] - (marks[i + 2] == Unknown ? 0 : 5));
-            Icon(Here, hereX, hereY - (Game.Frame / 12 & 1));
+            Icon(You, hereX, hereY - (Game.Frame / 12 & 1));
             // what the marks mean
-            Mark(Here, 74, Tr("you", "tú"));
+            Mark(You, 74, Tr("you", "tú"));
             Mark(Star, 98, Tr("next", "ahora"));
             Mark(Unknown, 122, Tr("unseen", "ignoto"));
             Mark(Side, 146, Tr("errand", "recado"));
@@ -221,6 +243,7 @@ namespace Qasira
             Mark(Camp, 202, Tr("camp", "campo"));
             Mark(Door, 226, Tr("way in", "puerta"));
             Gfx.Text(536, 262, $"{known.Count}/{placeOn.Length}", Gfx.Dim);
+            if (indoors) Gfx.Text(526, 242, Tr("A: floor", "A: piso"), Gfx.GoldInk);
             if (at > 0 && at <= known.Count) {
                 int k = known[at - 1];
                 Place(placeOn[k], placeX[k], placeY[k], out int wx, out int wy);

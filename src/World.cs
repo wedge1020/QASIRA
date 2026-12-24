@@ -11,6 +11,7 @@ namespace Qasira
     public static class Loot
     {
         public const int Key = 50, Date = 51, Fig = 52, Tool = 100;     // Tool + a Flag
+        public const int Gear = 60;             // Gear + a hero * 2 (+ 1: armour): the best there is
     }
 
     /// Maps that keep what was done to them, by their Number.

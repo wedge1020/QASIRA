@@ -87,6 +87,11 @@ namespace Qasira
             case "wilds": return new Field(area, 44, 20, Dir.Down);
             case "mine": return new Field(area, 17, 17, Dir.Up);
             case "mine2": return new Field(area, 20, 15, Dir.Down);
+            case "salt": return new Field(area, 28, 13, Dir.Down);
+            case "inn3": return new Field(area, 8, 6, Dir.Down);
+            case "loom": return new Field(area, 21, 28, Dir.Up);
+            case "loom2": return new Field(area, 7, 26, Dir.Up);
+            case "veil": return new Field(area, 20, 21, Dir.Up);
             case "heart": return new Field(area, 13, 29, Dir.Down);
             default: return new Field("inn", 8, 6, Dir.Down);
             }
@@ -128,15 +133,24 @@ namespace Qasira
             if (Map.Title != areaTitle) { areaTitle = Map.Title; banner = 150; }
             tintNow = Map.Tint;
             Atlas.Look(area, tx, ty);
+            Floors.Look(Map, tx, ty);
             PlayMusic();
             Aim(true);
 #if T_FALL
             if (area == "inn") Debug.Stop($"{area} gold {Party.Gold} hp {Party.All[0].Hp}");
 #endif
+#if T_SAVES
+            // the test player keeps its story at every door: does it ever fail? (tests/play.sh, bot_saves)
+            try { Party.Save("inn"); saves++; }
+            catch (SaveException e) { Debug.Stop($"save {saves + 1} failed in {area}: {e.Message}"); }
+#endif
             IEnumerator<int> s = Map.Arrive();
             if (s != null) Run(s);
         }
 
+#if T_SAVES
+        public static int saves;
+#endif
         public void PlayMusic()
         {
             if (!Synth.IsPlaying(Map.Song)) Synth.Play(Map.Song);
@@ -267,7 +281,7 @@ namespace Qasira
             Actor p = Player;
             if (In.IsPressed(Button.Start)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this); return; }
             if (In.IsPressed(Button.Y)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this, PauseMenu.MapPage); return; }
-            if (Game.Frame % 16 == 0) Atlas.Look(Map.Name, (int)p.X / 32, (int)(p.Y - 4) / 32);
+            if (Game.Frame % 16 == 0) { Atlas.Look(Map.Name, (int)p.X / 32, (int)(p.Y - 4) / 32); Floors.Look(Map, (int)p.X / 32, (int)(p.Y - 4) / 32); }
             foreach (Npc n in Map.Npcs) { n.StepWalk(); n.Idle(Map, p); }
 
             if (hurtX != 0 || hurtY != 0) {
@@ -490,7 +504,7 @@ namespace Qasira
             foreach (Foe e in Map.Foes) {
                 if (e.Dead || Math.Abs(e.X - fx) > 34 || Math.Abs(e.Y - fy) > 32) continue;
                 if (e.Pack != 0) { StartFight(e.Pack, true); return true; }
-                Strike(e, Party.All[0].Attack + 4, Dir.DX[p.Dir] * 6, Dir.DY[p.Dir] * 6);
+                Strike(e, (Party.All[0].Attack + 4) / (e.Info.Woven ? 3 : 1), Dir.DX[p.Dir] * 6, Dir.DY[p.Dir] * 6);
             }
             return false;
         }
@@ -537,6 +551,8 @@ namespace Qasira
                     if (gone || Math.Abs(l.X * 32 + 16 - s.X) > 20 || Math.Abs(l.Y * 32 + 12 - s.Y) > 24) continue;
                     gone = true;
                     if (l.Lit) continue;
+                    if (l.Spool && Party.Class != Role.Magician) { Synth.Sfx(Music.fail); Float(Tr("It wants a magician's light", "Pide la luz de un mago"), s.X, s.Y - 20, Gfx.Ink); continue; }
+                    if (l.Spool && !Map.SpoolsTurn) { Float(Tr("It doesn't turn yet", "Aún no gira"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     if (l.Crystal && !Party.Is(Flag.Lens)) { Float(Tr("It only glimmers", "Solo titila"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     int burning = 0;
                     foreach (Lamp m in Map.Lamps) if (m.Lit) burning++;
@@ -548,7 +564,14 @@ namespace Qasira
                     }
                     Map.LightLamp(l);
                     Synth.Sfx(Music.light);
-                    Burst(Gfx.Fire, 4, l.X * 32 + 16, l.Y * 32 + 20, 5);
+                    if (l.Spool) {
+                        Burst(Gfx.Heal, 4, l.X * 32 + 16, l.Y * 32 + 24, 6);
+                        if (l.BW > 0) {
+                            Synth.Sfx(Music.secret);
+                            for (int by = l.BY; by < l.BY + l.BH; by++) for (int bx = l.BX; bx < l.BX + l.BW; bx++) Burst(Gfx.Heal, 4, bx * 32 + 16, by * 32 + 24, 4 + (bx - l.BX + by - l.BY)).Tint = 0xFFFFE0A0;
+                        }
+                    }
+                    else Burst(Gfx.Fire, 4, l.X * 32 + 16, l.Y * 32 + 20, 5);
                     bool all = true;
                     foreach (Lamp m in Map.Lamps) if (!m.Lit) all = false;
                     IEnumerator<int> d = Map.LampLit(l);
@@ -565,6 +588,7 @@ namespace Qasira
         {
             if (x < 0 || y < 0 || x >= Map.W || y >= Map.H) return false;
             int g = Map.Ground[y * Map.W + x];
+            if (Map.Dungeon >= 0 && Map.Solid[y * Map.W + x] && !Map.Wall[y * Map.W + x] && Map.Deco[y * Map.W + x] < 0) return true;     // a drop
             return Map.Deco[y * Map.W + x] < 0 && g >= T.WATER_A && g < T.DWATER_A + 16;
         }
 
@@ -598,7 +622,7 @@ namespace Qasira
         {
             for (int i = 1; i < 10; i++) {
                 int x = (int)(a.X + (b.X - a.X) * i / 10), y = (int)(a.Y + (b.Y - a.Y) * i / 10) - 4;
-                if (Map.Blocked(x, y) && !Map.IsWater(x, y + 4)) return false;
+                if (Map.Blocked(x, y) && !Map.IsWater(x, y + 4) && Map.Wall[y / 32 * Map.W + x / 32]) return false;
             }
             return true;
         }
@@ -821,7 +845,7 @@ namespace Qasira
             Gfx.Text(34, 28, Party.Gold.ToString(), Gfx.GoldInk);
             Gfx.Ui(Gfx.Icon + Items.Icon[0], 100, 30);
             Gfx.Text(120, 28, Party.Bag[0].ToString());
-            if (Map.Dungeon >= 0) {
+            if (Map.Dungeon >= 0 && Map.Dungeon < Party.Keys.Length) {
                 Gfx.ItemIcon(11, 150, 30);
                 Gfx.Text(170, 28, Party.Keys[Map.Dungeon].ToString());
             }

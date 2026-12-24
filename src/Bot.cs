@@ -95,7 +95,7 @@ namespace Qasira
                 Party.Bag[0] = Math.Max(Party.Bag[0], 5);
                 Party.Bag[3] = Math.Max(Party.Bag[3], 1);
                 if (Party.All[0].Level > 6) Party.Bag[1] = Math.Max(Party.Bag[1], 3);
-                foreach (Hero h in Party.Members) { h.Weapon = Math.Max(h.Weapon, Math.Min(5, Party.All[0].Level / 3)); h.Armor = h.Weapon; }
+                foreach (Hero h in Party.Members) { h.Weapon = Math.Max(h.Weapon, Math.Min(Party.Is(Flag.SeenQamar) ? 6 : 5, Party.All[0].Level / 3)); h.Armor = h.Weapon; }
             }
             int mark = Progress();
             if (mark != lastMark) { lastMark = mark; idle = 0; }
@@ -169,6 +169,8 @@ namespace Qasira
             return false;
         }
 
+        static bool Drop(Area a, int n) => a.Dungeon >= 0 && a.Solid[n] && !a.Wall[n] && a.Deco[n] < 0;
+
         /// Walks beside (x, y), looks at it, and presses the button.
         static bool Use(Field f, int x, int y, Button b, int far)
         {
@@ -178,7 +180,7 @@ namespace Qasira
                     int sx = x - Dir.DX[d] * k, sy = y - Dir.DY[d] * k;
                     if (!Can(a, sx, sy) || a.Water[sy * a.W + sx] || WarpAt(a, sx, sy) != null) continue;
                     bool clear = true;
-                    for (int j = 1; j < k; j++) if (a.Solid[(sy + Dir.DY[d] * j) * a.W + sx + Dir.DX[d] * j] && !a.Water[(sy + Dir.DY[d] * j) * a.W + sx + Dir.DX[d] * j]) clear = false;
+                    for (int j = 1; j < k; j++) if (!Drop(a, (sy + Dir.DY[d] * j) * a.W + sx + Dir.DX[d] * j) && a.Solid[(sy + Dir.DY[d] * j) * a.W + sx + Dir.DX[d] * j] && !a.Water[(sy + Dir.DY[d] * j) * a.W + sx + Dir.DX[d] * j]) clear = false;
                     if (!clear) continue;
                     bool here = Math.Abs(f.Player.X - sx * 32 - 16) < 18 && Math.Abs(f.Player.Y - sy * 32 - 22) < 18;
                     if (!(here && f.Player.Dir == d) && !Go(f, sx, sy)) return true;
@@ -195,6 +197,7 @@ namespace Qasira
         {
             Area a = f.Map;
             Flood(f);
+            if (a is Loom || a is Loom2 || a is VeilHall) Party.Class = Role.Magician;       // as at the road stone
             // a beast that is too near
             foreach (Foe e in a.Foes) {
                 if (e.Dead || e.Pack != 0 || f.Afloat || e.Distance(f.Player) > 50) continue;
@@ -233,12 +236,13 @@ namespace Qasira
         // the second act: every way between the maps, and the map where the story goes on. Without it the bot looks
         // in every corner of the first act again before each step of the second
         static readonly string[] links = { "town", "dunes", "dunes", "graves", "dunes", "canyon", "canyon", "wilds", "wilds", "hills", "hills", "mine", "mine", "mine3", "mine3", "mine2",
-            "dunes", "marsh", "marsh", "wood", "wood", "heart", "dunes", "cistern", "dunes", "palace", "canyon", "tower", "marsh", "shrine", "town", "inn", "town", "shop", "town", "guild", "marsh", "inn2", "marsh", "shop2" };
+            "dunes", "marsh", "marsh", "wood", "wood", "heart", "dunes", "cistern", "dunes", "palace", "canyon", "tower", "marsh", "shrine", "town", "inn", "town", "shop", "town", "guild", "marsh", "inn2", "marsh", "shop2",
+            "wilds", "salt", "salt", "qamar", "qamar", "loom", "loom", "loom2", "loom2", "veil", "qamar", "inn3", "qamar", "shop3", "qamar", "guild2" };
 
         static string Story(string here)
         {
             string goal = !Party.Is(Flag.LampFailed) ? null : !Party.Is(Flag.SamiraJoined) ? "graves" : !Party.Is(Flag.MetBashir) ? "wilds" : !Party.Is(Flag.StarIron) ? "mine2" :
-                          !Party.Is(Flag.Axe) ? "wilds" : !Party.Is(Flag.Heartwood) ? "heart" : "town";
+                          !Party.Is(Flag.Axe) ? "wilds" : !Party.Is(Flag.Heartwood) ? "heart" : !Party.Is(Flag.KindlingHome) ? "town" : !Party.Is(Flag.MetZaynab) ? "qamar" : !Party.Is(Flag.Wick) ? "veil" : "town";
             if (goal == null || goal == here) return null;
             // from the goal outwards until here: the map before it is the next one
             var q = new Queue<string>();
@@ -301,8 +305,9 @@ namespace Qasira
                 if (p.Gone) continue;
                 bool can = p.Kind == PropKind.Rock ? Party.Is(Flag.Ram) : p.Kind == PropKind.Thorn ? Party.Is(Flag.Lens) :
                            p.Kind == PropKind.Lock ? Party.Keys[a.Dungeon] > 0 : p.Kind == PropKind.Fence || p.Kind == PropKind.Door && a.Name == "hills" ? Party.Is(Flag.SamiraJoined) :
-                           p.Kind == PropKind.Tree ? Party.Is(Flag.Axe) : p.Kind == PropKind.Door && Party.Seals == 3;
+                           p.Kind == PropKind.Knot || (p.Kind == PropKind.Tree ? Party.Is(Flag.Axe) : p.Kind == PropKind.Door && Party.Seals == 3);
                 if (!can) continue;
+                if (p.Kind == PropKind.Knot && Math.Abs(px - p.X) + Math.Abs(py - p.Y) < 3) Party.Class = Role.Fighter;
                 int y = p.Kind == PropKind.Lock && Can(a, p.X, p.Y + 2) ? p.Y + 1 : p.Y;
                 if (Use(f, p.X, y, p.Kind == PropKind.Thorn ? Button.X : Button.A, 1)) { Say($"{a.Name}: {p.Kind} at {p.X},{p.Y}"); return true; }
             }
@@ -310,13 +315,15 @@ namespace Qasira
             int lit = 0;
             foreach (Lamp l in a.Lamps) if (l.Lit) lit++;
             foreach (Lamp l in a.Lamps)
-                if (!l.Lit && a.Name != "canyon" && a.Name != "marsh" && a.Name != "dunes" && (!l.Crystal || Party.Is(Flag.Lens)) && (l.Order == 0 || l.Order == lit + 1) && Use(f, l.X, l.Y, Button.X, 3)) { Say($"{a.Name}: lamp at {l.X},{l.Y}"); return true; }
+                if (!l.Lit && a.Name != "canyon" && a.Name != "marsh" && a.Name != "dunes" && (!l.Crystal || Party.Is(Flag.Lens)) && (l.Order == 0 || l.Order == lit + 1) && (!l.Spool || a.SpoolsTurn) && Use(f, l.X, l.Y, Button.X, l.Spool ? 7 : 3)) { Say($"{a.Name}: lamp at {l.X},{l.Y}"); return true; }
             foreach (Npc n in a.Npcs) {
                 bool ask = n.Id == "driver" ? Party.Is(Flag.CamelBell) && !Party.Is(Flag.BellGiven) : n.Id == "ibis" ? !Party.Is(Flag.MetIbis) : n.Id == "zahir" ? Party.Is(Flag.SealSun) && !Party.Is(Flag.ZahirsEmber) :
                            n.Id == "merch" && a.Name == "town" ? (Party.Is(Flag.SealStar) && !Party.Is(Flag.FigsAsked)) || (Party.Is(Flag.Figs) && !Party.Is(Flag.FigsDone)) :
                            n.Id == "cook" && Party.Is(Flag.FigsAsked) && !Party.Is(Flag.Figs) ||
-                           n.Id == "noor" && Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) ||
+                           n.Id == "noor" && (Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome) || Party.Is(Flag.Wick) && !Party.Is(Flag.WickHome)) ||
+                           n.Id == "zaynab" && !Party.Is(Flag.MetZaynab) || n.Id == "moth" ||
                            n.Id == "bashir" && (!Party.Is(Flag.MetBashir) || Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe));
+                if (ask && n.Id == "moth" && Math.Abs(px - (int)n.X / 32) + Math.Abs(py - (int)(n.Y - 4) / 32) < 3) Party.Class = Role.Saint;
                 if (ask && Use(f, (int)n.X / 32, (int)(n.Y - 4) / 32, Button.A, 1)) { Say($"{a.Name}: {n.Id}"); return true; }
             }
             foreach (Foe e in a.Foes) {

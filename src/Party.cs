@@ -136,41 +136,41 @@ namespace Qasira
 
         // gear by hero and tier: a name and a word about it, in both languages
         static readonly string[,] weapons = {
-            { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer" },
-            { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod", "Moonwater Rod", "Samira's Rod" },
-            { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston", "Orrery Fist", "Sun Hammer" },
-            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole", "Glassblower's Pipe", "Kiln Rod", "Samira's Rod" },
-            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar", "Sable Cometa", "Alba" },
-            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera", "Vara de Agua", "Vara de Samira" },
-            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán", "Puño Astral", "Martillo Solar" },
-            { "Despabiladera", "Apagavelas", "Pértiga de Farolero", "Caña de Vidriero", "Vara del Horno", "Vara de Samira" },
+            { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer", "Crescent" },
+            { "Olive Rod", "Glass Rod", "Comet Rod", "Lampwright Rod", "Moonwater Rod", "Samira's Rod", "Keeper's Distaff" },
+            { "Old Cog", "Brass Knuckle", "Ram Piston", "Titan Piston", "Orrery Fist", "Sun Hammer", "Loom Weight" },
+            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole", "Glassblower's Pipe", "Kiln Rod", "Samira's Rod", "Silver Shuttle" },
+            { "Sable Gastado", "Sable de Bronce", "Sable Halcón", "Sable Solar", "Sable Cometa", "Alba", "Creciente" },
+            { "Vara de Olivo", "Vara de Vidrio", "Vara Cometa", "Vara Lamparera", "Vara de Agua", "Vara de Samira", "Rueca Guardiana" },
+            { "Engranaje", "Puño de Latón", "Pistón Ariete", "Pistón Titán", "Puño Astral", "Martillo Solar", "Pesa de Telar" },
+            { "Despabiladera", "Apagavelas", "Pértiga de Farolero", "Caña de Vidriero", "Vara del Horno", "Vara de Samira", "Lanzadera de Plata" },
         };
         static readonly string[,] weaponWords = {
-            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled.", "Idris swears it fell out of the sky.", "The night steps aside for it." },
-            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time.", "Cold to hold, kind to the hand.", "She made it for whoever came after." },
-            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these.", "Ticks very slightly ahead of time.", "Tik calls it Gerald." },
-            { "Her first tool. She never lost it.", "Puts out a fire. Or a bandit.", "Long enough to reach any lamp.", "Breathes on a spark until it sings.", "Still warm from the lampwrights' kiln.", "Back in the hand that made it." },
-            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado.", "Idris jura que cayó del cielo.", "La noche se aparta a su paso." },
-            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez.", "Fría al tacto, amable con la mano.", "La hizo para quien viniera después." },
-            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto.", "Va siempre un poquito adelantado.", "Tik lo llama Gerardo." },
-            { "Su primera herramienta. Nunca la perdió.", "Apaga un fuego. O a un bandido.", "Llega a cualquier lámpara.", "Sopla una chispa hasta que canta.", "Aún tibia del horno de los lampareros.", "De vuelta en la mano que la hizo." },
+            { "Your uncle's. It has seen better uncles.", "Heavy, honest, and properly sharp.", "Light as a wing, quick as a beak.", "Forged at noon. It never quite cooled.", "Idris swears it fell out of the sky.", "The night steps aside for it.", "Ground thin by nine hundred years of moon." },
+            { "Cut from the tree behind the Lamp.", "Holds a spark the way a jar holds honey.", "Tipped with a piece of fallen star.", "It lit the Great Lamp, the first time.", "Cold to hold, kind to the hand.", "She made it for whoever came after.", "It spins light as other rods spin wool." },
+            { "One tooth missing. Still turns.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "The lampwrights moved hills with these.", "Ticks very slightly ahead of time.", "Tik calls it Gerald.", "Kept the cloth straight. Keeps jackals flat." },
+            { "Her first tool. She never lost it.", "Puts out a fire. Or a bandit.", "Long enough to reach any lamp.", "Breathes on a spark until it sings.", "Still warm from the lampwrights' kiln.", "Back in the hand that made it.", "She knows whose it was. She isn't saying." },
+            { "Era de tu tío. Ha conocido mejores tíos.", "Pesado, honrado y bien afilado.", "Ligero como un ala, veloz como un pico.", "Forjado a mediodía. Aún no se ha enfriado.", "Idris jura que cayó del cielo.", "La noche se aparta a su paso.", "Afilado por novecientos años de luna." },
+            { "Del árbol que crece tras la Lámpara.", "Guarda chispas como un tarro guarda miel.", "En la punta, un trozo de estrella caída.", "Encendió la Gran Lámpara la primera vez.", "Fría al tacto, amable con la mano.", "La hizo para quien viniera después.", "Hila luz como otras hilan lana." },
+            { "Le falta un diente. Pero gira.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Los lampareros movían colinas con esto.", "Va siempre un poquito adelantado.", "Tik lo llama Gerardo.", "Enderezaba telas. Aplana chacales." },
+            { "Su primera herramienta. Nunca la perdió.", "Apaga un fuego. O a un bandido.", "Llega a cualquier lámpara.", "Sopla una chispa hasta que canta.", "Aún tibia del horno de los lampareros.", "De vuelta en la mano que la hizo.", "Sabe de quién era. No lo dice." },
         };
         static readonly string[,] armors = {
-            { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail", "Meteor Mail", "Sunscale Mail" },
-            { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe", "Heron Robe", "Keeper's Robe" },
-            { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell", "Pearl Shell", "Lampwright Shell" },
-            { "Work Apron", "Soot Apron", "Glazier's Coat", "Kiln Coat", "Starlight Shawl", "Lampwright's Mantle" },
-            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León", "Malla Meteoro", "Malla Solar" },
-            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna", "Toga de Garza", "Toga Guardiana" },
-            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo", "Concha Perla", "Concha Maestra" },
-            { "Delantal", "Delantal de Hollín", "Bata de Vidriero", "Bata del Horno", "Chal Estelar", "Manto Lamparero" },
+            { "Tunic", "Quilted Vest", "Scale Vest", "Lion Mail", "Meteor Mail", "Sunscale Mail", "Moonthread Mail" },
+            { "Robe", "Dusk Robe", "Star Robe", "Moonsilk Robe", "Heron Robe", "Keeper's Robe", "Moonthread Robe" },
+            { "Dull Shell", "Waxed Shell", "Riveted Shell", "Mirror Shell", "Pearl Shell", "Lampwright Shell", "Quilted Shell" },
+            { "Work Apron", "Soot Apron", "Glazier's Coat", "Kiln Coat", "Starlight Shawl", "Lampwright's Mantle", "Weaver's Veil" },
+            { "Túnica", "Chaleco Acolchado", "Cota de Escamas", "Malla del León", "Malla Meteoro", "Malla Solar", "Malla Lunar" },
+            { "Toga", "Toga del Ocaso", "Toga Estelar", "Toga de Luna", "Toga de Garza", "Toga Guardiana", "Toga Lunar" },
+            { "Concha Mate", "Concha Encerada", "Concha Remachada", "Concha Espejo", "Concha Perla", "Concha Maestra", "Concha Guateada" },
+            { "Delantal", "Delantal de Hollín", "Bata de Vidriero", "Bata del Horno", "Chal Estelar", "Manto Lamparero", "Velo de Tejedora" },
         };
         const int Heroes = 4;                   // the rows of each language in the tables above
         public static string Weapon(Hero h, int tier) => weapons[h.Id + (Es ? Heroes : 0), tier];
         public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + (Es ? Heroes : 0), tier];
         public static string Armor(Hero h, int tier) => armors[h.Id + (Es ? Heroes : 0), tier];
-        public const int BestTier = 5;
-        public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500 };
+        public const int BestTier = 6, SamirasRod = 5;
+        public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500, 1900 };
     }
 
     /// Things that have happened. The numbers are in the save file: add at the end.
@@ -187,7 +187,11 @@ namespace Qasira
         // the second act: from 96 up, saves of version 0x5143 on
         LampFailed = 96, NoorStays, SamiraJoined, SeenWilds, MetBashir, ForgeLit, SeenMine, StarIron, Axe, AxeForged, WardenBeaten,
         // 107 on: 0x5144
-        SamiraRests, SeenGraves, SeenHills, MineOpen, SeenWood, Heartwood, KindlingHome
+        SamiraRests, SeenGraves, SeenHills, MineOpen, SeenWood, Heartwood, KindlingHome,
+        // 114 on: 0x5145
+        RootYielded,
+        // the wick: the Salt, Qamar, the House of Looms
+        SeenSalt, SeenQamar, MetZaynab, MetLayl, SeenLoom, MothHealed, VeilBeaten, Wick, WickHome
     }
 
     public class SaveException : Exception
@@ -293,6 +297,15 @@ namespace Qasira
                        User = 0, Partner = 2, Level = 10, Mp = 9, Power = 66, Aim = Aim.Line, Anim = Anim.Toss },
             new Tech { En = "Geyser", Es = "Géiser", HelpEn = "NOOR + TIK: boils every foe.", HelpEs = "NOOR + TIK: hierve a todos.",
                        User = 1, Partner = 2, Level = 11, Mp = 12, Power = 62, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Steam },
+            // from Qamar on
+            new Tech { En = "Moon Leap", Es = "Salto Luna", HelpEn = "FIGHTER: down from the moon itself.", HelpEs = "LUCHADOR: cae desde la mismísima luna.",
+                       User = 0, Role = 0, Level = 19, Mp = 16, Power = 120, Aim = Aim.Foe, Anim = Anim.Leap },
+            new Tech { En = "Spun Light", Es = "Luz Hilada", HelpEn = "MAGICIAN: a thread of light sews up one foe.", HelpEs = "MAGO: un hilo de luz cose a un enemigo.",
+                       User = 0, Role = 1, Level = 19, Mp = 14, Power = 118, Magic = true, El = Element.Light, Aim = Aim.Foe, Anim = Anim.Spark },
+            new Tech { En = "Sanctuary", Es = "Santuario", HelpEn = "SAINT: half damage for all, for a while.", HelpEs = "SANTO: mitad de daño para todos un rato.",
+                       User = 0, Role = 2, Level = 19, Mp = 8, Aim = Aim.Party, Anim = Anim.Shield },
+            new Tech { En = "Clockwork", Es = "Relojería", HelpEn = "Every spring he has, on one foe.", HelpEs = "Todos sus resortes contra un enemigo.",
+                       User = 2, Level = 19, Mp = 13, Power = 110, Aim = Aim.Foe, Anim = Anim.Leap },
             // Samira, the lampwright (the second act): she comes at about level 15, so most of these she knows at once
             new Tech { En = "Wick Flame", Es = "Pabilo", HelpEn = "Burns one foe.", HelpEs = "Quema a un enemigo.",
                        User = 3, Level = 1, Mp = 3, Power = 20, Magic = true, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Fire },
@@ -308,6 +321,8 @@ namespace Qasira
                        User = 3, Level = 13, Mp = 5, Aim = Aim.Party, Anim = Anim.Shield },
             new Tech { En = "First Light", Es = "Primera Luz", HelpEn = "The light of the first Lamp on every foe.", HelpEs = "La luz de la primera Lámpara sobre todos.",
                        User = 3, Level = 17, Mp = 15, Power = 50, Magic = true, El = Element.Light, Aim = Aim.AllFoes, Anim = Anim.Spark },
+            new Tech { En = "White Kiln", Es = "Horno Blanco", HelpEn = "The hottest fire there is, on every foe.", HelpEs = "El fuego más vivo que hay, sobre todos.",
+                       User = 3, Level = 20, Mp = 20, Power = 78, Magic = true, El = Element.Fire, Aim = Aim.AllFoes, Anim = Anim.Fire },
             new Tech { En = "Lantern Blade", Es = "Filo Farol", HelpEn = "RAFI + SAMIRA: the sabre carries a lamp's fire.", HelpEs = "RAFI + SAMIRA: el sable lleva el fuego de una lámpara.",
                        User = 0, Partner = 3, Level = 15, Mp = 10, Power = 78, El = Element.Fire, Aim = Aim.Foe, Anim = Anim.Ember },
             new Tech { En = "Kiln Burst", Es = "Horno Abierto", HelpEn = "SAMIRA + TIK: her old kiln, opened on every foe.", HelpEs = "SAMIRA + TIK: su viejo horno, abierto sobre todos.",
@@ -334,6 +349,7 @@ namespace Qasira
             AreaName = "town";
             Rested = "inn";
             Atlas.Clear();
+            Floors.Clear();
             Game.PlayFrames = 0;
             Join(0);
         }
@@ -400,9 +416,9 @@ namespace Qasira
         }
 
         // ---- the save file: one int[], its first word a version and its last a checksum
-        // 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
+        // 0x5145: what was seen of the labyrinths (Floors). 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
         // heroes, 96 flags, 12 maps. 0x5141: as 0x5142, but four items, and no regions past the cistern
-        const int Version = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
+        const int Version = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
         static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
         const string File = "game";
 
@@ -415,11 +431,6 @@ namespace Qasira
 
         public static void Save(string area)
         {
-            CardState st = MemoryCard.State();
-            if (st == CardState.None) throw new SaveException(Tr("There is no memory card in the console.",
-                    "No hay tarjeta de memoria en la consola."));
-            if (st == CardState.Foreign) throw new SaveException(Tr("That memory card belongs to another game.",
-                    "Esa tarjeta de memoria es de otro juego."));
             flags[(int)Flag.Spanish] = Es;
             var d = new List<int>(200);
             d.Add(Version);
@@ -442,6 +453,7 @@ namespace Qasira
                 d.Add(bits);
             }
             Atlas.Save(d);
+            Floors.Save(d);
             // who walks where: the order they joined in (0x5143)
             d.Add(Members.Count);
             foreach (Hero h in Members) d.Add(h.Id);
@@ -450,10 +462,18 @@ namespace Qasira
             int[] all = new int[raw.Length + 1];
             Array.Copy(raw, all, raw.Length);
             all[raw.Length] = Sum(raw, raw.Length);
-            if (!MemoryCard.Save(File, all)) throw new SaveException(Tr("The memory card is full.",
-                    "La tarjeta de memoria está llena."));
+            if (!MemoryCard.Save(File, all)) throw new SaveException(Tr("The game was not saved.", "La partida no se ha guardado.") + "\n" + CardTrouble(MemoryCard.Error()));
             AreaName = area;
         }
+
+        /// Why the card would not do it, and what the player can do about it.
+        public static string CardTrouble(CardError why) =>
+            why == CardError.NoCard ? Tr("There is no memory card in the console. In an emulator, make or load one in its menu.", "No hay tarjeta de memoria en la consola. En un emulador, crea o carga una en su menú.") :
+            why == CardError.Foreign ? Tr("This memory card belongs to another game. Please use another one.", "Esta tarjeta de memoria es de otro juego. Usa otra, por favor.") :
+            why == CardError.Full ? Tr("The memory card is full.", "La tarjeta de memoria está llena.") :
+            why == CardError.NoMemory ? Tr("The console ran out of working memory. The card is fine. Please try again.", "La consola se ha quedado sin memoria de trabajo. La tarjeta está bien. Inténtalo otra vez.") :
+            why == CardError.NotKept ? Tr("The memory card did not keep what was written to it. It may be missing, or read-only.", "La tarjeta de memoria no ha guardado lo escrito. Puede que falte o que sea de solo lectura.") :
+            (Es ? $"Fallo de la tarjeta de memoria, número {(int)why}." : $"Memory card trouble, number {(int)why}.");
 
         public static bool HasSave() => MemoryCard.State() == CardState.Ready && MemoryCard.Exists(File);
 
@@ -470,8 +490,9 @@ namespace Qasira
         public static void Load()
         {
             int[] d = MemoryCard.Load(File);
-            if (d == null) throw new SaveException(Tr("There is no saved game.",
-                    "No hay ninguna partida guardada."));
+            if (d == null) throw new SaveException(MemoryCard.Error() == CardError.NoCard ? Tr("There is no memory card.", "No hay tarjeta de memoria.") :
+                MemoryCard.Error() == CardError.Foreign ? Tr("This card is another game's.", "La tarjeta es de otro juego.") :
+                Tr("There is no saved game.", "No hay ninguna partida guardada."));
             if (d.Length < 8 || !KnownVersion(d[0]) || Sum(d, d.Length - 1) != d[d.Length - 1])
                 throw new SaveException(Tr("The saved game is damaged.",
                     "La partida guardada está dañada."));
@@ -497,18 +518,20 @@ namespace Qasira
                     Mode = (Difficulty)d[at++];
                     Rested = Area.Names[d[at++]];
                     for (int i = 0; i < Keys.Length; i++) Keys[i] = d[at++];
-                    for (int i = 0; i < PerMap * (d[0] == Version ? Maps : d[0] == Version3 ? 16 : 12); i += 32) {
+                    for (int i = 0; i < PerMap * (d[0] >= Version4 ? Maps : d[0] == Version3 ? 16 : 12); i += 32) {
                         int bits = d[at++];
                         for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
                     }
                 } else Mode = Difficulty.Easy;
-                if (d[0] == Version) at = Atlas.Load(d, at);
+                if (d[0] >= Version4) at = Atlas.Load(d, at);
+                if (d[0] >= Version) at = Floors.Load(d, at);
                 if (d[0] >= Version3) {
                     int n = d[at++];
                     for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
                 } else foreach (Hero h in order) Members.Add(h);
                 for (int i = 0; i < (d[0] >= Version3 ? FlagCount : 96); i++) flags[i] = d[at++] != 0;
-                if (d[0] < Version) {
+                if (d[0] < Version) Floors.FromStory();
+                if (d[0] < Version4) {
                     Atlas.FromStory();
                     // the wilds and the mine were laid out again after 0x5143: what was opened there is shut again
                     for (int i = PerMap * 10; i < PerMap * 13; i++) done[i] = false;

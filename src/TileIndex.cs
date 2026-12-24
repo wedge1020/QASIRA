@@ -127,5 +127,13 @@ namespace Qasira
         public const int STUMP = 504;
         public const int MUSH = 505;
         public const int ANVIL = 506;
+        // drawn by art/wick_art.py into free places
+        public const int SALT = 475;  // 2x1
+        public const int SPOOL = 477;
+        public const int SPOOL_L = 478;
+        public const int KNOT = 479;
+        public const int LIGHTB = 507;
+        public const int FLAX = 508;
+        public const int ROADST = 509;
     }
 }

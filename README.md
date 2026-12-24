@@ -9,8 +9,8 @@ Reed Sea and its shrine, and the buried palace of a king who sent the evening aw
 And when the ember is home, the Lamp will not take it: the second act, as far as it goes, looks for what a Great Lamp
 burns, with a ghost who built it.
 
-Two towns, six open regions, seven dungeons, seven bosses. A test player that never stops to look at
-anything needs about 77 minutes from the title to "to be continued". In English and Spanish, in three
+Three towns, seven open regions, eight dungeons, eight bosses. A test player that never stops to look at
+anything needs about 100 minutes from the title to "to be continued". In English and Spanish, in three
 difficulty levels; both can be changed at any time (Start, Options). A new game opens with the story of
 the lamps of Qasira, told in five pictures ([one of them](docs/screenshots/vignette.png)): A turns the page,
 Start skips it.
@@ -73,13 +73,16 @@ prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad
 - **Techs** reach by position: one foe, a circle, a line, or all. **Dual techs** (green in the list) need
   both friends ready.
 - The **guild** lets Rafi change class as often as he likes: Fighter, Magician or Saint.
-- Save at the inn, or at the floating lanterns (these heal too). A memory card is needed.
+  A Fighter hits hardest and finds the weak spot most often, a Magician throws sparks and gets MP back each turn, a Saint heals
+  best and takes the least harm. Each road has techs of its own. You will need all three.
+- Y shows the map: of the whole land or, in a labyrinth, of the floor you are on (A switches between them).
+- Save at the inn, or at the floating lanterns (these heal too). A memory card is needed; when a save fails, the game says why.
 
 What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Building
 
-`make` builds the cartridge, `bin/QASIRA.v32`. It needs v32cs, v32cc, v32opt (all three 20261219-dev or later), v32as
+`make` builds the cartridge, `bin/QASIRA.v32`. It needs v32cs and v32cc (both 20261224-dev or later), v32opt (20261219-dev or later), v32as
 and python3, in `PATH` or in folders beside this one (`../v32cs/bin/v32cs`).
 
 The build is optimized (`-O3`) unless you say otherwise, and says so:
@@ -127,18 +130,21 @@ up, with the screen dark.
 | The Ironroot Mine | inside the mine, the smith met and the door open | 17 |
 | The Whisperwood | the Reed Sea's south-west island, the axe in hand | 18 |
 | The heart of the wood | the last stretch before the oldest tree | 19 |
+| The Salt | the way to Qamar, the kindling at home | 19 |
+| The House of Looms | inside, with the key | 20 |
+| Halim's room | before the Long Veil | 22 |
 
 The normal cartridge has none of this. The chapters are a table in `src/Chapters.cs`: each one lists only what is
 new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
-`chapters`, `menu` and `monkey_ch1` to `monkey_ch13`); `SCENES="bot_ch5"` has the test player finish the game from
-chapter 5, and so on for 1 to 13.
+`chapters`, `menu` and `monkey_ch1` to `monkey_ch16`); `SCENES="bot_ch5"` has the test player finish the game from
+chapter 5, and so on for 1 to 16.
 
 ### The second act
 
-It follows straight on from the first (`src/Act2.cs`), and stops for now, with an offer to save, at "to be continued"; a
+It follows straight on from the first (`src/Act2.cs`, `src/Qamar.cs`), and stops for now, with an offer to save, at "to be continued"; a
 later version goes on from that save. What happens in it, and where, is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
-Saves are version `0x5144` from this version on: 24 maps, and what the map page shows. Older ones (`0x5143`, `0x5142`,
+Saves are version `0x5145` from this version on: what was seen of the labyrinths. Older ones (`0x5144`, `0x5143`, `0x5142`,
 `0x5141`) still load.
 
 What the maps before a chapter have opened (chests, locks, gates) is worked out ahead of time by
@@ -163,8 +169,9 @@ a chest, a lock or a chapter: the `chapters` test says when it is needed.
 | `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (the world test uses it too) |
+| `src/Atlas.cs`, `src/Floors.cs` | the map page: the land, and the floors of the labyrinths |
+| `src/Qamar.cs` | the wick: the Salt, Qamar and the House of Looms |
 | `src/Act2.cs` | the second act: the graveyard, the wilds and Bashir, the Ironroot Hills and Mine, the Whisperwood |
-| `src/Atlas.cs` | the map page |
 | `art/`, `music/` | the programs that drew `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)); the pictures in `gfx/` are now the author's own, and `make assets` would put the drawn ones back. `art/act2_icons.py` and `art/act2_tiles.py` draw stand-ins into free parts of the author's `gfx/actors2.png` and `gfx/tiles.png` |
 | `tools/`, `tests/` | the cartridge packer, the song previewer, the script that runs v32opt and reports; the test player |
 | `docs/ASSETS.md` | what the pictures had to be |

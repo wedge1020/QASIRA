@@ -1471,14 +1471,87 @@ def sfx_text():
 
 
 # ------------------------------------------------------------------------------------------ output
+# ------------------------------------------------------------------------------------------ qamar
+# 66 bpm, E minor with a bright sixth now and then, the middle in G: a town that has never seen a morning. A harp, a flute, and
+# much air between the notes.
+QAM_A = ("o4 b2 o5 e4. f+8 | o5 g2 e2 | o5 d4. e8 d4 o4 b4 | o5 d2. r4 | "
+         "o4 b2 o5 e4. g8 | o5 b2 g4 e4 | o5 c4. d8 e4 c4 | o4 b2. r4")
+QAM_B = ("o5 d2 g4. a8 | o5 b2 a4 g4 | o5 e4. f+8 g4 e4 | o5 e2 d+2 | "
+         "o5 c4. e8 a4 g4 | o5 f+2 d2 | o5 g4 f+4 e4 b4 | o5 e1")
+
+
+def song_qamar():
+    S = Song('qamar', 66)
+    pI = Prog('Em C')
+    pA = Prog('Em C G D Em Em Am B7')
+    pB = Prog('G G C B7 Am D Em.B7 Em')
+    hA, hB = bars(QAM_A, 8), bars(QAM_B, 8)
+    harp = lambda pr, v: arp(pr, ['0 2 3 4 5 4 3 2', '0 2 3 5 4 3 2 3'], 12, 'harp', 40, v=v, g=1.0)
+    low = lambda pr, v: bass(pr, '1 - - - 5 - - -', 12, 'bass', v=v)
+    sect(S, pI, c4=harp(pI, swell(0, 2 * BAR, 6, 9)), c5=rests(pI.len), c6=voice(chime_line(pI), 'chime', 4))
+    sect(S, pA,
+         c1=voice(hA, 'flute', 11),
+         c3=pad(pA, 1, 'strings', 50, 66, 7),
+         c4=harp(pA, 9), c5=low(pA, 6), c6=voice(chime_line(pA), 'chime', 4))
+    sect(S, pB,
+         c1=voice(hB, 'oboe', 10),
+         c2=voice(harm(hB, {4, 6, 7, 9, 11, 0, 2}, -2, pB), 'flute', 6),
+         c3=pad(pB, 1, 'choir', 50, 66, 7),
+         c4=harp(pB, 9), c5=low(pB, 7), c6=voice(chime_line(pB), 'chime', 5))
+    sect(S, pA,
+         c1=voice(hA, 'piano2', 12),
+         c2=voice(hA, 'flute', 5, oct=1),
+         c3=pad(pA, 1, 'strings', 50, 66, 6),
+         c4=harp(pA, 8), c5=low(pA, 6), c6=voice(chime_line(pA), 'chime', 4))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# ------------------------------------------------------------------------------------------ loom
+# 88 bpm, D minor: over and under, two marimba hands that never rest, the shuttle knocking from side to side, and over it a tune
+# that somebody hummed at work.
+LOM_A = ("o4 a2 o5 d4 f4 | o5 e4. d8 o4 a2 | o4 b-4 o5 d4 g4 f4 | o5 e1 | "
+         "o4 a2 o5 d4 f4 | o5 a4. g8 f2 | o5 g4 f4 e4 c+4 | o5 d1")
+LOM_B = ("o5 f2 a4. g8 | o5 e2 c2 | o5 d4. e8 f4 g4 | o5 a2. r4 | "
+         "o5 b-4. a8 g4 f4 | o5 e4 f4 g2 | o5 f4 e4 d4 o4 a4 | o4 a2 o5 c+2")
+
+
+def song_loom():
+    S = Song('loom', 88)
+    pI = Prog('Dm Dm Gm A7')
+    pA = Prog('Dm Am Gm A7 Dm Dm A7 Dm')
+    pB = Prog('F C Bb F Gm C Dm A7')
+    hA, hB = bars(LOM_A, 8), bars(LOM_B, 8)
+    hand = lambda pr, v: arp(pr, ['0 3 1 3 2 3 1 3 0 3 1 3 2 3 1 3', '3 0 3 1 3 2 3 1 3 0 3 1 3 2 3 1'], 6, 'drop', 50, v=v, g=0.7, accent=(4, 2))
+    foot = lambda pr, v: bass(pr, ['1 . . 1 5 . . .', '1 . . 1 5 . 8 .'], 12, 'bassb', v=v, g=0.6)
+    knock = [('tick', 'x.......x.......', 7), ('tock', '....x.......x...', 7)]
+    sect(S, pI, c4=hand(pI, swell(0, 4 * BAR, 4, 7)), c5=cat(rests(2 * BAR), cut(foot(pI, 6), 2 * BAR, 4 * BAR)), c7=perc(4, knock))
+    for lead, up, v in (('oboe', None, 11), ('piano2', 'flute', 11)):
+        sect(S, pA,
+             c1=voice(hA, lead, v),
+             c2=voice(hA, up, 5, oct=1) if up else rests(pA.len),
+             c3=pad(pA, 1, 'choir', 48, 64, 6),
+             c4=hand(pA, 7), c5=foot(pA, 7), c7=perc(8, knock))
+        sect(S, pB,
+             c1=voice(hB, 'flute' if up is None else 'oboe', 11),
+             c2=rests(pB.len) if up is None else voice(harm(hB, {2, 4, 5, 7, 9, 10, 0}, -2, pB), 'flute', 6),
+             c3=pad(pB, 1, 'strings', 50, 66, 7),
+             c4=hand(pB, 7), c5=foot(pB, 8), c7=perc(8, knock + [('shaker', 'x.x.x.x.x.x.x.x.', 3)]))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
 def build():
     songs = [song_title(), song_dunes(), song_cistern(), song_battle(), song_boss(), song_inn(), song_finale(),
              song_victory(), song_levelup(), song_rest(), song_gameover(), song_join(), song_treasure(),
-             song_canyon(), song_marsh(), song_tower(), song_palace(), song_guardian(), song_tool(), song_seal()]
+             song_canyon(), song_marsh(), song_tower(), song_palace(), song_guardian(), song_tool(), song_seal(),
+             song_qamar(), song_loom()]
     return songs
 
 
 DESC = {
+    'qamar': 'E minor, the middle in G, 66 bpm: harp and flute, a town without a morning',
+    'loom': 'D minor, 88 bpm: two marimba hands over and under, a knocking shuttle, a tune hummed at work',
     'title': 'D Phrygian dominant / D minor, 84 bpm: flute theme over choir and plucked triangle',
     'dunes': 'D minor, B section F major, 120 bpm: travelling song, hand drums',
     'cistern': 'E Phrygian, 60 bpm: dungeon, drips, sub bass, dissonant choir',

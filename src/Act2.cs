@@ -3,7 +3,7 @@
 // Lamp. She joins them and says what it needs: wick, kindling and oil. For the kindling, heartwood, one needs an
 // axe of star iron: Bashir the smith (the wilds, past the Red Canyon) forges it from the iron of the Ironroot Mine
 // (the Ironroot Hills, north of the wilds; the lampwrights sealed it, and Samira opens it). The heartwood grows deep in
-// the Whisperwood, across the land, south of the Reed Sea. For now the act ends when it is home: "to be continued".
+// the Whisperwood, across the land, south of the Reed Sea. When it is home the way goes on to Qamar, for the wick (Qamar.cs).
 using System;
 using System.Collections.Generic;
 using Vircon32;
@@ -120,7 +120,7 @@ namespace Qasira
             var noor = new Npc("noor", 1, nw.X, nw.Y, Dir.Up);
             f.Map.Npcs.Add(noor);
             Party.Leave(1);
-            Party.All[1].Weapon = Items.BestTier - 1;           // the Moonwater Rod
+            Party.All[1].Weapon = Items.SamirasRod - 1;           // the Moonwater Rod
             f.Regroup(nw.X, nw.Y);
             f.FillTrail();
             noor.WalkTo(town.LampX * 32 + 48, (town.LampY + 5) * 32 + 28, 1.5f);
@@ -143,7 +143,7 @@ namespace Qasira
         public static void JoinGear()
         {
             Hero s = Party.All[3];
-            s.Weapon = Items.BestTier;
+            s.Weapon = Math.Max(s.Weapon, Items.SamirasRod);
             s.Armor = Math.Max(s.Armor, Party.All[0].Armor);
         }
 
@@ -229,7 +229,9 @@ namespace Qasira
         {
             switch (n.Id) {
             case "noor":
-                yield return Party.Is(Flag.KindlingHome) ? Noor("It crackles now. Listen! That's a good sound. I'd missed it.", "Ahora crepita. ¡Escucha! Es un buen sonido. Lo echaba de menos.") :
+                yield return Party.Is(Flag.WickHome) ? Noor("It stands up by itself now! I caught it leaning over to look at the square.", "¡Ya se tiene en pie sola! La he pillado asomándose a mirar la plaza.") :
+                    Party.Is(Flag.SeenQamar) && !Party.Is(Flag.Wick) ? Noor("Is it true about Qamar? That it's always night? I'd never get anything done. Or I'd get everything done.", "¿Es verdad lo de Qamar? ¿Que siempre es de noche? Yo no haría nada. O lo haría todo.") :
+                    Party.Is(Flag.KindlingHome) ? Noor("It crackles now. Listen! That's a good sound. I'd missed it.", "Ahora crepita. ¡Escucha! Es un buen sonido. Lo echaba de menos.") :
                     Party.Is(Flag.Axe) ? Noor("A star-iron axe! Then the Whisperwood is next. The ember's fine. It purrs when I talk to it.", "¡Un hacha de hierro estelar! Entonces ahora toca el Bosque Susurrante. La brasa está bien. Ronronea cuando le hablo.") :
                     Party.Is(Flag.StarIron) ? Noor("Star iron? Let me see. ...It's warm. Things that fall from the sky usually are.", "¿Hierro estelar? A ver. ...Está tibio. Lo que cae del cielo suele estarlo.") :
                     !Party.Is(Flag.SamiraJoined) ? Noor("Go and wake Samira. If anyone knows what's wrong with it, she does.", "Id a despertar a Samira. Si alguien sabe lo que le pasa, es ella.") :
@@ -238,6 +240,8 @@ namespace Qasira
             case "elder":
                 yield return !Party.Is(Flag.SamiraJoined) ? Elder("The lampwrights' graveyard is in the dunes: past the cistern, then south-east. Be polite. They've been asleep a long time.", "El cementerio de los lampareros está en las dunas: pasada la cisterna, al sureste. Sed educados. Llevan mucho tiempo dormidos.") :
                     !Party.Is(Flag.MetBashir) ? Elder("Bashir's forge? East through the Red Canyon, then out past the Bone Yard. My father told me never to... never mind what my father told me.", "¿La fragua de Bashir? Al este por el Cañón Rojo, y luego más allá del Osario. Mi padre me dijo que nunca... qué más da lo que me dijera mi padre.") :
+                    Party.Is(Flag.WickHome) ? Elder("I've stopped promising my father things. He's been dead for forty years, and he's still wrong.", "He dejado de prometerle cosas a mi padre. Lleva cuarenta años muerto y sigue sin tener razón.") :
+                    Party.Is(Flag.KindlingHome) ? Elder("Qamar! My father said never to buy cloth there. He never said why. I expect they beat him at cards.", "¡Qamar! Mi padre me dijo que nunca comprara tela allí. No dijo por qué. Supongo que le ganaron a las cartas.") :
                     Elder("Noor hasn't slept. Neither have I. Neither, I think, has the ember. Go on, we're fine.", "Noor no ha dormido. Yo tampoco. Y creo que la brasa tampoco. Seguid, aquí estamos bien.");
                 break;
             case "guard":
@@ -284,9 +288,23 @@ namespace Qasira
             yield return Samira("Are you sitting down?", "¿Estáis sentados?");
             yield return Rafi("No.", "No.");
             yield return Samira("Then the wick.", "Entonces, la mecha.");
+            yield return Samira("Qamar. South of Bashir's yard, over the Salt, and then west until you can't. It's a long walk. ...I said I'd go back, once.", "Qamar. Al sur del patio de Bashir, por la Sal, y luego al oeste hasta que no haya más. Es una caminata. ...Una vez dije que volvería.");
+            yield return Noor("Samira? Are you all right?", "¿Samira? ¿Estás bien?");
+            yield return Samira("I'm dead, dear. Off we go.", "Estoy muerta, cielo. En marcha.");
+            Synth.Play(Music.treasure);
+            yield return Tell("The kindling is home. Two to go: the wick, and the oil.", "Las astillas están en casa. Faltan dos: la mecha y el aceite.");
+            f.PlayMusic();
+#if T_KINDLING
+            Debug.Stop($"the kindling is home, next {Quest.Hint()}");
+#endif
+        }
+
+        /// The end of what there is of the story: save, then the credits.
+        public static IEnumerator<int> ToBeContinued(Field f, string words)
+        {
             yield return 30;
             Synth.Play(Music.treasure);
-            yield return Tell("TO BE CONTINUED\nThe wick of Qamar and the oil are the next part of the story.", "CONTINUARÁ\nLa mecha de Qamar y el aceite son la siguiente parte de la historia.");
+            yield return Dialog.Tell(words);
             yield return Dialog.Ask(null, -1, Tr("Save your story here, so that it can go on from this point?", "¿Guardar aquí tu historia, para que pueda seguir desde este punto?"), Tr("Save", "Guardar"), Tr("Not now", "Ahora no"));
             if (Dialog.Picked == 0) {
                 Party.RestAll();
@@ -359,22 +377,38 @@ namespace Qasira
                 yield return Bashir("Is that... it is! Star iron, and a good lump of it. Give it here. Don't watch, it makes me nervous.", "¿Eso es...? ¡Lo es! Hierro estelar, y un buen trozo. Dámelo. No miréis, que me pongo nervioso.");
                 var w = (Wilds)f.Map;
                 float fx = w.FireX * 32 + 16, fy = w.FireY * 32 + 16;
-                n.WalkTo(fx - 30, fy + 30, 1.5f);
+                float ax = fx + 32, ay = fy + 32;           // the anvil: he works on its right, clear of the hearth
+                n.WalkTo(fx - 28, fy + 10, 1.5f);           // into the fire with it first
                 yield return Wait.Walk;
                 n.Dir = Dir.Right;
                 Synth.StopMusic();
+                n.Pose = Actor.Cast;
+                for (int i = 0; i < 3; i++) {
+                    Synth.Sfx(Music.burn);
+                    for (int k = 0; k < 3; k++) f.Burst(Gfx.Fire, 4, fx + (k - 1) * 9, fy + 2, 5 + k).Scale = 1.3f;
+                    yield return 26;
+                }
+                n.Pose = -1;
+                n.WalkTo(fx - 28, ay + 30, 1.5f);           // round the front of the anvil
+                yield return Wait.Walk;
+                n.WalkTo(ax + 28, ay + 30, 1.5f);
+                yield return Wait.Walk;
+                n.WalkTo(ax + 28, ay + 8, 1.5f);
+                yield return Wait.Walk;
+                n.Dir = Dir.Left;
                 for (int i = 0; i < 8; i++) {
-                    n.Pose = Actor.Attack + Dir.Right;
+                    n.Pose = Actor.Attack + Dir.Left;
                     Synth.Sfx(Music.smash);
                     f.Shake = 4;
-                    for (int k = 0; k < 3; k++) f.Burst(Gfx.Spark, 2, fx + Game.Roll(30) - 15, fy + Game.Roll(16) - 8, 3);
+                    for (int k = 0; k < 4; k++) f.Burst(Gfx.Spark, 2, ax + Game.Roll(24) - 12, ay - 6 + Game.Roll(12) - 6, 3);
                     yield return 10;
                     n.Pose = -1;
                     yield return 14;
                 }
-                f.Burst(Gfx.Smoke, 4, fx, fy, 6).Scale = 1.6f;
+                f.Burst(Gfx.Smoke, 4, ax, ay - 8, 6).Scale = 1.6f;
                 Synth.Sfx(Music.ice);
                 yield return 40;
+                n.Dir = Dir.Down;
                 yield return Bashir("There. Quenched, sharpened, and it sings when you swing it. Don't let it hear you call it a hatchet.", "Ya está. Templada, afilada, y canta cuando la blandes. Que no os oiga llamarla hachuela.");
                 IEnumerator<int> got = Quest.GetTool(f, Flag.Axe);
                 while (got.MoveNext()) yield return got.Current;
@@ -469,6 +503,11 @@ namespace Qasira
                 yield return Tell("Heartwood, grown right across the way, red as a coal and harder than stone. A sabre only rings on it. This wants a very particular axe.", "Madera de corazón, atravesada en el camino, roja como un ascua y más dura que la piedra. El sable solo le saca un tintineo. Esto pide un hacha muy especial.");
                 yield break;
             }
+            if (f.Map is Heart) {
+                IEnumerator<int> cut = CutBranch(f, p);
+                while (cut.MoveNext()) yield return cut.Current;
+                yield break;
+            }
             float x = p.X * 32 + 16, y = p.Y * 32 + 28;
             for (int i = 0; i < 2; i++) {
                 f.Player.Pose = Actor.Attack + f.Player.Dir;
@@ -511,6 +550,49 @@ namespace Qasira
             yield return 30;
             yield return Root("ENOUGH. YOU STAND WHERE YOU ARE PLANTED. TAKE ONE BRANCH. ONE.", "BASTA. AGUANTÁIS DONDE OS PLANTAN. TOMAD UNA RAMA. UNA.");
             yield return Rafi("Just one. We promise.", "Solo una. Lo prometemos.");
+            yield return Root("THEN CUT IT YOURSELVES. I WANT TO SEE HOW YOU HOLD THE AXE.", "PUES CORTADLA VOSOTROS. QUIERO VER CÓMO SUJETÁIS EL HACHA.");
+            f.Shake = 20;
+            Synth.Sfx(Music.roar);
+            yield return 24;
+            ((Heart)f.Map).Bough();
+            for (int i = 0; i < 3; i++) f.Burst(Gfx.Smoke, 4, Heart.BoughX * 32 + 4 + i * 12, Heart.BoughY * 32 + 26, 5 + i).Tint = 0xFF90B0E0;
+            Party.Set(Flag.RootYielded);
+            yield return 30;
+            yield return Tell("The oldest tree lowers a bough to the ground, red as a coal.", "El árbol más viejo baja una rama hasta el suelo, roja como un ascua.");
+        }
+
+        /// The star-iron axe does what it was made for: one branch, cut by the one who asked for it.
+        static IEnumerator<int> CutBranch(Field f, Prop p)
+        {
+            yield return Samira("Go on, then. It's what you carried it across Qasira for. Where will you cut?", "Venga. Para eso la has traído desde la otra punta de Qasira. ¿Por dónde cortas?");
+            yield return Dialog.Ask("RAFI", PRafi, Tr("Let's see...", "A ver..."), Tr("Where it's thickest", "Por lo más grueso"), Tr("Close to the tip", "Cerca de la punta"), Tr("Ask the tree", "Preguntar al árbol"));
+            int where = Dialog.Picked;
+            if (where == 0) yield return Root("...THEY ALL SAY THAT.", "...TODOS DICEN ESO.");
+            else if (where == 1) yield return Root("A SMALL APPETITE. GOOD.", "POCO APETITO. BIEN.");
+            else {
+                yield return Rafi("Excuse me. Where would it hurt least?", "Perdona. ¿Dónde te dolería menos?");
+                f.Shake = 10;
+                yield return 40;
+                yield return Root("...NOBODY EVER ASKED. THERE. BELOW THE KNOT. AND TAKE WHAT THE BEES LEFT.", "...NADIE LO HABÍA PREGUNTADO. AHÍ. DEBAJO DEL NUDO. Y LLEVAOS LO QUE DEJARON LAS ABEJAS.");
+            }
+            float x = p.X * 32 + 16, y = p.Y * 32 + 28;
+            for (int i = 0; i < 4; i++) {
+                f.Player.Pose = Actor.Attack + (f.Player.Dir == Dir.Down ? 0 : f.Player.Dir == Dir.Up ? 1 : f.Player.Dir);
+                Synth.Sfx(i < 3 ? Music.hit : Music.smash);
+                f.Shake = i < 3 ? 5 : 14;
+                for (int k = 0; k < 4; k++) f.Burst(Gfx.Spark, 2, x + Game.Roll(24) - 12, y - Game.Roll(20), 3).Tint = 0xFF60A0FF;
+                yield return 12;
+                f.Player.Pose = -1;
+                yield return i < 2 ? 14 : 26;
+            }
+            f.Map.Remove(p);
+            f.Burst(Gfx.Smoke, 4, x, y, 5).Tint = 0xFF90B0E0;
+            yield return 20;
+            if (where == 2) {
+                Party.Bag[(int)Item.Honey] += 3;
+                Synth.Sfx(Music.coin);
+                yield return Tell("You get 3 Royal Honey, from a hollow in the bark!", "¡Recibís 3 de Jalea Real, de un hueco en la corteza!");
+            }
             IEnumerator<int> got = Quest.GetTool(f, Flag.Heartwood);
             while (got.MoveNext()) yield return got.Current;
             Party.RestAll();
@@ -520,6 +602,9 @@ namespace Qasira
             Game.Blink(() => f.Enter("marsh", 10, 43, Dir.Up));
             yield return Wait.Fade;
             yield return Tik("Tik likes that tree. Home now. Noor is waiting!", "A Tik le cae bien ese árbol. Ahora, a casa. ¡Noor espera!");
+#if T_BRANCH
+            Debug.Stop($"the branch is cut: {Party.Is(Flag.Heartwood)}, in the {f.Map.Name}");
+#endif
         }
     }
 
@@ -598,6 +683,7 @@ namespace Qasira
             Rect('.', 30, 20, 3, 13);           // and up to the forge
             Rect('.', 30, 20, 13, 3);
             Rect('.', 41, 13, 12, 11);          // Bashir's yard
+            Rect('.', 46, 24, 3, 18);           // south of it, the salt road to Qamar
             Rect('~', 24, 4, 3, 35);            // a stream
             Rect('-', 24, 30, 3, 3);            // its footbridge
             Blob('~', 41, 35, 3, 2);
@@ -617,7 +703,7 @@ namespace Qasira
             Put(T.ROCK2, 21, 21, 2, 2, 1, 1); Put(T.ROCK2, 34, 34, 2, 2, 1, 1); Put(T.ROCK2, 27, 8, 2, 2, 1, 1);
             Flat(T.BONES, 14, 16, 2, 1); Flat(T.BONES, 38, 23, 2, 1); Flat(T.FLOWER, 8, 16, 1, 1); Flat(T.FLOWER, 28, 25, 1, 1); Flat(T.FLOWER, 22, 28, 1, 1); Flat(T.FLOWER, 40, 9, 1, 1);
             Put(T.FENCE, 38, 19, 3, 1, 0, 1); Put(T.FENCE, 38, 24, 3, 1, 0, 1);
-            foreach (int at in new[] { 8 + 10 * 100, 14 + 12 * 100, 28 + 14 * 100, 39 + 12 * 100, 34 + 24 * 100, 12 + 33 * 100, 22 + 35 * 100, 28 + 36 * 100, 33 + 28 * 100, 46 + 26 * 100, 20 + 17 * 100 }) Put(T.BUSH, at % 100, at / 100);
+            foreach (int at in new[] { 8 + 10 * 100, 14 + 12 * 100, 28 + 14 * 100, 39 + 12 * 100, 34 + 24 * 100, 12 + 33 * 100, 22 + 35 * 100, 28 + 36 * 100, 33 + 28 * 100, 51 + 26 * 100, 20 + 17 * 100 }) Put(T.BUSH, at % 100, at / 100);
 
             AddFoe(FoeKind.DuskWolf, 14, 30, 0); AddFoe(FoeKind.GloomBat, 21, 16, 0); AddFoe(FoeKind.CinderWisp, 28, 23, 0); AddFoe(FoeKind.GloomBat, 47, 7, 0);
             AddFoe(FoeKind.DuskWolf, 8, 13, 1); AddFoe(FoeKind.DuskWolf, 9, 15, 1); AddFoe(FoeKind.GloomBat, 8, 17, 1);
@@ -630,6 +716,13 @@ namespace Qasira
 
             AddWarp(0, 26, 1, 3, "canyon", 53, 34, Dir.Left);
             AddWarp(10, 0, 3, 1, "hills", 11, 33, Dir.Up);
+            AddProp(PropKind.Post, 45, 27, 0).Text = Tr("SOUTH: the Salt, and past it Qamar. Bring water. Bring more than that.", "SUR: la Sal y, más allá, Qamar. Llevad agua. Más que eso.");
+            AddWarp(46, 41, 3, 1, "salt", 47, 2, Dir.Down);
+            Warp salt = Warps[Warps.Count - 1];
+            salt.Locked = true;
+            salt.Needs = Flag.KindlingHome;
+            salt.LockedText = Tr("The salt road, to Qamar. One thing at a time: the Lamp needs its kindling first, or the ember won't last till you're back.",
+                "El camino de la sal, a Qamar. Cada cosa a su tiempo: primero las astillas de la Lámpara, o la brasa no aguantará hasta la vuelta.");
         }
 
         public void LightForge()
@@ -919,24 +1012,26 @@ namespace Qasira
                 "TTT\"\"TTTTTTTTTTTTTT\"\"TTT\"\"TTTT\"TTTTTTT\"\"TTTTT\"\"TTTTTTTTT",
                 "TT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"TTT\"3\"\"TT\"a\"\"\"TTT\"\"\"\"TTT\"\"\"eT\"T\"\"\"\"T",
                 "TT\"\"\"\"\"\"\"\"\"\"CTTT\"\"\"\"\"H\"\"\"\"\"TTT\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"\"\"\"\"7\"\"T",
-                "TTe\"\"\"\"\"\"\"\"\"\"TTT\"f\"\"\"H\"\"\"\"\"TT\"\"\"\"\"\"\"\"\"\"f\"TT\"\"\"\"\"\"\"\"\"\"\"7T",
+                "TTe\"\"\"\"\"\"\"\"\"\"\"\"\"\"f\"\"\"H\"\"\"\"\"TT\"\"\"\"\"\"\"\"\"\"f\"TT\"\"\"\"\"\"\"\"\"\"\"7T",
                 "TT\"\"\"\"T\"T\"\"\"\"TTT\"\"\"\"TTT\"\"\"3TTT\"\"\"\"TTT\"\"\"\"TTTa\"\"\"TTT\"\"\"\"T",
                 "TTTTTTTTTTTT\"TTTT\"\"TTTTTTT\"TTTT\"\"TTTTTTTTTTTTTT\"TTTT\"\"TT",
                 "TTTTTTTTTTTTTTTTT\"\"TTTTTTTTTTTT\"\"TTTTTTTTTTTTTTTTTTTHHTT",
                 "TTT\"TTTTTT\"TTTTTT\"\"TTTTT\"TTTTTT\"\"TTTTTTTTTTTTTTTTTTT\"\"TT",
                 "TT\"C\"\"TTT\"\"\"\"TTTa\"\"\"TTT\"\"e\"TTT*\"\"\"TTT\"\"\"aTTT\"C\"\"TTT\"\"\"\"T",
                 "TT\"\"\"\"TTT\"4\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"T",
-                "TT\"\"\"\"TTT\"\"\"4\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"T",
+                "TT\"\"\"\"TTT\"\"\"4\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"T",
                 "TT\"\"\"\"TT\"\"4\"\"TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"eTTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"aT",
                 "TTT\"\"TTT\"T\"\"TTTTTTT\"TTTT\"\"TTTTT\"\"TTTTT\"\"TTTTT\"\"TTTTT\"\"TT",
                 "TTT\"\"TTTTT\"\"TTTTTTTTTTT\"\"\"TTTTT\"\"TTTTT\"\"TTTTT\"\"TTTTT\"\"TT",
                 "TTT\"\"TTTTT\"\"TTTTTTTTTTTT\"\"TTTTT\"\"TTTTT\"\"TTTTT\"\"TTTTT\"\"TT",
                 "TT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"TT\"\"\"\"\"T\"T\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"T",
                 "TT\"\"\"\"\"\"\"\"\"\"\"TTTC\"\"\"\"R\"\"\"f\"TTT\"\"5\"\"\"\"\"\"\"\"\"H\"\"\"\"\"TTT\">\"\"T",
-                "TT\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"\"R\"\"\"\"\"TTT\"\"\"\"\"\"\"\"5\"\"\"H\"\"\"e\"TTT\"\"\"\"T",
+                "TT\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"R\"\"\"\"\"TTT\"\"\"\"\"\"\"\"5\"\"\"H\"\"\"e\"TTT\"\"\"\"T",
                 "TTa\"\"\"TTT\"\"e\"TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"\"T",
                 "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
             });
+            // short cuts through heartwood, to three chests that one sees long before one gets to them
+            AddProp(PropKind.Tree, 14, 18, Id(28)); AddProp(PropKind.Tree, 14, 32, Id(29)); AddProp(PropKind.Tree, 42, 25, Id(30));
             Root(52, 31);
             AddWarp(9, 0, 3, 1, "marsh", 10, 43, Dir.Up);
         }
@@ -1037,7 +1132,18 @@ namespace Qasira
             Lights.Add(new Light(17 * 32 + 16, 3 * 32, 4f, 0xFF204030));
             Deco[32 * W + 17] = -1;             // the way back is a gap in the trees, not a stair
             Lights.Add(new Light(17 * 32 + 16, 33 * 32, 1.6f, 0xFF306030));
-            if (!Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome)) AddFoe(FoeKind.OldRoot, 17, 6, 9);
+            if (!Party.Is(Flag.Heartwood) && !Party.Is(Flag.KindlingHome)) {
+                if (Party.Is(Flag.RootYielded)) Bough();
+                else AddFoe(FoeKind.OldRoot, 17, 6, 9);
+            }
+        }
+
+        /// The branch that the Old Root holds down, for the axe.
+        public const int BoughX = 17, BoughY = 5;
+        public void Bough()
+        {
+            AddProp(PropKind.Tree, BoughX, BoughY, Id(30));
+            Lights.Add(new Light(BoughX * 32 + 16, BoughY * 32 + 16, 1.2f, 0xFF204890));
         }
         protected override string[] Tablets() => new[] {
             Tr("\"Here we stopped counting.\" Beside it, forty small marks.", "\"Aquí dejamos de contar.\" Al lado, cuarenta rayitas.") };

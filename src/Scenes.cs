@@ -130,13 +130,17 @@ namespace Qasira
             }
 #if CHAPTERS
             if (listing) {
-                int n = Chapters.All.Length, top = 340 - n * 22;
+                const int Shown = 14;
+                int n = Math.Min(Chapters.All.Length, Shown), top = 340 - n * 22, first = Math.Clamp(pick - Shown / 2, 0, Chapters.All.Length - n);
                 Gfx.Window(120, top - 12, 400, n * 22 + 18);
-                for (int i = 0; i < n; i++) {
-                    Gfx.Text(164, top + i * 22, Chapters.All[i].Name, i == pick ? Gfx.GoldInk : Gfx.Ink);
-                    Gfx.Text(452, top + i * 22, $"{Tr("Lv", "Nv")} {Chapters.All[i].Level}", Gfx.Dim);
+                if (first > 0) Gfx.Text(500, top, "^", Gfx.GoldInk);
+                if (first + n < Chapters.All.Length) Gfx.UiZoom(Gfx.Arrow, 504, top + n * 22 - 2, 0.6f, 0.6f);
+                for (int j = 0; j < n; j++) {
+                    int i = first + j;
+                    Gfx.Text(164, top + j * 22, Chapters.All[i].Name, i == pick ? Gfx.GoldInk : Gfx.Ink);
+                    Gfx.Text(436, top + j * 22, $"{Tr("Lv", "Nv")} {Chapters.All[i].Level}", Gfx.Dim);
                 }
-                Gfx.Ui(Gfx.Hand, 158 + (Game.Frame / 12 & 1) * 2, top + 10 + pick * 22);
+                Gfx.Ui(Gfx.Hand, 158 + (Game.Frame / 12 & 1) * 2, top + 10 + (pick - first) * 22);
                 return;
             }
 #endif
@@ -523,6 +527,9 @@ namespace Qasira
             t++;
 #if T_AUTO
             Console.WriteLine("the ending was reached");
+#if T_SAVES
+            Console.WriteLine($"{Field.saves} saves, none failed, {MemoryCard.FreeWords()} words free");
+#endif
             Console.WriteLine($"{Game.PlayFrames / 3600} minutes, level {Party.All[0].Level}");
             while (true) Time.EndFrame();
 #endif

@@ -11,7 +11,9 @@ namespace Qasira
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
         // Actors2Tex: region numbers
         public const int People2 = 0, Small2 = 80, Big2 = 110, Boss2 = 118, Port2 = 130, Tool = 134, Icon2 = 146, Btn = 154, Beaten = 156,
-            Tool2 = 158;                        // the second act's tools (art/act2_icons.py), after the twelve of Tool
+            Tool2 = 158,                        // the second act's tools (art/act2_icons.py), after the twelve of Tool
+            Boss3 = 162, Small3 = 166, Loom = 172;      // art/wick_art.py
+        public const int People3 = 330;         // ActorsTex: the people of Qamar (art/wick_art.py)
         // UiTex: region numbers
         public const int Port = 0, Slash = 10, Bolt = 14, Fire = 18, Ice = 22, Spark = 26, Heal = 30, Smoke = 34, Shield = 38,
             Win = 40, Hand = 50, Arrow = 51, Shadow = 52, BigShadow = 53, Coin = 54, Heart = 56, Orb = 57, Emote = 58,
@@ -33,6 +35,7 @@ namespace Qasira
             Matrix(People, S.PEOPLE_X, S.PEOPLE_Y, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 20, 11);
             Matrix(Small, S.SMALL_X, S.SMALL_Y, S.SMALL_W, S.SMALL_H, S.SMALL_W / 2, S.SMALL_H - 4, 6, 7);
             Matrix(Big, S.BIG_X, S.BIG_Y, S.BIG_W, S.BIG_H, S.BIG_W / 2, S.BIG_H - 4, 4, 3);
+            Matrix(People3, 0, 704, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 20, 4);
             Matrix(Boss, S.BOSS_X, S.BOSS_Y, S.BOSS_W, S.BOSS_H, S.BOSS_W / 2, S.BOSS_H - 10, 4, 1);
 
             Video.SelectTexture(Actors2Tex);
@@ -46,6 +49,9 @@ namespace Qasira
             Matrix(Beaten, S2.BEATEN_X, S2.BEATEN_Y, S2.BIG_W, S2.BIG_H, S2.BIG_W / 2, S2.BIG_H - 4, 2, 1);
             Matrix(Btn, S2.BTN_X, S2.BTN_Y, 32, 32, 16, 16, 2, 1);
             Matrix(Tool2, ToolsX2, ToolsY2, 32, 32, 16, 16, 4, 1);
+            Matrix(Boss3, 0, 832, 160, 160, 80, 150, 4, 1);
+            Matrix(Small3, 640, 832, 48, 48, 24, 44, 6, 1);
+            Matrix(Loom, 640, 896, 96, 96, 48, 92, 1, 1);
 
             Video.SelectTexture(UiTex);
             Matrix(Port, S.PORT_X, S.PORT_Y, 96, 96, 0, 0, 4, 2);

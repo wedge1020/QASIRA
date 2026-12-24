@@ -30,10 +30,14 @@ namespace Qasira
         public int X, Y;
         public bool Lit, Crystal;
         public int Order;                       // its turn, 1 and up; 0: any time
+        // a spool: only a magician's spark turns it. One with a bridge weaves it, for good (Id: Party.IsDone)
+        public bool Spool;
+        public int Id = -1, BX, BY, BW, BH;
     }
 
-    /// Fence: thorns that only Samira burns. Tree: heartwood, for the star-iron axe.
-    public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post, Fence, Tree }
+    /// Fence: thorns that only Samira burns. Tree: heartwood, for the star-iron axe. Knot: cords that only a fighter
+    /// cuts. Stone: a road stone, where Rafi changes his class.
+    public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post, Fence, Tree, Knot, Stone }
 
     /// A thing one can do something to: see Field.Act and Area.Remove.
     public class Prop
@@ -59,6 +63,7 @@ namespace Qasira
             "canyon", "tower", "orrery", "marsh", "inn2", "shop2", "shrine", "pool", "palace", "throne",
             // the second act; saves keep an area by its place here: only ever append
             "wilds", "mine", "mine2", "graves", "hills", "mine3", "wood", "heart",
+            "salt", "qamar", "inn3", "shop3", "guild2", "loom", "loom2", "veil",
         };
         public static int IndexOf(string name)
         {
@@ -95,6 +100,14 @@ namespace Qasira
                 "mine3" => new Mine3(),
                 "wood" => new Wood(),
                 "heart" => new Heart(),
+                "salt" => new Salt(),
+                "qamar" => new QamarTown(),
+                "inn3" => new Inn(),
+                "shop3" => new Shop(),
+                "guild2" => new Guild(),
+                "loom" => new Loom(),
+                "loom2" => new Loom2(),
+                "veil" => new VeilHall(),
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;
@@ -109,6 +122,7 @@ namespace Qasira
         public int W, H;
         public int[] Ground, Deco, Over;
         public bool[] Solid;
+        public bool[] Wall;                     // a wall, a cliff or a wood, for the map page (Floors.cs)
         public bool[] Water;                    // solid, but Tik can carry the party over it
         public Tone Song = Music.town;
         public int Tint = Color.White;
@@ -145,6 +159,8 @@ namespace Qasira
         public virtual IEnumerator<int> PlatesDone() => OpenGates('o');
         /// A battle with this pack was won.
         public virtual IEnumerator<int> PackDone(int pack) => OpenGates((char)('0' + pack));
+        /// Do this map's spools answer to a magician now?
+        public virtual bool SpoolsTurn => true;
         /// The boss lets the party come near.
         public virtual IEnumerator<int> BossSpeaks(Foe boss) => null;
 
@@ -159,6 +175,7 @@ namespace Qasira
             feet = new int[w * h];
             Solid = new bool[w * h];
             Water = new bool[w * h];
+            Wall = new bool[w * h];
             Array.Fill(cells, fill);
             Array.Fill(Deco, -1);
             Array.Fill(Over, -1);
@@ -261,9 +278,15 @@ namespace Qasira
                         else t = face ? T.DWALL_F + (h % 11 == 0 ? 2 : h % 13 == 0 ? 3 : h % 2) : T.DWALL_A + WallMask(x, y);
                         break;
                     }
-                    default: t = T.VOID; Solid[i] = true; break;
+                    case ':': t = T.SALT + (h % 3 == 0 ? 1 : 0); break;
+                    default:
+                        // in a labyrinth, a drop: the floor's edge shows under it, and then nothing
+                        t = Dungeon >= 0 && y > 0 && cells[i - W] != ' ' && cells[i - W] != '#' ? T.DWALL_F + h % 2 : T.VOID;
+                        Solid[i] = true;
+                        break;
                     }
                     Ground[i] = t;
+                    Wall[i] = Solid[i] && c != '.' && c != ',' && c != '"' && c != '~' && c != '=' && c != '_' && c != '-' && !(c == ' ' && Dungeon >= 0);
                 }
             // the cliffs' faces
             for (int y = 0; y < H; y++)
@@ -274,7 +297,7 @@ namespace Qasira
                         int i = (y + 1 + k) * W + x;
                         if (cells[i] == '^') break;
                         Ground[i] = T.CLIFF_F + k * 32 + part;
-                        Solid[i] = true;
+                        Solid[i] = Wall[i] = true;
                     }
                 }
             cells = null;                       // the tiles are all the game needs now
@@ -412,9 +435,37 @@ namespace Qasira
             if (lit) Lights.Add(new Light(x * 32 + 16, y * 32 + 8, 2.2f, 0xFF184470));
         }
 
+        /// A spool, and the bridge of light it weaves over a drop (bw 0: none, it is one of an order).
+        protected Lamp AddSpool(int x, int y, int id, int bx, int by, int bw, int bh)
+        {
+            var l = new Lamp { X = x, Y = y, Spool = true, Id = id, BX = bx, BY = by, BW = bw, BH = bh };
+            Lamps.Add(l);
+            Put(T.SPOOL, x, y);
+            return l;
+        }
+
+        // when the ground is there (Painted): the bridges woven before
+        protected void Bridges()
+        {
+            foreach (Lamp l in Lamps) if (l.Spool && l.BW > 0 && Party.IsDone(l.Id)) LightLamp(l);
+        }
+
         public void LightLamp(Lamp l)
         {
             l.Lit = true;
+            if (l.Spool) {
+                Deco[l.Y * W + l.X] = T.SPOOL_L;
+                Lights.Add(new Light(l.X * 32 + 16, l.Y * 32 + 14, 1.5f, 0xFF806030));
+                if (l.BW == 0) return;
+                Party.SetDone(l.Id);
+                for (int y = l.BY; y < l.BY + l.BH; y++)
+                    for (int x = l.BX; x < l.BX + l.BW; x++) {
+                        Deco[y * W + x] = T.LIGHTB;
+                        Solid[y * W + x] = false;
+                    }
+                Lights.Add(new Light((l.BX * 2 + l.BW) * 16, (l.BY * 2 + l.BH) * 16, 1.2f + Math.Max(l.BW, l.BH) * 0.25f, 0xFF503818));
+                return;
+            }
             Deco[l.Y * W + l.X] = l.Crystal ? T.CRYS_L : T.BRAZ_L;
             Lights.Add(new Light(l.X * 32 + 16, l.Y * 32 + 8, 2.2f, l.Crystal ? 0xFF706030 : 0xFF184470));
         }
@@ -510,13 +561,15 @@ namespace Qasira
         protected Prop AddProp(PropKind k, int x, int y, int id)
         {
             var p = new Prop { Kind = k, X = x, Y = y, Id = id };
-            bool lasts = k == PropKind.Rock || k == PropKind.Thorn || k == PropKind.Lock || k == PropKind.Gate || k == PropKind.Door || k == PropKind.Fence || k == PropKind.Tree;
+            bool lasts = k == PropKind.Rock || k == PropKind.Thorn || k == PropKind.Lock || k == PropKind.Gate || k == PropKind.Door || k == PropKind.Fence || k == PropKind.Tree || k == PropKind.Knot;
             p.Gone = lasts && Party.IsDone(id);
             int i = y * W + x;
             switch (k) {
             case PropKind.Rock: if (!p.Gone) Put(T.ROCKC, x, y); break;
             case PropKind.Thorn: case PropKind.Fence: if (!p.Gone) Put(T.THORN, x, y); break;
             case PropKind.Tree: if (p.Gone) Flat(T.STUMP, x, y, 1, 1); else Put(T.HEARTW, x, y); break;
+            case PropKind.Knot: if (!p.Gone) Put(T.KNOT, x, y); break;
+            case PropKind.Stone: Put(T.ROADST, x, y); Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 1.1f, 0xFF605040)); break;
             case PropKind.Block: p.Under = Deco[i]; Put(T.BLOCK, x, y); break;
             case PropKind.Plate: Deco[i] = T.PLATE; break;
             case PropKind.Lock: case PropKind.Gate:
@@ -603,11 +656,11 @@ namespace Qasira
         public void Unlight()
         {
             foreach (Lamp l in Lamps) {
-                if (!l.Lit) continue;
+                if (!l.Lit || (l.Spool && l.BW > 0)) continue;
                 l.Lit = false;
-                Deco[l.Y * W + l.X] = l.Crystal ? T.CRYS : T.BRAZ;
+                Deco[l.Y * W + l.X] = l.Spool ? T.SPOOL : l.Crystal ? T.CRYS : T.BRAZ;
                 for (int i = Lights.Count - 1; i >= 0; i--)
-                    if (Lights[i].X == l.X * 32 + 16 && Lights[i].Y == l.Y * 32 + 8) Lights.RemoveAt(i);
+                    if (Lights[i].X == l.X * 32 + 16 && Lights[i].Y == l.Y * 32 + (l.Spool ? 14 : 8)) Lights.RemoveAt(i);
             }
         }
 
@@ -616,7 +669,7 @@ namespace Qasira
 
         /// A map from rows of letters: the kinds of ground of Paint, and things on `floor`:
         /// t torch, I pillar, u rubble, r rock, s jackal, k cobra, O obelisk, q reeds, w lily, p palm, m mangrove;
-        /// T a wood; H heartwood, a mushrooms that glow, e flowers;
+        /// K knot, Z road stone, P spool, x lampflax, : salt; a blank is a drop; T a wood; H heartwood, a mushrooms that glow, e flowers;
         /// R cracked rock, X thorns, B block, o plate, L lock and G gate (two rows: l, g), b brazier, Y crystal,
         /// * tablet, C chest, S lantern, 1-9 packs of foes, f loners, n people, &lt; and &gt; stairs up and down.
         /// The lists say what each letter is, in reading order.
@@ -630,10 +683,10 @@ namespace Qasira
                     char c = row[x];
                     if (c == 't') c = '#';
                     else if (c == 'w') c = '~';
-                    if ("#_.,\"~=^- T".IndexOf(c) >= 0) cells[y * W + x] = c;
+                    if ("#_.,\"~=^- T:".IndexOf(c) >= 0) cells[y * W + x] = c;
                 }
             }
-            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0;
+            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0, spool = 0;
             for (int y = 0; y < H; y++) {
                 string row = rows[y];
                 for (int x = 0; x < W; x++) {
@@ -653,6 +706,10 @@ namespace Qasira
                     case 'R': AddProp(PropKind.Rock, x, y, nextId++); break;
                     case 'X': AddProp(PropKind.Thorn, x, y, nextId++); break;
                     case 'H': AddProp(PropKind.Tree, x, y, nextId++); break;
+                    case 'K': AddProp(PropKind.Knot, x, y, nextId++); break;
+                    case 'Z': AddProp(PropKind.Stone, x, y, 0); break;
+                    case 'P': SpoolAt(spool++, x, y, nextId++); break;
+                    case 'x': Flat(T.FLAX, x, y, 1, 1); Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 0.8f, 0xFF604818)); break;
                     case 'a': Put(T.MUSH, x, y); Lights.Add(new Light(x * 32 + 16, y * 32 + 18, 1.1f, 0xFF605820)); break;
                     case 'e': Flat(T.FLOWER, x, y, 1, 1); break;
                     case 'L': AddProp(PropKind.Lock, x, y, nextId++); break;
@@ -699,6 +756,7 @@ namespace Qasira
         protected virtual string[] Tablets() => null;
         protected virtual void Person(int n, int x, int y) { }
         protected virtual void Stair(int n, int x, int y) { }
+        protected virtual void SpoolAt(int n, int x, int y, int id) { }
 
         // the braziers burn already when the gate they open is open
         bool LampsStart()

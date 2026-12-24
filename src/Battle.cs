@@ -303,7 +303,7 @@ namespace Qasira
             if (o.Target == null) {
                 o.Target = FirstAlive(foes);
                 var l = new List<Tech>();
-                foreach (Tech k in Party.Known(u.H)) if (k.Anim != Anim.Heal && (k.Anim != Anim.Shield || wall == 0) && CanUse(u, k)) l.Add(k);
+                foreach (Tech k in Party.Known(u.H)) if (k.Anim != Anim.Heal && (k.Magic || k.Anim == Anim.Shield || k.Anim == Anim.Ember || !o.Target.F.Info.Woven) && (k.Anim != Anim.Shield || wall == 0) && CanUse(u, k)) l.Add(k);
                 if (l.Count > 0 && autoTurn % 4 != 0) {
                     o.Tech = l[autoTurn % l.Count];
                     o.With = PartnerOf(u, o.Tech);
@@ -455,8 +455,11 @@ namespace Qasira
             foreach (Unit u in l) if (u.Alive) u.A.Pose = -1;
         }
 
+        // a blow does little to what is woven: the threads close again
         static float Phys(Unit by, Unit t, int power) =>
-            power + (by.IsFoe ? by.F.Info.Atk : by.H.Attack * 1.25f) - t.Def * (by.IsFoe ? 1f : 0.6f);
+            (power + (by.IsFoe ? by.F.Info.Atk : by.H.Attack * 1.25f) - t.Def * (by.IsFoe ? 1f : 0.6f)) * (t.IsFoe && t.F.Info.Woven ? 0.25f : 1);
+
+        static bool Walks(Unit u, Role r) => !u.IsFoe && u.H.Id == 0 && Party.Class == r;
         static float Magic(Unit by, Unit t, int power) =>
             power + (by.IsFoe ? by.F.Info.Mag : by.H.Magic) - (t.IsFoe ? t.Def : t.H.Ward) * 0.4f;
 
@@ -496,6 +499,7 @@ namespace Qasira
             }
             while (a.MoveNext()) yield return a.Current;
             Unpose(party); Unpose(foes);
+            if (Walks(by, Role.Magician) && by.Alive) by.H.Mp = Math.Min(by.H.MaxMp, by.H.Mp + 2 + by.H.Level / 7);       // he gets his breath back
             by.A.WalkTo(by.HomeX, by.HomeY, 6);
             if (o.With != null) o.With.A.WalkTo(o.With.HomeX, o.With.HomeY, 6);
             while (by.A.Walking || (o.With != null && o.With.A.Walking)) yield return 0;
@@ -517,8 +521,23 @@ namespace Qasira
             f.Angle = by.A.X < t.A.X ? 0 : 3.1416f;
         }
 
+        bool toldWoven;
         IEnumerator<int> Cut(Unit by, Unit t)
         {
+            if (Walks(by, Role.Magician)) {
+                // a magician throws a spark from where he stands
+                by.A.Dir = by.A.X < t.A.X ? Dir.Right : Dir.Left;
+                by.A.Pose = Swing(by);
+                Synth.Sfx(Music.bolt);
+                for (int i = 1; i <= 6; i++) {
+                    field.Burst(Gfx.Bolt, 2, by.A.X + (t.A.X - by.A.X) * i / 6, by.A.Y - 18 + (t.A.Y - by.A.Y) * i / 6, 2);
+                    yield return 2;
+                }
+                field.Burst(Gfx.Spark, 4, t.A.X, t.A.Y, 4);
+                Harm(by, t, Magic(by, t, 0), Element.Spark, Game.Roll(12) == 0);
+                yield return 20;
+                yield break;
+            }
             RunUp(by, t);
             while (by.A.Walking) yield return 0;
             by.A.Dir = by.A.X < t.A.X ? Dir.Right : Dir.Left;
@@ -526,7 +545,12 @@ namespace Qasira
             Synth.Sfx(Music.slash);
             if (!by.IsFoe) SlashAt(by, t);
             yield return 8;
-            Harm(by, t, Phys(by, t, 0), Element.None, Game.Roll(by.IsFoe ? 24 : 12) == 0);
+            Harm(by, t, Phys(by, t, 0), Element.None, Game.Roll(by.IsFoe ? 24 : Walks(by, Role.Fighter) ? 6 : 12) == 0);
+            if (t.IsFoe && t.F.Info.Woven && t.Alive && !toldWoven) {
+                toldWoven = true;
+                Say(Tr("The threads close again. Try magic!", "Los hilos se vuelven a cerrar. ¡Prueba con magia!"));
+                yield return 40;
+            }
             yield return 20;
         }
 
@@ -655,7 +679,7 @@ namespace Qasira
                 break;
             case Anim.Heal:
                 Synth.Sfx(Music.heal);
-                foreach (Unit u in hit) Mend(u, k.Power + by.H.Magic * 2, 0);
+                foreach (Unit u in hit) Mend(u, (k.Power + by.H.Magic * 2) * (Walks(by, Role.Saint) ? 5 : 4) / 4, 0);
                 yield return 34;
                 break;
             case Anim.Shield:
@@ -821,9 +845,9 @@ namespace Qasira
                 yield return 24;
                 break;
             case Trick.Guardian: {
-                int look = u.F.Kind == FoeKind.OldRoot ? 3 : u.F.Info.Row;      // 0 the Orrery, 1 the Serpent, 2 the Sun King, 3 the Old Root
+                int look = u.F.Kind == FoeKind.LongVeil ? 4 : u.F.Kind == FoeKind.OldRoot ? 3 : u.F.Info.Row;   // 0 the Orrery, 1 the Serpent, 2 the Sun King, 3 the Old Root, 4 the Long Veil
                 int fx = look == 0 ? Gfx.Spark : look == 1 ? Gfx.Ice : look == 2 ? Gfx.Fire : Gfx.Smoke;
-                int ink = look == 3 ? 0xFF50C070 : Color.White;
+                int ink = look == 3 ? 0xFF50C070 : look == 4 ? 0xFFFFD0C8 : Color.White;
                 if (u.Charged) {
                     u.Charged = false;
                     Say(u.F.Info.TrickName + "!");
@@ -834,12 +858,13 @@ namespace Qasira
                         field.Shake = 9;
                         yield return 2;
                     }
-                    foreach (Unit p in party) if (p.Alive) Harm(u, p, Magic(u, p, 36), look == 1 ? Element.Ice : look == 3 ? Element.None : Element.Fire, false);
+                    foreach (Unit p in party) if (p.Alive) Harm(u, p, Magic(u, p, 36), look == 1 ? Element.Ice : look >= 3 ? Element.None : Element.Fire, false);
                     yield return 30;
                 } else if (u.F.Hp * 2 < u.F.MaxHp && u.Turns % 4 == 0) {
                     u.Charged = true;
                     Say(look == 0 ? Tr("The planets stand in line... Guard!", "Los planetas se alinean... ¡Defiende!") :
                         look == 1 ? Tr("The water draws back... Guard!", "El agua se retira... ¡Defiende!") :
+                        look == 4 ? Tr("Every thread pulls tight... Guard!", "Todos los hilos se tensan... ¡Defiende!") :
                         look == 3 ? Tr("The whole wood breathes in... Guard!", "El bosque entero toma aire... ¡Defiende!") :
                                     Tr("The sun disc blazes... Guard!", "El disco solar arde... ¡Defiende!"));
                     Synth.Sfx(Music.light);
@@ -847,16 +872,16 @@ namespace Qasira
                     yield return 60;
                 } else if (u.Turns % 6 == 2) {
                     // a blow for everyone who stands near the one it looks at
-                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda") : look == 1 ? Tr("Coil", "Abrazo") : look == 3 ? Tr("Grasping Root", "Raíz Tenaz") : Tr("Staff of Noon", "Báculo de Mediodía"));
+                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda") : look == 1 ? Tr("Coil", "Abrazo") : look == 3 ? Tr("Grasping Root", "Raíz Tenaz") : look == 4 ? Tr("Fold", "Pliegue") : Tr("Staff of Noon", "Báculo de Mediodía"));
                     yield return 18;
                     field.Shake = 16;
                     Synth.Sfx(Music.crit);
                     foreach (Unit p in Reached(u, Aim.Circle, t)) Harm(u, p, Phys(u, p, 8), Element.None, false);
                     yield return 28;
                 } else {
-                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas") : look == 1 ? Tr("Mist", "Bruma") : look == 3 ? Tr("Leaf Storm", "Vendaval de Hojas") : Tr("Scorch", "Abrasar"));
+                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas") : look == 1 ? Tr("Mist", "Bruma") : look == 3 ? Tr("Leaf Storm", "Vendaval de Hojas") : look == 4 ? Tr("Storm of Moths", "Tormenta de Polillas") : Tr("Scorch", "Abrasar"));
                     yield return 14;
-                    Synth.Sfx(look == 0 ? Music.spark : look == 1 ? Music.ice : look == 3 ? Music.slash : Music.fire);
+                    Synth.Sfx(look == 0 ? Music.spark : look == 1 ? Music.ice : look >= 3 ? Music.slash : Music.fire);
                     foreach (Unit p in party) {
                         if (!p.Alive) continue;
                         field.Burst(fx, 4, p.A.X, p.A.Y, 6).Tint = ink;

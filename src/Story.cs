@@ -78,6 +78,35 @@ namespace Qasira
             throw new InvalidOperationException("Nobody here is called " + id);
         }
 
+        /// What the seer sees for five rupees: always the next trouble on the road, and a true word about it
+        /// (the weak spots are those of FoeInfo; tests/play.sh, seer).
+        public static string Fortune()
+        {
+            if (Party.Is(Flag.WickHome)) return Tr("I see... a chair. Three chairs. Sit down before she tells you. That's all I'm saying. That's all I CAN say. Off you go.", "Veo... una silla. Tres sillas. Sentaos antes de que os lo cuente. No digo más. No PUEDO decir más. Hala, marchaos.");
+            if (Party.Is(Flag.Wick)) return Tr("Something in your pocket is humming. That's not a vision. I can hear it from here. Take it to the girl at the Lamp!", "Algo tararea en vuestro bolsillo. No es una visión, lo oigo desde aquí. ¡Llevádselo a la chica de la Lámpara!");
+            if (Party.Is(Flag.VeilBeaten)) return Tr("Three spools, and an order to them. Read the stone, dear. I don't do puzzles. I have my pride.", "Tres carretes, y tienen su orden. Lee la piedra, cielo. Yo no hago acertijos. Tengo mi orgullo.");
+            if (Party.Is(Flag.SeenLoom)) return Tr("Somebody waiting, wrapped up in it, wings and all. A blade goes in and comes out, and nothing's changed. It has waited so long in the dark that it can't bear light. When the threads pull tight, guard.", "Alguien que espera, envuelto en su espera, con alas y todo. El acero entra y sale, y nada cambia. Lleva tanto esperando a oscuras que no soporta la luz. Cuando los hilos se tensen, defendeos.");
+            if (Party.Is(Flag.SeenQamar)) return Tr("A house full of thread. It asks who you are, and one answer isn't enough. Can you be three people, dear? You've got the hair for it.", "Una casa llena de hilo. Pregunta quién eres, y no le basta una respuesta. ¿Sabrías ser tres personas, cielo? El pelo lo tienes.");
+            if (Party.Is(Flag.KindlingHome)) return Tr("Threads. Blue ones, on a loom a very long way from here, and white ground all the way to it. Take water. Is your ghost well? Give her my best.", "Hilos. Azules, en un telar muy lejos de aquí, y suelo blanco hasta llegar. Llevad agua. ¿Está bien vuestra fantasma? Dadle recuerdos.");
+            if (Party.Is(Flag.Heartwood)) return Tr("A keeper by a cold lamp, pretending she isn't waiting. Go home. That one was free, really, but I've already put the money away.", "Una guardiana junto a una lámpara fría, haciendo como que no espera. Volved a casa. Esta era gratis, la verdad, pero ya he guardado el dinero.");
+            if (Party.Is(Flag.SeenWood) && Party.Is(Flag.Axe)) return Tr("Roots, and more roots, and all of them talking. The oldest one is afraid of fire. When it takes a deep breath, so should you: guard.", "Raíces y más raíces, y todas hablan. La más vieja teme al fuego. Cuando tome aliento, defendeos.");
+            if (Party.Is(Flag.Axe)) return Tr("A forest, and somebody in it giving directions. Whatever it tells you, it's lying. I'd know. Professionally.", "Un bosque, y alguien dentro que da indicaciones. Os diga lo que os diga, miente. Yo de eso entiendo. Por mi oficio.");
+            if (Party.Is(Flag.StarIron)) return Tr("A hammer coming down on a star. Ooh, and the smith's hitting his thumb. No, wait, that's next week. Don't tell him.", "Un martillo que golpea una estrella. Uy, y el herrero se da en el pulgar. No, esperad, eso es la semana que viene. No se lo digáis.");
+            if (Party.Is(Flag.MetBashir)) return Tr("Iron, standing in the dark, on guard. It's been there so long that it's forgotten why. It's slow, and it can't stand sparks.", "Hierro, de pie en la oscuridad, montando guardia. Lleva tanto tiempo que ha olvidado por qué. Es lento, y no soporta las chispas.");
+            if (Party.Is(Flag.SamiraJoined)) return Tr("A hammer hanging on a wall. A cold forge. And who's that behind you? ...Oh! Good evening, madam. I didn't see you. That's embarrassing, in my line of work.", "Un martillo colgado en la pared. Una fragua fría. ¿Y quién es esa de ahí detrás? ...¡Ah! Buenas noches, señora. No la había visto. En mi oficio, qué vergüenza.");
+            if (Party.Is(Flag.LampFailed)) return Tr("I saw the Lamp lit. I did! I just didn't look at what came after. I'm sorry. ...I see a woman asleep under a stone, in the dunes. She has the answer. Knock politely.", "Vi la Lámpara encendida. ¡La vi! Pero no miré lo que venía después. Lo siento. ...Veo a una mujer dormida bajo una piedra, en las dunas. Ella tiene la respuesta. Llamad con educación.");
+            if (Party.Is(Flag.SealsSet) || Party.Seals == 3) return Tr("Two eyes in black smoke. It hates light. When the ember in its chest flares up, stop attacking and guard. All of you.", "Dos ojos en humo negro. Odia la luz. Cuando la brasa de su pecho se avive, dejad de atacar y defendeos. Todos.");
+            if (Party.Is(Flag.SealMoon)) return !Party.Is(Flag.SeenPalace) ? Tr("Thorns in the west, and a house under them. A very grand one. I'd wear something that doesn't burn.", "Zarzas al oeste, y una casa debajo. Una muy señorial. Yo no llevaría nada que arda.") :
+                Tr("A king made of noon. Fire only cheers him up, so bring him something cold. He's been hot for nine hundred years.", "Un rey hecho de mediodía. El fuego solo lo anima, así que llevadle algo frío. Lleva novecientos años pasando calor.");
+            if (Party.Is(Flag.SealStar)) return !Party.Is(Flag.SeenMarsh) ? Tr("Water, to the west. A lot of it. And you, sitting on... is that the tortoise? He looks so proud.", "Agua, al oeste. Muchísima. Y vosotros sentados encima de... ¿eso es la tortuga? Qué orgullosa va.") :
+                Tr("The moon at the bottom of a well, with something long curled around it. Ice won't trouble it. Sparks will. It lives in water, after all.", "La luna en el fondo de un pozo, y algo muy largo enroscado en ella. El hielo no le molesta. Las chispas sí. Al fin y al cabo, vive en el agua.");
+            if (Party.Is(Flag.SeenCanyon)) return Tr("Planets, going round and round indoors. They're brass, and brass is no friend of sparks. When they all line up, guard.", "Planetas que dan vueltas bajo techo. Son de latón, y al latón no le gustan las chispas. Cuando se alineen todos, defendeos.");
+            if (Party.Is(Flag.SawDoor)) return Tr("A door with three empty eyes. And red cliffs, east of here, behind a wall that's mostly cracks. Your round friend has a hard head, hasn't he?", "Una puerta con tres ojos vacíos. Y riscos rojos, al este, tras un muro lleno de grietas. Vuestro amigo redondo tiene la cabeza dura, ¿no?");
+            if (Party.Is(Flag.TikJoined)) return Tr("Three little fires in a wet place, and a gate that's waiting for all of them. That's you with the matches, isn't it?", "Tres fuegos pequeños en un sitio húmedo, y una puerta que los espera a todos. El de las cerillas eres tú, ¿verdad?");
+            if (Party.Is(Flag.KeyTaken)) return Tr("I see a friend you haven't met. He's been asleep for a very long time. He's... round? Look in the west.", "Veo a un amigo que aún no conoces. Lleva muchísimo tiempo dormido. Es... ¿redondo? Busca en el oeste.");
+            return Tr("I see fangs, and a man in a veil. Jackals hate fire. And every so often the man strikes twice, so stay healthy.", "Veo colmillos, y a un hombre con velo. Los chacales odian el fuego. Y el hombre a veces golpea dos veces: no descuides tus heridas.");
+        }
+
         // ---- the town
         public static IEnumerator<int> Town(Field f, Npc n)
         {
@@ -120,10 +149,7 @@ namespace Qasira
                 if (Party.Gold < 5) { Synth.Sfx(Music.buzz); yield return Dialog.Say(who, -1, Tr("I see an empty purse.", "Veo una bolsa vacía.")); break; }
                 Party.Gold -= 5;
                 Synth.Sfx(Music.coin);
-                yield return Dialog.Say(who, -1, lit ? Tr("Nothing! Wonderful, boring nothing. I'd give your money back, but I've already spent it.", "¡Nada! Una nada maravillosa y aburrida. Te devolvería el dinero, pero ya me lo he gastado.") :
-                    !key ? Tr("I see fangs, and a man in a veil. Jackals hate fire. And every so often the man strikes twice, so stay healthy.", "Veo colmillos, y a un hombre con velo. Los chacales odian el fuego. Y el hombre a veces golpea dos veces: no descuides tus heridas.") :
-                    !tik ? Tr("I see a friend you haven't met. He's been asleep for a very long time. He's... round? Look in the west.", "Veo a un amigo que aún no conoces. Lleva muchísimo tiempo dormido. Es... ¿redondo? Busca en el oeste.") :
-                    Tr("Two eyes in black smoke. When the ember in its chest flares up, stop attacking and guard. All of you.", "Dos ojos en humo negro. Cuando la brasa de su pecho se avive, dejad de atacar y defendeos. Todos."));
+                yield return Dialog.Say(who, -1, Fortune());
                 break;
             case "merch":
                 who = Tr("FRUIT SELLER", "FRUTERO");
@@ -194,6 +220,11 @@ namespace Qasira
                 }
                 yield break;
             }
+            if (f.Map.Name == "shop3") {
+                IEnumerator<int> nizar = Qamar.Nizar(f);
+                while (nizar.MoveNext()) yield return nizar.Current;
+                yield break;
+            }
             yield return Dialog.Ask("YUSUF", PMerch, Tr("Yusuf has everything! And if Yusuf doesn't have it, you don't need it!", "¡Yusuf lo tiene todo! ¡Y si Yusuf no lo tiene, es que no hace falta!"),
                                     Tr("Show me", "A ver"), Tr("Goodbye", "Adiós"));
             if (Dialog.Picked == 0) {
@@ -205,13 +236,27 @@ namespace Qasira
 
         public static IEnumerator<int> Guild(Field f)
         {
-            yield return Safa("Three roads start in this hall, and you can change from one to another whenever you like.\nThe FIGHTER hits hardest. The MAGICIAN has the strongest magic. The SAINT is tough, and heals everyone.",
-                              "De esta sala salen tres caminos, y puedes cambiar de uno a otro cuando quieras.\nEl LUCHADOR es quien más fuerte pega. El MAGO domina la magia. El SANTO aguanta mucho y cura a todos.");
-            yield return Dialog.Ask(Tr("MASTER SAFA", "MAESTRA SAFA"), PMaster,
-                                    Lang.Es ? $"Ahora mismo eres {Party.ClassName}. ¿Qué camino quieres seguir?" : $"Right now you're a {Party.ClassName}. Which road will you take?",
+            if (f.Map.Name == "guild2") {
+                IEnumerator<int> layl = Qamar.MasterLayl(f);
+                while (layl.MoveNext()) yield return layl.Current;
+                yield break;
+            }
+            yield return Safa("Three roads start in this hall, and you can change from one to another whenever you like.\nThe FIGHTER hits hardest, and finds the weak spot twice as often. The MAGICIAN throws sparks, and gets some MP back every turn. The SAINT is tough, and heals everyone best.",
+                              "De esta sala salen tres caminos, y puedes cambiar de uno a otro cuando quieras.\nEl LUCHADOR es quien más fuerte pega, y acierta en lo blando el doble de veces. El MAGO lanza chispas y recupera PM cada turno. El SANTO aguanta mucho y es quien mejor cura.");
+            IEnumerator<int> road = ChooseRoad(f, Tr("MASTER SAFA", "MAESTRA SAFA"), PMaster,
+                Tr("Happy where you are? Good. Not everyone can say that.", "¿Contento donde estás? Bien. No todos pueden decirlo."));
+            while (road.MoveNext()) yield return road.Current;
+        }
+
+        /// Rafi changes his class, or not: at the guild, in Qamar, at a road stone (who: null).
+        public static IEnumerator<int> ChooseRoad(Field f, string who, int face, string stay)
+        {
+            yield return Dialog.Ask(who, face, Lang.Es ? $"Ahora mismo eres {Party.ClassName}. ¿Qué camino quieres seguir?" : $"Right now you're a {Party.ClassName}. Which road will you take?",
                                     Tr("Fighter", "Luchador"), Tr("Magician", "Mago"), Tr("Saint", "Santo"), Tr("Stay as I am", "Me quedo así"));
             int p = Dialog.Picked;
-            if (p > 2 || p == (int)Party.Class) { yield return Safa("Happy where you are? Good. Not everyone can say that.", "¿Contento donde estás? Bien. No todos pueden decirlo."); yield break; }
+            if (p > 2 || p == (int)Party.Class) { if (stay != null) yield return Dialog.Say(who, face, stay); yield break; }
+            Hero h = Party.All[0];
+            int atk = h.Attack, mag = h.Magic, def = h.Defense;
             Party.Class = (Role)p;
             Synth.Sfx(Music.levelup);
             f.Burst(Gfx.Heal, 4, f.Player.X, f.Player.Y, 8);
@@ -219,9 +264,12 @@ namespace Qasira
             yield return 50;
             f.Player.Pose = -1;
             string tech = "";
-            foreach (Tech k in Party.Techs) if (k.Role == p && (tech == "" || k.Level <= Party.All[0].Level)) tech = k.Name;
-            yield return Dialog.Say(Tr("MASTER SAFA", "MAESTRA SAFA"), PMaster,
-                                    Lang.Es ? $"¡Pues ya eres {Party.ClassName}! Ese camino te enseña una técnica nueva: {tech}." : $"A {Party.ClassName} it is! That road teaches you a new tech: {tech}.");
+            foreach (Tech k in Party.Techs) if (k.Role == p && (tech == "" || k.Level <= h.Level)) tech = k.Name;
+            string line = Lang.Es ? $"¡Pues ya eres {Party.ClassName}! La mejor técnica de ese camino, por ahora: {tech}." : $"A {Party.ClassName} it is! That road's best tech, for now: {tech}.";
+            string gain = Lang.Es ? $"Ataque {atk} > {h.Attack}, Magia {mag} > {h.Magic}, Defensa {def} > {h.Defense}." : $"Attack {atk} > {h.Attack}, Magic {mag} > {h.Magic}, Defense {def} > {h.Defense}.";
+            if (who == null) { yield return Dialog.Tell(line + "\n" + gain); yield break; }
+            yield return Dialog.Say(who, face, line);
+            yield return Dialog.Tell(gain + "\n" + Tr("A road's own techs work only while you walk it.", "Las técnicas de un camino solo valen mientras lo sigues."));
         }
 
         // ---- small things
@@ -240,9 +288,23 @@ namespace Qasira
             if (c.Item >= Loot.Key) {
                 f.Player.Pose = Actor.Cheer;
                 f.Player.Dir = Dir.Down;
-                f.Held = c.Item == Loot.Key ? 9 : c.Item == Loot.Date ? 10 : 11;
+                f.Held = c.Item >= Loot.Gear ? -1 : c.Item == Loot.Key ? 9 : c.Item == Loot.Date ? 10 : 11;
                 Synth.Sfx(c.Item == Loot.Key ? Music.coin : Music.levelup);
                 if (c.Item == Loot.Key) { Party.Keys[f.Map.Dungeon]++; yield return Tell("A small key! It opens one locked door here.", "¡Una llave pequeña! Abre una puerta cerrada de este lugar."); }
+                else if (c.Item >= Loot.Gear) {
+                    Hero h = Party.All[(c.Item - Loot.Gear) / 2];
+                    bool arm = (c.Item - Loot.Gear) % 2 == 1;
+                    if ((arm ? h.Armor : h.Weapon) >= Items.BestTier) {
+                        Party.Gold += Items.GearPrice[Items.BestTier];
+                        yield return Dialog.Tell((Es ? $"Lo mismo que ya lleva {h.Name}. Lo venderéis por {Items.GearPrice[Items.BestTier]} rupias." : $"The same as {h.Name} has on already. It'll sell for {Items.GearPrice[Items.BestTier]} rupees."));
+                        f.Player.Pose = -1;
+                        yield break;
+                    }
+                    int was = arm ? h.Defense : h.Attack, magic = h.Magic;
+                    if (arm) h.Armor = Items.BestTier; else h.Weapon = Items.BestTier;
+                    string g = arm ? Items.Armor(h, Items.BestTier) : Items.Weapon(h, Items.BestTier);
+                    yield return Dialog.Tell((Es ? $"¡{g}, para {h.Name}!" : $"The {g}, for {h.Name}!") + "\n" + (arm ? $"{Tr("Defense", "Defensa")} {was} > {h.Defense}." : $"{Tr("Attack", "Ataque")} {was} > {h.Attack}, {Tr("Magic", "Magia")} {magic} > {h.Magic}. {Items.WeaponWord(h, Items.BestTier)}"));
+                }
                 else if (c.Item == Loot.Date) { foreach (Hero h in Party.All) { h.MaxHp += 12; h.Hp += 12; } yield return Tell("A Golden Date! You share it. Everyone's HP goes up by 12 for good.", "¡Un Dátil Dorado! Lo compartís. Los PV de todos suben 12 para siempre."); }
                 else { foreach (Hero h in Party.All) { h.MaxMp += 6; h.Mp += 6; } yield return Tell("A Star Fig! You share it. Everyone's MP goes up by 6 for good.", "¡Un Higo Estelar! Lo compartís. Los PM de todos suben 6 para siempre."); }
                 f.Held = -1;

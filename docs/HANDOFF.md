@@ -80,7 +80,7 @@ make archive         # ../QASIRA-project-YYYYMMDD.zip
 
 `make check` plays about 97 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
-monkey_ch16, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
+monkey_ch16, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, rootgate, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
 act2_wake, act2_save, act2_plate, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, SALT, QAMAR, LOOM, LOOM2, VEIL, and
 spanish_GRAVES, WILDS, WOOD, QAMAR, LOOM2. By name only: bot_ch1 to bot_ch16, and `bot_saves`.
 
@@ -298,6 +298,10 @@ a central role (2026-12-24). When they come: a row of regions, and draw them at 
   `docs/PREQUEL.md`): the lampwrights fetched the oil themselves "once" and Yunus's is the oldest stone; the jars were nearly empty before the
   Shade came; Tik's six fellows are still at their posts (`Act2.WardenFalls`).
 
+- **Fifth round, the same day**: the author got the heartwood without a fight. The heartwood across the way before the clearing (`H` in `Heart`'s letters)
+  played the branch's scene; now only the bough does (`Heart.IsBough`). The test player had walked past the Old Root the same way and said nothing:
+  `bot` and `bot_saves` now fail if a guardian was never fought, and the `rootgate` scene plays the whole way in.
+
 ## The wick (`src/Qamar.cs`, 2026-12-24)
 
 The author asked for the wick next, with a need to become a Magician, and more power-ups (the shops ran out at Homecoming).
@@ -346,7 +350,8 @@ Story (the author's idea, to be shaped further with them):
 7. **The oil** (the author's idea, 2026-12-23, still a way off): it takes the help of the Shade, the first act's last foe, who
    becomes an ally of sorts. It may be the oil of a plant guarded by some mythical creature, or of the creature
    itself; not a dragon. Decided on 2026-12-24: what the Shade fetched nine hundred years ago was running out anyway, so there is no time to
-   lose; and one of Tik's six fellows is still at its post, on the way to the oil or in the town where Tik stays.
+   lose; and **number one**, the oldest of Tik's six fellows, is still at
+   its post in the town where Tik stays, alone for nine hundred years: his reason to stay.
 
 8. **Room for a prequel** (the author's idea, 2026-12-24; he may or may not make it): Samira and Tik, nine hundred years ago, as the Lampwrights
    set all this up. Each game must stand on its own, and QASIRA must say nothing that a prequel would have to contradict. The rules, what is

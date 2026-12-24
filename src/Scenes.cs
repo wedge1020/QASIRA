@@ -515,6 +515,11 @@ namespace Qasira
             t++;
 #if T_AUTO
             Console.WriteLine("the ending was reached");
+#if T_BOT
+            // whoever gets here has met every guardian (a short cut past one is a bug)
+            if (!Party.Is(Flag.ShadeBeaten) || !Party.Is(Flag.WardenBeaten) || !Party.Is(Flag.RootYielded) || !Party.Is(Flag.VeilBeaten))
+                Console.WriteLine("a guardian was never fought");
+#endif
 #if T_SAVES
             Console.WriteLine($"{Field.saves} saves, none failed, {MemoryCard.FreeWords()} words free");
 #endif

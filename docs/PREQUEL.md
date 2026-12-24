@@ -40,7 +40,7 @@ So the prequel's victory, the lighting of the Lamp, is the wrong that QASIRA put
 - How Samira died, and who carved her stone.
 - Who founded the graveyard, and for whom.
 - Who first put a light to the Lamp. The Lampwright Rod "lit the Great Lamp, the first time"; Samira's own rod is another one.
-- Numbers one to six: what they were like, and where five of them went. (One is still at its post: see "Decided".)
+- Numbers two to six: what they were like, and where they went. (Number one is still at its post: see "Decided".)
 - Why the lampwrights fetched the oil themselves only once, and what that has to do with Yunus. QASIRA gives the two halves, far apart, and never joins them.
 - Who spoke up against locking the door, if anyone did.
 - Why the King's palace is under the sand.
@@ -55,8 +55,8 @@ So the prequel's victory, the lighting of the Lamp, is the wrong that QASIRA put
   they make the Shade go. In QASIRA only two hints: "We fetched it ourselves once. Once." and the oldest stone. The prequel tells it.
 - **The store.** What the Shade fetched lasted nine hundred years and was running out anyway: the Lamp would have failed in Rafi's time, theft or no
   theft. That is the hurry of the oil chapter. (Still open: whether the cistern was the store before it held water.)
-- **One of the six is still at its post.** Tik's compatriot has a part in the rest of QASIRA. (Still open: which number, and whether it guards the way to the
-  oil or the town where Tik decides to stay.)
+- **Number one is still at its post**, in the town where Tik decides to stay: it has held it there alone for nine hundred years, and that is why he stays.
+  It is the oldest of the seven, and the one who knew Yunus. (It may say his name in QASIRA; what became of him is the prequel's.)
 
 ## Lines that did not agree (put right on 2026-12-24, in all three languages)
 

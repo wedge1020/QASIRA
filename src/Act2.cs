@@ -597,7 +597,8 @@ namespace Qasira
                                   "Du bois de coeur, poussé en travers du chemin, rouge comme un charbon et plus dur que la pierre. Un sabre ne fait qu'y tinter. Il faut une hache très particulière.");
                 yield break;
             }
-            if (f.Map is Heart) {
+            // (the heartwood on the way to the clearing is only in the way: the branch is the one the Root holds down)
+            if (f.Map is Heart heart && heart.IsBough(p)) {
                 IEnumerator<int> cut = CutBranch(f, p);
                 while (cut.MoveNext()) yield return cut.Current;
                 yield break;
@@ -657,6 +658,9 @@ namespace Qasira
             ((Heart)f.Map).Bough();
             for (int i = 0; i < 3; i++) f.Burst(Gfx.Smoke, 4, Heart.BoughX * 32 + 4 + i * 12, Heart.BoughY * 32 + 26, 5 + i).Tint = 0xFF90B0E0;
             Party.Set(Flag.RootYielded);
+#if T_ROOTGATE
+            Debug.Stop($"the Root has fought and yields, the branch is cut: {Party.Is(Flag.Heartwood)}");
+#endif
             yield return 30;
             yield return Tell("The oldest tree lowers a bough to the ground, red as a coal.", "El árbol más viejo baja una rama hasta el suelo, roja como un ascua.",
                               "Le plus vieil arbre abaisse une branche jusqu'à terre, rouge comme un charbon.");
@@ -1271,6 +1275,7 @@ namespace Qasira
             AddProp(PropKind.Tree, BoughX, BoughY, Id(30));
             Lights.Add(new Light(BoughX * 32 + 16, BoughY * 32 + 16, 1.2f, 0xFF204890));
         }
+        public bool IsBough(Prop p) => p.Id == Id(30);
         protected override string[] Tablets() => new[] {
             Tr("\"Here we stopped counting.\" Beside it, forty small marks.", "\"Aquí dejamos de contar.\" Al lado, cuarenta rayitas.",
                "« Ici, nous avons cessé de compter. » À côté, quarante petites marques.") };

@@ -28,7 +28,7 @@ scene() {
     "$V32CS" src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" $SIMARGS --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
-    if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall" "$o.txt" "$o.err" ||
+    if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|never fought" "$o.txt" "$o.err" ||
         { [ -n "$want" ] && ! grep -q "$want" "$o.txt"; }; then
         echo "FAIL $name"; grep . "$o.txt" | head -12; fail=1
     else echo "ok   $name"; fi
@@ -130,6 +130,8 @@ scene act2_save_fr 200 "" "axe False, language 2, wilds, map kept" -DT_SAVE -DT_
 SIMARGS=""
 # the branch, cut with the axe; and the labyrinths' own maps
 scene branch 4000 "$(mash a 3800 1)" "the branch is cut: True, in the marsh" -DT_BRANCH
+# ... and not before the Old Root has fought: the heartwood on the way in is only cut down
+scene rootgate 12000 "$($PY -c "print(','.join('A@%d-%d,UP@%d-%d' % (t, t + 1, t + 3, t + 24) for t in range(30, 11900, 30)))")" "yields, the branch is cut: False" -DT_BRANCH -DT_ROOTGATE -DT_AUTO
 scene floors 3500 "" "16 floors are drawn" -DT_FLOORS
 # without a card the player is told so; and the seer has a new fortune after every step of the story
 scene nocard 200 "" "There is no memory card" -DT_NOCARD

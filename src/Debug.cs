@@ -414,8 +414,14 @@ namespace Qasira
 #elif T_BRANCH
             // the Old Root has given in: the branch, for the axe
             Act2Party(19);
-            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe); Party.Set(Flag.SeenMarsh); Party.Set(Flag.RootYielded);
+            Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron); Party.Set(Flag.Axe); Party.Set(Flag.SeenMarsh);
+#if T_ROOTGATE
+            // the whole way: through the heartwood before the clearing, the fight, and only then the branch
+            Game.Current = new Field("heart", 16, 17, Dir.Up);
+#else
+            Party.Set(Flag.RootYielded);
             Game.Current = new Field("heart", 17, 6, Dir.Up);
+#endif
 #elif T_KINDLING
             // home with the heartwood: the end of what there is of the second act
             Act2Party(19);

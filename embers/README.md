@@ -86,7 +86,7 @@ What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HAN
 ## Building
 
 `make` builds the cartridge, `bin/QASIRA.v32`. It needs v32cs and v32cc (both 20261224-dev or later), v32opt (20261219-dev or later), v32as
-and python3, in `PATH` or in folders beside this one (`../v32cs/bin/v32cs`).
+and python3, in `PATH` or in folders beside the repository (`../../v32cs/bin/v32cs` from here).
 
 The build is optimized (`-O3`) unless you say otherwise, and says so:
 
@@ -106,7 +106,7 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 | `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
 | `make music` | writes the music again. (The pictures in `gfx/` are drawn by hand: no rule draws them.) |
-| `make archive` | zips the project to `../QASIRA-project-YYYYMMDD.zip` |
+| `make archive` | zips the whole repository, both games |
 
 ### Starting later in the story
 
@@ -229,4 +229,4 @@ Written in C# for v32cs. The town's music is "dream" from Hullabahue, unchanged.
 
 ## License
 
-BSD 3-Clause: see [LICENSE](LICENSE).
+BSD 3-Clause: see [LICENSE](../LICENSE).

@@ -1,0 +1,37 @@
+#!/bin/sh
+# play.sh -- plays test scenes of the game in v32sim (src/Debug.cs has the scenes) and checks what is on the text screen at
+# the end. V32CS, V32CC, V32AS, V32SIM: the tools. OPT=-O3 tests that build. SCENES="world bot" plays only those.
+cd "$(dirname "$0")/.." || exit 1
+V32CS=${V32CS:-v32cs}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
+mkdir -p tests/out
+fail=0
+
+# scene NAME FRAMES INPUT WANT [-D...]: the text screen must have WANT, and never an exception
+scene() {
+    name=$1; frames=$2; input=$3; want=$4; shift 4
+    case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
+    o=tests/out/$name
+    $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" "$o.memc"
+    "$V32CS" src/*.cs --alloc=gc --exceptions $OPT "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+        $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
+    "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" -M "$o.memc" --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
+    if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|STUCK" "$o.txt" "$o.err" || ! grep -q "$want" "$o.txt"; then
+        echo "FAIL $name"; grep . "$o.txt" | tail -12; fail=1
+    else echo "ok   $name"; fi
+    rm -f "$o.v32" "$o.vbin" "$o.asm" "$o.memc"
+}
+
+case " ${SCENES:-texts} " in *" texts "*) $PY tests/textcheck.py >tests/out/texts.txt && echo "ok   texts" || { echo "FAIL texts"; cat tests/out/texts.txt; fail=1; };; esac
+# every map, chest, foe and door can be reached, with the story in its order
+scene world 60000 "" "the world is whole" -DDEBUGSTART -DT_WORLD
+# what is saved comes back, language and all
+scene saved 300 "" "the save is whole" -DDEBUGSTART -DT_SAVED
+# a lost battle ends in the workshop, a third of the gold poorer
+scene fall 1500 "A@200-202,A@260-262,A@320-322" "workshop gold 60" -DDEBUGSTART -DT_FALL
+# a battle won on the stairs does not send the party up them, and back into the same battle
+scene stairs 9000 "" "the stairs wait" -DDEBUGSTART -DT_STAIRS -DT_AUTO
+# the test player, from the title to the credits; and again in Spanish and French, saving at every door
+scene bot 400000 "" "the ending was reached" -DT_BOT -DT_AUTO
+scene bot_es 400000 "" "saves, none failed" -DT_BOT -DT_AUTO -DT_SAVES -DT_SPANISH
+scene bot_fr 400000 "" "saves, none failed" -DT_BOT -DT_AUTO -DT_SAVES -DT_FRENCH
+exit $fail

@@ -1,5 +1,5 @@
-tests/out/
-music/v32synth_*.wav
+**/tests/out/
+v32synth_*.wav
 __pycache__/
 
 # Final Vircon32 ROM cartridge (publish releases on GitHub Releases instead)
@@ -21,6 +21,9 @@ obj/
 
 # Emulator saves / memory cards
 *.memc
+
+# The archives made by `make archive`
+*.zip
 
 # Editor & OS clutter
 .vscode/*

@@ -7,14 +7,14 @@
 #   make music      write music/qasira.tone again (python3). The pictures in gfx/ are drawn by hand: no rule draws them
 #   make map        draw gfx/map.png, the map page's picture, again from the maps (after changing one; tools/makemap.sh)
 #   make check      play test scenes in v32sim (tests/play.sh)
-#   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../v32cc/src)
-#   make archive    zip the project to ../QASIRA-project-YYYYMMDD.zip (today; ARCHDATE= for another date)
+#   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../../v32cc/src)
+#   make archive    zip the whole repository, both games (the Makefile above this folder)
 #   make clean      remove what the rules above made
 #
 # The tools come from PATH, or V32CS=, V32CC=, V32AS=, V32OPT=, V32SIM= name them; a v32tools tree
-# beside this folder (../v32cs/bin/v32cs ...) is used when they are not in PATH.
+# beside the repository (../../v32cs/bin/v32cs ...) is used when they are not in PATH.
 
-tool = $(or $(shell command -v $(1) 2>/dev/null),$(wildcard $(CURDIR)/../$(1)/bin/$(1)),$(1))
+tool = $(or $(shell command -v $(1) 2>/dev/null),$(wildcard $(CURDIR)/../../$(1)/bin/$(1)),$(1))
 export V32CS ?= $(call tool,v32cs)
 export V32CC ?= $(call tool,v32cc)
 export V32AS ?= $(call tool,v32as)
@@ -23,15 +23,12 @@ export V32SIM ?= $(call tool,v32sim)
 export PYTHON ?= python3
 PACKROM ?= packrom
 MEDIACONV ?= MEDIAtoVIRCON
-V32CCSRC ?= ../v32cc/src
+V32CCSRC ?= ../../v32cc/src
 # (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
 export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
 CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
 
-PROJ = QASIRA
-ARCHDATE ?= $(shell date '+%Y%m%d')
-ARCHIVE ?= ../$(PROJ)-project-$(ARCHDATE).zip
 
 SRC = $(wildcard src/*.cs)
 GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/story.png gfx/map.png
@@ -86,12 +83,7 @@ wav:
 clean:
 	rm -rf obj bin tests/out music/v32synth_*.wav art/__pycache__ music/__pycache__
 
-# what .gitignore leaves out is left out here too; the cartridge in bin/ is not touched
 archive:
-	@rm -f $(ARCHIVE)
-	@zip -qr $(ARCHIVE) . -x '.git' '.git/*' 'obj/*' 'bin/*' 'build/*' 'out/*' 'tests/out/*' 'music/v32synth_*.wav' \
-	    '__pycache__/*' '*/__pycache__/*' '*.pyc' '*.zip' '*.patch' '*.v32' '*.vbin' '*.vtex' '*.vsnd' '*.asm' \
-	    '*.memc' '*~' '.*.sw[op]' '*.DS_Store' '*.tmp'
-	@echo "wrote $(ARCHIVE)"
+	$(MAKE) -C .. archive
 
 .PHONY: FORCE tools all packrom music assets map check wav archive clean

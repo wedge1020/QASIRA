@@ -87,7 +87,7 @@ scene vignette_skip 400 "A@60-61,A@100-101,START@200-201" "the vignette was told
 scene bot 400000 "" "the ending was reached" -DT_BOT -DT_AUTO
 # the same, saving at every door on a memory card (by name in SCENES only)
 case " $SCENES " in *" bot_saves "*)
-    $PY -I "${MKCART:-../v32cs/tests/mkcart.py}" --blank-card tests/out/saves.memc; SIMARGS="-M tests/out/saves.memc"
+    $PY -I "${MKCART:-../../v32cs/tests/mkcart.py}" --blank-card tests/out/saves.memc; SIMARGS="-M tests/out/saves.memc"
     scene bot_saves 400000 "" "saves, none failed" -DT_BOT -DT_AUTO -DT_SAVES; SIMARGS="";;
 esac
 # the Shade, the way home and Homecoming, by a player who tries every tech

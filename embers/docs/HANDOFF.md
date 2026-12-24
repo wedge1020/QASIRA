@@ -6,8 +6,11 @@ wants next, and where each change goes in the code.
 
 ## Starting a new chat
 
+- **Where this is**: since the evening of 2026-12-24 the game lives in `embers/` of a repository it shares with its prequel, `kindling/`. Paths
+  in this file are from `embers/`. Only paths changed in the move, nothing in `src/`, `gfx/` or `music/`. What comes next for the two is in the
+  repository's `README.md`.
 - **Attach** the newest archive of the game and of the tools: QASIRA, v32cs and v32cc (all three of 2026-12-24), v32as, v32opt, v32sim. Unpack
-  them side by side (`../v32cs` and so on); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
+  them side by side (`v32cs`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
 - **How the author works**: he plays each cartridge and sends notes, often several at once. He wants the finished cartridge (there is only one now: chapters
   are always on its title), the archives, a commit blurb for the game and one for each tool that changed, and this file brought up to date (it is also in
@@ -75,7 +78,7 @@ make                 # C# -> v32cs -> C -> v32cc -> asm -> v32opt -O3 -> v32as -
 make check           # tests/play.sh: test scenes in v32sim; SCENES="world bot" picks some
 make map             # draws gfx/map.png again from the maps (tools/makemap.sh): after changing an open map
 make music           # writes music/qasira.tone again (make assets only says that the pictures are drawn by hand)
-make archive         # ../QASIRA-project-YYYYMMDD.zip
+make archive         # both games, the whole repository: ../../QASIRA-project-YYYYMMDD.zip
 ```
 
 `make check` plays about 115 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
@@ -371,7 +374,7 @@ Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
   battle ended on waits until the player has stepped off it (`Field.stay`), and nobody attacks in the first second after a door (`safe` in `Enter`).
   The `world` test now fails on a pack that is too near an arrival, and `stairs` plays his case.
 - **Tik and Yunus** (the author): nobody ever told Tik. See `docs/PREQUEL.md`, "Decided". One sentence for it in Marsa.
-- `BEFORELAMP` has a copy of this engine from before the fix: carry `Battle.Place`, `Area.WayOut`, `Field.CheckWarps`, `EndFight` and `Enter` across.
+- The prequel (`../kindling`) has a copy of this engine from before the oil chapter; this fix has been carried across to it.
 
 ## The expansion the author wanted (all done)
 

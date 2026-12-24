@@ -1,0 +1,84 @@
+# Kindling of Qasira: Before the Lamp -- builds the cartridge bin/KINDLING.v32
+#
+#   make            translate, compile, assemble and pack (v32cs, v32cc, v32opt, v32as, python3)
+#   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
+#   make tools      say which tools a build uses, and their versions
+#   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
+#   make music      write music/kindling.tone again (python3). The pictures in gfx/ are drawn by hand: no rule draws them
+#   make check      play test scenes in v32sim (tests/play.sh)
+#   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../../v32cc/src)
+#   make archive    zip the whole repository, both games (the Makefile above this folder)
+#   make clean      remove what the rules above made
+#
+# The tools come from PATH, or V32CS=, V32CC=, V32AS=, V32OPT=, V32SIM= name them; a v32tools tree
+# beside the repository (../../v32cs/bin/v32cs ...) is used when they are not in PATH.
+
+tool = $(or $(shell command -v $(1) 2>/dev/null),$(wildcard $(CURDIR)/../../$(1)/bin/$(1)),$(1))
+export V32CS ?= $(call tool,v32cs)
+export V32CC ?= $(call tool,v32cc)
+export V32AS ?= $(call tool,v32as)
+export V32OPT ?= $(call tool,v32opt)
+export V32SIM ?= $(call tool,v32sim)
+export PYTHON ?= python3
+PACKROM ?= packrom
+MEDIACONV ?= MEDIAtoVIRCON
+V32CCSRC ?= ../../v32cc/src
+# (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
+export OPT = -O3
+# garbage collection and exceptions: see README.md, "What it costs"
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
+
+
+SRC = $(wildcard src/*.cs)
+GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/prologue.png gfx/cast.png
+SONGS = title workshop hearths naming cellar zero kingsman skirmish scuffle road nonight tower dunes
+
+all: bin/KINDLING.v32
+
+# the options and tools of the last build: when they change, so does this file, and make builds again
+obj/options: FORCE
+	@mkdir -p obj
+	@echo '$(V32CS) $(V32CC) $(V32OPT) $(V32AS) $(CSFLAGS)' >$@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+
+obj/kindling.vbin obj/kindling.xml: $(SRC) music/kindling.tone tools/opt.sh obj/options
+	@mkdir -p obj
+	$(V32CS) $(SRC) $(CSFLAGS) -o obj/kindling.vbin --rom-xml=obj/kindling.xml --no-build-scripts
+
+bin/KINDLING.v32: obj/kindling.vbin $(GFX) tools/pack.py
+	@mkdir -p bin
+	$(PYTHON) tools/pack.py obj/kindling.xml $@ gfx music
+
+packrom: obj/kindling.vbin $(GFX)
+	@mkdir -p bin
+	for f in $(GFX); do $(MEDIACONV) $$f -o obj/$$(basename $$f .png).vtex || exit 1; done
+	for f in music/v32synth_*.wav; do $(MEDIACONV) $$f -o obj/$$(basename $$f .wav).vsnd || exit 1; done
+	$(PACKROM) obj/kindling.xml -o bin/KINDLING.v32
+
+tools:
+	@for t in "$(V32CS)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
+	    printf '%s: ' "$$t"; "$$t" --version 2>&1 | head -n 1; done
+	@echo "options: $(CSFLAGS)"
+
+music:
+	$(PYTHON) music/compose.py
+
+# art/stand_ins.py is run by hand, and never draws over a picture in gfx/
+assets:
+	@echo "The pictures in gfx/ are drawn by hand, and nothing here draws over them. (make music writes the music.)"
+
+check:
+	sh tests/play.sh
+
+wav:
+	@mkdir -p obj
+	$(CC) -O2 -I$(V32CCSRC) -o obj/tonewav tools/tonewav.c $(V32CCSRC)/v32synth.c -lm
+	for s in $(SONGS); do obj/tonewav music/kindling.tone $$s obj/$$s.wav; done
+
+clean:
+	rm -rf obj bin tests/out music/v32synth_*.wav art/__pycache__ music/__pycache__
+
+archive:
+	$(MAKE) -C .. archive
+
+.PHONY: FORCE tools all packrom music assets check wav archive clean

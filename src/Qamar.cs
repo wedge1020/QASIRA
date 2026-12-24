@@ -73,8 +73,8 @@ namespace Qasira
                                         "Attention aux carrés de lin ! Enfin, ce n'est pas qu'il y pousse du lin.");
                     yield return Rafi("We need lampflax. For a wick. A big one.", "Necesitamos lino de lámpara. Para una mecha. Una grande.",
                                       "Il nous faut du lin de lampe. Pour une mèche. Une grande.");
-                    yield return Zaynab("Don't we all. It only grows by a loom that's at peace, and ours hasn't been at peace since my grandmother's grandmother's day. The House of Looms shut its doors, and it weaves all on its own in there.", "Como todos. Solo crece junto a un telar en paz, y el nuestro no lo está desde los tiempos de la abuela de mi abuela. La Casa de los Telares cerró sus puertas, y teje sola ahí dentro.",
-                                        "Et à nous donc. Il ne pousse que près d'un métier en paix, et le nôtre ne l'est plus depuis la grand-mère de ma grand-mère. La Maison des Métiers a fermé ses portes, et là-dedans, ça tisse tout seul.");
+                    yield return Zaynab("Don't we all. It only grows by a loom that's at peace, and ours hasn't been at peace since before anybody's grandmother. The House of Looms shut its doors, and it weaves all on its own in there.", "Como todos. Solo crece junto a un telar en paz, y el nuestro no lo está desde antes de la abuela de nadie. La Casa de los Telares cerró sus puertas, y teje sola ahí dentro.",
+                                        "Et à nous donc. Il ne pousse que près d'un métier en paix, et le nôtre ne l'est plus depuis bien avant nos grands-mères à tous. La Maison des Métiers a fermé ses portes, et là-dedans, ça tisse tout seul.");
                     yield return Zaynab("It was Halim's loom. He wove the wick of the Great Lamp for a lampwright with cold hands and a big laugh. She said she'd be back in the spring.", "Era el telar de Halim. Tejió la mecha de la Gran Lámpara para una lamparera de manos frías y risa grande. Ella dijo que volvería en primavera.",
                                         "C'était le métier de Halim. Il a tissé la mèche de la Grande Lampe pour une lampiste aux mains froides et au grand rire. Elle avait dit qu'elle reviendrait au printemps.");
                     yield return 40;
@@ -359,8 +359,9 @@ namespace Qasira
             elder.Face(f.Player);
             yield return Elder("I can see the inn! I can see... goodness, we do need to paint the inn.", "¡Veo la posada! Veo... madre mía, hay que pintar esa posada.",
                                "Je vois l'auberge ! Je vois... mon Dieu, il faudrait vraiment repeindre l'auberge.");
-            yield return Noor("It won't last, though, will it? It's eating the kindling. It needs oil.", "Pero no durará, ¿verdad? Se está comiendo las astillas. Necesita aceite.",
-                              "Mais ça ne va pas durer, hein ? Elle mange le petit bois. Il lui faut de l'huile.");
+            yield return Noor("It won't last, though, will it? It's eating the kindling. It needs oil, and the jars were nearly empty before any of this.", "Pero no durará, ¿verdad? Se está comiendo las astillas. Necesita aceite, y las tinajas ya estaban casi vacías antes de todo esto.",
+                              "Mais ça ne va pas durer, hein ? Elle mange le petit bois. Il lui faut de l'huile, et les jarres étaient presque vides bien avant tout ça.");
+            yield return Elder("My father told me never to mention the jars.", "Mi padre me dijo que nunca hablara de las tinajas.", "Mon père m'a dit de ne jamais parler des jarres.");
             yield return Samira("Yes. Well. Would you all sit down, please?", "Sí. Bueno. ¿Os importaría sentaros?", "Oui. Bon. Vous voulez bien vous asseoir, tous ?");
             yield return 30;
             foreach (Actor a in f.Walkers) if (a.Row != Act2.SamiraRow) a.Pose = Actor.Down;
@@ -368,11 +369,17 @@ namespace Qasira
             yield return 30;
             yield return Tik("Tik is sitting. This is as sitting as Tik gets.", "Tik está sentado. Más sentado que esto, Tik no puede.",
                              "Tik est assis. Tik ne peut pas être plus assis que ça.");
-            yield return Samira("Oil for a Great Lamp doesn't come from anywhere light can go. We never fetched it ourselves. We made someone else do it. And then we locked him up, so he wouldn't tell.", "El aceite de una Gran Lámpara sale de donde la luz no llega. Nosotros nunca fuimos a buscarlo. Mandábamos a otro. Y luego lo encerramos, para que no lo contara.",
-                                "L'huile d'une Grande Lampe ne vient d'aucun endroit où la lumière peut aller. Nous n'allions jamais la chercher nous-mêmes. Nous y envoyions quelqu'un. Et puis nous l'avons enfermé, pour qu'il ne dise rien.");
+            yield return Samira("Oil for a Great Lamp doesn't come from anywhere light can go. We fetched it ourselves once. Once.", "El aceite de una Gran Lámpara sale de donde la luz no llega. Nosotros fuimos a buscarlo una vez. Una.",
+                                "L'huile d'une Grande Lampe vient d'un endroit où la lumière ne va pas. Nous y sommes allés nous-mêmes une fois. Une seule.");
+            yield return 30;
+            yield return Samira("Then we made someone else do it, until there was enough for nine hundred years. And then we locked him up, so he wouldn't tell.", "Después mandamos a otro, hasta tener para novecientos años. Y luego lo encerramos, para que no lo contara.",
+                                "Puis nous y avons envoyé quelqu'un, jusqu'à en avoir pour neuf cents ans. Et nous l'avons enfermé, pour qu'il ne dise rien.");
             yield return Rafi("Locked who up?", "¿A quién encerrasteis?", "Enfermé qui ?");
             yield return Samira("You've met him, dear. Big fellow. Smoky. You left him a lamp.", "Ya lo conoces, cielo. Grandote. De humo. Le dejaste una lamparita.",
                                 "Tu l'as rencontré, mon petit. Un grand gaillard. Plein de fumée. Vous lui avez laissé une lampe.");
+            yield return Noor("The Shade. You said you locked it up because you were ashamed.", "La Sombra. Dijiste que la encerrasteis por vergüenza.",
+                              "L'Ombre. Tu disais l'avoir enfermée parce que vous aviez honte.");
+            yield return Samira("We were. That was true. It wasn't all of it.", "Y era verdad. Pero no era toda la verdad.", "C'était vrai. Ce n'était pas toute la vérité.");
             yield return 50;
             yield return Noor("...I'm glad I'm sitting down.", "...Menos mal que estoy sentada.", "...Je suis contente d'être assise.");
             foreach (Actor a in f.Walkers) a.Pose = -1;

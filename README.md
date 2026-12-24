@@ -199,7 +199,7 @@ entering it included.
 | the canyon, the reed village | 12 to 15% |
 | a battle with a guardian | 10% |
 | a garbage collection, dunes loaded | 39800 cycles (16% of a frame, under 3 ms) |
-| program | 1956 KB |
+| program | 1963 KB |
 | music and effects | 25 KB of waves; the notes are in the program |
 | textures | 12.2 MB |
 

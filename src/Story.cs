@@ -464,8 +464,8 @@ namespace Qasira
             }
             tik.Face(f.Player);
             f.Player.Face(tik);
-            yield return Noor("Um. I think you've been asleep for about four hundred years.", "Eh... Creo que llevas unos cuatrocientos años dormido.",
-                              "Euh. Je crois que tu as dormi environ quatre cents ans.");
+            yield return Noor("Um. I think you've been asleep for about nine hundred years.", "Eh... Creo que llevas unos novecientos años dormido.",
+                              "Euh. Je crois que tu as dormi environ neuf cents ans.");
             yield return Tik("Then it's cold. Never mind! Tik is knight of this cistern, and Tik smells smoke where there should be no smoke. Are you here to hit it?", "Entonces estará fría. ¡No importa! Tik es el caballero de esta cisterna, y Tik huele humo donde no debe haber humo. ¿Venís a pegarle?",
                              "Alors elle est froide. Tant pis ! Tik est chevalier de cette citerne, et Tik sent de la fumée là où il ne devrait pas y en avoir. Vous venez pour taper dessus ?");
             yield return Rafi("That's the plan.", "Ese es el plan.", "C'est l'idée.");

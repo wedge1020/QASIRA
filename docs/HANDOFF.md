@@ -1,7 +1,7 @@
 # Embers of Qasira: hand-off
 
 This note lets a new session pick up the project. It describes the game as of 2026-12-24, after the author
-played the second act up to the kindling, and the wick, French, the cast and the new credits were added (archive `QASIRA-project-20261224.zip`, the later one of that day): how it is built and tested, what the author
+played the second act up to the kindling, and the wick, French, the cast and the new credits were added (archive `QASIRA-project-20261224.zip`, the latest one of that day: it has `docs/PREQUEL.md`): how it is built and tested, what the author
 wants next, and where each change goes in the code.
 
 ## Starting a new chat
@@ -15,8 +15,9 @@ wants next, and where each change goes in the code.
 - **His standing wishes**: fix a bug found in a v32 tool in the tool; everything goes in the normal cartridge; no names out of Tolkien; dialog
   keeps clear of the A button and leaves no scrap for a second window; Samira's "sitting down" line stays; every text in English, Spanish and French;
   his pictures in `gfx/` are never drawn over.
-- **State on 2026-12-24, 11:00**: the wick was built and sent in the morning, and he is playing it now; his notes come next. In the
-  meantime he asked for French, the credits, the cast, permanent chapters and the art guard: all done, see "Third round" below. His own
+- **State on 2026-12-24, 11:40**: the wick was built and sent in the morning, and he is playing it now; his notes come next. In the
+  meantime he asked for French, the credits, the cast, permanent chapters and the art guard: all done, see "Third round" below; and for lines about the past
+  that leave room for a prequel ("Fourth round"). His own
   save may have been spoiled by the save bug (see "Memory card"); the chapter "The Salt" starts where he stopped.
 - **Before sending**: `OPT= SCENES="world chapters texts" sh tests/play.sh`, the scenes of what changed, and `SCENES=bot_saves` in the background
   (it plays the whole game, and saves at every door; about 10 minutes). `make check` builds every scene with
@@ -216,8 +217,9 @@ by hand, but `art/handmade.py` sends whatever they write, pictures and index fil
 oil go into the free space of the author's files by hand, with their numbers in the index files; `actors2.png` still has room along its
 bottom and lower right.
 
-The author's `actors2.png` also holds three portraits of 78x78 at (640, 480), Rafi, Noor and Tik, which no code uses: they look made for
-the menu pages, which now shrink the 96x96 ones to 0.81 (see "Portraits"). Ask him whether to use them, and for one of Samira.
+The author's `actors2.png` also holds three portraits of 78x78 at (640, 480), Rafi, Noor and Tik, which no code uses: they are the size of the
+menu pages' portraits, which are now the 96x96 ones shrunk to 0.81 (see "Portraits"). He is having new ones made, with Samira, who now plays
+a central role (2026-12-24). When they come: a row of regions, and draw them at 1:1 on the menu pages. The place for a fourth, (874, 480), is free.
 
 ## The second act so far
 
@@ -292,6 +294,10 @@ the menu pages, which now shrink the 96x96 ones to 0.81 (see "Portraits"). Ask h
   - `tests/textcheck.py` also measures what has a place of a fixed width. It found a few English and Spanish lines that ran out of their
     window (the names and words of three of Samira's techs, one of the magician's, a hint): shortened.
 
+- **Fourth round, the same day**: the lines about the past agree now, and carry three hints for what is to come (all decided with the author; see
+  `docs/PREQUEL.md`): the lampwrights fetched the oil themselves "once" and Yunus's is the oldest stone; the jars were nearly empty before the
+  Shade came; Tik's six fellows are still at their posts (`Act2.WardenFalls`).
+
 ## The wick (`src/Qamar.cs`, 2026-12-24)
 
 The author asked for the wick next, with a need to become a Magician, and more power-ups (the shops ran out at Homecoming).
@@ -339,7 +345,13 @@ Story (the author's idea, to be shaped further with them):
 6. **Three more labyrinths.** (Done: the mine, the Whisperwood, the House of Looms.)
 7. **The oil** (the author's idea, 2026-12-23, still a way off): it takes the help of the Shade, the first act's last foe, who
    becomes an ally of sorts. It may be the oil of a plant guarded by some mythical creature, or of the creature
-   itself; not a dragon.
+   itself; not a dragon. Decided on 2026-12-24: what the Shade fetched nine hundred years ago was running out anyway, so there is no time to
+   lose; and one of Tik's six fellows is still at its post, on the way to the oil or in the town where Tik stays.
+
+8. **Room for a prequel** (the author's idea, 2026-12-24; he may or may not make it): Samira and Tik, nine hundred years ago, as the Lampwrights
+   set all this up. Each game must stand on its own, and QASIRA must say nothing that a prequel would have to contradict. The rules, what is
+   settled, what stays open, lines that disagree today and ideas are in `docs/PREQUEL.md` (in the claude.ai project: `qasira/PREQUEL.md`).
+   **Read it before writing any line about the past.**
 
 Items 1, 2, 3, the wick, and the first half of 5 are done.
 

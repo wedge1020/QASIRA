@@ -575,6 +575,12 @@ namespace Qasira
             yield return Samira("Rest now. Your shift is over.", "Descansa ya. Tu turno ha terminado.", "Repose-toi. Ton service est fini.");
             Synth.Sfx(Music.light);
             for (int i = 0; i < 5; i++) f.Burst(Gfx.Spark, 2, f.Player.X + (i - 2) * 16, f.Player.Y - 40 - i % 2 * 12, 10);
+            yield return 40;
+            // the other six: one of them is still at its post, further on (docs/PREQUEL.md)
+            yield return Tik("Tik is number seven. Nobody ever says where one to six are.", "Tik es el número siete. Nadie dice nunca dónde están del uno al seis.",
+                             "Tik est le numéro sept. Personne ne dit jamais où sont les numéros un à six.");
+            yield return Samira("At their posts, dear, the last I saw. I never told them to stop, either.", "En sus puestos, cielo, la última vez que los vi. Tampoco a ellos les dije que pararan.",
+                                "À leur poste, mon grand, la dernière fois que je les ai vus. À eux non plus, je n'ai jamais dit d'arrêter.");
             IEnumerator<int> got = Quest.GetTool(f, Flag.StarIron);
             while (got.MoveNext()) yield return got.Current;
             Party.RestAll();
@@ -737,8 +743,8 @@ namespace Qasira
                                                       "LE REPOS DES LAMPISTES. Ils dorment profondément. Pour en appeler un, allumez les lampes dans l'ordre où ils arrivaient au travail, et la sienne après toutes les autres.");
             Grave(8, 8, 3, Tr("OMAR, foreman. \"I'm on my way.\" He came when the work was done, every day for thirty years.", "OMAR, capataz. \"Ya voy.\" Llegó cuando el trabajo estaba hecho, todos los días durante treinta años.",
                               "OMAR, contremaître. « J'arrive. » Il venait quand l'ouvrage était fini, tous les jours pendant trente ans."));
-            Grave(24, 8, 1, Tr("YUNUS, apprentice. He had the shutters open before the birds were up.", "YUNUS, aprendiz. Abría los postigos antes de que se levantaran los pájaros.",
-                               "YUNUS, apprenti. Il ouvrait les volets avant que les oiseaux soient levés."));
+            Grave(24, 8, 1, Tr("YUNUS, apprentice. He had the shutters open before the birds were up. His is the oldest stone here.", "YUNUS, aprendiz. Abría los postigos antes de que se levantaran los pájaros. Su lápida es la más antigua.",
+                               "YUNUS, apprenti. Il ouvrait les volets avant que les oiseaux soient levés. Sa pierre est la plus ancienne."));
             Grave(9, 14, 2, Tr("DALILA, glassblower. She came with the bread, and never once shared it.", "DALILA, vidriera. Llegaba con el pan, y no lo compartió ni una sola vez.",
                                "DALILA, souffleuse de verre. Elle arrivait avec le pain, et ne l'a jamais partagé une seule fois."));
             Grave(SamGraveX, SamGraveY, 4, Tr("SAMIRA, lampwright. \"Somewhere quiet, please.\" The grass on it is freshly flattened, as if someone had just lain down.", "SAMIRA, lamparera. \"En un sitio tranquilo, por favor.\" La hierba está recién aplastada, como si alguien se acabara de tumbar.",

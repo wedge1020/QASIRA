@@ -36,7 +36,7 @@ namespace Qasira
         static int Progress()
         {
             int n = 0;
-            for (int i = 0; i < Party.FlagCount; i++) if (i != (int)Flag.Spanish && Party.Is((Flag)i)) n++;
+            for (int i = 0; i < Party.FlagCount; i++) if (!Party.IsLanguage(i) && Party.Is((Flag)i)) n++;
             for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) n++;
             return n;
         }

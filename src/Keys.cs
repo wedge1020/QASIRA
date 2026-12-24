@@ -107,15 +107,15 @@ namespace Qasira
         public static void DrawHelp(int x, int y)
         {
             Gfx.Window(x, y, 608, 142);
-            Gfx.Text(x + 20, y + 6, Tr("Keyboard (v32kbd on gamepad port 3):", "Teclado (v32kbd en el puerto 3):"), Gfx.GoldInk);
-            Gfx.Text(x + 400, y + 6, connected ? Tr("connected", "conectado") : Tr("not found", "no está"), connected ? Gfx.GreenInk : Gfx.Dim);
+            Gfx.Text(x + 20, y + 6, Tr("Keyboard (v32kbd on gamepad port 3):", "Teclado (v32kbd en el puerto 3):", "Clavier (v32kbd sur le port 3) :"), Gfx.GoldInk);
+            Gfx.Text(x + 400, y + 6, connected ? Tr("connected", "conectado", "branché") : Tr("not found", "no está", "absent"), connected ? Gfx.GreenInk : Gfx.Dim);
             string[] rows = {
-                Tr("Walk, choose", "Andar, elegir"), Tr("arrows or W A S D", "flechas o W A S D"),
-                Tr("Talk, sabre, OK (A)", "Hablar, sable, aceptar (A)"), Tr("Z, J, Space, Enter", "Z, J, Espacio, Intro"),
-                Tr("Run, back (B)", "Correr, volver (B)"), Tr("X, K, Shift, Backspace", "X, K, Mayús, Retroceso"),
-                Tr("Spark from the rod (X)", "Chispa de la vara (X)"), "C, L",
-                Tr("Menu (Start), map (Y)", "Menú (Start), mapa (Y)"), Tr("Esc, P; V, I", "Esc, P; V, I"),
-                Tr("Next friend (R)", "Otro amigo (R)"), "E, Tab",
+                Tr("Walk, choose", "Andar, elegir", "Marcher, choisir"), Tr("arrows or W A S D", "flechas o W A S D", "flèches ou W A S D"),
+                Tr("Talk, sabre, OK (A)", "Hablar, sable, aceptar (A)", "Parler, sabre, OK (A)"), Tr("Z, J, Space, Enter", "Z, J, Espacio, Intro", "Z, J, Espace, Entrée"),
+                Tr("Run, back (B)", "Correr, volver (B)", "Courir, retour (B)"), Tr("X, K, Shift, Backspace", "X, K, Mayús, Retroceso", "X, K, Maj, Retour arrière"),
+                Tr("Spark from the rod (X)", "Chispa de la vara (X)", "Étincelle du bâton (X)"), "C, L",
+                Tr("Menu (Start), map (Y)", "Menú (Start), mapa (Y)", "Menu (Start), carte (Y)"), Tr("Esc, P; V, I", "Esc, P; V, I", "Échap, P ; V, I"),
+                Tr("Next friend (R)", "Otro amigo (R)", "Ami suivant (R)"), "E, Tab",
             };
             for (int i = 0; i < rows.Length; i += 2) {
                 int ty = y + 26 + i / 2 * 18;

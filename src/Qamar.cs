@@ -15,15 +15,15 @@ namespace Qasira
         const int PRafi = 0, PNoor = 1, PTik = 2, PElder = 3, PSamira = 22;
         public const int Weaver = Actor.QamarRows, Merchant = Actor.QamarRows + 1, Layl = Actor.QamarRows + 2, OldMan = Actor.QamarRows + 3;
 
-        static int Rafi(string en, string es) => Dialog.Say("RAFI", PRafi, Tr(en, es));
-        static int Noor(string en, string es) => Dialog.Say("NOOR", PNoor, Tr(en, es));
-        static int Tik(string en, string es) => Dialog.Say("TIK", PTik, Tr(en, es));
-        static int Elder(string en, string es) => Dialog.Say(Tr("ELDER", "ANCIANO"), PElder, Tr(en, es));
-        static int Samira(string en, string es) => Dialog.Say("SAMIRA", PSamira, Tr(en, es));
-        static int Zaynab(string en, string es) => Dialog.Say("ZAYNAB", -1, Tr(en, es));
-        static int LaylSays(string en, string es) => Dialog.Say(Tr("MASTER LAYL", "MAESTRA LAYL"), -1, Tr(en, es));
-        static int Veil(string en, string es) => Dialog.Say(Tr("THE LONG VEIL", "EL VELO LARGO"), -1, Tr(en, es));
-        static int Tell(string en, string es) => Dialog.Tell(Tr(en, es));
+        static int Rafi(string en, string es, string fr) => Dialog.Say("RAFI", PRafi, Tr(en, es, fr));
+        static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
+        static int Tik(string en, string es, string fr) => Dialog.Say("TIK", PTik, Tr(en, es, fr));
+        static int Elder(string en, string es, string fr) => Dialog.Say(Tr("ELDER", "ANCIANO", "ANCIEN"), PElder, Tr(en, es, fr));
+        static int Samira(string en, string es, string fr) => Dialog.Say("SAMIRA", PSamira, Tr(en, es, fr));
+        static int Zaynab(string en, string es, string fr) => Dialog.Say("ZAYNAB", -1, Tr(en, es, fr));
+        static int LaylSays(string en, string es, string fr) => Dialog.Say(Tr("MASTER LAYL", "MAESTRA LAYL", "MAÎTRESSE LAYL"), -1, Tr(en, es, fr));
+        static int Veil(string en, string es, string fr) => Dialog.Say(Tr("THE LONG VEIL", "EL VELO LARGO", "LE LONG VOILE"), -1, Tr(en, es, fr));
+        static int Tell(string en, string es, string fr) => Dialog.Tell(Tr(en, es, fr));
 
         static Actor Walker(Field f, int row)
         {
@@ -41,19 +41,23 @@ namespace Qasira
         {
             Party.Set(Flag.SeenSalt);
             yield return Wait.Fade;
-            yield return Rafi("Is that snow?", "¿Eso es nieve?");
-            yield return Samira("Salt. There was a sea here once. It left before I was born, and it didn't say goodbye.", "Sal. Aquí hubo un mar. Se fue antes de que yo naciera, y sin despedirse.");
-            yield return Tik("Tik will not lick it. ...Tik has licked it.", "Tik no la va a lamer. ...Tik la ha lamido.");
+            yield return Rafi("Is that snow?", "¿Eso es nieve?", "C'est de la neige ?");
+            yield return Samira("Salt. There was a sea here once. It left before I was born, and it didn't say goodbye.", "Sal. Aquí hubo un mar. Se fue antes de que yo naciera, y sin despedirse.",
+                                "Du sel. Il y avait une mer, ici, autrefois. Elle est partie avant ma naissance, sans dire au revoir.");
+            yield return Tik("Tik will not lick it. ...Tik has licked it.", "Tik no la va a lamer. ...Tik la ha lamido.", "Tik ne le léchera pas. ...Tik l'a léché.");
         }
 
         public static IEnumerator<int> QamarSeen()
         {
             Party.Set(Flag.SeenQamar);
             yield return Wait.Fade;
-            yield return Rafi("It's lit. The whole town is lit! But the Lamp's out.", "Está iluminado. ¡Todo el pueblo está iluminado! Pero la Lámpara está apagada.");
-            yield return Samira("Qamar never had our light. It's always been night here. They're rather proud of it.", "A Qamar nunca le llegó nuestra luz. Aquí siempre ha sido de noche. Están bastante orgullosos.");
-            yield return Tik("Samira is holding Tik's hand very tight.", "Samira le aprieta mucho la mano a Tik.");
-            yield return Samira("Am I? ...It's nothing, dear. It's just that it hasn't changed.", "¿Sí? ...No es nada, cielo. Es que no ha cambiado.");
+            yield return Rafi("It's lit. The whole town is lit! But the Lamp's out.", "Está iluminado. ¡Todo el pueblo está iluminado! Pero la Lámpara está apagada.",
+                              "C'est éclairé. Toute la ville est éclairée ! Pourtant la Lampe est éteinte.");
+            yield return Samira("Qamar never had our light. It's always been night here. They're rather proud of it.", "A Qamar nunca le llegó nuestra luz. Aquí siempre ha sido de noche. Están bastante orgullosos.",
+                                "Qamar n'a jamais eu notre lumière. Ici, il a toujours fait nuit. Ils en sont plutôt fiers.");
+            yield return Tik("Samira is holding Tik's hand very tight.", "Samira le aprieta mucho la mano a Tik.", "Samira serre très fort la main de Tik.");
+            yield return Samira("Am I? ...It's nothing, dear. It's just that it hasn't changed.", "¿Sí? ...No es nada, cielo. Es que no ha cambiado.",
+                                "Ah oui ? ...Ce n'est rien, mon grand. C'est juste que rien n'a changé.");
         }
 
         // ---- the town
@@ -65,39 +69,57 @@ namespace Qasira
                 if (!Party.Is(Flag.MetZaynab)) {
                     n.Show(0);
                     yield return 30;
-                    yield return Zaynab("Mind the flax beds! Not that there's any flax in them.", "¡Cuidado con los bancales de lino! No es que quede lino en ellos.");
-                    yield return Rafi("We need lampflax. For a wick. A big one.", "Necesitamos lino de lámpara. Para una mecha. Una grande.");
-                    yield return Zaynab("Don't we all. It only grows by a loom that's at peace, and ours hasn't been at peace since my grandmother's grandmother's day. The House of Looms shut its doors, and it weaves all on its own in there.", "Como todos. Solo crece junto a un telar en paz, y el nuestro no lo está desde los tiempos de la abuela de mi abuela. La Casa de los Telares cerró sus puertas, y teje sola ahí dentro.");
-                    yield return Zaynab("It was Halim's loom. He wove the wick of the Great Lamp for a lampwright with cold hands and a big laugh. She said she'd be back in the spring.", "Era el telar de Halim. Tejió la mecha de la Gran Lámpara para una lamparera de manos frías y risa grande. Ella dijo que volvería en primavera.");
+                    yield return Zaynab("Mind the flax beds! Not that there's any flax in them.", "¡Cuidado con los bancales de lino! No es que quede lino en ellos.",
+                                        "Attention aux carrés de lin ! Enfin, ce n'est pas qu'il y pousse du lin.");
+                    yield return Rafi("We need lampflax. For a wick. A big one.", "Necesitamos lino de lámpara. Para una mecha. Una grande.",
+                                      "Il nous faut du lin de lampe. Pour une mèche. Une grande.");
+                    yield return Zaynab("Don't we all. It only grows by a loom that's at peace, and ours hasn't been at peace since my grandmother's grandmother's day. The House of Looms shut its doors, and it weaves all on its own in there.", "Como todos. Solo crece junto a un telar en paz, y el nuestro no lo está desde los tiempos de la abuela de mi abuela. La Casa de los Telares cerró sus puertas, y teje sola ahí dentro.",
+                                        "Et à nous donc. Il ne pousse que près d'un métier en paix, et le nôtre ne l'est plus depuis la grand-mère de ma grand-mère. La Maison des Métiers a fermé ses portes, et là-dedans, ça tisse tout seul.");
+                    yield return Zaynab("It was Halim's loom. He wove the wick of the Great Lamp for a lampwright with cold hands and a big laugh. She said she'd be back in the spring.", "Era el telar de Halim. Tejió la mecha de la Gran Lámpara para una lamparera de manos frías y risa grande. Ella dijo que volvería en primavera.",
+                                        "C'était le métier de Halim. Il a tissé la mèche de la Grande Lampe pour une lampiste aux mains froides et au grand rire. Elle avait dit qu'elle reviendrait au printemps.");
                     yield return 40;
-                    yield return Tik("Samira has a big laugh.", "Samira tiene una risa grande.");
-                    yield return Samira("...The Lamp took longer than we thought. And then I died. I did mean to write.", "...La Lámpara nos llevó más de lo previsto. Y luego me morí. Pensaba escribirle, de verdad.");
-                    yield return Zaynab("Ah. Then you'd better go in, my dear. He never stopped weaving, you see. He's long gone, but the waiting went on without him.", "Ah. Entonces más vale que entres, querida. Él nunca dejó de tejer, ¿sabes? Hace mucho que se fue, pero la espera siguió sin él.");
-                    yield return Zaynab("Swords are no good in there. You cut the cloth, and it closes. It takes magic. The old weavers walked all three roads, and the house asks for all three. Talk to Master Layl at the guild.", "Ahí dentro las espadas no sirven. Cortas la tela y se cierra. Hace falta magia. Los viejos tejedores seguían los tres caminos, y la casa los pide todos. Habla con la maestra Layl, en el gremio.");
+                    yield return Tik("Samira has a big laugh.", "Samira tiene una risa grande.", "Samira a un grand rire.");
+                    yield return Samira("...The Lamp took longer than we thought. And then I died. I did mean to write.", "...La Lámpara nos llevó más de lo previsto. Y luego me morí. Pensaba escribirle, de verdad.",
+                                        "...La Lampe a pris plus de temps que prévu. Et puis je suis morte. Je comptais bien écrire.");
+                    yield return Zaynab("Ah. Then you'd better go in, my dear. He never stopped weaving, you see. He's long gone, but the waiting went on without him.", "Ah. Entonces más vale que entres, querida. Él nunca dejó de tejer, ¿sabes? Hace mucho que se fue, pero la espera siguió sin él.",
+                                        "Ah. Alors vous feriez mieux d'entrer, ma chère. Il n'a jamais cessé de tisser, voyez-vous. Il est parti depuis longtemps, mais l'attente a continué sans lui.");
+                    yield return Zaynab("Swords are no good in there. You cut the cloth, and it closes. It takes magic. The old weavers walked all three roads, and the house asks for all three. Talk to Master Layl at the guild.", "Ahí dentro las espadas no sirven. Cortas la tela y se cierra. Hace falta magia. Los viejos tejedores seguían los tres caminos, y la casa los pide todos. Habla con la maestra Layl, en el gremio.",
+                                        "Les épées ne valent rien, là-dedans. On coupe la toile, et elle se referme. Il faut de la magie. Les vieux tisserands suivaient les trois voies, et la maison demande les trois. Parlez à Maîtresse Layl, à la guilde.");
                     Party.Set(Flag.MetZaynab);
                     Synth.Sfx(Music.unlock);
-                    yield return Tell("Zaynab gives you the key to the House of Looms, at the north end of the square.", "Zaynab os da la llave de la Casa de los Telares, al norte de la plaza.");
+                    yield return Tell("Zaynab gives you the key to the House of Looms, at the north end of the square.", "Zaynab os da la llave de la Casa de los Telares, al norte de la plaza.",
+                                      "Zaynab vous donne la clé de la Maison des Métiers, au nord de la place.");
                     break;
                 }
-                yield return Party.Is(Flag.Wick) ? Zaynab("Look at it! Blue as far as the wall. My grandmother told me it smelled of rain. She'd only heard it from hers.", "¡Míralo! Azul hasta el muro. Mi abuela me decía que olía a lluvia. A ella se lo había contado la suya.") :
-                    free ? Zaynab("It's gone quiet in there. I haven't heard quiet since I was born. Is it always this loud?", "Ahí dentro ya no se oye nada. No había oído el silencio en mi vida. ¿Siempre hace tanto ruido?") :
-                    Zaynab("The spools want a magician. The knots want somebody strong. And if you meet anything that's hurt in there, be kind. It's a house, not a battlefield.", "Los carretes quieren un mago. Los nudos, a alguien fuerte. Y si veis algo herido ahí dentro, sed amables. Es una casa, no un campo de batalla.");
+                yield return Party.Is(Flag.Wick) ? Zaynab("Look at it! Blue as far as the wall. My grandmother told me it smelled of rain. She'd only heard it from hers.", "¡Míralo! Azul hasta el muro. Mi abuela me decía que olía a lluvia. A ella se lo había contado la suya.",
+                                                          "Regardez ça ! Du bleu jusqu'au mur. Ma grand-mère disait que ça sentait la pluie. Elle le tenait seulement de la sienne.") :
+                    free ? Zaynab("It's gone quiet in there. I haven't heard quiet since I was born. Is it always this loud?", "Ahí dentro ya no se oye nada. No había oído el silencio en mi vida. ¿Siempre hace tanto ruido?",
+                                  "C'est silencieux, là-dedans. Je n'avais jamais entendu le silence de ma vie. C'est toujours aussi bruyant ?") :
+                    Zaynab("The spools want a magician. The knots want somebody strong. And if you meet anything that's hurt in there, be kind. It's a house, not a battlefield.", "Los carretes quieren un mago. Los nudos, a alguien fuerte. Y si veis algo herido ahí dentro, sed amables. Es una casa, no un campo de batalla.",
+                           "Les bobines veulent un mage. Les noeuds veulent quelqu'un de fort. Et si vous croisez quelqu'un de blessé, soyez gentils. C'est une maison, pas un champ de bataille.");
                 break;
             case "kid":
-                yield return Dialog.Say(Tr("KID", "NIÑA"), -1, Tr("Is it true that where you live the sky turns BLUE? And nobody runs away?", "¿Es verdad que donde vives el cielo se pone AZUL? ¿Y nadie sale corriendo?"));
+                yield return Dialog.Say(Tr("KID", "NIÑA", "ENFANT"), -1, Tr("Is it true that where you live the sky turns BLUE? And nobody runs away?", "¿Es verdad que donde vives el cielo se pone AZUL? ¿Y nadie sale corriendo?",
+                                                            "C'est vrai que chez vous, le ciel devient BLEU ? Et que personne ne s'enfuit ?"));
                 n.Show(1);
                 break;
             case "guard":
-                yield return Dialog.Say(Tr("GATEKEEPER", "PORTERO"), -1, Party.Is(Flag.Wick) ? Tr("The moths have stopped coming out at night. Which is always. I might get some sleep, whenever that is.", "Las polillas ya no salen de noche. O sea, nunca. A lo mejor duermo un poco, cuando toque.") :
-                    Tr("Welcome to Qamar. It's midnight. It's always midnight. Shops are open.", "Bienvenidos a Qamar. Es medianoche. Siempre es medianoche. Las tiendas están abiertas."));
+                yield return Dialog.Say(Tr("GATEKEEPER", "PORTERO", "PORTIÈRE"), -1, Party.Is(Flag.Wick) ? Tr("The moths have stopped coming out at night. Which is always. I might get some sleep, whenever that is.", "Las polillas ya no salen de noche. O sea, nunca. A lo mejor duermo un poco, cuando toque.",
+                                                            "Les mites ne sortent plus la nuit. C'est-à-dire jamais. Je vais peut-être dormir un peu, si je trouve quand.") :
+                    Tr("Welcome to Qamar. It's midnight. It's always midnight. Shops are open.", "Bienvenidos a Qamar. Es medianoche. Siempre es medianoche. Las tiendas están abiertas.",
+                       "Bienvenue à Qamar. Il est minuit. Il est toujours minuit. Les boutiques sont ouvertes."));
                 break;
             case "oldman":
-                yield return Dialog.Say(Tr("OLD MAN", "VIEJO"), -1, free ? Tr("I dreamed last night! About a goat. It wasn't a very good dream, but it was mine.", "¡Anoche soñé! Con una cabra. No fue un gran sueño, pero era mío.") :
-                    Tr("Nobody dreams in Qamar. We used to. I think the loom ran out of flax, and started on whatever it could reach.", "En Qamar nadie sueña. Antes sí. Creo que al telar se le acabó el lino, y siguió con lo que tenía a mano."));
+                yield return Dialog.Say(Tr("OLD MAN", "VIEJO", "VIEIL HOMME"), -1, free ? Tr("I dreamed last night! About a goat. It wasn't a very good dream, but it was mine.", "¡Anoche soñé! Con una cabra. No fue un gran sueño, pero era mío.",
+                                                            "J'ai rêvé, la nuit dernière ! D'une chèvre. Ce n'était pas un très bon rêve, mais il était à moi.") :
+                    Tr("Nobody dreams in Qamar. We used to. I think the loom ran out of flax, and started on whatever it could reach.", "En Qamar nadie sueña. Antes sí. Creo que al telar se le acabó el lino, y siguió con lo que tenía a mano.",
+                       "Personne ne rêve, à Qamar. Avant, si. Je crois que le métier a manqué de lin, et qu'il s'est servi de ce qu'il avait à portée."));
                 break;
             case "weaver":
-                yield return Dialog.Say(Tr("WEAVER", "TEJEDORA"), -1, free ? Tr("They say he's finally finished it. I'd like to see that cloth. I'd like to see anybody finish anything.", "Dicen que por fin la terminó. Me gustaría ver esa tela. Me gustaría ver a alguien terminar algo.") :
-                    Tr("Fire's what they mind, the cloth things. Fire, and a bit of lightning. We don't keep either near the wool.", "A las cosas de tela les molesta el fuego. El fuego, y algún rayo. Nosotros no tenemos ni lo uno ni lo otro cerca de la lana."));
+                yield return Dialog.Say(Tr("WEAVER", "TEJEDORA", "TISSERANDE"), -1, free ? Tr("They say he's finally finished it. I'd like to see that cloth. I'd like to see anybody finish anything.", "Dicen que por fin la terminó. Me gustaría ver esa tela. Me gustaría ver a alguien terminar algo.",
+                                                            "On dit qu'il l'a enfin terminée. J'aimerais voir cette toile. J'aimerais voir quelqu'un terminer quelque chose.") :
+                    Tr("Fire's what they mind, the cloth things. Fire, and a bit of lightning. We don't keep either near the wool.", "A las cosas de tela les molesta el fuego. El fuego, y algún rayo. Nosotros no tenemos ni lo uno ni lo otro cerca de la lana.",
+                       "C'est le feu qu'elles craignent, les choses en toile. Le feu, et un peu la foudre. On ne garde ni l'un ni l'autre près de la laine."));
                 break;
             }
         }
@@ -106,22 +128,28 @@ namespace Qasira
         {
             if (!Party.Is(Flag.MetLayl)) {
                 Party.Set(Flag.MetLayl);
-                yield return LaylSays("You've met my sister Safa. I can tell. You're standing with your weight on the wrong foot.", "Conoces a mi hermana Safa. Se te nota. Cargas el peso en el pie equivocado.");
-                yield return LaylSays("She'll have told you to pick a road and be happy. Nonsense. You've got three. The House of Looms was built by people who knew that.", "Te habrá dicho que elijas un camino y seas feliz. Tonterías. Tienes tres. La Casa de los Telares la hizo gente que lo sabía.");
-                yield return LaylSays("A MAGICIAN's spark turns the spools, and they weave you a bridge. A FIGHTER cuts knots that a magician only tickles. And a SAINT... well. You'll know when.", "La chispa de un MAGO hace girar los carretes, y ellos te tejen un puente. Un LUCHADOR corta nudos que a un mago solo le hacen cosquillas. Y un SANTO... bueno. Ya sabrás cuándo.");
-                yield return LaylSays("There are road stones in there. Touch one, and change as often as you please. In a fight, be the magician. You can't stab a curtain.", "Ahí dentro hay piedras de los caminos. Toca una y cambia cuanto quieras. En combate, sé el mago. A una cortina no se la apuñala.");
+                yield return LaylSays("You've met my sister Safa. I can tell. You're standing with your weight on the wrong foot.", "Conoces a mi hermana Safa. Se te nota. Cargas el peso en el pie equivocado.",
+                                      "Tu as rencontré ma soeur Safa. Ça se voit. Tu te tiens sur le mauvais pied.");
+                yield return LaylSays("She'll have told you to pick a road and be happy. Nonsense. You've got three. The House of Looms was built by people who knew that.", "Te habrá dicho que elijas un camino y seas feliz. Tonterías. Tienes tres. La Casa de los Telares la hizo gente que lo sabía.",
+                                      "Elle t'a sûrement dit de choisir une voie et d'être heureux. Sottises. Tu en as trois. La Maison des Métiers a été bâtie par des gens qui le savaient.");
+                yield return LaylSays("A MAGICIAN's spark turns the spools, and they weave you a bridge. A FIGHTER cuts knots that a magician only tickles. And a SAINT... well. You'll know when.", "La chispa de un MAGO hace girar los carretes, y ellos te tejen un puente. Un LUCHADOR corta nudos que a un mago solo le hacen cosquillas. Y un SANTO... bueno. Ya sabrás cuándo.",
+                                      "L'étincelle d'un MAGE fait tourner les bobines, et elles te tissent un pont. Un GUERRIER tranche les noeuds qu'un mage chatouille à peine. Et un SAINT... eh bien. Tu sauras quand.");
+                yield return LaylSays("There are road stones in there. Touch one, and change as often as you please. In a fight, be the magician. You can't stab a curtain.", "Ahí dentro hay piedras de los caminos. Toca una y cambia cuanto quieras. En combate, sé el mago. A una cortina no se la apuñala.",
+                                      "Il y a des pierres de voie, là-dedans. Touches-en une, et change autant que tu veux. Au combat, sois mage. On ne poignarde pas un rideau.");
             }
-            IEnumerator<int> road = Story.ChooseRoad(f, Tr("MASTER LAYL", "MAESTRA LAYL"), -1, Tr("Suit yourself. Weight on the other foot.", "Como quieras. El peso, en el otro pie."));
+            IEnumerator<int> road = Story.ChooseRoad(f, Tr("MASTER LAYL", "MAESTRA LAYL", "MAÎTRESSE LAYL"), -1, Tr("Suit yourself. Weight on the other foot.", "Como quieras. El peso, en el otro pie.", "Comme tu voudras. L'autre pied, le poids."));
             while (road.MoveNext()) yield return road.Current;
         }
 
         public static IEnumerator<int> Nizar(Field f)
         {
-            yield return Dialog.Ask("NIZAR", -1, Tr("Moonthread, silver, good dark steel. You won't find better, because there isn't any.", "Hilo de luna, plata, buen acero oscuro. No encontraréis nada mejor, porque no lo hay."), Tr("Show me", "A ver"), Tr("Goodbye", "Adiós"));
+            yield return Dialog.Ask("NIZAR", -1, Tr("Moonthread, silver, good dark steel. You won't find better, because there isn't any.", "Hilo de luna, plata, buen acero oscuro. No encontraréis nada mejor, porque no lo hay.",
+                                                    "Fil de lune, argent, bon acier sombre. Vous ne trouverez pas mieux, parce qu'il n'y en a pas."), Tr("Show me", "A ver", "Montrez-moi"), Tr("Goodbye", "Adiós", "Au revoir"));
             if (Dialog.Picked == 0) {
                 Game.Current = new ShopMenu(f, f.Map.Title, Items.BestTier);
                 yield return 2;
-                yield return Dialog.Say("NIZAR", -1, Tr("Tell my cousin Yusuf that his prices are a crime. Then tell him mine.", "Dile a mi primo Yusuf que sus precios son un crimen. Y luego dile los míos."));
+                yield return Dialog.Say("NIZAR", -1, Tr("Tell my cousin Yusuf that his prices are a crime. Then tell him mine.", "Dile a mi primo Yusuf que sus precios son un crimen. Y luego dile los míos.",
+                                                        "Dites à mon cousin Yusuf que ses prix sont un crime. Ensuite, dites-lui les miens."));
             }
         }
 
@@ -130,9 +158,11 @@ namespace Qasira
         {
             Party.Set(Flag.SeenLoom);
             yield return Wait.Fade;
-            yield return Rafi("Listen. Something's knocking.", "Escuchad. Algo golpea.");
-            yield return Samira("The shuttle. Left, right, left. He used to hum along with it.", "La lanzadera. Izquierda, derecha, izquierda. Él tarareaba al compás.");
-            yield return Tik("Tik sees a stone with three colours. Tik likes the red one.", "Tik ve una piedra de tres colores. A Tik le gusta el rojo.");
+            yield return Rafi("Listen. Something's knocking.", "Escuchad. Algo golpea.", "Écoutez. Quelque chose cogne.");
+            yield return Samira("The shuttle. Left, right, left. He used to hum along with it.", "La lanzadera. Izquierda, derecha, izquierda. Él tarareaba al compás.",
+                                "La navette. Gauche, droite, gauche. Il fredonnait en même temps.");
+            yield return Tik("Tik sees a stone with three colours. Tik likes the red one.", "Tik ve una piedra de tres colores. A Tik le gusta el rojo.",
+                             "Tik voit une pierre à trois couleurs. Tik aime la rouge.");
         }
 
         public static IEnumerator<int> RoadStone(Field f)
@@ -148,7 +178,8 @@ namespace Qasira
         {
             if (Party.Class != Role.Fighter) {
                 Synth.Sfx(Music.hit);
-                yield return Tell("Cords as thick as your arm, pulled tight. Your blade only frets at them. This wants a FIGHTER's shoulder.", "Cuerdas gruesas como un brazo, bien tensas. Tu hoja apenas las roza. Esto pide el hombro de un LUCHADOR.");
+                yield return Tell("Cords as thick as your arm, pulled tight. Your blade only frets at them. This wants a FIGHTER's shoulder.", "Cuerdas gruesas como un brazo, bien tensas. Tu hoja apenas las roza. Esto pide el hombro de un LUCHADOR.",
+                                  "Des cordes grosses comme le bras, tendues à craquer. Votre lame ne fait que les effilocher. Il faut l'épaule d'un GUERRIER.");
                 yield break;
             }
             float x = p.X * 32 + 16, y = p.Y * 32 + 28;
@@ -169,12 +200,15 @@ namespace Qasira
         public static IEnumerator<int> Moth(Field f, Npc n)
         {
             if (Party.Class != Role.Saint) {
-                yield return Tell("A moth of pale cloth, with one wing torn from edge to edge. It's shivering, right across the way. It doesn't try to bite.", "Una polilla de tela pálida, con un ala rasgada de punta a punta. Tiembla en mitad del paso. No intenta morder.");
-                yield return Party.Class == Role.Fighter ? Rafi("I'm not going to step over it. It needs somebody gentler than me. A SAINT.", "No voy a pasarle por encima. Necesita a alguien más delicado que yo. Un SANTO.") :
-                    Rafi("Sparks won't help it. It needs a SAINT.", "Las chispas no la ayudarán. Necesita un SANTO.");
+                yield return Tell("A moth of pale cloth, with one wing torn from edge to edge. It's shivering, right across the way. It doesn't try to bite.", "Una polilla de tela pálida, con un ala rasgada de punta a punta. Tiembla en mitad del paso. No intenta morder.",
+                                  "Une mite de toile pâle, une aile déchirée d'un bord à l'autre. Elle tremble, en travers du chemin. Elle n'essaie pas de mordre.");
+                yield return Party.Class == Role.Fighter ? Rafi("I'm not going to step over it. It needs somebody gentler than me. A SAINT.", "No voy a pasarle por encima. Necesita a alguien más delicado que yo. Un SANTO.",
+                                                            "Je ne vais pas l'enjamber. Il lui faut quelqu'un de plus doux que moi. Un SAINT.") :
+                    Rafi("Sparks won't help it. It needs a SAINT.", "Las chispas no la ayudarán. Necesita un SANTO.",
+                         "Les étincelles ne l'aideront pas. Il lui faut un SAINT.");
                 yield break;
             }
-            yield return Rafi("Easy. Easy, now. Hold still.", "Tranquila. Ya está. Quieta.");
+            yield return Rafi("Easy. Easy, now. Hold still.", "Tranquila. Ya está. Quieta.", "Doucement. Tout doux. Ne bouge pas.");
             f.Player.Pose = Actor.Cast;
             Synth.Sfx(Music.heal);
             for (int i = 0; i < 3; i++) { f.Burst(Gfx.Heal, 4, n.X, n.Y, 8 + i); yield return 22; }
@@ -184,16 +218,19 @@ namespace Qasira
             yield return 40;
             for (int i = 0; i < 40; i++) { n.Z += 5; n.X += i % 16 < 8 ? 2 : -2; yield return 0; }
             f.Map.Npcs.Remove(n);
-            yield return Tik("Tik saw. That was the bravest thing today.", "Tik lo ha visto. Eso ha sido lo más valiente de hoy.");
+            yield return Tik("Tik saw. That was the bravest thing today.", "Tik lo ha visto. Eso ha sido lo más valiente de hoy.",
+                             "Tik a vu. C'était la chose la plus brave de la journée.");
             foreach (Hero h in Party.All) { h.MaxHp += 10; h.Hp += 10; h.MaxMp += 4; h.Mp += 4; }
             Synth.Sfx(Music.levelup);
-            yield return Tell("Something warm stays in your hands. Everyone's HP goes up by 10 and MP by 4, for good.", "Algo tibio se os queda en las manos. Los PV de todos suben 10 y los PM 4, para siempre.");
+            yield return Tell("Something warm stays in your hands. Everyone's HP goes up by 10 and MP by 4, for good.", "Algo tibio se os queda en las manos. Los PV de todos suben 10 y los PM 4, para siempre.",
+                              "Quelque chose de chaud reste entre vos mains. Chacun gagne 10 PV et 4 PM, pour toujours.");
         }
 
         public static IEnumerator<int> LoomSays()
         {
-            yield return Party.Is(Flag.VeilBeaten) ? Tell("The loom stands still, with the shuttle halfway across.", "El telar está quieto, con la lanzadera a medio camino.") :
-                Tell("Nobody sits at it, and it weaves. Left, right, left. The cloth comes off the end, folds itself into wings, and leaves.", "Nadie se sienta a él, y teje. Izquierda, derecha, izquierda. La tela sale por el extremo, se pliega en alas y se va.");
+            yield return Party.Is(Flag.VeilBeaten) ? Tell("The loom stands still, with the shuttle halfway across.", "El telar está quieto, con la lanzadera a medio camino.", "Le métier est immobile, la navette à mi-chemin.") :
+                Tell("Nobody sits at it, and it weaves. Left, right, left. The cloth comes off the end, folds itself into wings, and leaves.", "Nadie se sienta a él, y teje. Izquierda, derecha, izquierda. La tela sale por el extremo, se pliega en alas y se va.",
+                     "Personne n'y est assis, et il tisse. Gauche, droite, gauche. La toile sort au bout, se plie en forme d'ailes, et s'en va.");
         }
 
         // ---- the Long Veil
@@ -204,10 +241,14 @@ namespace Qasira
             f.Shake = 12;
             Synth.Sfx(Music.switchon);
             yield return 50;
-            yield return Veil("NOT YET. IT ISN'T FINISHED. SHE SAID SPRING.", "AÚN NO. NO ESTÁ TERMINADO. ELLA DIJO QUE EN PRIMAVERA.");
-            yield return Samira("Oh, Halim. That's my wedding veil. It was going to be my wedding veil.", "Ay, Halim. Es mi velo de novia. Iba a ser mi velo de novia.");
-            yield return Veil("IT HAS TO BE LONG. AS LONG AS IT TAKES. NOBODY MAY CUT IT.", "TIENE QUE SER LARGO. TAN LARGO COMO HAGA FALTA. NADIE PUEDE CORTARLO.");
-            yield return Samira("It isn't him, dears. It's only his waiting. Let's help it stop.", "No es él, cielos. Es solo su espera. Vamos a ayudarla a parar.");
+            yield return Veil("NOT YET. IT ISN'T FINISHED. SHE SAID SPRING.", "AÚN NO. NO ESTÁ TERMINADO. ELLA DIJO QUE EN PRIMAVERA.",
+                              "PAS ENCORE. CE N'EST PAS FINI. ELLE A DIT AU PRINTEMPS.");
+            yield return Samira("Oh, Halim. That's my wedding veil. It was going to be my wedding veil.", "Ay, Halim. Es mi velo de novia. Iba a ser mi velo de novia.",
+                                "Oh, Halim. C'est mon voile de mariée. Ç'aurait été mon voile de mariée.");
+            yield return Veil("IT HAS TO BE LONG. AS LONG AS IT TAKES. NOBODY MAY CUT IT.", "TIENE QUE SER LARGO. TAN LARGO COMO HAGA FALTA. NADIE PUEDE CORTARLO.",
+                              "IL DOIT ÊTRE LONG. AUSSI LONG QU'IL FAUDRA. PERSONNE N'A LE DROIT DE LE COUPER.");
+            yield return Samira("It isn't him, dears. It's only his waiting. Let's help it stop.", "No es él, cielos. Es solo su espera. Vamos a ayudarla a parar.",
+                                "Ce n'est pas lui, mes petits. Ce n'est que son attente. Aidons-la à s'arrêter.");
             f.LookUp = 0;
             f.StartFight(veil.Pack, false);
         }
@@ -222,21 +263,25 @@ namespace Qasira
             yield return Wait.Walk;
             s.Dir = Dir.Up;
             for (int i = 0; i < 5; i++) { f.Burst(Gfx.Heal, 4, loom.X + (i - 2) * 22, loom.Y - 30 - i % 2 * 16, 9).Tint = 0xFFFFD0C8; yield return 8; }
-            yield return Veil("...samira?", "...¿samira?");
-            yield return Samira("I'm late. I know. I'm so very late.", "Llego tarde. Lo sé. Llego tardísimo.");
+            yield return Veil("...samira?", "...¿samira?", "...samira ?");
+            yield return Samira("I'm late. I know. I'm so very late.", "Llego tarde. Lo sé. Llego tardísimo.", "Je suis en retard. Je sais. Tellement en retard.");
             yield return 40;
-            yield return Veil("is it spring?", "¿es primavera?");
-            yield return Samira("Near enough, my love. You can put it down now.", "Casi, amor mío. Ya puedes dejarlo.");
+            yield return Veil("is it spring?", "¿es primavera?", "c'est le printemps ?");
+            yield return Samira("Near enough, my love. You can put it down now.", "Casi, amor mío. Ya puedes dejarlo.",
+                                "Presque, mon amour. Tu peux le poser, maintenant.");
             Synth.Sfx(Music.light);
             for (int i = 0; i < 8; i++) { f.Burst(Gfx.Heal, 4, loom.X + Game.Roll(120) - 60, loom.Y - Game.Roll(80), 10).Tint = 0xFFFFE8E0; yield return 7; }
             Party.Set(Flag.VeilBeaten);
             Party.RestAll();
             yield return 40;
             f.PlayMusic();
-            yield return Tell("The veil comes undone, all nine hundred years of it. One thread is left on the loom, and it's blue: lampflax, the last there is.", "El velo se deshace, con sus novecientos años. En el telar queda un solo hilo, y es azul: lino de lámpara, el último que hay.");
-            yield return Rafi("Can you make a wick out of that?", "¿Puedes hacer una mecha con eso?");
-            yield return Samira("No. I've tried, you know, since I died. A song, a cake. Dead hands can mend things, but nothing new comes out of them.", "No. Lo he intentado, ¿sabes?, desde que me morí. Una canción, un pastel. Las manos muertas saben arreglar, pero no les sale nada nuevo.");
-            yield return Samira("It has to be you. You'll need light for the other two strands, and only a MAGICIAN spins light. Three spools, in the right order. The verse is on the stone.", "Tienes que ser tú. Te hará falta luz para las otras dos hebras, y solo un MAGO hila luz. Tres carretes, en su orden. El verso está en la piedra.");
+            yield return Tell("The veil comes undone, all nine hundred years of it. One thread is left on the loom, and it's blue: lampflax, the last there is.", "El velo se deshace, con sus novecientos años. En el telar queda un solo hilo, y es azul: lino de lámpara, el último que hay.",
+                              "Le voile se défait, avec ses neuf cents ans. Un seul fil reste sur le métier, et il est bleu : du lin de lampe, le dernier qui soit.");
+            yield return Rafi("Can you make a wick out of that?", "¿Puedes hacer una mecha con eso?", "Tu peux en faire une mèche ?");
+            yield return Samira("No. I've tried, you know, since I died. A song, a cake. Dead hands can mend things, but nothing new comes out of them.", "No. Lo he intentado, ¿sabes?, desde que me morí. Una canción, un pastel. Las manos muertas saben arreglar, pero no les sale nada nuevo.",
+                                "Non. J'ai essayé, tu sais, depuis ma mort. Une chanson, un gâteau. Des mains mortes peuvent réparer, mais rien de neuf n'en sort.");
+            yield return Samira("It has to be you. You'll need light for the other two strands, and only a MAGICIAN spins light. Three spools, in the right order. The verse is on the stone.", "Tienes que ser tú. Te hará falta luz para las otras dos hebras, y solo un MAGO hila luz. Tres carretes, en su orden. El verso está en la piedra.",
+                                "C'est à toi de le faire. Il te faudra de la lumière pour les deux autres brins, et seul un MAGE file la lumière. Trois bobines, dans le bon ordre. Les vers sont sur la pierre.");
             s.WalkTo(f.Player.X, f.Player.Y, 3);
             yield return Wait.Walk;
             f.FillTrail();
@@ -252,7 +297,8 @@ namespace Qasira
             f.Player.Dir = Dir.Up;
             f.Player.Pose = Actor.Cast;
             Synth.StopMusic();
-            yield return Samira("Over, and under. Don't look at your hands. Look at where it's going.", "Por encima y por debajo. No te mires las manos. Mira adónde va.");
+            yield return Samira("Over, and under. Don't look at your hands. Look at where it's going.", "Por encima y por debajo. No te mires las manos. Mira adónde va.",
+                                "Dessus, dessous. Ne regarde pas tes mains. Regarde où ça va.");
             for (int i = 0; i < 36; i++) {
                 foreach (Lamp l in f.Map.Lamps) {
                     float p = i % 12 / 12f, x = l.X * 32 + 16, y = l.Y * 32 + 10;
@@ -265,13 +311,15 @@ namespace Qasira
             for (int i = 0; i < 4; i++) f.Burst(Gfx.Heal, 4, loom.X + (i - 1.5f) * 20, loom.Y - 30, 7 + i);
             yield return 40;
             f.Player.Pose = -1;
-            yield return Rafi("It's humming!", "¡Está tarareando!");
-            yield return Samira("...That's his tune. That's the one he hummed.", "...Es su melodía. La que él tarareaba.");
+            yield return Rafi("It's humming!", "¡Está tarareando!", "Elle fredonne !");
+            yield return Samira("...That's his tune. That's the one he hummed.", "...Es su melodía. La que él tarareaba.", "...C'est son air. C'est celui qu'il fredonnait.");
             IEnumerator<int> got = Quest.GetTool(f, Flag.Wick);
             while (got.MoveNext()) yield return got.Current;
             Party.RestAll();
-            yield return Tik("Samira is crying. Ghosts can cry. Tik did not know.", "Samira está llorando. Los fantasmas pueden llorar. Tik no lo sabía.");
-            yield return Samira("Only when something's finished, dear. Come on. Let's take it home.", "Solo cuando algo se termina, cielo. Venga. Vamos a llevarla a casa.");
+            yield return Tik("Samira is crying. Ghosts can cry. Tik did not know.", "Samira está llorando. Los fantasmas pueden llorar. Tik no lo sabía.",
+                             "Samira pleure. Les fantômes peuvent pleurer. Tik ne savait pas.");
+            yield return Samira("Only when something's finished, dear. Come on. Let's take it home.", "Solo cuando algo se termina, cielo. Venga. Vamos a llevarla a casa.",
+                                "Seulement quand quelque chose est fini, mon grand. Venez. Ramenons-la à la maison.");
             f.FillTrail();
 #if T_SPIN
             Debug.Stop($"the wick is spun: {Party.Is(Flag.Wick)}, next {Quest.Hint()}");
@@ -285,14 +333,15 @@ namespace Qasira
             noor.Face(f.Player);
             noor.Show(0);
             yield return 40;
-            yield return Noor("Is that humming? Is the WICK humming?", "¿Eso que tararea...? ¿Es la MECHA?");
+            yield return Noor("Is that humming? Is the WICK humming?", "¿Eso que tararea...? ¿Es la MECHA?",
+                              "C'est un fredonnement ? C'est la MÈCHE qui fredonne ?");
             f.Player.WalkTo(town.LampX * 32 + 48, 10 * 32 + 12, 2);
             yield return Wait.Walk;
             f.Player.Dir = Dir.Up;
             f.FillTrail();
             f.LookUp = 200;
-            yield return Rafi("I made it. Me! Out of light!", "La he hecho yo. ¡Yo! ¡Con luz!");
-            yield return Noor("You can't even darn a sock.", "Pero si no sabes ni zurcir un calcetín.");
+            yield return Rafi("I made it. Me! Out of light!", "La he hecho yo. ¡Yo! ¡Con luz!", "Je l'ai faite. Moi ! Avec de la lumière !");
+            yield return Noor("You can't even darn a sock.", "Pero si no sabes ni zurcir un calcetín.", "Tu ne sais même pas repriser une chaussette.");
             float lx = town.FlameX, ly = town.FlameY;
             for (int i = 0; i < 40; i++) {
                 float p = i / 40f;
@@ -304,24 +353,31 @@ namespace Qasira
             Party.Set(Flag.WickHome);
             town.Glow();
             yield return 40;
-            yield return Tell("The ember climbs the wick, and stands up. It's a flame: a small one, no bigger than a hand. But it's standing.", "La brasa sube por la mecha y se pone en pie. Es una llama pequeña, no mayor que una mano. Pero está en pie.");
+            yield return Tell("The ember climbs the wick, and stands up. It's a flame: a small one, no bigger than a hand. But it's standing.", "La brasa sube por la mecha y se pone en pie. Es una llama pequeña, no mayor que una mano. Pero está en pie.",
+                              "La braise grimpe à la mèche, et se dresse. C'est une flamme : toute petite, pas plus haute qu'une main. Mais elle tient debout.");
             f.LookUp = 0;
             elder.Face(f.Player);
-            yield return Elder("I can see the inn! I can see... goodness, we do need to paint the inn.", "¡Veo la posada! Veo... madre mía, hay que pintar esa posada.");
-            yield return Noor("It won't last, though, will it? It's eating the kindling. It needs oil.", "Pero no durará, ¿verdad? Se está comiendo las astillas. Necesita aceite.");
-            yield return Samira("Yes. Well. Would you all sit down, please?", "Sí. Bueno. ¿Os importaría sentaros?");
+            yield return Elder("I can see the inn! I can see... goodness, we do need to paint the inn.", "¡Veo la posada! Veo... madre mía, hay que pintar esa posada.",
+                               "Je vois l'auberge ! Je vois... mon Dieu, il faudrait vraiment repeindre l'auberge.");
+            yield return Noor("It won't last, though, will it? It's eating the kindling. It needs oil.", "Pero no durará, ¿verdad? Se está comiendo las astillas. Necesita aceite.",
+                              "Mais ça ne va pas durer, hein ? Elle mange le petit bois. Il lui faut de l'huile.");
+            yield return Samira("Yes. Well. Would you all sit down, please?", "Sí. Bueno. ¿Os importaría sentaros?", "Oui. Bon. Vous voulez bien vous asseoir, tous ?");
             yield return 30;
             foreach (Actor a in f.Walkers) if (a.Row != Act2.SamiraRow) a.Pose = Actor.Down;
             Synth.Sfx(Music.poof);
             yield return 30;
-            yield return Tik("Tik is sitting. This is as sitting as Tik gets.", "Tik está sentado. Más sentado que esto, Tik no puede.");
-            yield return Samira("Oil for a Great Lamp doesn't come from anywhere light can go. We never fetched it ourselves. We made someone else do it. And then we locked him up, so he wouldn't tell.", "El aceite de una Gran Lámpara sale de donde la luz no llega. Nosotros nunca fuimos a buscarlo. Mandábamos a otro. Y luego lo encerramos, para que no lo contara.");
-            yield return Rafi("Locked who up?", "¿A quién encerrasteis?");
-            yield return Samira("You've met him, dear. Big fellow. Smoky. You left him a lamp.", "Ya lo conoces, cielo. Grandote. De humo. Le dejaste una lamparita.");
+            yield return Tik("Tik is sitting. This is as sitting as Tik gets.", "Tik está sentado. Más sentado que esto, Tik no puede.",
+                             "Tik est assis. Tik ne peut pas être plus assis que ça.");
+            yield return Samira("Oil for a Great Lamp doesn't come from anywhere light can go. We never fetched it ourselves. We made someone else do it. And then we locked him up, so he wouldn't tell.", "El aceite de una Gran Lámpara sale de donde la luz no llega. Nosotros nunca fuimos a buscarlo. Mandábamos a otro. Y luego lo encerramos, para que no lo contara.",
+                                "L'huile d'une Grande Lampe ne vient d'aucun endroit où la lumière peut aller. Nous n'allions jamais la chercher nous-mêmes. Nous y envoyions quelqu'un. Et puis nous l'avons enfermé, pour qu'il ne dise rien.");
+            yield return Rafi("Locked who up?", "¿A quién encerrasteis?", "Enfermé qui ?");
+            yield return Samira("You've met him, dear. Big fellow. Smoky. You left him a lamp.", "Ya lo conoces, cielo. Grandote. De humo. Le dejaste una lamparita.",
+                                "Tu l'as rencontré, mon petit. Un grand gaillard. Plein de fumée. Vous lui avez laissé une lampe.");
             yield return 50;
-            yield return Noor("...I'm glad I'm sitting down.", "...Menos mal que estoy sentada.");
+            yield return Noor("...I'm glad I'm sitting down.", "...Menos mal que estoy sentada.", "...Je suis contente d'être assise.");
             foreach (Actor a in f.Walkers) a.Pose = -1;
-            IEnumerator<int> end = Act2.ToBeContinued(f, Tr("TO BE CONTINUED\nThe oil, and an old acquaintance, are the next part of the story.", "CONTINUARÁ\nEl aceite, y un viejo conocido, son la siguiente parte de la historia."));
+            IEnumerator<int> end = Act2.ToBeContinued(f, Tr("TO BE CONTINUED\nThe oil, and an old acquaintance, are the next part of the story.", "CONTINUARÁ\nEl aceite, y un viejo conocido, son la siguiente parte de la historia.",
+                                                            "À SUIVRE\nL'huile, et une vieille connaissance, seront la suite de l'histoire."));
             while (end.MoveNext()) yield return end.Current;
         }
     }
@@ -333,7 +389,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Salt", "La Sal");
+            Title = Tr("The Salt", "La Sal", "Le Sel");
             Song = Music.canyon;
             Tint = 0xFFFFD0B8;
             Size(56, 25, '^');
@@ -350,9 +406,12 @@ namespace Qasira
             Flat(T.BONES, 25, 10, 2, 1); Flat(T.BONES, 10, 7, 2, 1); Flat(T.BONES, 45, 17, 2, 1); Flat(T.CRACK, 40, 6, 1, 1); Flat(T.CRACK, 27, 13, 1, 1);
             Put(T.ROCK, 32, 10); Put(T.ROCK, 21, 12); Put(T.ROCK, 13, 18); Put(T.ROCK, 46, 12); Put(T.ROCK, 5, 8);
             SaveLamp(29, 12, true);
-            AddProp(PropKind.Post, 45, 3, 0).Text = Tr("THE SALT. Qamar: west, as far as it goes. If you see water, there isn't any.", "LA SAL. Qamar: al oeste, hasta el final. Si veis agua, no la hay.");
-            AddProp(PropKind.Post, 43, 15, 0).Text = Tr("On the cart, in faded paint: \"THE PATIENCE. She sails with the tide.\"", "En el carro, con pintura gastada: \"LA PACIENCIA. Zarpa con la marea.\"");
-            AddProp(PropKind.Post, 4, 10, 0).Text = Tr("WEST: Qamar, town of weavers. Midnight all day.", "OESTE: Qamar, villa de tejedores. Medianoche todo el día.");
+            AddProp(PropKind.Post, 45, 3, 0).Text = Tr("THE SALT. Qamar: west, as far as it goes. If you see water, there isn't any.", "LA SAL. Qamar: al oeste, hasta el final. Si veis agua, no la hay.",
+                                                       "LE SEL. Qamar : à l'ouest, jusqu'au bout. Si vous voyez de l'eau, il n'y en a pas.");
+            AddProp(PropKind.Post, 43, 15, 0).Text = Tr("On the cart, in faded paint: \"THE PATIENCE. She sails with the tide.\"", "En el carro, con pintura gastada: \"LA PACIENCIA. Zarpa con la marea.\"",
+                                                        "Sur le chariot, en peinture passée : « LA PATIENCE. Départ avec la marée. »");
+            AddProp(PropKind.Post, 4, 10, 0).Text = Tr("WEST: Qamar, town of weavers. Midnight all day.", "OESTE: Qamar, villa de tejedores. Medianoche todo el día.",
+                                                       "OUEST : Qamar, ville des tisserands. Minuit toute la journée.");
             AddFoe(FoeKind.SaltScorp, 40, 8, 0); AddFoe(FoeKind.Mirage, 24, 10, 0); AddFoe(FoeKind.SaltScorp, 9, 12, 0); AddFoe(FoeKind.Mirage, 49, 13, 0);
             AddFoe(FoeKind.SaltScorp, 33, 9, 1); AddFoe(FoeKind.SaltScorp, 31, 7, 1); AddFoe(FoeKind.Mirage, 35, 7, 1);
             AddFoe(FoeKind.SaltGolem, 44, 14, 2); AddFoe(FoeKind.Mirage, 46, 15, 2);
@@ -378,7 +437,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("Qamar, Town of Weavers", "Qamar, Villa de Tejedores");
+            Title = Tr("Qamar, Town of Weavers", "Qamar, Villa de Tejedores", "Qamar, Ville des Tisserands");
             Song = Music.qamar;
             Wild = false;
             bool blue = Party.Is(Flag.Wick);
@@ -429,7 +488,8 @@ namespace Qasira
             house.Locked = true;
             house.Needs = Flag.MetZaynab;
             house.LockedText = Tr("THE HOUSE OF LOOMS. It's locked, and something inside is knocking: left, right, left. Somebody in town must have the key.",
-                "LA CASA DE LOS TELARES. Está cerrada, y dentro algo golpea: izquierda, derecha, izquierda. Alguien del pueblo tendrá la llave.");
+                "LA CASA DE LOS TELARES. Está cerrada, y dentro algo golpea: izquierda, derecha, izquierda. Alguien del pueblo tendrá la llave.",
+                "LA MAISON DES MÉTIERS. Elle est fermée, et quelque chose cogne à l'intérieur : gauche, droite, gauche. Quelqu'un en ville doit avoir la clé.");
             AddWarp(47, 11, 1, 3, "salt", 2, 12, Dir.Right);
         }
 
@@ -459,7 +519,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The House of Looms", "La Casa de los Telares");
+            Title = Tr("The House of Looms", "La Casa de los Telares", "La Maison des Métiers");
             Song = Music.loom;
             Tint = 0xFFF0C8B8;
             Dungeon = 4;
@@ -515,7 +575,8 @@ namespace Qasira
         }
         protected override string[] Tablets() => new[] {
             Tr("\"Three roads lead to a good cloth: the bright one, the strong one and the kind one. Change at the stone.\" (Signed) Halim, master weaver.",
-               "\"Tres caminos llevan a una buena tela: el brillante, el fuerte y el amable. Cambiad en la piedra.\" (Firmado) Halim, maestro tejedor.") };
+               "\"Tres caminos llevan a una buena tela: el brillante, el fuerte y el amable. Cambiad en la piedra.\" (Firmado) Halim, maestro tejedor.",
+               "« Trois voies mènent à une bonne toile : la vive, la forte et la douce. Changez à la pierre. » (Signé) Halim, maître tisserand.") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "loom2", 6, 28, Dir.Right);
@@ -532,7 +593,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Loose Ends", "Los Cabos Sueltos");
+            Title = Tr("The Loose Ends", "Los Cabos Sueltos", "Les Bouts de Fil");
             Song = Music.loom;
             Tint = 0xFFF0C0B8;
             Dungeon = 4;
@@ -587,7 +648,8 @@ namespace Qasira
         protected override void Person(int n, int x, int y) { if (!Party.Is(Flag.MothHealed)) AddNpc("moth", Actor.MothRow, x, y, Dir.Down); }
         public override IEnumerator<int> Talk(Npc n) => n.Id == "moth" ? Qamar.Moth(Field.Now, n) : base.Talk(n);
         protected override string[] Tablets() => new[] {
-            Tr("\"A spark flies further than you can step. Stand in line with the spool.\"", "\"Una chispa llega más lejos que un paso. Poneos en línea con el carrete.\"") };
+            Tr("\"A spark flies further than you can step. Stand in line with the spool.\"", "\"Una chispa llega más lejos que un paso. Poneos en línea con el carrete.\"",
+               "« Une étincelle va plus loin que votre pas. Placez-vous face à la bobine. »") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "veil", 17, 22, Dir.Up);
@@ -603,7 +665,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("Halim's Room", "El Cuarto de Halim");
+            Title = Tr("Halim's Room", "El Cuarto de Halim", "La Chambre de Halim");
             Song = Music.loom;
             Tint = 0xFFE8C0C0;
             Dungeon = 4;
@@ -646,13 +708,16 @@ namespace Qasira
         public override bool SpoolsTurn => Party.Is(Flag.VeilBeaten) && !Party.Is(Flag.Wick);
         protected override string[] Tablets() => new[] {
             Tr("\"We never had a sun here, so we weave as if we did. Begin where it would rise. Tie the knot at noon, in the middle. End where it would set.\"",
-               "\"Aquí nunca tuvimos sol, así que tejemos como si lo hubiera. Empieza por donde saldría. Haz el nudo a mediodía, en el centro. Acaba por donde se pondría.\"") };
+               "\"Aquí nunca tuvimos sol, así que tejemos como si lo hubiera. Empieza por donde saldría. Haz el nudo a mediodía, en el centro. Acaba por donde se pondría.\"",
+               "« Nous n'avons jamais eu de soleil ici, alors nous tissons comme si. Commencez où il se lèverait. Faites le noeud à midi, au milieu. Finissez où il se coucherait. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "loom2", 35, 5, Dir.Down); }
         public override IEnumerator<int> Talk(Npc n) => Loomwords();
         static IEnumerator<int> Loomwords()
         {
-            yield return Dialog.Tell(Party.Is(Flag.Wick) ? Tr("The loom is still. Somebody has left a cup of tea on it, nine hundred years ago.", "El telar está quieto. Alguien se dejó en él una taza de té, hace novecientos años.") :
-                Tr("One blue thread is strung on the loom, waiting for two strands of light.", "En el telar hay un solo hilo azul, a la espera de dos hebras de luz."));
+            yield return Dialog.Tell(Party.Is(Flag.Wick) ? Tr("The loom is still. Somebody has left a cup of tea on it, nine hundred years ago.", "El telar está quieto. Alguien se dejó en él una taza de té, hace novecientos años.",
+                                                            "Le métier est immobile. Quelqu'un y a laissé une tasse de thé, il y a neuf cents ans.") :
+                Tr("One blue thread is strung on the loom, waiting for two strands of light.", "En el telar hay un solo hilo azul, a la espera de dos hebras de luz.",
+                   "Un fil bleu est tendu sur le métier. Il attend deux brins de lumière."));
         }
         public override IEnumerator<int> BossSpeaks(Foe boss) => Qamar.VeilWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Qamar.VeilFalls(Field.Now) : base.PackDone(pack);

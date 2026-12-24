@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Embers of Qasira: tile atlas, title backdrop and tile index.
 Writes gfx/tiles.png (2x), gfx/title.png (2x), src/TileIndex.cs, and review images in /tmp/qasira-art."""
+import handmade
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -53,19 +54,17 @@ def write_cs(place):
     for name, (c, r, w, h, fn) in sorted(place.items(), key=lambda kv: kv[1][1] * 32 + kv[1][0]):
         lines.append(f"        public const int {name} = {r * 32 + c};" + (f"  // {w}x{h}" if w * h > 1 else ""))
     lines += ["    }", "}", ""]
-    os.makedirs(os.path.join(ROOT, "src"), exist_ok=True)
-    with open(os.path.join(ROOT, "src", "TileIndex.cs"), "w", encoding="utf-8", newline="\n") as f:
+    with open(handmade.out("TileIndex.cs"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
 
 
 def main():
     atlas, place, used = build()
-    os.makedirs(os.path.join(ROOT, "gfx"), exist_ok=True)
     os.makedirs("/tmp/qasira-art", exist_ok=True)
-    atlas.im.resize((atlas.w * 2, atlas.h * 2), 0).save(os.path.join(ROOT, "gfx", "tiles.png"))
+    atlas.im.resize((atlas.w * 2, atlas.h * 2), 0).save(handmade.out("tiles.png"))
     write_cs(place)
     title = title_scene.make()
-    title.im.resize((640, 360), 0).save(os.path.join(ROOT, "gfx", "title.png"))
+    title.im.resize((640, 360), 0).save(handmade.out("title.png"))
     # review images
     bg = Image.new("RGBA", atlas.im.size, (255, 0, 255, 255))
     bg.alpha_composite(atlas.im)

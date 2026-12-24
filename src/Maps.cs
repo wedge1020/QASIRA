@@ -22,7 +22,7 @@ namespace Qasira
         protected override void Build()
         {
             bool lit = Party.Is(Flag.LampLit);
-            Title = Tr("Nurabad, the Lamp Town", "Nurabad, la Villa de la Lámpara");
+            Title = Tr("Nurabad, the Lamp Town", "Nurabad, la Villa de la Lámpara", "Nurabad, la Ville de la Lampe");
             Song = Music.town;
             Tint = lit ? Day : Night;
             Dark = true;
@@ -91,7 +91,8 @@ namespace Qasira
             gate.Locked = true;
             gate.Needs = Flag.NoorJoined;
             gate.LockedText = Tr("You should talk to the Elder before heading into the dunes. He's by the Great Lamp, at the north end of the square.",
-                "Antes de salir a las dunas deberías hablar con el Anciano. Está junto a la Gran Lámpara, al norte de la plaza.");
+                "Antes de salir a las dunas deberías hablar con el Anciano. Está junto a la Gran Lámpara, al norte de la plaza.",
+                "Tu devrais parler à l'Ancien avant de partir dans les dunes. Il est près de la Grande Lampe, au nord de la place.");
             AddChest(0, 2, 30, (int)Item.Potion, 2);
             if (Party.Is(Flag.NoorStays) && !lit) {
                 // the second act: Noor at the Lamp, keeping the ember
@@ -146,7 +147,7 @@ namespace Qasira
         {
             bool reeds = Name == "inn2";
             bool qamar = Name == "inn3";
-            Title = qamar ? Tr("The Long Night's Rest", "El Descanso de la Noche Larga") : reeds ? Tr("The Sleeping Heron", "La Garza Dormida") : Tr("The Crescent Pillow", "La Luna Mullida");
+            Title = qamar ? Tr("The Long Night's Rest", "El Descanso de la Noche Larga", "Le Repos de la Longue Nuit") : reeds ? Tr("The Sleeping Heron", "La Garza Dormida", "Le Héron Endormi") : Tr("The Crescent Pillow", "La Luna Mullida", "L'Oreiller du Croissant");
             Shell(reeds ? 19 : 7, qamar ? 9 : reeds ? 18 : 16);
             Rug(6, 5, 3, 3);
             Put(T.BED, 2, 3, 1, 2, 0, 2); Put(T.BED, 4, 3, 1, 2, 0, 2); Put(T.BED, 2, 6, 1, 2, 0, 2);
@@ -164,7 +165,7 @@ namespace Qasira
         {
             bool reeds = Name == "shop2";
             bool qamar = Name == "shop3";
-            Title = qamar ? Tr("Nizar's Moonlit Goods", "Géneros de Luna de Nizar") : reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila") : Tr("Yusuf's Wares", "La Tienda de Yusuf");
+            Title = qamar ? Tr("Nizar's Moonlit Goods", "Géneros de Luna de Nizar", "Nizar, Articles de Lune") : reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila", "Naila, Filets et Lames") : Tr("Yusuf's Wares", "La Tienda de Yusuf", "Chez Yusuf");
             Shell(qamar ? 39 : reeds ? 32 : 36, qamar ? 9 : reeds ? 18 : 16);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
             Put(T.COUNTER, 6, 4, 3, 1, 0, 1);
@@ -180,7 +181,7 @@ namespace Qasira
         protected override void Build()
         {
             bool qamar = Name == "guild2";
-            Title = qamar ? Tr("The Other Guild of Three Roads", "El Otro Gremio de los Tres Caminos") : Tr("The Guild of Three Roads", "El Gremio de los Tres Caminos");
+            Title = qamar ? Tr("The Other Guild of Three Roads", "El Otro Gremio de los Tres Caminos", "L'Autre Guilde des Trois Voies") : Tr("The Guild of Three Roads", "El Gremio de los Tres Caminos", "La Guilde des Trois Voies");
             Shell(qamar ? 9 : 29, qamar ? 18 : 28);
             Rug(5, 4, 5, 4);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 11, 2, 2, 2, 0, 1);
@@ -194,7 +195,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Whispering Dunes", "Las Dunas Susurrantes");
+            Title = Tr("The Whispering Dunes", "Las Dunas Susurrantes", "Les Dunes Murmurantes");
             Song = Music.dunes;
             Tint = Party.Is(Flag.LampLit) ? Color.White : 0xFFD8B8C0;
             Wild = Dark = true;
@@ -242,9 +243,12 @@ namespace Qasira
             AddProp(PropKind.Thorn, 5, 32, 9 * Party.PerMap + 5); AddProp(PropKind.Thorn, 6, 32, 9 * Party.PerMap + 4); AddProp(PropKind.Thorn, 7, 32, 9 * Party.PerMap + 6);
             Put(T.STATUE, 3, 31, 1, 2, 1, 1); Put(T.STATUE, 9, 31, 1, 2, 1, 1);
             Rect('-', 6, 15, 1, 2);              // a landing stage, and what it is for
-            AddProp(PropKind.Post, 7, 16, 0).Text = Tr("WEST, along the water: the REED SEA. No bridge, no boat. Bring something that floats.", "OESTE, por el agua: el MAR DE JUNCOS. Ni puente ni barca. Traed algo que flote.");
-            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed, and the graveyard, quiet. WEST: the oasis, and by water the Reed Sea.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada, y el cementerio, tranquilo. OESTE: el oasis y, por agua, el Mar de Juncos.");
-            AddProp(PropKind.Post, 38, 41, 0).Text = Tr("EAST: the Lampwrights' Rest. Please keep your voice down.", "ESTE: el Descanso de los Lampareros. Por favor, hablad bajito.");
+            AddProp(PropKind.Post, 7, 16, 0).Text = Tr("WEST, along the water: the REED SEA. No bridge, no boat. Bring something that floats.", "OESTE, por el agua: el MAR DE JUNCOS. Ni puente ni barca. Traed algo que flote.",
+                                                       "OUEST, le long de l'eau : la MER DE ROSEAUX. Ni pont, ni bateau. Apportez quelque chose qui flotte.");
+            AddProp(PropKind.Post, 27, 22, 0).Text = Tr("NORTH: Nurabad. EAST: bandits, sorry. SOUTH: the old cistern, closed, and the graveyard, quiet. WEST: the oasis, and by water the Reed Sea.", "NORTE: Nurabad. ESTE: bandidos, lo sentimos. SUR: la vieja cisterna, cerrada, y el cementerio, tranquilo. OESTE: el oasis y, por agua, el Mar de Juncos.",
+                                                        "NORD : Nurabad. EST : des bandits, pardon. SUD : la vieille citerne, fermée, et le cimetière, calme. OUEST : l'oasis et, par l'eau, la Mer de Roseaux.");
+            AddProp(PropKind.Post, 38, 41, 0).Text = Tr("EAST: the Lampwrights' Rest. Please keep your voice down.", "ESTE: el Descanso de los Lampareros. Por favor, hablad bajito.",
+                                                        "EST : le Repos des Lampistes. Parlez à voix basse, s'il vous plaît.");
             Lantern(48, 44, false); Lantern(52, 44, false);
             Put(T.ROCK2, 39, 8, 2, 2, 1, 1); Put(T.ROCK2, 17, 29, 2, 2, 1, 1); Put(T.ROCK2, 44, 37, 2, 2, 1, 1);
             Put(T.ROCK2, 26, 41, 2, 2, 1, 1);
@@ -283,12 +287,14 @@ namespace Qasira
             rest.Locked = true;
             rest.Needs = Flag.LampFailed;
             rest.LockedText = Tr("A path between two dead lanterns: THE LAMPWRIGHTS' REST. A graveyard. You have nobody to visit there, and it's very dark.",
-                "Un sendero entre dos faroles apagados: EL DESCANSO DE LOS LAMPAREROS. Un cementerio. No tienes a quién visitar, y está muy oscuro.");
+                "Un sendero entre dos faroles apagados: EL DESCANSO DE LOS LAMPAREROS. Un cementerio. No tienes a quién visitar, y está muy oscuro.",
+                "Un sentier entre deux lanternes mortes : LE REPOS DES LAMPISTES. Un cimetière. Vous n'avez personne à y visiter, et il fait très noir.");
             Warp ruin = Warps[1];
             ruin.Locked = true;
             ruin.Needs = Flag.KeyTaken;
             ruin.LockedText = Tr("A locked bronze gate. Someone has scratched ZAHIR WAS HERE above the keyhole. His bandits camp in the east of the dunes.",
-                "Una puerta de bronce cerrada. Sobre la cerradura alguien ha rayado: AQUÍ ESTUVO ZAHIR. Sus bandidos acampan al este de las dunas.");
+                "Una puerta de bronce cerrada. Sobre la cerradura alguien ha rayado: AQUÍ ESTUVO ZAHIR. Sus bandidos acampan al este de las dunas.",
+                "Une grille de bronze verrouillée. Quelqu'un a gravé ZAHIR ÉTAIT ICI au-dessus de la serrure. Ses bandits campent à l'est des dunes.");
         }
 
         void CactusField(int every)
@@ -319,7 +325,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Sunken Cistern", "La Cisterna Hundida");
+            Title = Tr("The Sunken Cistern", "La Cisterna Hundida", "La Citerne Engloutie");
             Song = Music.cistern;
             Tint = 0xFFC8B0A8;
             Wild = Dark = true;
@@ -413,7 +419,7 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("Throne of Smoke", "El Trono de Humo");
+            Title = Tr("Throne of Smoke", "El Trono de Humo", "Le Trône de Fumée");
             Song = Music.cistern;
             Tint = 0xFFC898A0;
             Wild = Dark = true;

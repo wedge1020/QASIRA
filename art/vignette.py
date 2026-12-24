@@ -9,6 +9,7 @@ at 2x by the game (VignetteScene in src/Scenes.cs), so the five fit in one textu
   3  the keepers tend it: wick and oil, every evening
   4  Nurabad under the burning Lamp: nobody remembers the dark
 The game draws moving lights over some of them (VignetteScene.Draw): keep those places in step."""
+import handmade
 import math, os, random
 from pxkit import *
 from palette import OUTLINE
@@ -384,8 +385,7 @@ def main():
         c = make()
         c.im.resize((W * 2, H * 2), 0).save("/tmp/qasira-art/story_%d.png" % i)
         sheet.im.paste(c.im, ((i % 3) * W, (i // 3) * H))
-    os.makedirs(os.path.join(ROOT, "gfx"), exist_ok=True)
-    sheet.im.save(os.path.join(ROOT, "gfx", "story.png"))
+    sheet.im.save(handmade.out("story.png"))
     print("story: %d pictures" % len(PAGES))
 
 

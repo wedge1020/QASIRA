@@ -10,10 +10,11 @@ And when the ember is home, the Lamp will not take it: the second act, as far as
 burns, with a ghost who built it.
 
 Three towns, seven open regions, eight dungeons, eight bosses. A test player that never stops to look at
-anything needs about 100 minutes from the title to "to be continued". In English and Spanish, in three
+anything needs about 100 minutes from the title to "to be continued". In English, Spanish and French, in three
 difficulty levels; both can be changed at any time (Start, Options). A new game opens with the story of
 the lamps of Qasira, told in five pictures ([one of them](docs/screenshots/vignette.png)): A turns the page,
-Start skips it.
+Start skips it. After the ending everybody in the game, foes and all, comes on to take a bow, each with a name and a word
+about them; then the credits.
 
 | | |
 |---|---|
@@ -23,6 +24,8 @@ Start skips it.
 | With the right tool Tik is a boat | One of the three guardians |
 | ![Choosing a tech against the bandits](docs/screenshots/battle.png) | ![Yusuf asks before he replaces a sabre](docs/screenshots/shop.png) |
 | Battles start where you stand; time waits while you read a list | The shop says what gear changes, and asks first |
+| ![Rafi takes his bow](docs/screenshots/cast.png) | ![Yusuf, in French](docs/screenshots/french.png) |
+| The cast, after the ending | In French |
 
 ## How it plays
 
@@ -37,7 +40,7 @@ Start skips it.
 | Right or R | | pass the turn to the next friend who is ready |
 
 **By keyboard.** A v32kbd, the keyboard adapter of the v32io project, plugged into gamepad port 3 works as a
-second pad: the pad on port 1 keeps working, and both can be used at once. The keys are also listed, in English or Spanish,
+second pad: the pad on port 1 keeps working, and both can be used at once. The keys are also listed, in the language being played,
 on the Options page (Start, Options), which says whether a keyboard was found.
 
 | pad | keys | |
@@ -92,23 +95,22 @@ v32opt -O3: /usr/local/bin/v32opt (20261219-dev), this takes some seconds...
 v32opt -O3: 96235 instructions and 5375 calls before, 92348 and 4955 after
 ```
 
-Do not look for it in the size of the cartridge: that is 92% pictures, and the program shrinks by about 1%. The gain is in
+Do not look for it in the size of the cartridge: that is 88% pictures, and the program shrinks by about 1%. The gain is in
 speed (see "What it costs"). `make OPT=` builds without v32opt, `make OPT=-O2` with less of it; a change of options or tools
 builds again by itself. `make tools` lists the tools a build would use, with their versions.
 
 | | |
 |---|---|
-| `make CHAPTERS=1` | the same cartridge with **Chapters** on the title: start later in the story (see below) |
 | `make map` | draws the map page's picture again, after an open map was changed |
 | `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `tools/pack.py` |
 | `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
-| `make assets` | draws the pictures and writes the music again |
+| `make music` | writes the music again. (The pictures in `gfx/` are drawn by hand: no rule draws them.) |
 | `make archive` | zips the project to `../QASIRA-project-YYYYMMDD.zip` |
 
 ### Starting later in the story
 
-`make CHAPTERS=1` puts **Chapters** between Continue and the language on the title screen. Pick a chapter, then the
+**Chapters**, between Continue and the language on the title screen, is for whoever only wants to sample the game. Pick a chapter, then the
 difficulty, and the game starts there with what the story would have given the party by then: who has joined, their
 levels and gear, gold and items, the tools, the story so far (who was met, which seals are set), and the maps already
 played through, with their chests opened and their locks and gates open. The last chapters take a few seconds to set
@@ -134,7 +136,7 @@ up, with the screen dark.
 | The House of Looms | inside, with the key | 20 |
 | Halim's room | before the Long Veil | 22 |
 
-The normal cartridge has none of this. The chapters are a table in `src/Chapters.cs`: each one lists only what is
+The chapters are a table in `src/Chapters.cs`: each one lists only what is
 new since the one before it, so a new part of the story is a new line. `make check` tries every chapter (scenes
 `chapters`, `menu` and `monkey_ch1` to `monkey_ch16`); `SCENES="bot_ch5"` has the test player finish the game from
 chapter 5, and so on for 1 to 16.
@@ -162,17 +164,18 @@ a chest, a lock or a chapter: the `chapters` test says when it is needed.
 | `src/Battle.cs` | gauges, commands, techs, the foes' ways |
 | `src/Story.cs`, `src/Quest.cs` | every scene and conversation; the seals, the tools |
 | `src/Party.cs` | heroes, techs, items, the save file |
-| `src/Lang.cs` | the two languages: `Tr("The gate", "La puerta")`, each text beside its translation |
+| `src/Lang.cs` | the three languages: `Tr("The gate", "La puerta", "La porte")`, each text beside its translations |
 | `src/Dialog.cs`, `src/Scenes.cs`, `src/Gfx.cs` | windows; title, menus, shop, ending; drawing |
-| `src/Vignette.cs` | the opening vignette, its text in both languages; its pictures are `art/vignette.py` |
-| `src/Credits.cs` | the end credits, a line each in English and in Spanish |
+| `src/Vignette.cs` | the opening vignette, its text in every language; its pictures are `art/vignette.py` |
+| `src/Cast.cs` | the cast, which takes its bow after the ending: who comes on, and a word about each |
+| `src/Credits.cs` | the end credits, a line each in every language |
 | `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
-| `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (the world test uses it too) |
+| `src/Chapters.cs` | the chapters on the title, and the solver that walks the maps (the world test uses it too) |
 | `src/Atlas.cs`, `src/Floors.cs` | the map page: the land, and the floors of the labyrinths |
 | `src/Qamar.cs` | the wick: the Salt, Qamar and the House of Looms |
 | `src/Act2.cs` | the second act: the graveyard, the wilds and Bashir, the Ironroot Hills and Mine, the Whisperwood |
-| `art/`, `music/` | the programs that drew `gfx/` and write `music/qasira.tone` (see [music/README.md](music/README.md)); the pictures in `gfx/` are now the author's own, and `make assets` would put the drawn ones back. `art/act2_icons.py` and `art/act2_tiles.py` draw stand-ins into free parts of the author's `gfx/actors2.png` and `gfx/tiles.png` |
+| `art/`, `music/` | the programs that drew the first `gfx/`, and the one that writes `music/qasira.tone` (see [music/README.md](music/README.md)). The pictures in `gfx/` are the author's own now: whoever runs a script of `art/` finds its pictures in `obj/art/`, and `gfx/` stays as it is (`art/handmade.py`) |
 | `tools/`, `tests/` | the cartridge packer, the song previewer, the script that runs v32opt and reports; the test player |
 | `docs/ASSETS.md` | what the pictures had to be |
 
@@ -182,7 +185,7 @@ method that yields how many frames to wait, or `Wait.Talk`, `Wait.Walk`, `Wait.F
 ```csharp
 elder.Show(0);
 yield return 40;
-yield return Elder("You did it!", "¡Lo habéis logrado!");
+yield return Elder("You did it!", "¡Lo habéis logrado!", "Vous avez réussi !");
 ```
 
 ## What it costs
@@ -196,7 +199,7 @@ entering it included.
 | the canyon, the reed village | 12 to 15% |
 | a battle with a guardian | 10% |
 | a garbage collection, dunes loaded | 39800 cycles (16% of a frame, under 3 ms) |
-| program | 962 KB |
+| program | 1956 KB |
 | music and effects | 25 KB of waves; the notes are in the program |
 | textures | 12.2 MB |
 
@@ -208,7 +211,16 @@ v32opt saves about a sixth of the cycles in town and more than a fifth in the la
 
 ## Credits
 
-The town's music is "dream" from Hullabahue, unchanged. Everything else was made for this game.
+| | |
+|---|---|
+| Creative Director | Matthew Haas |
+| Story Editor | Matthew Haas |
+| Graphics Enhancement | Carra |
+| Gameplay Consultant | Carra |
+| Play Testers | Matthew Haas, Carra |
+| Creator of the Vircon32 | Carra |
+
+Written in C# for v32cs. The town's music is "dream" from Hullabahue, unchanged. Everything else was made for this game.
 
 ## License
 

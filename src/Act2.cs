@@ -17,13 +17,13 @@ namespace Qasira
         /// Samira's People row, as an Npc before she joins and as a walker after.
         public const int SamiraRow = Actor.NewRows + 2;
 
-        static int Rafi(string en, string es) => Dialog.Say("RAFI", PRafi, Tr(en, es));
-        static int Noor(string en, string es) => Dialog.Say("NOOR", PNoor, Tr(en, es));
-        static int Tik(string en, string es) => Dialog.Say("TIK", PTik, Tr(en, es));
-        static int Elder(string en, string es) => Dialog.Say(Tr("ELDER", "ANCIANO"), PElder, Tr(en, es));
-        static int Samira(string en, string es) => Dialog.Say("SAMIRA", PSamira, Tr(en, es));
-        static int Bashir(string en, string es) => Dialog.Say("BASHIR", -1, Tr(en, es));
-        static int Tell(string en, string es) => Dialog.Tell(Tr(en, es));
+        static int Rafi(string en, string es, string fr) => Dialog.Say("RAFI", PRafi, Tr(en, es, fr));
+        static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
+        static int Tik(string en, string es, string fr) => Dialog.Say("TIK", PTik, Tr(en, es, fr));
+        static int Elder(string en, string es, string fr) => Dialog.Say(Tr("ELDER", "ANCIANO", "ANCIEN"), PElder, Tr(en, es, fr));
+        static int Samira(string en, string es, string fr) => Dialog.Say("SAMIRA", PSamira, Tr(en, es, fr));
+        static int Bashir(string en, string es, string fr) => Dialog.Say("BASHIR", -1, Tr(en, es, fr));
+        static int Tell(string en, string es, string fr) => Dialog.Tell(Tr(en, es, fr));
 
         static Npc Find(Field f, string id)
         {
@@ -49,11 +49,15 @@ namespace Qasira
             sam.WalkTo(f.Player.X + 46, f.Player.Y, 1);
             yield return Wait.Walk;
             foreach (Actor a in f.Walkers) a.Face(sam);
-            yield return Samira("He's gone to bed. Nine hundred years late, but he's gone.", "Se ha ido a la cama. Con novecientos años de retraso, pero se ha ido.");
-            yield return Tik("Then Samira is finished here! Samira can come with Tik!", "¡Entonces Samira ha terminado aquí! ¡Samira puede venir con Tik!");
-            yield return Samira("Not this time, dear. I've stood watch since the day I died, and my feet hurt, and I haven't got any. I'm going to lie down with the others.", "Esta vez no, cielo. Llevo de guardia desde el día en que me morí. Me duelen los pies, y ni siquiera tengo. Me voy a acostar con los demás.");
-            yield return Samira("The lampwrights' graveyard, in the dunes, south-east past the cistern. If that Lamp ever gives you trouble, come and wake me. I sleep heavily.", "En el cementerio de los lampareros, en las dunas, al sureste, pasada la cisterna. Si esa Lámpara os da guerra, venid a despertarme. Tengo el sueño pesado.");
-            yield return Noor("Rest well, Samira.", "Que descanses, Samira.");
+            yield return Samira("He's gone to bed. Nine hundred years late, but he's gone.", "Se ha ido a la cama. Con novecientos años de retraso, pero se ha ido.",
+                                "Il est allé se coucher. Avec neuf cents ans de retard, mais il y est allé.");
+            yield return Tik("Then Samira is finished here! Samira can come with Tik!", "¡Entonces Samira ha terminado aquí! ¡Samira puede venir con Tik!",
+                             "Alors Samira a fini, ici ! Samira peut venir avec Tik !");
+            yield return Samira("Not this time, dear. I've stood watch since the day I died, and my feet hurt, and I haven't got any. I'm going to lie down with the others.", "Esta vez no, cielo. Llevo de guardia desde el día en que me morí. Me duelen los pies, y ni siquiera tengo. Me voy a acostar con los demás.",
+                                "Pas cette fois, mon grand. Je monte la garde depuis le jour de ma mort, et j'ai mal aux pieds, et je n'en ai plus. Je vais m'étendre auprès des autres.");
+            yield return Samira("The lampwrights' graveyard, in the dunes, south-east past the cistern. If that Lamp ever gives you trouble, come and wake me. I sleep heavily.", "En el cementerio de los lampareros, en las dunas, al sureste, pasada la cisterna. Si esa Lámpara os da guerra, venid a despertarme. Tengo el sueño pesado.",
+                                "Le cimetière des lampistes, dans les dunes, au sud-est, passé la citerne. Si cette Lampe vous fait des misères, venez me réveiller. J'ai le sommeil lourd.");
+            yield return Noor("Rest well, Samira.", "Que descanses, Samira.", "Repose-toi bien, Samira.");
             f.Burst(Gfx.Heal, 4, sam.X, sam.Y, 10);
             Synth.Sfx(Music.light);
             f.Map.Npcs.Remove(sam);
@@ -72,7 +76,8 @@ namespace Qasira
             elder.Face(f.Player);
             elder.Show(0);
             yield return 40;
-            yield return Elder("You did it. You really did it! Quick, Noor, before I cry on it and put it out.", "Lo habéis logrado. ¡De verdad lo habéis logrado! Rápido, Noor, antes de que llore encima y la apague.");
+            yield return Elder("You did it. You really did it! Quick, Noor, before I cry on it and put it out.", "Lo habéis logrado. ¡De verdad lo habéis logrado! Rápido, Noor, antes de que llore encima y la apague.",
+                               "Vous avez réussi. Vous avez vraiment réussi ! Vite, Noor, avant que je pleure dessus et que je l'éteigne.");
             float lx = town.FlameX, ly = town.FlameY;
             f.LookUp = 200;                     // the whole Lamp, for once
             yield return 40;
@@ -88,33 +93,47 @@ namespace Qasira
             Synth.Sfx(Music.fail);
             for (int i = 0; i < 4; i++) { f.Burst(Gfx.Smoke, 4, lx + i * 3 - 4, ly - 8 - i * 7, 5).Scale = 0.7f; yield return 8; }
             yield return 30;
-            yield return Tell("The flame leaps up... shrinks... and sinks back into the spout, a red glow and no more.", "La llama se alza... se encoge... y se hunde en el pico de la lámpara: un brillo rojo y nada más.");
+            yield return Tell("The flame leaps up... shrinks... and sinks back into the spout, a red glow and no more.", "La llama se alza... se encoge... y se hunde en el pico de la lámpara: un brillo rojo y nada más.",
+                              "La flamme bondit... rétrécit... et retombe dans le bec. Une lueur rouge, et rien de plus.");
             f.LookUp = 0;
-            yield return Noor("No, no, no. Come on, little one. You're home!", "No, no, no. Vamos, pequeña. ¡Estás en casa!");
-            yield return Elder("What's wrong with it? It's the right ember. I'd know it anywhere.", "¿Qué le pasa? Es la brasa buena. La reconocería en cualquier parte.");
-            yield return Noor("It was away from its lamp too long. It's cold at the heart, and the old wick has gone to ash. It's like lighting a candle with a memory.", "Ha estado demasiado tiempo lejos de su lámpara. Tiene el corazón frío, y la mecha vieja se ha hecho ceniza. Es como encender una vela con un recuerdo.");
-            yield return Rafi("Then we get a new wick.", "Pues buscamos una mecha nueva.");
-            yield return Elder("With what? Every scrap of wick and drop of oil we had went to the village fires, and to that little lamp of yours in the deep.", "¿Con qué? Toda la mecha y todo el aceite se fueron en los fuegos de las aldeas, y en esa lamparita vuestra de las profundidades.");
-            yield return Elder("And the beasts are bolder every night. The farms east of here have put up fences of thorn. Fences! Against jackals!", "Y las bestias se atreven más cada noche. Las granjas del este han levantado cercas de espino. ¡Cercas! ¡Contra chacales!");
+            yield return Noor("No, no, no. Come on, little one. You're home!", "No, no, no. Vamos, pequeña. ¡Estás en casa!", "Non, non, non. Allez, ma petite. Tu es rentrée !");
+            yield return Elder("What's wrong with it? It's the right ember. I'd know it anywhere.", "¿Qué le pasa? Es la brasa buena. La reconocería en cualquier parte.",
+                               "Qu'est-ce qu'elle a ? C'est la bonne braise. Je la reconnaîtrais n'importe où.");
+            yield return Noor("It was away from its lamp too long. It's cold at the heart, and the old wick has gone to ash. It's like lighting a candle with a memory.", "Ha estado demasiado tiempo lejos de su lámpara. Tiene el corazón frío, y la mecha vieja se ha hecho ceniza. Es como encender una vela con un recuerdo.",
+                              "Elle est restée trop longtemps loin de sa lampe. Elle est froide au coeur, et la vieille mèche est en cendres. Autant allumer une bougie avec un souvenir.");
+            yield return Rafi("Then we get a new wick.", "Pues buscamos una mecha nueva.", "Alors trouvons une nouvelle mèche.");
+            yield return Elder("With what? Every scrap of wick and drop of oil we had went to the village fires, and to that little lamp of yours in the deep.", "¿Con qué? Toda la mecha y todo el aceite se fueron en los fuegos de las aldeas, y en esa lamparita vuestra de las profundidades.",
+                               "Avec quoi ? Le moindre bout de mèche et la moindre goutte d'huile sont partis aux feux des villages, et à cette petite lampe que vous avez laissée au fond.");
+            yield return Elder("And the beasts are bolder every night. The farms east of here have put up fences of thorn. Fences! Against jackals!", "Y las bestias se atreven más cada noche. Las granjas del este han levantado cercas de espino. ¡Cercas! ¡Contra chacales!",
+                               "Et les bêtes s'enhardissent chaque nuit. Les fermes de l'est ont dressé des haies d'épines. Des haies ! Contre des chacals !");
             // who would know? somebody built it
-            yield return Noor("The keepers' book has one page about it. It says KEEP IT LIT. Nobody ever wrote down how it was made.", "El libro de los guardianes le dedica una página. Dice: QUE NO SE APAGUE. Nadie apuntó nunca cómo se hizo.");
-            yield return Rafi("Somebody knew. Somebody built it.", "Alguien lo sabía. Alguien la construyó.");
+            yield return Noor("The keepers' book has one page about it. It says KEEP IT LIT. Nobody ever wrote down how it was made.", "El libro de los guardianes le dedica una página. Dice: QUE NO SE APAGUE. Nadie apuntó nunca cómo se hizo.",
+                              "Le livre des gardiens a une seule page là-dessus. Elle dit : GARDEZ-LA ALLUMÉE. Personne n'a jamais noté comment on l'avait faite.");
+            yield return Rafi("Somebody knew. Somebody built it.", "Alguien lo sabía. Alguien la construyó.", "Quelqu'un le savait. Quelqu'un l'a construite.");
             Walker(f, 2).Show(0);
             yield return 30;
-            yield return Tik("Tik knows who! Tik held the ladder!", "¡Tik sabe quién! ¡Tik sujetaba la escalera!");
-            yield return Noor("Samira!", "¡Samira!");
-            yield return Elder("The Samira who built the Lamp? She'd be nine hundred years old by now.", "¿La Samira que construyó la Lámpara? Tendría ya novecientos años.");
-            yield return Rafi("She's dead. She's very nice about it.", "Está muerta. Lo lleva muy bien.");
-            if (Party.Is(Flag.SamiraRests)) yield return Tik("Samira said: if the Lamp gives trouble, wake Samira. This is trouble. She is in the lampwrights' graveyard, south-east in the dunes, past the cistern.", "Samira dijo: si la Lámpara da guerra, despertad a Samira. Esto es guerra. Está en el cementerio de los lampareros, al sureste de las dunas, pasada la cisterna.");
-            else yield return Tik("When the King went to bed, Samira went to lie down with the other lampwrights. Tik knows the place: south-east in the dunes, past the cistern.", "Cuando el Rey se acostó, Samira se fue a dormir con los demás lampareros. Tik conoce el sitio: al sureste de las dunas, pasada la cisterna.");
-            yield return Elder("The old graveyard! My father told me never to light the lamps there. He never told me why. I'm starting to see a pattern with my father.", "¡El viejo cementerio! Mi padre me dijo que nunca encendiera sus lámparas. Nunca me dijo por qué. Empiezo a ver una costumbre en mi padre.");
-            yield return Noor("Someone has to keep the ember alive in the bowl until then. Breathe on it, feed it, never let it sleep. That's... what I trained for.", "Alguien tiene que mantener viva la brasa hasta entonces. Soplarle, alimentarla, no dejar que se duerma. Para eso... me formé yo.");
-            yield return Dialog.Ask("RAFI", PRafi, Tr("Noor...", "Noor..."), Tr("We'll be back soon.", "Volveremos pronto."), Tr("I'll miss you.", "Te echaré de menos."));
-            if (Dialog.Picked == 0) yield return Noor("You'd better. Bring a good wick.", "Más os vale. Traed una buena mecha.");
-            else yield return Noor("Don't. It'll put the ember out. ...Me too.", "No digas eso, que se me apaga la brasa. ...Yo también.");
-            yield return Noor("And give Samira her rod back. I only borrowed it.", "Y devolvedle su vara a Samira. Solo la tomé prestada.");
+            yield return Tik("Tik knows who! Tik held the ladder!", "¡Tik sabe quién! ¡Tik sujetaba la escalera!", "Tik sait qui ! Tik tenait l'échelle !");
+            yield return Noor("Samira!", "¡Samira!", "Samira !");
+            yield return Elder("The Samira who built the Lamp? She'd be nine hundred years old by now.", "¿La Samira que construyó la Lámpara? Tendría ya novecientos años.",
+                               "La Samira qui a bâti la Lampe ? Elle aurait neuf cents ans, à l'heure qu'il est.");
+            yield return Rafi("She's dead. She's very nice about it.", "Está muerta. Lo lleva muy bien.", "Elle est morte. Elle le prend très bien.");
+            if (Party.Is(Flag.SamiraRests)) yield return Tik("Samira said: if the Lamp gives trouble, wake Samira. This is trouble. She is in the lampwrights' graveyard, south-east in the dunes, past the cistern.", "Samira dijo: si la Lámpara da guerra, despertad a Samira. Esto es guerra. Está en el cementerio de los lampareros, al sureste de las dunas, pasada la cisterna.",
+                                                            "Samira a dit : si la Lampe fait des misères, réveillez Samira. C'est une misère. Elle est au cimetière des lampistes, au sud-est des dunes, passé la citerne.");
+            else yield return Tik("When the King went to bed, Samira went to lie down with the other lampwrights. Tik knows the place: south-east in the dunes, past the cistern.", "Cuando el Rey se acostó, Samira se fue a dormir con los demás lampareros. Tik conoce el sitio: al sureste de las dunas, pasada la cisterna.",
+                                  "Quand le Roi est allé se coucher, Samira est allée s'étendre auprès des autres lampistes. Tik connaît l'endroit : au sud-est des dunes, passé la citerne.");
+            yield return Elder("The old graveyard! My father told me never to light the lamps there. He never told me why. I'm starting to see a pattern with my father.", "¡El viejo cementerio! Mi padre me dijo que nunca encendiera sus lámparas. Nunca me dijo por qué. Empiezo a ver una costumbre en mi padre.",
+                               "Le vieux cimetière ! Mon père m'a dit de ne jamais y allumer les lampes. Il ne m'a jamais dit pourquoi. Avec mon père, je commence à voir une tendance.");
+            yield return Noor("Someone has to keep the ember alive in the bowl until then. Breathe on it, feed it, never let it sleep. That's... what I trained for.", "Alguien tiene que mantener viva la brasa hasta entonces. Soplarle, alimentarla, no dejar que se duerma. Para eso... me formé yo.",
+                              "D'ici là, quelqu'un doit garder la braise en vie dans la coupe. Souffler dessus, la nourrir, ne jamais la laisser dormir. C'est... ce que j'ai appris à faire.");
+            yield return Dialog.Ask("RAFI", PRafi, Tr("Noor...", "Noor...", "Noor..."), Tr("We'll be back soon.", "Volveremos pronto.", "On revient vite."), Tr("I'll miss you.", "Te echaré de menos.", "Tu vas me manquer."));
+            if (Dialog.Picked == 0) yield return Noor("You'd better. Bring a good wick.", "Más os vale. Traed una buena mecha.", "Vous avez intérêt. Rapportez une bonne mèche.");
+            else yield return Noor("Don't. It'll put the ember out. ...Me too.", "No digas eso, que se me apaga la brasa. ...Yo también.",
+                                   "Arrête. Tu vas éteindre la braise. ...À moi aussi.");
+            yield return Noor("And give Samira her rod back. I only borrowed it.", "Y devolvedle su vara a Samira. Solo la tomé prestada.",
+                              "Et rends son bâton à Samira. Je l'avais seulement emprunté.");
             Synth.Sfx(Music.coin);
-            yield return Tell("Rafi takes Samira's Rod, to give it back to her.", "Rafi se guarda la Vara de Samira, para devolvérsela.");
+            yield return Tell("Rafi takes Samira's Rod, to give it back to her.", "Rafi se guarda la Vara de Samira, para devolvérsela.",
+                              "Rafi prend le Bâton de Samira, pour le lui rendre.");
             // Noor goes to the Lamp
             Actor nw = Walker(f, 1);
             var noor = new Npc("noor", 1, nw.X, nw.Y, Dir.Up);
@@ -129,8 +148,10 @@ namespace Qasira
             Party.Set(Flag.NoorStays);
             Party.Set(Flag.LampFailed);
             town.Glow();
-            yield return Tell("Noor stays in Nurabad to keep the ember alive.\nPress Y at any time to see the map.", "Noor se queda en Nurabad para mantener viva la brasa.\nPulsa Y cuando quieras para ver el mapa.");
-            yield return Elder("Be quick, you two. That glow is all the light we have.", "Daos prisa los dos. Ese brillo es toda la luz que nos queda.");
+            yield return Tell("Noor stays in Nurabad to keep the ember alive.\nPress Y at any time to see the map.", "Noor se queda en Nurabad para mantener viva la brasa.\nPulsa Y cuando quieras para ver el mapa.",
+                              "Noor reste à Nurabad pour garder la braise en vie.\nAppuyez sur Y à tout moment pour voir la carte.");
+            yield return Elder("Be quick, you two. That glow is all the light we have.", "Daos prisa los dos. Ese brillo es toda la luz que nos queda.",
+                               "Faites vite, tous les deux. Cette lueur est la seule lumière qui nous reste.");
             f.PlayMusic();
 #if T_HOMEACT2
             string who = "";
@@ -152,8 +173,10 @@ namespace Qasira
         {
             Party.Set(Flag.SeenGraves);
             yield return Wait.Fade;
-            yield return Tik("They worked hard. Now they sleep. Tik is whispering. This is Tik whispering.", "Trabajaron mucho. Ahora duermen. Tik está susurrando. Así susurra Tik.");
-            yield return Rafi("A lamp on every grave, and none of them lit. Let's read the stones.", "Una lámpara en cada tumba, y ninguna encendida. Vamos a leer las lápidas.");
+            yield return Tik("They worked hard. Now they sleep. Tik is whispering. This is Tik whispering.", "Trabajaron mucho. Ahora duermen. Tik está susurrando. Así susurra Tik.",
+                             "Ils ont beaucoup travaillé. Maintenant, ils dorment. Tik chuchote. Ça, c'est Tik qui chuchote.");
+            yield return Rafi("A lamp on every grave, and none of them lit. Let's read the stones.", "Una lámpara en cada tumba, y ninguna encendida. Vamos a leer las lápidas.",
+                              "Une lampe sur chaque tombe, et pas une d'allumée. Lisons les pierres.");
         }
 
         public static IEnumerator<int> SamiraWakes(Field f, Graves g)
@@ -163,7 +186,7 @@ namespace Qasira
             yield return 40;
             float x = g.SamX * 32 + 16, y = g.SamY * 32 + 28;
             for (int i = 0; i < 3; i++) { f.Burst(Gfx.Heal, 4, x + (i - 1) * 16, y - 6, 8 + i); yield return 14; }
-            yield return Samira("...five more minutes.", "...cinco minutitos más.");
+            yield return Samira("...five more minutes.", "...cinco minutitos más.", "...encore cinq minutes.");
             Synth.Sfx(Music.light);
             var sam = new Npc("samira", SamiraRow, x, y, Dir.Down);
             f.Map.Npcs.Add(sam);
@@ -171,19 +194,30 @@ namespace Qasira
             yield return 40;
             foreach (Actor a in f.Walkers) a.Face(sam);
             sam.Face(f.Player);
-            yield return Tik("Samira! Good morning! It is not morning. But good morning!", "¡Samira! ¡Buenos días! No es de día. ¡Pero buenos días!");
-            yield return Samira("Number seven. I'd only just got comfortable. What have you broken?", "Número siete. Justo ahora que había cogido postura. ¿Qué habéis roto?");
-            yield return Rafi("The Lamp won't take its ember. It just sinks into the bowl and glows.", "La Lámpara no prende con su brasa. Se hunde en el cuenco y solo brilla.");
-            yield return Samira("Of course it won't take. You can't put an old ember on an empty bowl and shout at it.", "Pues claro que no prende. No se puede dejar una brasa vieja en un cuenco vacío y gritarle.");
-            yield return Samira("I built that Lamp, so listen. A Great Lamp wants three things: a wick, kindling, and oil.", "Esa Lámpara la construí yo, así que escuchad. Una Gran Lámpara pide tres cosas: mecha, astillas y aceite.");
-            yield return Samira("The wick was lampflax, woven in Qamar, far away. The kindling was heartwood, from deep in the Whisperwood, and heartwood won't take a common blade.", "La mecha era de lino de lámpara, tejido en Qamar, muy lejos. Las astillas, madera de corazón, de lo hondo del Bosque Susurrante. No la corta una hoja cualquiera.");
-            yield return Samira("Our axes were star iron, forged by the smiths of the wilds, past the Red Canyon. There's one left out there. I can feel his forge from here. It's gone cold.", "Nuestras hachas eran de hierro estelar, de los herreros de las tierras salvajes, pasado el Cañón Rojo. Aún queda uno. Noto su fragua desde aquí. Se ha enfriado.");
-            yield return Rafi("And the oil?", "¿Y el aceite?");
-            yield return Samira("One thing at a time, dear. I'm dead, not in a hurry.", "Cada cosa a su tiempo, cielo. Estoy muerta, no tengo prisa.");
-            yield return Rafi("Noor sent you this. She says she only borrowed it.", "Noor te manda esto. Dice que solo la tomó prestada.");
+            yield return Tik("Samira! Good morning! It is not morning. But good morning!", "¡Samira! ¡Buenos días! No es de día. ¡Pero buenos días!",
+                             "Samira ! Bonjour ! Il ne fait pas jour. Mais bonjour !");
+            yield return Samira("Number seven. I'd only just got comfortable. What have you broken?", "Número siete. Justo ahora que había cogido postura. ¿Qué habéis roto?",
+                                "Numéro sept. Je venais juste de trouver la bonne position. Qu'est-ce que vous avez cassé ?");
+            yield return Rafi("The Lamp won't take its ember. It just sinks into the bowl and glows.", "La Lámpara no prende con su brasa. Se hunde en el cuenco y solo brilla.",
+                              "La Lampe ne prend pas sa braise. Elle s'enfonce dans la coupe, et elle luit.");
+            yield return Samira("Of course it won't take. You can't put an old ember on an empty bowl and shout at it.", "Pues claro que no prende. No se puede dejar una brasa vieja en un cuenco vacío y gritarle.",
+                                "Bien sûr qu'elle ne prend pas. On ne pose pas une vieille braise dans une coupe vide en lui criant dessus.");
+            yield return Samira("I built that Lamp, so listen. A Great Lamp wants three things: a wick, kindling, and oil.", "Esa Lámpara la construí yo, así que escuchad. Una Gran Lámpara pide tres cosas: mecha, astillas y aceite.",
+                                "C'est moi qui ai bâti cette Lampe, alors écoutez. Une Grande Lampe veut trois choses : une mèche, du petit bois et de l'huile.");
+            yield return Samira("The wick was lampflax, woven in Qamar, far away. The kindling was heartwood, from deep in the Whisperwood, and heartwood won't take a common blade.", "La mecha era de lino de lámpara, tejido en Qamar, muy lejos. Las astillas, madera de corazón, de lo hondo del Bosque Susurrante. No la corta una hoja cualquiera.",
+                                "La mèche était en lin de lampe, tissée à Qamar, loin d'ici. Le petit bois, c'était du bois de coeur, du fond du Bois aux Murmures, et aucune lame ordinaire n'en vient à bout.");
+            yield return Samira("Our axes were star iron, forged by the smiths of the wilds, past the Red Canyon. There's one left out there. I can feel his forge from here. It's gone cold.", "Nuestras hachas eran de hierro estelar, de los herreros de las tierras salvajes, pasado el Cañón Rojo. Aún queda uno. Noto su fragua desde aquí. Se ha enfriado.",
+                                "Nos haches étaient en fer stellaire, forgées par les forgerons des terres sauvages, passé le Canyon Rouge. Il en reste un, là-bas. Je sens sa forge d'ici. Elle est froide.");
+            yield return Rafi("And the oil?", "¿Y el aceite?", "Et l'huile ?");
+            yield return Samira("One thing at a time, dear. I'm dead, not in a hurry.", "Cada cosa a su tiempo, cielo. Estoy muerta, no tengo prisa.",
+                                "Une chose à la fois, mon petit. Je suis morte, pas pressée.");
+            yield return Rafi("Noor sent you this. She says she only borrowed it.", "Noor te manda esto. Dice que solo la tomó prestada.",
+                              "Noor t'envoie ceci. Elle dit qu'elle l'avait seulement emprunté.");
             sam.Show(2);
-            yield return Samira("Did she. That's a good keeper you've got. ...It still fits my hand.", "Conque sí. Tenéis una buena guardiana. ...Aún me queda bien en la mano.");
-            yield return Samira("Well, I'm up now. Come on. The smiths' road starts at the Bone Yard, in the far south-east of the canyon.", "Bueno, ya estoy levantada. Vamos. El camino de los herreros sale del Osario, al sureste del cañón.");
+            yield return Samira("Did she. That's a good keeper you've got. ...It still fits my hand.", "Conque sí. Tenéis una buena guardiana. ...Aún me queda bien en la mano.",
+                                "Ah oui ? C'est une bonne gardienne que vous avez là. ...Il va encore bien à ma main.");
+            yield return Samira("Well, I'm up now. Come on. The smiths' road starts at the Bone Yard, in the far south-east of the canyon.", "Bueno, ya estoy levantada. Vamos. El camino de los herreros sale del Osario, al sureste del cañón.",
+                                "Bon, me voilà debout. En route. Le chemin des forgerons part du Champ d'Os, tout au sud-est du canyon.");
             f.Map.Npcs.Remove(sam);
             Party.Join(3);
             JoinGear();
@@ -191,7 +225,8 @@ namespace Qasira
             f.Regroup(sam.X, sam.Y);
             f.FillTrail();
             Synth.Play(Music.join);
-            yield return Tell("Samira, lampwright of the Great Lamp, has joined you!", "¡Samira, lamparera de la Gran Lámpara, se une a ti!");
+            yield return Tell("Samira, lampwright of the Great Lamp, has joined you!", "¡Samira, lamparera de la Gran Lámpara, se une a ti!",
+                              "Samira, lampiste de la Grande Lampe, se joint à vous !");
             Party.Set(Flag.SamiraJoined);
             f.PlayMusic();
 #if T_WAKE
@@ -206,10 +241,12 @@ namespace Qasira
         {
             if (!Party.Is(Flag.SamiraJoined)) {
                 yield return Tell("The old smiths' road, shut with a hedge of thorn as thick as your arm. It has been soaked, so that it won't burn. A board says: BEASTS PAST HERE. GO HOME.",
-                                  "El viejo camino de los herreros, cerrado con un seto de espino grueso como un brazo. Lo han empapado para que no arda. Un cartel dice: AQUÍ HAY BESTIAS. A CASA.");
+                                  "El viejo camino de los herreros, cerrado con un seto de espino grueso como un brazo. Lo han empapado para que no arda. Un cartel dice: AQUÍ HAY BESTIAS. A CASA.",
+                                  "Le vieux chemin des forgerons, barré d'une haie d'épines grosses comme le bras. On l'a trempée pour qu'elle ne brûle pas. Un écriteau dit : BÊTES AU-DELÀ. RENTREZ CHEZ VOUS.");
                 yield break;
             }
-            yield return Samira("Who puts a hedge across a road? Stand back, dears.", "¿A quién se le ocurre poner un seto en un camino? Apartaos, cielos.");
+            yield return Samira("Who puts a hedge across a road? Stand back, dears.", "¿A quién se le ocurre poner un seto en un camino? Apartaos, cielos.",
+                                "Qui plante une haie en travers d'une route ? Reculez, mes petits.");
             Actor s = Walker(f, SamiraRow);
             s.Pose = Actor.Cast;
             yield return 20;
@@ -229,26 +266,40 @@ namespace Qasira
         {
             switch (n.Id) {
             case "noor":
-                yield return Party.Is(Flag.WickHome) ? Noor("It stands up by itself now! I caught it leaning over to look at the square.", "¡Ya se tiene en pie sola! La he pillado asomándose a mirar la plaza.") :
-                    Party.Is(Flag.SeenQamar) && !Party.Is(Flag.Wick) ? Noor("Is it true about Qamar? That it's always night? I'd never get anything done. Or I'd get everything done.", "¿Es verdad lo de Qamar? ¿Que siempre es de noche? Yo no haría nada. O lo haría todo.") :
-                    Party.Is(Flag.KindlingHome) ? Noor("It crackles now. Listen! That's a good sound. I'd missed it.", "Ahora crepita. ¡Escucha! Es un buen sonido. Lo echaba de menos.") :
-                    Party.Is(Flag.Axe) ? Noor("A star-iron axe! Then the Whisperwood is next. The ember's fine. It purrs when I talk to it.", "¡Un hacha de hierro estelar! Entonces ahora toca el Bosque Susurrante. La brasa está bien. Ronronea cuando le hablo.") :
-                    Party.Is(Flag.StarIron) ? Noor("Star iron? Let me see. ...It's warm. Things that fall from the sky usually are.", "¿Hierro estelar? A ver. ...Está tibio. Lo que cae del cielo suele estarlo.") :
-                    !Party.Is(Flag.SamiraJoined) ? Noor("Go and wake Samira. If anyone knows what's wrong with it, she does.", "Id a despertar a Samira. Si alguien sabe lo que le pasa, es ella.") :
-                    Noor("It's still glowing. I sing to it, mostly. Tik's songs. Don't tell him.", "Sigue brillando. Le canto, sobre todo. Las canciones de Tik. No se lo digáis.");
+                yield return Party.Is(Flag.WickHome) ? Noor("It stands up by itself now! I caught it leaning over to look at the square.", "¡Ya se tiene en pie sola! La he pillado asomándose a mirar la plaza.",
+                                                            "Elle tient debout toute seule, maintenant ! Je l'ai surprise à se pencher pour regarder la place.") :
+                    Party.Is(Flag.SeenQamar) && !Party.Is(Flag.Wick) ? Noor("Is it true about Qamar? That it's always night? I'd never get anything done. Or I'd get everything done.", "¿Es verdad lo de Qamar? ¿Que siempre es de noche? Yo no haría nada. O lo haría todo.",
+                                                            "C'est vrai, pour Qamar ? Qu'il y fait toujours nuit ? Je n'y ferais jamais rien. Ou alors j'y ferais tout.") :
+                    Party.Is(Flag.KindlingHome) ? Noor("It crackles now. Listen! That's a good sound. I'd missed it.", "Ahora crepita. ¡Escucha! Es un buen sonido. Lo echaba de menos.",
+                                                       "Elle crépite, maintenant. Écoute ! C'est un joli bruit. Il m'avait manqué.") :
+                    Party.Is(Flag.Axe) ? Noor("A star-iron axe! Then the Whisperwood is next. The ember's fine. It purrs when I talk to it.", "¡Un hacha de hierro estelar! Entonces ahora toca el Bosque Susurrante. La brasa está bien. Ronronea cuando le hablo.",
+                                              "Une hache en fer stellaire ! Alors en route pour le Bois aux Murmures. La braise va bien. Elle ronronne quand je lui parle.") :
+                    Party.Is(Flag.StarIron) ? Noor("Star iron? Let me see. ...It's warm. Things that fall from the sky usually are.", "¿Hierro estelar? A ver. ...Está tibio. Lo que cae del cielo suele estarlo.",
+                                                   "Du fer stellaire ? Fais voir. ...Il est tiède. Ce qui tombe du ciel l'est souvent.") :
+                    !Party.Is(Flag.SamiraJoined) ? Noor("Go and wake Samira. If anyone knows what's wrong with it, she does.", "Id a despertar a Samira. Si alguien sabe lo que le pasa, es ella.",
+                                                        "Va réveiller Samira. Si quelqu'un sait ce qu'elle a, c'est elle.") :
+                    Noor("It's still glowing. I sing to it, mostly. Tik's songs. Don't tell him.", "Sigue brillando. Le canto, sobre todo. Las canciones de Tik. No se lo digáis.",
+                         "Elle luit toujours. Je lui chante des choses, surtout. Les chansons de Tik. Ne lui dis pas.");
                 break;
             case "elder":
-                yield return !Party.Is(Flag.SamiraJoined) ? Elder("The lampwrights' graveyard is in the dunes: past the cistern, then south-east. Be polite. They've been asleep a long time.", "El cementerio de los lampareros está en las dunas: pasada la cisterna, al sureste. Sed educados. Llevan mucho tiempo dormidos.") :
-                    !Party.Is(Flag.MetBashir) ? Elder("Bashir's forge? East through the Red Canyon, then out past the Bone Yard. My father told me never to... never mind what my father told me.", "¿La fragua de Bashir? Al este por el Cañón Rojo, y luego más allá del Osario. Mi padre me dijo que nunca... qué más da lo que me dijera mi padre.") :
-                    Party.Is(Flag.WickHome) ? Elder("I've stopped promising my father things. He's been dead for forty years, and he's still wrong.", "He dejado de prometerle cosas a mi padre. Lleva cuarenta años muerto y sigue sin tener razón.") :
-                    Party.Is(Flag.KindlingHome) ? Elder("Qamar! My father said never to buy cloth there. He never said why. I expect they beat him at cards.", "¡Qamar! Mi padre me dijo que nunca comprara tela allí. No dijo por qué. Supongo que le ganaron a las cartas.") :
-                    Elder("Noor hasn't slept. Neither have I. Neither, I think, has the ember. Go on, we're fine.", "Noor no ha dormido. Yo tampoco. Y creo que la brasa tampoco. Seguid, aquí estamos bien.");
+                yield return !Party.Is(Flag.SamiraJoined) ? Elder("The lampwrights' graveyard is in the dunes: past the cistern, then south-east. Be polite. They've been asleep a long time.", "El cementerio de los lampareros está en las dunas: pasada la cisterna, al sureste. Sed educados. Llevan mucho tiempo dormidos.",
+                                                            "Le cimetière des lampistes est dans les dunes : passé la citerne, puis au sud-est. Soyez polis. Ils dorment depuis longtemps.") :
+                    !Party.Is(Flag.MetBashir) ? Elder("Bashir's forge? East through the Red Canyon, then out past the Bone Yard. My father told me never to... never mind what my father told me.", "¿La fragua de Bashir? Al este por el Cañón Rojo, y luego más allá del Osario. Mi padre me dijo que nunca... qué más da lo que me dijera mi padre.",
+                                                      "La forge de Bashir ? À l'est par le Canyon Rouge, puis passé le Champ d'Os. Mon père m'a dit de ne jamais... enfin, peu importe ce que mon père m'a dit.") :
+                    Party.Is(Flag.WickHome) ? Elder("I've stopped promising my father things. He's been dead for forty years, and he's still wrong.", "He dejado de prometerle cosas a mi padre. Lleva cuarenta años muerto y sigue sin tener razón.",
+                                                    "J'ai cessé de faire des promesses à mon père. Il est mort depuis quarante ans, et il a encore tort.") :
+                    Party.Is(Flag.KindlingHome) ? Elder("Qamar! My father said never to buy cloth there. He never said why. I expect they beat him at cards.", "¡Qamar! Mi padre me dijo que nunca comprara tela allí. No dijo por qué. Supongo que le ganaron a las cartas.",
+                                                        "Qamar ! Mon père disait de ne jamais y acheter de tissu. Il n'a jamais dit pourquoi. Ils ont dû le battre aux cartes.") :
+                    Elder("Noor hasn't slept. Neither have I. Neither, I think, has the ember. Go on, we're fine.", "Noor no ha dormido. Yo tampoco. Y creo que la brasa tampoco. Seguid, aquí estamos bien.",
+                          "Noor n'a pas dormi. Moi non plus. La braise non plus, je crois. Allez, filez, tout va bien.");
                 break;
             case "guard":
-                yield return Dialog.Say(Tr("GUARD", "GUARDIA"), -1, Tr("Something howls out east every night now, past the canyon. Our beasts never used to come to the walls.", "Ahora cada noche algo aúlla al este, más allá del cañón. Antes las bestias no llegaban a las murallas."));
+                yield return Dialog.Say(Tr("GUARD", "GUARDIA", "GARDE"), -1, Tr("Something howls out east every night now, past the canyon. Our beasts never used to come to the walls.", "Ahora cada noche algo aúlla al este, más allá del cañón. Antes las bestias no llegaban a las murallas.",
+                                                            "Quelque chose hurle à l'est toutes les nuits, maintenant, passé le canyon. Avant, nos bêtes ne venaient jamais jusqu'aux murs."));
                 break;
             default:
-                yield return Tell("Everyone in the square keeps looking at the Lamp, as if it might change its mind.", "Todos en la plaza miran la Lámpara una y otra vez, por si cambia de idea.");
+                yield return Tell("Everyone in the square keeps looking at the Lamp, as if it might change its mind.", "Todos en la plaza miran la Lámpara una y otra vez, por si cambia de idea.",
+                                  "Sur la place, tout le monde regarde la Lampe, comme si elle pouvait changer d'avis.");
                 break;
             }
         }
@@ -260,7 +311,8 @@ namespace Qasira
             noor.Face(f.Player);
             noor.Show(0);
             yield return 40;
-            yield return Noor("You're back! Is that it? It's warm already. Come here, all of you, quick!", "¡Habéis vuelto! ¿Es eso? Ya está tibia. ¡Venid aquí todos, deprisa!");
+            yield return Noor("You're back! Is that it? It's warm already. Come here, all of you, quick!", "¡Habéis vuelto! ¿Es eso? Ya está tibia. ¡Venid aquí todos, deprisa!",
+                              "Vous revoilà ! C'est ça ? C'est déjà tiède. Venez tous ici, vite !");
             f.Player.WalkTo(town.LampX * 32 + 48, 10 * 32 + 12, 2);
             yield return Wait.Walk;
             f.Player.Dir = Dir.Up;
@@ -279,20 +331,25 @@ namespace Qasira
             Party.Set(Flag.KindlingHome);
             town.Glow();
             yield return 40;
-            yield return Tell("The ember takes hold of the heartwood. It isn't a flame yet. But it's awake.", "La brasa prende en la madera de corazón. Aún no es una llama. Pero ha despertado.");
+            yield return Tell("The ember takes hold of the heartwood. It isn't a flame yet. But it's awake.", "La brasa prende en la madera de corazón. Aún no es una llama. Pero ha despertado.",
+                              "La braise s'accroche au bois de coeur. Ce n'est pas encore une flamme. Mais elle est réveillée.");
             f.LookUp = 0;
             elder.Face(f.Player);
-            yield return Elder("I can see my own hands! I'd forgotten how old they are.", "¡Me veo las manos! Se me había olvidado lo viejas que son.");
-            yield return Samira("That will hold it. So: kindling, done. Now the wick, from Qamar.", "Con eso aguantará. Bien: las astillas, listas. Ahora la mecha, de Qamar.");
-            yield return Noor("And then the oil?", "¿Y después el aceite?");
-            yield return Samira("Are you sitting down?", "¿Estáis sentados?");
-            yield return Rafi("No.", "No.");
-            yield return Samira("Then the wick.", "Entonces, la mecha.");
-            yield return Samira("Qamar. South of Bashir's yard, over the Salt, and then west until you can't. It's a long walk. ...I said I'd go back, once.", "Qamar. Al sur del patio de Bashir, por la Sal, y luego al oeste hasta que no haya más. Es una caminata. ...Una vez dije que volvería.");
-            yield return Noor("Samira? Are you all right?", "¿Samira? ¿Estás bien?");
-            yield return Samira("I'm dead, dear. Off we go.", "Estoy muerta, cielo. En marcha.");
+            yield return Elder("I can see my own hands! I'd forgotten how old they are.", "¡Me veo las manos! Se me había olvidado lo viejas que son.",
+                               "Je vois mes propres mains ! J'avais oublié comme elles sont vieilles.");
+            yield return Samira("That will hold it. So: kindling, done. Now the wick, from Qamar.", "Con eso aguantará. Bien: las astillas, listas. Ahora la mecha, de Qamar.",
+                                "Ça va la tenir. Bien : le petit bois, c'est fait. Maintenant la mèche, à Qamar.");
+            yield return Noor("And then the oil?", "¿Y después el aceite?", "Et ensuite l'huile ?");
+            yield return Samira("Are you sitting down?", "¿Estáis sentados?", "Vous êtes assis ?");
+            yield return Rafi("No.", "No.", "Non.");
+            yield return Samira("Then the wick.", "Entonces, la mecha.", "Alors la mèche.");
+            yield return Samira("Qamar. South of Bashir's yard, over the Salt, and then west until you can't. It's a long walk. ...I said I'd go back, once.", "Qamar. Al sur del patio de Bashir, por la Sal, y luego al oeste hasta que no haya más. Es una caminata. ...Una vez dije que volvería.",
+                                "Qamar. Au sud de la cour de Bashir, à travers le Sel, puis à l'ouest jusqu'au bout. C'est une longue marche. ...J'avais dit que j'y retournerais, un jour.");
+            yield return Noor("Samira? Are you all right?", "¿Samira? ¿Estás bien?", "Samira ? Ça va ?");
+            yield return Samira("I'm dead, dear. Off we go.", "Estoy muerta, cielo. En marcha.", "Je suis morte, ma petite. Allez, en route.");
             Synth.Play(Music.treasure);
-            yield return Tell("The kindling is home. Two to go: the wick, and the oil.", "Las astillas están en casa. Faltan dos: la mecha y el aceite.");
+            yield return Tell("The kindling is home. Two to go: the wick, and the oil.", "Las astillas están en casa. Faltan dos: la mecha y el aceite.",
+                              "Le petit bois est arrivé. Plus que deux choses : la mèche et l'huile.");
             f.PlayMusic();
 #if T_KINDLING
             Debug.Stop($"the kindling is home, next {Quest.Hint()}");
@@ -305,15 +362,16 @@ namespace Qasira
             yield return 30;
             Synth.Play(Music.treasure);
             yield return Dialog.Tell(words);
-            yield return Dialog.Ask(null, -1, Tr("Save your story here, so that it can go on from this point?", "¿Guardar aquí tu historia, para que pueda seguir desde este punto?"), Tr("Save", "Guardar"), Tr("Not now", "Ahora no"));
+            yield return Dialog.Ask(null, -1, Tr("Save your story here, so that it can go on from this point?", "¿Guardar aquí tu historia, para que pueda seguir desde este punto?",
+                                                 "Sauvegarder votre histoire ici, pour qu'elle reprenne de ce point ?"), Tr("Save", "Guardar", "Sauvegarder"), Tr("Not now", "Ahora no", "Pas maintenant"));
             if (Dialog.Picked == 0) {
                 Party.RestAll();
                 Party.Rested = "inn";
                 string wrong = TrySave();
                 Synth.Sfx(wrong == null ? Music.save : Music.buzz);
-                yield return Dialog.Tell(wrong ?? Tr("Your story is saved.", "Tu historia está guardada."));
+                yield return Dialog.Tell(wrong ?? Tr("Your story is saved.", "Tu historia está guardada.", "Votre histoire est sauvegardée."));
             }
-            Game.Go(new EndScene());
+            Game.Go(new CastScene());
             yield return 600;
         }
 
@@ -329,20 +387,27 @@ namespace Qasira
         {
             Party.Set(Flag.SeenWilds);
             yield return Wait.Fade;
-            yield return Samira("Oh, it's gone wild out here. There used to be farms. And people who waved.", "Ay, qué salvaje se ha vuelto esto. Antes había granjas. Y gente que saludaba.");
-            yield return Tik("Tik hears wolves. Tik waves at them anyway.", "Tik oye lobos. Tik los saluda igualmente.");
+            yield return Samira("Oh, it's gone wild out here. There used to be farms. And people who waved.", "Ay, qué salvaje se ha vuelto esto. Antes había granjas. Y gente que saludaba.",
+                                "Oh, comme c'est redevenu sauvage, par ici. Il y avait des fermes. Et des gens qui faisaient signe.");
+            yield return Tik("Tik hears wolves. Tik waves at them anyway.", "Tik oye lobos. Tik los saluda igualmente.",
+                             "Tik entend des loups. Tik leur fait signe quand même.");
         }
 
         public static IEnumerator<int> Bashir(Field f, Npc n)
         {
             if (!Party.Is(Flag.MetBashir)) {
                 Party.Set(Flag.MetBashir);
-                yield return Bashir("Visitors! Mind the... oh. A ghost. Mind the ghost.", "¡Visitas! Cuidado con el... ah. Un fantasma. Cuidado con el fantasma.");
-                yield return Samira("Samira, of the lampwrights. You'll be Bashir, of the smiths. You have your grandmother's nose.", "Samira, de los lampareros. Tú serás Bashir, de los herreros. Tienes la nariz de tu abuela.");
-                yield return Bashir("My great-great... never mind. What do the lampwrights want with a smith whose forge has gone out?", "Mi tatara... da igual. ¿Qué quieren los lampareros de un herrero al que se le ha apagado la fragua?");
-                yield return Rafi("An axe for heartwood. For the Great Lamp.", "Un hacha para la madera de corazón. Para la Gran Lámpara.");
-                yield return Bashir("Heartwood! Then it has to be star iron, and I have none. And no fire to work it, either. That forge was lit from your Lamp, like every hearth in Qasira.", "¡Madera de corazón! Entonces tiene que ser hierro estelar, y no me queda. Ni fuego para trabajarlo. Esa fragua se encendió con vuestra Lámpara, como todos los hogares de Qasira.");
-                yield return Samira("Fire I can do. Stand back, dear.", "Fuego, eso sí sé hacerlo. Apártate, cielo.");
+                yield return Bashir("Visitors! Mind the... oh. A ghost. Mind the ghost.", "¡Visitas! Cuidado con el... ah. Un fantasma. Cuidado con el fantasma.",
+                                    "Des visiteurs ! Attention au... oh. Un fantôme. Attention au fantôme.");
+                yield return Samira("Samira, of the lampwrights. You'll be Bashir, of the smiths. You have your grandmother's nose.", "Samira, de los lampareros. Tú serás Bashir, de los herreros. Tienes la nariz de tu abuela.",
+                                    "Samira, des lampistes. Et toi, tu dois être Bashir, des forgerons. Tu as le nez de ta grand-mère.");
+                yield return Bashir("My great-great... never mind. What do the lampwrights want with a smith whose forge has gone out?", "Mi tatara... da igual. ¿Qué quieren los lampareros de un herrero al que se le ha apagado la fragua?",
+                                    "Mon arrière-arrière... laissez tomber. Que veulent les lampistes à un forgeron dont la forge est éteinte ?");
+                yield return Rafi("An axe for heartwood. For the Great Lamp.", "Un hacha para la madera de corazón. Para la Gran Lámpara.",
+                                  "Une hache pour le bois de coeur. Pour la Grande Lampe.");
+                yield return Bashir("Heartwood! Then it has to be star iron, and I have none. And no fire to work it, either. That forge was lit from your Lamp, like every hearth in Qasira.", "¡Madera de corazón! Entonces tiene que ser hierro estelar, y no me queda. Ni fuego para trabajarlo. Esa fragua se encendió con vuestra Lámpara, como todos los hogares de Qasira.",
+                                    "Du bois de coeur ! Alors il faut du fer stellaire, et je n'en ai pas. Ni de feu pour le travailler, d'ailleurs. Cette forge a été allumée à votre Lampe, comme tous les foyers de Qasira.");
+                yield return Samira("Fire I can do. Stand back, dear.", "Fuego, eso sí sé hacerlo. Apártate, cielo.", "Le feu, ça, je sais faire. Recule, mon petit.");
                 Actor s = Walker(f, SamiraRow);
                 s.Pose = Actor.Cast;
                 var w = (Wilds)f.Map;
@@ -358,23 +423,30 @@ namespace Qasira
                 Party.Set(Flag.ForgeLit);
                 s.Pose = -1;
                 yield return 40;
-                yield return Bashir("Ha! Look at it go! ...All right, ghost, you've got your smith. Now get me star iron.", "¡Ja! ¡Mirad cómo arde! ...Muy bien, fantasma, ya tienes herrero. Ahora consígueme hierro estelar.");
+                yield return Bashir("Ha! Look at it go! ...All right, ghost, you've got your smith. Now get me star iron.", "¡Ja! ¡Mirad cómo arde! ...Muy bien, fantasma, ya tienes herrero. Ahora consígueme hierro estelar.",
+                                    "Ha ! Regardez-la partir ! ...C'est bon, fantôme, vous avez votre forgeron. Maintenant, trouvez-moi du fer stellaire.");
                 yield return Bashir("There's a vein of it in the old mine, up in the Ironroot Hills: back over the bridge, north along the stream, and then climb until you run out of hill. We liked it far away. Nobody complained about the hammers.",
-                                    "Hay una veta en la vieja mina, allá en las Colinas de Raíz de Hierro: volved a cruzar el puente, al norte siguiendo el arroyo, y luego subid hasta que se acabe la colina. Nos gustaba así de lejos. Nadie se quejaba de los martillos.");
-                yield return Bashir("But the lampwrights sealed the door, and it hasn't opened since. My family has been pushing on it for nine hundred years.", "Pero los lampareros sellaron la puerta, y no se ha vuelto a abrir. Mi familia lleva novecientos años empujándola.");
-                yield return Samira("Oh dear. That was me. I'll see to it.", "Ay, madre. Fui yo. Ya me encargo.");
-                yield return Tik("Tik likes mines. Mines are like cisterns, but rude.", "A Tik le gustan las minas. Son como las cisternas, pero maleducadas.");
+                                    "Hay una veta en la vieja mina, allá en las Colinas de Raíz de Hierro: volved a cruzar el puente, al norte siguiendo el arroyo, y luego subid hasta que se acabe la colina. Nos gustaba así de lejos. Nadie se quejaba de los martillos.",
+                                    "Il y en a un filon dans la vieille mine, là-haut dans les Collines de Racine-de-Fer : repassez le pont, suivez le ruisseau au nord, et grimpez jusqu'à ne plus avoir de colline. On l'aimait bien loin. Personne ne se plaignait des marteaux.");
+                yield return Bashir("But the lampwrights sealed the door, and it hasn't opened since. My family has been pushing on it for nine hundred years.", "Pero los lampareros sellaron la puerta, y no se ha vuelto a abrir. Mi familia lleva novecientos años empujándola.",
+                                    "Mais les lampistes ont scellé la porte, et elle ne s'est jamais rouverte. Ma famille pousse dessus depuis neuf cents ans.");
+                yield return Samira("Oh dear. That was me. I'll see to it.", "Ay, madre. Fui yo. Ya me encargo.", "Oh là là. C'était moi. Je m'en occupe.");
+                yield return Tik("Tik likes mines. Mines are like cisterns, but rude.", "A Tik le gustan las minas. Son como las cisternas, pero maleducadas.",
+                                 "Tik aime les mines. Les mines sont comme les citernes, mais malpolies.");
                 yield break;
             }
             if (!Party.Is(Flag.StarIron)) {
                 yield return Bashir(Party.Is(Flag.MineOpen) ? "You got the door open? Then mind the deep end. Whatever's down there has been guarding the vein since before my grandmother." :
                                                               "The mine is up in the Ironroot Hills. Over the bridge, north along the stream, and keep climbing. The door's at the very top.",
                                     Party.Is(Flag.MineOpen) ? "¿Habéis abierto la puerta? Pues cuidado con el fondo. Lo que haya allí guarda la veta desde antes de mi abuela." :
-                                                              "La mina está en las Colinas de Raíz de Hierro. Cruzad el puente, al norte siguiendo el arroyo, y no dejéis de subir. La puerta está arriba del todo.");
+                                                              "La mina está en las Colinas de Raíz de Hierro. Cruzad el puente, al norte siguiendo el arroyo, y no dejéis de subir. La puerta está arriba del todo.",
+                                    Party.Is(Flag.MineOpen) ? "Vous avez ouvert la porte ? Alors gare au fond. Ce qu'il y a en bas garde le filon depuis bien avant ma grand-mère." :
+                                                              "La mine est là-haut, dans les Collines de Racine-de-Fer. Passez le pont, suivez le ruisseau au nord, et continuez à grimper. La porte est tout en haut.");
                 yield break;
             }
             if (!Party.Is(Flag.Axe)) {
-                yield return Bashir("Is that... it is! Star iron, and a good lump of it. Give it here. Don't watch, it makes me nervous.", "¿Eso es...? ¡Lo es! Hierro estelar, y un buen trozo. Dámelo. No miréis, que me pongo nervioso.");
+                yield return Bashir("Is that... it is! Star iron, and a good lump of it. Give it here. Don't watch, it makes me nervous.", "¿Eso es...? ¡Lo es! Hierro estelar, y un buen trozo. Dámelo. No miréis, que me pongo nervioso.",
+                                    "C'est... mais oui ! Du fer stellaire, et un beau morceau. Donnez-moi ça. Ne regardez pas, ça me rend nerveux.");
                 var w = (Wilds)f.Map;
                 float fx = w.FireX * 32 + 16, fy = w.FireY * 32 + 16;
                 float ax = fx + 32, ay = fy + 32;           // the anvil: he works on its right, clear of the hearth
@@ -409,18 +481,23 @@ namespace Qasira
                 Synth.Sfx(Music.ice);
                 yield return 40;
                 n.Dir = Dir.Down;
-                yield return Bashir("There. Quenched, sharpened, and it sings when you swing it. Don't let it hear you call it a hatchet.", "Ya está. Templada, afilada, y canta cuando la blandes. Que no os oiga llamarla hachuela.");
+                yield return Bashir("There. Quenched, sharpened, and it sings when you swing it. Don't let it hear you call it a hatchet.", "Ya está. Templada, afilada, y canta cuando la blandes. Que no os oiga llamarla hachuela.",
+                                    "Voilà. Trempée, affûtée, et elle chante quand on la manie. Ne l'appelez pas hachette devant elle.");
                 IEnumerator<int> got = Quest.GetTool(f, Flag.Axe);
                 while (got.MoveNext()) yield return got.Current;
                 Party.Set(Flag.AxeForged);
-                yield return Samira("Now the Whisperwood. And then Qamar, for the wick. And then the oil, which I'll tell you about when you're both sitting down.", "Ahora, el Bosque Susurrante. Después, Qamar, por la mecha. Y después, el aceite, que os contaré cuando estéis sentados.");
-                yield return Rafi("Why sitting down?", "¿Por qué sentados?");
-                yield return Samira("You'll see.", "Ya lo veréis.");
-                yield return Bashir("The Whisperwood? That's clear across Qasira! Over the Reed Sea, and south from its last island. Don't believe a word it says.", "¿El Bosque Susurrante? ¡Eso está en la otra punta de Qasira! Al otro lado del Mar de Juncos, al sur de su última isla. No os creáis nada de lo que diga.");
+                yield return Samira("Now the Whisperwood. And then Qamar, for the wick. And then the oil, which I'll tell you about when you're both sitting down.", "Ahora, el Bosque Susurrante. Después, Qamar, por la mecha. Y después, el aceite, que os contaré cuando estéis sentados.",
+                                    "Maintenant, le Bois aux Murmures. Puis Qamar, pour la mèche. Et puis l'huile, dont je vous parlerai quand vous serez assis tous les deux.");
+                yield return Rafi("Why sitting down?", "¿Por qué sentados?", "Pourquoi assis ?");
+                yield return Samira("You'll see.", "Ya lo veréis.", "Vous verrez.");
+                yield return Bashir("The Whisperwood? That's clear across Qasira! Over the Reed Sea, and south from its last island. Don't believe a word it says.", "¿El Bosque Susurrante? ¡Eso está en la otra punta de Qasira! Al otro lado del Mar de Juncos, al sur de su última isla. No os creáis nada de lo que diga.",
+                                    "Le Bois aux Murmures ? C'est à l'autre bout de Qasira ! Passé la Mer de Roseaux, au sud de sa dernière île. Ne croyez pas un mot de ce qu'il raconte.");
                 yield break;
             }
-            yield return Party.Is(Flag.Heartwood) || Party.Is(Flag.KindlingHome) ? Bashir("You cut heartwood with it? And it's still sharp? Ha! Tell everyone. No, really, tell everyone.", "¿Habéis cortado madera de corazón con ella? ¿Y sigue afilada? ¡Ja! Contádselo a todos. En serio, a todos.") :
-                Bashir("Swing it at heartwood, not at my door. The Whisperwood is south of the Reed Sea, off the last island.", "Úsala contra la madera de corazón, no contra mi puerta. El Bosque Susurrante está al sur del Mar de Juncos, pasada la última isla.");
+            yield return Party.Is(Flag.Heartwood) || Party.Is(Flag.KindlingHome) ? Bashir("You cut heartwood with it? And it's still sharp? Ha! Tell everyone. No, really, tell everyone.", "¿Habéis cortado madera de corazón con ella? ¿Y sigue afilada? ¡Ja! Contádselo a todos. En serio, a todos.",
+                                                            "Vous avez coupé du bois de coeur avec ? Et elle coupe encore ? Ha ! Dites-le à tout le monde. Non, vraiment, à tout le monde.") :
+                Bashir("Swing it at heartwood, not at my door. The Whisperwood is south of the Reed Sea, off the last island.", "Úsala contra la madera de corazón, no contra mi puerta. El Bosque Susurrante está al sur del Mar de Juncos, pasada la última isla.",
+                       "Maniez-la sur le bois de coeur, pas sur ma porte. Le Bois aux Murmures est au sud de la Mer de Roseaux, passé la dernière île.");
         }
 
         // ---- the Ironroot Hills, and the door that Samira sealed
@@ -428,20 +505,24 @@ namespace Qasira
         {
             Party.Set(Flag.SeenHills);
             yield return Wait.Fade;
-            yield return Tik("Up. Tik is not built for up.", "Cuesta arriba. A Tik no lo hicieron para cuesta arriba.");
-            yield return Samira("You were built in a cellar, dear. Everything is up.", "Te hicimos en un sótano, cielo. Todo es cuesta arriba.");
+            yield return Tik("Up. Tik is not built for up.", "Cuesta arriba. A Tik no lo hicieron para cuesta arriba.", "Ça monte. Tik n'est pas fait pour monter.");
+            yield return Samira("You were built in a cellar, dear. Everything is up.", "Te hicimos en un sótano, cielo. Todo es cuesta arriba.",
+                                "On t'a construit dans une cave, mon grand. Tout monte.");
         }
 
         public static IEnumerator<int> MineDoor(Field f, Prop door)
         {
-            if (!Party.Is(Flag.SamiraJoined)) { yield return Tell("A door of the lampwrights, shut fast. There is no keyhole and no handle, only a seal.", "Una puerta de los lampareros, cerrada a cal y canto. No hay cerradura ni tirador, solo un sello."); yield break; }
+            if (!Party.Is(Flag.SamiraJoined)) { yield return Tell("A door of the lampwrights, shut fast. There is no keyhole and no handle, only a seal.", "Una puerta de los lampareros, cerrada a cal y canto. No hay cerradura ni tirador, solo un sello.",
+                                                            "Une porte des lampistes, bien fermée. Pas de serrure, pas de poignée, rien qu'un sceau."); yield break; }
             Actor s = Walker(f, SamiraRow);
             s.WalkTo(door.X * 32 + 16 + 30, door.Y * 32 + 56, 2);
             yield return Wait.Walk;
             s.Dir = Dir.Up;
-            yield return Samira("My own seal. Look how neat it is. I was so young.", "Mi propio sello. Mirad qué pulcro. Qué joven era.");
-            yield return Rafi("Why did you shut it?", "¿Por qué la cerraste?");
-            yield return Samira("We had all the iron we wanted, and we didn't care to share. I'm not proud of it. Mind your eyes.", "Ya teníamos todo el hierro que queríamos, y no nos apetecía compartirlo. No estoy orgullosa. Cuidado con los ojos.");
+            yield return Samira("My own seal. Look how neat it is. I was so young.", "Mi propio sello. Mirad qué pulcro. Qué joven era.",
+                                "Mon propre sceau. Regardez comme il est soigné. J'étais si jeune.");
+            yield return Rafi("Why did you shut it?", "¿Por qué la cerraste?", "Pourquoi l'as-tu fermée ?");
+            yield return Samira("We had all the iron we wanted, and we didn't care to share. I'm not proud of it. Mind your eyes.", "Ya teníamos todo el hierro que queríamos, y no nos apetecía compartirlo. No estoy orgullosa. Cuidado con los ojos.",
+                                "Nous avions tout le fer que nous voulions, et pas envie de partager. Je n'en suis pas fière. Attention les yeux.");
             s.Pose = Actor.Cast;
             for (int i = 0; i < 3; i++) {
                 Synth.Sfx(Music.light);
@@ -456,7 +537,8 @@ namespace Qasira
             s.Pose = -1;
             Synth.Sfx(Music.door);
             yield return 20;
-            yield return Samira("Nine hundred years, and it still smells of somebody's lunch.", "Novecientos años, y aún huele al almuerzo de alguien.");
+            yield return Samira("Nine hundred years, and it still smells of somebody's lunch.", "Novecientos años, y aún huele al almuerzo de alguien.",
+                                "Neuf cents ans, et ça sent encore le déjeuner de quelqu'un.");
             f.FillTrail();
         }
 
@@ -465,8 +547,10 @@ namespace Qasira
         {
             Party.Set(Flag.SeenMine);
             yield return Wait.Fade;
-            yield return Rafi("Pitch black. Even the torches look frightened.", "Negro como la pez. Hasta las antorchas parecen asustadas.");
-            yield return Samira("Miners used to sing down here, so they'd know where everyone was. Nobody's singing now.", "Los mineros cantaban aquí abajo, para saber dónde estaba cada uno. Ahora nadie canta.");
+            yield return Rafi("Pitch black. Even the torches look frightened.", "Negro como la pez. Hasta las antorchas parecen asustadas.",
+                              "Il fait noir comme dans un four. Même les torches ont l'air d'avoir peur.");
+            yield return Samira("Miners used to sing down here, so they'd know where everyone was. Nobody's singing now.", "Los mineros cantaban aquí abajo, para saber dónde estaba cada uno. Ahora nadie canta.",
+                                "Les mineurs chantaient, ici, pour savoir où était chacun. Plus personne ne chante.");
         }
 
         public static IEnumerator<int> WardenWakes(Field f, Foe warden)
@@ -476,9 +560,11 @@ namespace Qasira
             f.Shake = 20;
             Synth.Sfx(Music.smash);
             yield return 40;
-            yield return Dialog.Say(Tr("THE IRON WARDEN", "EL GUARDIÁN DE HIERRO"), -1, Tr("THE VEIN IS CLOSED. THE MINERS HAVE GONE HOME. GO HOME.", "LA VETA ESTÁ CERRADA. LOS MINEROS SE HAN IDO A CASA. IDOS A CASA."));
-            yield return Samira("It's one of ours. The lampwrights made wardens to keep the mines while the miners slept. Nobody ever told it to stop.", "Es de los nuestros. Los lampareros hicieron guardianes para vigilar las minas mientras los mineros dormían. Nadie le dijo nunca que parara.");
-            yield return Tik("Tik will tell it. Gently.", "Tik se lo dirá. Con cariño.");
+            yield return Dialog.Say(Tr("THE IRON WARDEN", "EL GUARDIÁN DE HIERRO", "LE GARDIEN DE FER"), -1, Tr("THE VEIN IS CLOSED. THE MINERS HAVE GONE HOME. GO HOME.", "LA VETA ESTÁ CERRADA. LOS MINEROS SE HAN IDO A CASA. IDOS A CASA.",
+                                                            "LE FILON EST FERMÉ. LES MINEURS SONT RENTRÉS. RENTREZ CHEZ VOUS."));
+            yield return Samira("It's one of ours. The lampwrights made wardens to keep the mines while the miners slept. Nobody ever told it to stop.", "Es de los nuestros. Los lampareros hicieron guardianes para vigilar las minas mientras los mineros dormían. Nadie le dijo nunca que parara.",
+                                "C'est un des nôtres. Les lampistes faisaient des gardiens pour les mines, pendant que les mineurs dormaient. Personne ne lui a jamais dit d'arrêter.");
+            yield return Tik("Tik will tell it. Gently.", "Tik se lo dirá. Con cariño.", "Tik va lui dire. Gentiment.");
             f.StartFight(warden.Pack, false);
         }
 
@@ -486,21 +572,23 @@ namespace Qasira
         {
             Party.Set(Flag.WardenBeaten);
             yield return 30;
-            yield return Samira("Rest now. Your shift is over.", "Descansa ya. Tu turno ha terminado.");
+            yield return Samira("Rest now. Your shift is over.", "Descansa ya. Tu turno ha terminado.", "Repose-toi. Ton service est fini.");
             Synth.Sfx(Music.light);
             for (int i = 0; i < 5; i++) f.Burst(Gfx.Spark, 2, f.Player.X + (i - 2) * 16, f.Player.Y - 40 - i % 2 * 12, 10);
             IEnumerator<int> got = Quest.GetTool(f, Flag.StarIron);
             while (got.MoveNext()) yield return got.Current;
             Party.RestAll();
-            yield return Rafi("It's heavier than it looks.", "Pesa más de lo que parece.");
-            yield return Samira("Everything from the sky is. Back to Bashir.", "Todo lo que cae del cielo pesa. Volvamos con Bashir.");
+            yield return Rafi("It's heavier than it looks.", "Pesa más de lo que parece.", "C'est plus lourd que ça en a l'air.");
+            yield return Samira("Everything from the sky is. Back to Bashir.", "Todo lo que cae del cielo pesa. Volvamos con Bashir.",
+                                "Tout ce qui vient du ciel l'est. Retournons voir Bashir.");
         }
 
         // ---- the Whisperwood
         public static IEnumerator<int> HeartwoodProp(Field f, Prop p)
         {
             if (!Party.Is(Flag.Axe)) {
-                yield return Tell("Heartwood, grown right across the way, red as a coal and harder than stone. A sabre only rings on it. This wants a very particular axe.", "Madera de corazón, atravesada en el camino, roja como un ascua y más dura que la piedra. El sable solo le saca un tintineo. Esto pide un hacha muy especial.");
+                yield return Tell("Heartwood, grown right across the way, red as a coal and harder than stone. A sabre only rings on it. This wants a very particular axe.", "Madera de corazón, atravesada en el camino, roja como un ascua y más dura que la piedra. El sable solo le saca un tintineo. Esto pide un hacha muy especial.",
+                                  "Du bois de coeur, poussé en travers du chemin, rouge comme un charbon et plus dur que la pierre. Un sabre ne fait qu'y tinter. Il faut une hache très particulière.");
                 yield break;
             }
             if (f.Map is Heart) {
@@ -527,11 +615,12 @@ namespace Qasira
         {
             Party.Set(Flag.SeenWood);
             yield return Wait.Fade;
-            yield return Rafi("Did somebody say something?", "¿Alguien ha dicho algo?");
-            yield return Samira("It's the wood, dear. It's been talking to itself since we left. Don't answer, it only encourages it.", "Es el bosque, cielo. Habla solo desde que nos fuimos. No le contestes, que se anima.");
+            yield return Rafi("Did somebody say something?", "¿Alguien ha dicho algo?", "Quelqu'un a parlé ?");
+            yield return Samira("It's the wood, dear. It's been talking to itself since we left. Don't answer, it only encourages it.", "Es el bosque, cielo. Habla solo desde que nos fuimos. No le contestes, que se anima.",
+                                "C'est le bois, mon petit. Il parle tout seul depuis notre départ. Ne réponds pas, ça l'encourage.");
         }
 
-        static int Root(string en, string es) => Dialog.Say(Tr("THE OLD ROOT", "LA RAÍZ VIEJA"), -1, Tr(en, es));
+        static int Root(string en, string es, string fr) => Dialog.Say(Tr("THE OLD ROOT", "LA RAÍZ VIEJA", "LA VIEILLE RACINE"), -1, Tr(en, es, fr));
 
         public static IEnumerator<int> RootWakes(Field f, Foe root)
         {
@@ -539,18 +628,23 @@ namespace Qasira
             f.Shake = 20;
             Synth.Sfx(Music.roar);
             yield return 40;
-            yield return Root("LITTLE LIGHTS. LITTLE AXE. THE LAST ONES WITH AN AXE SAID THEY ONLY NEEDED ONE TREE.", "LUCECITAS. HACHITA. LOS ÚLTIMOS QUE TRAJERON UN HACHA DIJERON QUE SOLO QUERÍAN UN ÁRBOL.");
-            yield return Samira("That was us. We took forty. ...I'm sorry. I should have come and said so nine hundred years ago.", "Éramos nosotros. Nos llevamos cuarenta. ...Lo siento. Debí venir a decirlo hace novecientos años.");
-            yield return Root("SORRY IS A SMALL WORD. SHOW ME THAT IT HAS ROOTS.", "PERDÓN ES UNA PALABRA PEQUEÑA. ENSEÑADME SI TIENE RAÍCES.");
+            yield return Root("LITTLE LIGHTS. LITTLE AXE. THE LAST ONES WITH AN AXE SAID THEY ONLY NEEDED ONE TREE.", "LUCECITAS. HACHITA. LOS ÚLTIMOS QUE TRAJERON UN HACHA DIJERON QUE SOLO QUERÍAN UN ÁRBOL.",
+                              "PETITES LUMIÈRES. PETITE HACHE. LES DERNIERS VENUS AVEC UNE HACHE DISAIENT N'AVOIR BESOIN QUE D'UN ARBRE.");
+            yield return Samira("That was us. We took forty. ...I'm sorry. I should have come and said so nine hundred years ago.", "Éramos nosotros. Nos llevamos cuarenta. ...Lo siento. Debí venir a decirlo hace novecientos años.",
+                                "C'était nous. Nous en avons pris quarante. ...Je suis désolée. J'aurais dû venir le dire il y a neuf cents ans.");
+            yield return Root("SORRY IS A SMALL WORD. SHOW ME THAT IT HAS ROOTS.", "PERDÓN ES UNA PALABRA PEQUEÑA. ENSEÑADME SI TIENE RAÍCES.",
+                              "DÉSOLÉE EST UN PETIT MOT. MONTRE-MOI QU'IL A DES RACINES.");
             f.StartFight(root.Pack, false);
         }
 
         public static IEnumerator<int> RootYields(Field f)
         {
             yield return 30;
-            yield return Root("ENOUGH. YOU STAND WHERE YOU ARE PLANTED. TAKE ONE BRANCH. ONE.", "BASTA. AGUANTÁIS DONDE OS PLANTAN. TOMAD UNA RAMA. UNA.");
-            yield return Rafi("Just one. We promise.", "Solo una. Lo prometemos.");
-            yield return Root("THEN CUT IT YOURSELVES. I WANT TO SEE HOW YOU HOLD THE AXE.", "PUES CORTADLA VOSOTROS. QUIERO VER CÓMO SUJETÁIS EL HACHA.");
+            yield return Root("ENOUGH. YOU STAND WHERE YOU ARE PLANTED. TAKE ONE BRANCH. ONE.", "BASTA. AGUANTÁIS DONDE OS PLANTAN. TOMAD UNA RAMA. UNA.",
+                              "ASSEZ. VOUS TENEZ LÀ OÙ L'ON VOUS PLANTE. PRENEZ UNE BRANCHE. UNE SEULE.");
+            yield return Rafi("Just one. We promise.", "Solo una. Lo prometemos.", "Une seule. C'est promis.");
+            yield return Root("THEN CUT IT YOURSELVES. I WANT TO SEE HOW YOU HOLD THE AXE.", "PUES CORTADLA VOSOTROS. QUIERO VER CÓMO SUJETÁIS EL HACHA.",
+                              "ALORS COUPEZ-LA VOUS-MÊMES. JE VEUX VOIR COMMENT VOUS TENEZ LA HACHE.");
             f.Shake = 20;
             Synth.Sfx(Music.roar);
             yield return 24;
@@ -558,22 +652,25 @@ namespace Qasira
             for (int i = 0; i < 3; i++) f.Burst(Gfx.Smoke, 4, Heart.BoughX * 32 + 4 + i * 12, Heart.BoughY * 32 + 26, 5 + i).Tint = 0xFF90B0E0;
             Party.Set(Flag.RootYielded);
             yield return 30;
-            yield return Tell("The oldest tree lowers a bough to the ground, red as a coal.", "El árbol más viejo baja una rama hasta el suelo, roja como un ascua.");
+            yield return Tell("The oldest tree lowers a bough to the ground, red as a coal.", "El árbol más viejo baja una rama hasta el suelo, roja como un ascua.",
+                              "Le plus vieil arbre abaisse une branche jusqu'à terre, rouge comme un charbon.");
         }
 
         /// The star-iron axe does what it was made for: one branch, cut by the one who asked for it.
         static IEnumerator<int> CutBranch(Field f, Prop p)
         {
-            yield return Samira("Go on, then. It's what you carried it across Qasira for. Where will you cut?", "Venga. Para eso la has traído desde la otra punta de Qasira. ¿Por dónde cortas?");
-            yield return Dialog.Ask("RAFI", PRafi, Tr("Let's see...", "A ver..."), Tr("Where it's thickest", "Por lo más grueso"), Tr("Close to the tip", "Cerca de la punta"), Tr("Ask the tree", "Preguntar al árbol"));
+            yield return Samira("Go on, then. It's what you carried it across Qasira for. Where will you cut?", "Venga. Para eso la has traído desde la otra punta de Qasira. ¿Por dónde cortas?",
+                                "Eh bien, vas-y. C'est pour ça que tu l'as portée à travers tout Qasira. Où vas-tu couper ?");
+            yield return Dialog.Ask("RAFI", PRafi, Tr("Let's see...", "A ver...", "Voyons..."), Tr("Where it's thickest", "Por lo más grueso", "Là où c'est le plus épais"), Tr("Close to the tip", "Cerca de la punta", "Tout près du bout"), Tr("Ask the tree", "Preguntar al árbol", "Demander à l'arbre"));
             int where = Dialog.Picked;
-            if (where == 0) yield return Root("...THEY ALL SAY THAT.", "...TODOS DICEN ESO.");
-            else if (where == 1) yield return Root("A SMALL APPETITE. GOOD.", "POCO APETITO. BIEN.");
+            if (where == 0) yield return Root("...THEY ALL SAY THAT.", "...TODOS DICEN ESO.", "...ILS DISENT TOUS ÇA.");
+            else if (where == 1) yield return Root("A SMALL APPETITE. GOOD.", "POCO APETITO. BIEN.", "UN PETIT APPÉTIT. C'EST BIEN.");
             else {
-                yield return Rafi("Excuse me. Where would it hurt least?", "Perdona. ¿Dónde te dolería menos?");
+                yield return Rafi("Excuse me. Where would it hurt least?", "Perdona. ¿Dónde te dolería menos?", "Pardon. Où est-ce que ça ferait le moins mal ?");
                 f.Shake = 10;
                 yield return 40;
-                yield return Root("...NOBODY EVER ASKED. THERE. BELOW THE KNOT. AND TAKE WHAT THE BEES LEFT.", "...NADIE LO HABÍA PREGUNTADO. AHÍ. DEBAJO DEL NUDO. Y LLEVAOS LO QUE DEJARON LAS ABEJAS.");
+                yield return Root("...NOBODY EVER ASKED. THERE. BELOW THE KNOT. AND TAKE WHAT THE BEES LEFT.", "...NADIE LO HABÍA PREGUNTADO. AHÍ. DEBAJO DEL NUDO. Y LLEVAOS LO QUE DEJARON LAS ABEJAS.",
+                                  "...PERSONNE N'A JAMAIS DEMANDÉ. LÀ. SOUS LE NOEUD. ET PRENEZ CE QUE LES ABEILLES ONT LAISSÉ.");
             }
             float x = p.X * 32 + 16, y = p.Y * 32 + 28;
             for (int i = 0; i < 4; i++) {
@@ -591,17 +688,21 @@ namespace Qasira
             if (where == 2) {
                 Party.Bag[(int)Item.Honey] += 3;
                 Synth.Sfx(Music.coin);
-                yield return Tell("You get 3 Royal Honey, from a hollow in the bark!", "¡Recibís 3 de Jalea Real, de un hueco en la corteza!");
+                yield return Tell("You get 3 Royal Honey, from a hollow in the bark!", "¡Recibís 3 de Jalea Real, de un hueco en la corteza!",
+                                  "Vous recevez 3 Miels Royaux, d'un creux dans l'écorce !");
             }
             IEnumerator<int> got = Quest.GetTool(f, Flag.Heartwood);
             while (got.MoveNext()) yield return got.Current;
             Party.RestAll();
-            yield return Samira("One's plenty, if you light it properly. We never did learn that.", "Con una basta, si se enciende bien. Nosotros nunca lo aprendimos.");
-            yield return Root("GO THE SHORT WAY. I WILL HOLD THE BRANCHES.", "ID POR EL ATAJO. YO SUJETO LAS RAMAS.");
+            yield return Samira("One's plenty, if you light it properly. We never did learn that.", "Con una basta, si se enciende bien. Nosotros nunca lo aprendimos.",
+                                "Une seule suffit, quand on l'allume bien. Ça, nous ne l'avons jamais appris.");
+            yield return Root("GO THE SHORT WAY. I WILL HOLD THE BRANCHES.", "ID POR EL ATAJO. YO SUJETO LAS RAMAS.",
+                              "PRENEZ PAR LE PLUS COURT. JE RETIENDRAI LES BRANCHES.");
             Synth.Sfx(Music.secret);
             Game.Blink(() => f.Enter("marsh", 10, 43, Dir.Up));
             yield return Wait.Fade;
-            yield return Tik("Tik likes that tree. Home now. Noor is waiting!", "A Tik le cae bien ese árbol. Ahora, a casa. ¡Noor espera!");
+            yield return Tik("Tik likes that tree. Home now. Noor is waiting!", "A Tik le cae bien ese árbol. Ahora, a casa. ¡Noor espera!",
+                             "Tik aime bien cet arbre. À la maison, maintenant. Noor attend !");
 #if T_BRANCH
             Debug.Stop($"the branch is cut: {Party.Is(Flag.Heartwood)}, in the {f.Map.Name}");
 #endif
@@ -619,7 +720,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Lampwrights' Rest", "El Descanso de los Lampareros");
+            Title = Tr("The Lampwrights' Rest", "El Descanso de los Lampareros", "Le Repos des Lampistes");
             Song = Music.inn;
             Tint = 0xFFC8A0A0;
             Wild = true;                        // the rod is needed; no beast comes here
@@ -632,11 +733,16 @@ namespace Qasira
             Rect(',', 14, 16, 9, 5);
             Blob('.', 6, 18, 3, 3); Blob('.', 29, 17, 3, 4);
             AddProp(PropKind.Post, 16, 7, 0).Text = Tr("THE LAMPWRIGHTS' REST. They sleep soundly. To call one of them, light the lamps in the order they used to come to work, and hers after all the others.",
-                                                      "EL DESCANSO DE LOS LAMPAREROS. Duermen profundamente. Para llamar a una, encended las lámparas en el orden en que llegaban al trabajo, y la suya después de todas.");
-            Grave(8, 8, 3, Tr("OMAR, foreman. \"I'm on my way.\" He came when the work was done, every day for thirty years.", "OMAR, capataz. \"Ya voy.\" Llegó cuando el trabajo estaba hecho, todos los días durante treinta años."));
-            Grave(24, 8, 1, Tr("YUNUS, apprentice. He had the shutters open before the birds were up.", "YUNUS, aprendiz. Abría los postigos antes de que se levantaran los pájaros."));
-            Grave(9, 14, 2, Tr("DALILA, glassblower. She came with the bread, and never once shared it.", "DALILA, vidriera. Llegaba con el pan, y no lo compartió ni una sola vez."));
-            Grave(SamGraveX, SamGraveY, 4, Tr("SAMIRA, lampwright. \"Somewhere quiet, please.\" The grass on it is freshly flattened, as if someone had just lain down.", "SAMIRA, lamparera. \"En un sitio tranquilo, por favor.\" La hierba está recién aplastada, como si alguien se acabara de tumbar."));
+                                                      "EL DESCANSO DE LOS LAMPAREROS. Duermen profundamente. Para llamar a una, encended las lámparas en el orden en que llegaban al trabajo, y la suya después de todas.",
+                                                      "LE REPOS DES LAMPISTES. Ils dorment profondément. Pour en appeler un, allumez les lampes dans l'ordre où ils arrivaient au travail, et la sienne après toutes les autres.");
+            Grave(8, 8, 3, Tr("OMAR, foreman. \"I'm on my way.\" He came when the work was done, every day for thirty years.", "OMAR, capataz. \"Ya voy.\" Llegó cuando el trabajo estaba hecho, todos los días durante treinta años.",
+                              "OMAR, contremaître. « J'arrive. » Il venait quand l'ouvrage était fini, tous les jours pendant trente ans."));
+            Grave(24, 8, 1, Tr("YUNUS, apprentice. He had the shutters open before the birds were up.", "YUNUS, aprendiz. Abría los postigos antes de que se levantaran los pájaros.",
+                               "YUNUS, apprenti. Il ouvrait les volets avant que les oiseaux soient levés."));
+            Grave(9, 14, 2, Tr("DALILA, glassblower. She came with the bread, and never once shared it.", "DALILA, vidriera. Llegaba con el pan, y no lo compartió ni una sola vez.",
+                               "DALILA, souffleuse de verre. Elle arrivait avec le pain, et ne l'a jamais partagé une seule fois."));
+            Grave(SamGraveX, SamGraveY, 4, Tr("SAMIRA, lampwright. \"Somewhere quiet, please.\" The grass on it is freshly flattened, as if someone had just lain down.", "SAMIRA, lamparera. \"En un sitio tranquilo, por favor.\" La hierba está recién aplastada, como si alguien se acabara de tumbar.",
+                                              "SAMIRA, lampiste. « Un endroit calme, s'il vous plaît. » L'herbe vient d'être aplatie, comme si quelqu'un s'y était couché à l'instant."));
             // older stones, that nobody can read any more
             foreach (int at in new[] { 5 + 6 * 100, 12 + 6 * 100, 22 + 6 * 100, 29 + 7 * 100, 26 + 14 * 100, 28 + 14 * 100, 5 + 13 * 100, 7 + 20 * 100, 27 + 20 * 100 }) Put(T.TABLET, at % 100, at / 100);
             Palm(12, 19); Palm(25, 18); Palm(30, 11); Palm(5, 11);
@@ -668,7 +774,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Wilds", "Las Tierras Salvajes");
+            Title = Tr("The Wilds", "Las Tierras Salvajes", "Les Terres Sauvages");
             Song = Music.canyon;
             Tint = 0xFFB09898;                  // darker than it used to be
             Size(56, 42, '"');
@@ -697,9 +803,12 @@ namespace Qasira
             AddNpc("bashir", 7, 46, 17, Dir.Down);
             SaveLamp(44, 19, false);
             AddProp(PropKind.Post, 4, 25, 0).Text = Tr("EAST: Bashir, smith. Follow the road over the bridge. NORTH: the Ironroot Hills and the old mine. WEST: the Red Canyon.",
-                                                    "ESTE: Bashir, herrero. Seguid el camino por el puente. NORTE: las Colinas de Raíz de Hierro y la vieja mina. OESTE: el Cañón Rojo.");
-            AddProp(PropKind.Post, 9, 24, 0).Text = Tr("NORTH: the Ironroot Hills. EAST, over the bridge: Bashir, smith.", "NORTE: las Colinas de Raíz de Hierro. ESTE, por el puente: Bashir, herrero.");
-            AddProp(PropKind.Post, 29, 29, 0).Text = Tr("BASHIR, SMITH. Up this road. If the chimney isn't smoking, neither am I.", "BASHIR, HERRERO. Por este camino arriba. Si la chimenea no echa humo, yo tampoco.");
+                                                    "ESTE: Bashir, herrero. Seguid el camino por el puente. NORTE: las Colinas de Raíz de Hierro y la vieja mina. OESTE: el Cañón Rojo.",
+                                                    "EST : Bashir, forgeron. Suivez la route et passez le pont. NORD : les Collines de Racine-de-Fer et la vieille mine. OUEST : le Canyon Rouge.");
+            AddProp(PropKind.Post, 9, 24, 0).Text = Tr("NORTH: the Ironroot Hills. EAST, over the bridge: Bashir, smith.", "NORTE: las Colinas de Raíz de Hierro. ESTE, por el puente: Bashir, herrero.",
+                                                       "NORD : les Collines de Racine-de-Fer. EST, passé le pont : Bashir, forgeron.");
+            AddProp(PropKind.Post, 29, 29, 0).Text = Tr("BASHIR, SMITH. Up this road. If the chimney isn't smoking, neither am I.", "BASHIR, HERRERO. Por este camino arriba. Si la chimenea no echa humo, yo tampoco.",
+                                                        "BASHIR, FORGERON. En haut de la route. Si la cheminée ne fume pas, moi non plus.");
             Put(T.ROCK2, 21, 21, 2, 2, 1, 1); Put(T.ROCK2, 34, 34, 2, 2, 1, 1); Put(T.ROCK2, 27, 8, 2, 2, 1, 1);
             Flat(T.BONES, 14, 16, 2, 1); Flat(T.BONES, 38, 23, 2, 1); Flat(T.FLOWER, 8, 16, 1, 1); Flat(T.FLOWER, 28, 25, 1, 1); Flat(T.FLOWER, 22, 28, 1, 1); Flat(T.FLOWER, 40, 9, 1, 1);
             Put(T.FENCE, 38, 19, 3, 1, 0, 1); Put(T.FENCE, 38, 24, 3, 1, 0, 1);
@@ -716,13 +825,15 @@ namespace Qasira
 
             AddWarp(0, 26, 1, 3, "canyon", 53, 34, Dir.Left);
             AddWarp(10, 0, 3, 1, "hills", 11, 33, Dir.Up);
-            AddProp(PropKind.Post, 45, 27, 0).Text = Tr("SOUTH: the Salt, and past it Qamar. Bring water. Bring more than that.", "SUR: la Sal y, más allá, Qamar. Llevad agua. Más que eso.");
+            AddProp(PropKind.Post, 45, 27, 0).Text = Tr("SOUTH: the Salt, and past it Qamar. Bring water. Bring more than that.", "SUR: la Sal y, más allá, Qamar. Llevad agua. Más que eso.",
+                                                        "SUD : le Sel, et au-delà Qamar. Emportez de l'eau. Emportez-en davantage.");
             AddWarp(46, 41, 3, 1, "salt", 47, 2, Dir.Down);
             Warp salt = Warps[Warps.Count - 1];
             salt.Locked = true;
             salt.Needs = Flag.KindlingHome;
             salt.LockedText = Tr("The salt road, to Qamar. One thing at a time: the Lamp needs its kindling first, or the ember won't last till you're back.",
-                "El camino de la sal, a Qamar. Cada cosa a su tiempo: primero las astillas de la Lámpara, o la brasa no aguantará hasta la vuelta.");
+                "El camino de la sal, a Qamar. Cada cosa a su tiempo: primero las astillas de la Lámpara, o la brasa no aguantará hasta la vuelta.",
+                "La route du sel, vers Qamar. Une chose à la fois : la Lampe a d'abord besoin de son petit bois, sinon la braise ne tiendra pas jusqu'au retour.");
         }
 
         public void LightForge()
@@ -743,7 +854,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Ironroot Hills", "Las Colinas de Raíz de Hierro");
+            Title = Tr("The Ironroot Hills", "Las Colinas de Raíz de Hierro", "Les Collines de Racine-de-Fer");
             Song = Music.canyon;
             Tint = 0xFFC0A8A8;
             Size(56, 36, '^');
@@ -768,8 +879,10 @@ namespace Qasira
             door.Gone = open;
             if (open) Open(DoorX, DoorY);
             Put(T.PILLAR, 42, 8, 1, 2, 1, 1); Put(T.PILLAR, 48, 8, 1, 2, 1, 1);
-            AddProp(PropKind.Post, 13, 31, 0).Text = Tr("UP: the Ironroot Mine. Closed until further notice. (The notice is nine hundred years old.)", "ARRIBA: la Mina de Raíz de Hierro. Cerrada hasta nuevo aviso. (El aviso tiene novecientos años.)");
-            AddProp(PropKind.Post, 33, 16, 0).Text = Tr("Nearly there. If you brought a cart, we're sorry.", "Ya casi estáis. Si habéis traído un carro, lo sentimos.");
+            AddProp(PropKind.Post, 13, 31, 0).Text = Tr("UP: the Ironroot Mine. Closed until further notice. (The notice is nine hundred years old.)", "ARRIBA: la Mina de Raíz de Hierro. Cerrada hasta nuevo aviso. (El aviso tiene novecientos años.)",
+                                                        "EN HAUT : la Mine de Racine-de-Fer. Fermée jusqu'à nouvel ordre. (L'ordre a neuf cents ans.)");
+            AddProp(PropKind.Post, 33, 16, 0).Text = Tr("Nearly there. If you brought a cart, we're sorry.", "Ya casi estáis. Si habéis traído un carro, lo sentimos.",
+                                                        "Vous y êtes presque. Si vous avez amené un chariot, nous sommes désolés.");
             Put(T.CARTW, 26, 27, 2, 2, 1, 1); Put(T.CARTW, 36, 8, 2, 2, 1, 1);
             Put(T.CRATE, 50, 10); Put(T.BARREL, 50, 11); Put(T.ROCK2, 41, 16, 2, 2, 1, 1);
             Flat(T.BONES, 18, 21, 2, 1); Flat(T.BONES, 31, 13, 2, 1);
@@ -805,7 +918,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Ironroot Mine", "La Mina de Raíz de Hierro");
+            Title = Tr("The Ironroot Mine", "La Mina de Raíz de Hierro", "La Mine de Racine-de-Fer");
             Song = Music.cistern;
             Tint = 0xFFC0B0A8;
             Dungeon = 3;
@@ -840,7 +953,8 @@ namespace Qasira
         }
         protected override string[] Tablets() => new[] {
             Tr("\"Iron sleeps under weight. The door to the ore room listens for a heavy step.\" Scratched under it: \"So does the gate. Use a rock, not Hamid.\"",
-               "\"El hierro duerme bajo peso. La puerta del cuarto del mineral escucha un paso pesado.\" Rayado debajo: \"La reja también. Usad una piedra, no a Hamid.\"") };
+               "\"El hierro duerme bajo peso. La puerta del cuarto del mineral escucha un paso pesado.\" Rayado debajo: \"La reja también. Usad una piedra, no a Hamid.\"",
+               "« Le fer dort sous le poids. La porte de la salle du minerai guette un pas lourd. » Griffonné dessous : « La grille aussi. Prenez un rocher, pas Hamid. »") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "mine3", 21, 29, Dir.Up);
@@ -856,7 +970,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Flooded Galleries", "Las Galerías Inundadas");
+            Title = Tr("The Flooded Galleries", "Las Galerías Inundadas", "Les Galeries Inondées");
             Song = Music.cistern;
             Tint = 0xFFC8B8A0;
             Dungeon = 3;
@@ -904,7 +1018,8 @@ namespace Qasira
         }
         protected override string[] Tablets() => new[] {
             Tr("\"The pumps have stopped. Bring a boat, or a friend who is one.\" Under it: \"East for the key. The store is for whoever still has the patience to push.\"",
-               "\"Las bombas se han parado. Traed una barca, o un amigo que lo sea.\" Debajo: \"La llave, al este. El almacén es para quien aún tenga paciencia para empujar.\"") };
+               "\"Las bombas se han parado. Traed una barca, o un amigo que lo sea.\" Debajo: \"La llave, al este. El almacén es para quien aún tenga paciencia para empujar.\"",
+               "« Les pompes se sont arrêtées. Prenez un bateau, ou un ami qui en est un. » Dessous : « À l'est pour la clé. La réserve est à qui a encore la patience de pousser. »") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "mine2", 17, 22, Dir.Up);
@@ -921,7 +1036,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Iron Vein", "La Veta de Hierro");
+            Title = Tr("The Iron Vein", "La Veta de Hierro", "Le Filon de Fer");
             Song = Music.cistern;
             Tint = 0xFFB8A8A0;
             Dungeon = 3;
@@ -964,7 +1079,8 @@ namespace Qasira
         }
         protected override string[] Tablets() => new[] {
             Tr("\"A smith lights the kiln with the left hand, then the right, and only then the heart.\"",
-               "\"El herrero enciende el horno con la mano izquierda, luego la derecha, y solo después el corazón.\"") };
+               "\"El herrero enciende el horno con la mano izquierda, luego la derecha, y solo después el corazón.\"",
+               "« Un forgeron allume son four de la main gauche, puis de la droite, et le coeur seulement après. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "mine3", 7, 18, Dir.Left); }
 
         // the Warden is in a Big picture, not a boss's: it speaks when the party comes into its hall
@@ -987,7 +1103,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Whisperwood", "El Bosque Susurrante");
+            Title = Tr("The Whisperwood", "El Bosque Susurrante", "Le Bois aux Murmures");
             Song = Music.marsh;
             Tint = 0xFFC0B090;
             Goods = new[] { (int)Item.Leaf, 2, (int)Item.Honey, 2, (int)Item.Ash, 1, Loot.Date, 1, Loot.Fig, 1, -1, 500 };
@@ -1045,9 +1161,12 @@ namespace Qasira
         }
 
         protected override string[] Tablets() => new[] {
-            Tr("\"THE WHISPERWOOD. It talks at every fork, and it never tells the truth. (Signed) the lampwrights.\"", "\"EL BOSQUE SUSURRANTE. Habla en cada cruce, y nunca dice la verdad. (Firmado) los lampareros.\""),
-            Tr("\"Where red wood has grown across the way, somebody wanted you to stop.\" Underneath: \"So don't.\"", "\"Donde la madera roja ha crecido sobre el camino, alguien quería que os detuvierais.\" Debajo: \"Pues no lo hagáis.\""),
-            Tr("\"We came for one tree and left with forty. It said we would be sorry. That was the only true thing it ever told us.\"", "\"Vinimos a por un árbol y nos fuimos con cuarenta. Dijo que lo lamentaríamos. Es lo único cierto que nos contó jamás.\"") };
+            Tr("\"THE WHISPERWOOD. It talks at every fork, and it never tells the truth. (Signed) the lampwrights.\"", "\"EL BOSQUE SUSURRANTE. Habla en cada cruce, y nunca dice la verdad. (Firmado) los lampareros.\"",
+               "« LE BOIS AUX MURMURES. Il parle à chaque fourche, et ne dit jamais la vérité. (Signé) les lampistes. »"),
+            Tr("\"Where red wood has grown across the way, somebody wanted you to stop.\" Underneath: \"So don't.\"", "\"Donde la madera roja ha crecido sobre el camino, alguien quería que os detuvierais.\" Debajo: \"Pues no lo hagáis.\"",
+               "« Là où le bois rouge barre le chemin, quelqu'un voulait que vous vous arrêtiez. » Dessous : « Alors continuez. »"),
+            Tr("\"We came for one tree and left with forty. It said we would be sorry. That was the only true thing it ever told us.\"", "\"Vinimos a por un árbol y nos fuimos con cuarenta. Dijo que lo lamentaríamos. Es lo único cierto que nos contó jamás.\"",
+               "« Nous sommes venus pour un arbre et repartis avec quarante. Il a dit que nous le regretterions. C'est la seule chose vraie qu'il nous ait jamais dite. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "heart", 17, 31, Dir.Up); }
 
         // what it whispers, where: x, y of a glade (its middle)
@@ -1055,6 +1174,7 @@ namespace Qasira
         static readonly string[,] lies = {
             { "...west, west...", "...north is a dead end...", "...leave the red wood be...", "...west is quicker...", "...south, always south...", "...anywhere but north...", "...go back, go back...", "...nothing south of here..." },
             { "...al oeste, al oeste...", "...al norte no hay salida...", "...dejad la madera roja...", "...por el oeste se acorta...", "...al sur, siempre al sur...", "...a cualquier parte menos al norte...", "...volved atrás, volved atrás...", "...al sur no hay nada..." },
+            { "...à l'ouest, à l'ouest...", "...au nord, c'est une impasse...", "...laissez le bois rouge...", "...par l'ouest, c'est plus court...", "...au sud, toujours au sud...", "...n'importe où sauf au nord...", "...faites demi-tour, demi-tour...", "...rien au sud d'ici..." },
         };
         int last = -1, quiet;
 
@@ -1066,7 +1186,7 @@ namespace Qasira
             for (int i = 0; i < at.Length / 2; i++) {
                 if (Math.Abs(x - at[i * 2]) > 2 || Math.Abs(y - at[i * 2 + 1]) > 2 || (i == last && quiet > 0)) continue;
                 last = i; quiet = 500;
-                string s = lies[Es ? 1 : 0, i];
+                string s = lies[Now, i];
                 f.Float(s, at[i * 2] * 32, at[i * 2 + 1] * 32 - 60, Gfx.GreenInk).Slow = 4;
                 Synth.Sfx(Music.text);
                 break;
@@ -1085,7 +1205,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Heart of the Wood", "El Corazón del Bosque");
+            Title = Tr("The Heart of the Wood", "El Corazón del Bosque", "Le Coeur du Bois");
             Song = Music.marsh;
             Tint = 0xFFB8C090;
             Goods = new[] { (int)Item.Honey, 2, (int)Item.Ash, 2 };
@@ -1146,7 +1266,8 @@ namespace Qasira
             Lights.Add(new Light(BoughX * 32 + 16, BoughY * 32 + 16, 1.2f, 0xFF204890));
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"Here we stopped counting.\" Beside it, forty small marks.", "\"Aquí dejamos de contar.\" Al lado, cuarenta rayitas.") };
+            Tr("\"Here we stopped counting.\" Beside it, forty small marks.", "\"Aquí dejamos de contar.\" Al lado, cuarenta rayitas.",
+               "« Ici, nous avons cessé de compter. » À côté, quarante petites marques.") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "wood", 52, 33, Dir.Down); }
         public override IEnumerator<int> BossSpeaks(Foe boss) => Act2.RootWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Act2.RootYields(Field.Now) : base.PackDone(pack);

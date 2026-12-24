@@ -7,6 +7,7 @@ from the tree and the bushes of the same sheet. Stand-ins until the author draws
     python3 art/act2_tiles.py
 """
 import os, random
+import handmade
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -152,8 +153,8 @@ ANVIL = art([
 
 
 def main():
-    path = os.path.join(ROOT, "gfx", "tiles.png")
-    im = Image.open(path).convert("RGBA")
+    name = "tiles.png"
+    im = Image.open(handmade.base(name)).convert("RGBA")
     base = leaves(4)
     tiles = [crown(m, base) for m in range(16)]
     tiles += [leaves(s) for s in (11, 23, 37)] + [trunks(k, base) for k in range(4)] + [HEARTW, STUMP, MUSH, ANVIL]
@@ -163,8 +164,8 @@ def main():
             for x in range(16):
                 c = t[y][x]
                 im.paste((0, 0, 0, 0) if c is None else c + (255,), (cx + x * 2, cy + y * 2, cx + x * 2 + 2, cy + y * 2 + 2))
-    im.save(path)
-    print("act2_tiles.py: drew %d tiles into gfx/tiles.png, from tile %d" % (len(tiles), FIRST))
+    im.save(handmade.out(name))
+    print("act2_tiles.py: drew %d tiles into obj/art/tiles.png, from tile %d" % (len(tiles), FIRST))
 
 
 if __name__ == "__main__":

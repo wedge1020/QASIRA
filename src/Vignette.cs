@@ -26,6 +26,13 @@ namespace Qasira
             "En Nurabad, los guardianes cuidaban la Lámpara. Cada tarde recortaban su mecha y le echaban aceite, y jamás la dejaron apagarse.",
             "Pasaron los años, cientos de ellos. Crecieron los pueblos, las caravanas llenaron los caminos, y la gente de Qasira olvidó cómo era la oscuridad.",
         };
+        static readonly string[] fr = {
+            "Il y a bien longtemps, le pays de Qasira n'avait pas de grande lumière. Chaque maison gardait sa petite flamme, et les nuits du désert étaient longues et profondes.",
+            "Puis les lampistes arrivèrent à Nurabad. Ils bâtirent une tour et allumèrent la Grande Lampe, et la nuit recula dans tout le pays.",
+            "Chaque village emporta une braise de sa flamme : le phare du Canyon Rouge, les lampes de la Mer de Roseaux, les feux du peuple des dunes.",
+            "À Nurabad, les gardiens veillaient sur la Lampe. Chaque soir, ils taillaient sa mèche et versaient son huile, et jamais ils ne la laissèrent s'éteindre.",
+            "Les années passèrent, des centaines d'années. Les villes grandirent, les caravanes emplirent les routes, et le peuple de Qasira oublia ce qu'était le noir.",
+        };
         // where the lights are, in picture pixels (art/vignette.py: LAMP1, LAMP2, DEST2, FLAME3, LAMP4)
         static readonly int[] destX = { 266, 54, 230, 84 }, destY = { 70, 104, 150, 152 };
 
@@ -36,27 +43,33 @@ namespace Qasira
 
         public override void Enter()
         {
+            Pictures();
+            Open(0);
+        }
+
+        /// The regions of the pictures (the cast stands in front of them too).
+        public static void Pictures()
+        {
             Video.SelectTexture(StoryTex);
             for (int i = 0; i < Pages; i++) {
                 Video.SelectRegion(i);
                 int x = i % 3 * 320, y = i / 3 * 180;
                 Video.DefineRegionTopLeft(x, y, x + 319, y + 179);
             }
-            Open(0);
         }
 
         void Open(int p)
         {
             page = p;
             t = shown = 0;
-            string text = Es ? es[p] : en[p];
+            string text = Tr(en[p], es[p], fr[p]);
             lineCount = letters = 0;
             int from = 0;
             while (from < text.Length && lineCount < lines.Length) {
                 int cut = text.Length;
                 if (cut - from > Width) {
                     cut = from + Width;
-                    while (cut > from && text[cut] != ' ') cut--;
+                    while (cut > from && !Gap(text, cut)) cut--;
                     if (cut == from) cut = from + Width;
                 }
                 lines[lineCount++] = text.Substring(from, cut - from);
@@ -72,7 +85,7 @@ namespace Qasira
             leaving = true;
 #if T_VIGNETTE
             // tests/play.sh reads the text screen at the end: stop here, with this on it
-            Console.WriteLine($"the vignette was told, {page + 1} of {Pages} pages, in {(Es ? "Spanish" : "English")}");
+            Console.WriteLine($"the vignette was told, {page + 1} of {Pages} pages, in {(Fr ? "French" : Es ? "Spanish" : "English")}");
             while (true) Time.EndFrame();
 #endif
             Game.Go(new Field("town", 21, 12, Dir.Up));
@@ -112,7 +125,7 @@ namespace Qasira
                 Gfx.Text(x, top + 12 + i * Line, left >= s.Length ? s : s.Substring(0, left), Gfx.Ink);
                 left -= s.Length;
             }
-            string hint = Tr("START: skip", "START: saltar");
+            string hint = Tr("START: skip", "START: saltar", "START : passer");
             Gfx.Text(630 - hint.Length * 10, low ? 8 : 338, hint, Gfx.Dim);
         }
 

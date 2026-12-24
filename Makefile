@@ -4,8 +4,7 @@
 #   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
 #   make tools      say which tools a build uses, and their versions
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
-#   make assets     draw the pictures and write the music again (python3, Pillow, numpy)
-#   make CHAPTERS=1 the same, with "Chapters" on the title: start later in the story (src/Chapters.cs)
+#   make music      write music/qasira.tone again (python3). The pictures in gfx/ are drawn by hand: no rule draws them
 #   make map        draw gfx/map.png, the map page's picture, again from the maps (after changing one; tools/makemap.sh)
 #   make check      play test scenes in v32sim (tests/play.sh)
 #   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../v32cc/src)
@@ -28,7 +27,7 @@ V32CCSRC ?= ../v32cc/src
 # (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
 export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
-CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(if $(CHAPTERS),-DCHAPTERS) $(DEFS)
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
 
 PROJ = QASIRA
 ARCHDATE ?= $(shell date '+%Y%m%d')
@@ -65,13 +64,13 @@ tools:
 	    printf '%s: ' "$$t"; "$$t" --version 2>&1 | head -n 1; done
 	@echo "options: $(CSFLAGS)"
 
-assets:
-	$(PYTHON) art/make_tiles.py
-	$(PYTHON) art/make_sprites.py
-	$(PYTHON) art/make_sprites2.py
-	$(PYTHON) art/make_glow.py
-	$(PYTHON) art/vignette.py
+music:
 	$(PYTHON) music/compose.py
+
+# this used to draw gfx/*.png again from art/*.py, over the author's own pictures. It does not any more, and
+# neither do the scripts: run by hand, they write to obj/art/ (art/handmade.py)
+assets:
+	@echo "The pictures in gfx/ are drawn by hand, and nothing here draws over them. (make music writes the music.)"
 
 map:
 	sh tools/makemap.sh
@@ -95,4 +94,4 @@ archive:
 	    '*.memc' '*~' '.*.sw[op]' '*.DS_Store' '*.tmp'
 	@echo "wrote $(ARCHIVE)"
 
-.PHONY: FORCE tools all packrom assets map check wav archive clean
+.PHONY: FORCE tools all packrom music assets map check wav archive clean

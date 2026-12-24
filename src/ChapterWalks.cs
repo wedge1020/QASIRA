@@ -3,7 +3,6 @@
 // ahead of time because the walk takes seconds: one chapter after the other, each ended by -1.
 namespace Qasira
 {
-#if CHAPTERS || DEBUGSTART
     public static class ChapterWalks
     {
         public static readonly int[] Table = {
@@ -131,5 +130,4 @@ namespace Qasira
             10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10119, 10120, -1,
         };
     }
-#endif
 }

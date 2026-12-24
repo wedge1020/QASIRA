@@ -545,21 +545,21 @@ namespace Qasira
                         Map.Remove(bush);
                         Synth.Sfx(Music.burn);
                         for (int k = 0; k < 3; k++) Burst(Gfx.Fire, 4, bush.X * 32 + 6 + k * 10, bush.Y * 32 + 28, 5 + k);
-                    } else Float(Tr("Too damp to catch", "No prende"), s.X, s.Y - 20, Gfx.Ink);
+                    } else Float(Tr("Too damp to catch", "No prende", "Trop humide"), s.X, s.Y - 20, Gfx.Ink);
                 }
                 foreach (Lamp l in Map.Lamps) {
                     if (gone || Math.Abs(l.X * 32 + 16 - s.X) > 20 || Math.Abs(l.Y * 32 + 12 - s.Y) > 24) continue;
                     gone = true;
                     if (l.Lit) continue;
-                    if (l.Spool && Party.Class != Role.Magician) { Synth.Sfx(Music.fail); Float(Tr("It wants a magician's light", "Pide la luz de un mago"), s.X, s.Y - 20, Gfx.Ink); continue; }
-                    if (l.Spool && !Map.SpoolsTurn) { Float(Tr("It doesn't turn yet", "Aún no gira"), s.X, s.Y - 20, Gfx.Ink); continue; }
-                    if (l.Crystal && !Party.Is(Flag.Lens)) { Float(Tr("It only glimmers", "Solo titila"), s.X, s.Y - 20, Gfx.Ink); continue; }
+                    if (l.Spool && Party.Class != Role.Magician) { Synth.Sfx(Music.fail); Float(Tr("It wants a magician's light", "Pide la luz de un mago", "Il faut la lumière d'un mage"), s.X, s.Y - 20, Gfx.Ink); continue; }
+                    if (l.Spool && !Map.SpoolsTurn) { Float(Tr("It doesn't turn yet", "Aún no gira", "Elle ne tourne pas encore"), s.X, s.Y - 20, Gfx.Ink); continue; }
+                    if (l.Crystal && !Party.Is(Flag.Lens)) { Float(Tr("It only glimmers", "Solo titila", "Ça luit à peine"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     int burning = 0;
                     foreach (Lamp m in Map.Lamps) if (m.Lit) burning++;
                     if (l.Order > 0 && l.Order != burning + 1) {
                         Map.Unlight();
                         Synth.Sfx(Music.fail);
-                        Float(Tr("Wrong order!", "¡Ese no tocaba!"), s.X, s.Y - 20, Gfx.RedInk);
+                        Float(Tr("Wrong order!", "¡Ese no tocaba!", "Pas dans cet ordre !"), s.X, s.Y - 20, Gfx.RedInk);
                         continue;
                     }
                     Map.LightLamp(l);
@@ -607,12 +607,12 @@ namespace Qasira
             Synth.Sfx(Music.poof);
             Party.Gold += e.Info.Gold;
             Burst(Gfx.Coin, 2, e.X, e.Y - 20, 12).DY = -1;
-            Float($"+{e.Info.Gold} {Tr("rupees", "rupias")}", e.X, e.Y - e.Height + 16, Gfx.GoldInk);
+            Float($"+{e.Info.Gold} {Tr("rupees", "rupias", "roupies")}", e.X, e.Y - e.Height + 16, Gfx.GoldInk);
             foreach (Hero h in Party.Members) {
                 if (!h.Alive) continue;
                 if (h.Gain(e.Info.Xp) > 0) {
                     Synth.Sfx(Music.levelup);
-                    Float($"{h.Name}: {Tr("level", "nivel")} {h.Level}!", Player.X, Player.Y - 60 - h.Id * 18, Gfx.GreenInk);
+                    Float($"{h.Name}: {Tr("level", "nivel", "niveau")} {h.Level}!", Player.X, Player.Y - 60 - h.Id * 18, Gfx.GreenInk);
                 }
             }
         }

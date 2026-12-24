@@ -64,9 +64,9 @@ namespace Qasira
         string banner, prompt;
         int bannerTime;
 
-        static readonly string[,] commandNames = { { "Attack", "Tech", "Item", "Guard" }, { "Atacar", "Técnica", "Objeto", "Defender" } };
+        static readonly string[,] commandNames = { { "Attack", "Tech", "Item", "Guard" }, { "Atacar", "Técnica", "Objeto", "Defender" }, { "Attaquer", "Technique", "Objet", "Garde" } };
         const int Commands = 4;
-        static string Command(int i) => commandNames[Es ? 1 : 0, i];
+        static string Command(int i) => commandNames[Now, i];
 
         public Battle(Field f, List<Foe> pack, int packId, bool first)
         {
@@ -101,7 +101,7 @@ namespace Qasira
             foreach (Unit u in foes) { u.F.PushX = u.F.PushY = 0; u.F.Stun = 0; u.A.WalkTo(u.HomeX, u.HomeY, 4); }
             hasBoss = boss || packId == 9;     // a guardian in a Big picture (the Iron Warden) is one too
             Synth.Play(!hasBoss ? Music.battle : pack[0].Kind == FoeKind.Shade ? Music.boss : Music.guardian);
-            if (first) Say(Tr("First strike!", "¡Primer golpe!"));
+            if (first) Say(Tr("First strike!", "¡Primer golpe!", "Premier coup !"));
         }
 
         // the ground that joins on to where the party is: nobody may be put behind a wall, a lock or a tree, where
@@ -548,7 +548,7 @@ namespace Qasira
             Harm(by, t, Phys(by, t, 0), Element.None, Game.Roll(by.IsFoe ? 24 : Walks(by, Role.Fighter) ? 6 : 12) == 0);
             if (t.IsFoe && t.F.Info.Woven && t.Alive && !toldWoven) {
                 toldWoven = true;
-                Say(Tr("The threads close again. Try magic!", "Los hilos se vuelven a cerrar. ¡Prueba con magia!"));
+                Say(Tr("The threads close again. Try magic!", "Los hilos se vuelven a cerrar. ¡Prueba con magia!", "Les fils se referment. Essayez la magie !"));
                 yield return 40;
             }
             yield return 20;
@@ -559,7 +559,7 @@ namespace Qasira
             Unit t = o.Target;
             if (Party.Bag[o.Item] <= 0) yield break;
             if (o.Item == (int)Item.Bell && hasBoss) {
-                Say(Tr("There is no running from this!", "¡De esto no se huye!"));
+                Say(Tr("There is no running from this!", "¡De esto no se huye!", "Impossible de fuir ce combat !"));
                 Synth.Sfx(Music.buzz);
                 yield return 30;
                 yield break;
@@ -862,24 +862,24 @@ namespace Qasira
                     yield return 30;
                 } else if (u.F.Hp * 2 < u.F.MaxHp && u.Turns % 4 == 0) {
                     u.Charged = true;
-                    Say(look == 0 ? Tr("The planets stand in line... Guard!", "Los planetas se alinean... ¡Defiende!") :
-                        look == 1 ? Tr("The water draws back... Guard!", "El agua se retira... ¡Defiende!") :
-                        look == 4 ? Tr("Every thread pulls tight... Guard!", "Todos los hilos se tensan... ¡Defiende!") :
-                        look == 3 ? Tr("The whole wood breathes in... Guard!", "El bosque entero toma aire... ¡Defiende!") :
-                                    Tr("The sun disc blazes... Guard!", "El disco solar arde... ¡Defiende!"));
+                    Say(look == 0 ? Tr("The planets stand in line... Guard!", "Los planetas se alinean... ¡Defiende!", "Les planètes s'alignent... En garde !") :
+                        look == 1 ? Tr("The water draws back... Guard!", "El agua se retira... ¡Defiende!", "L'eau se retire... En garde !") :
+                        look == 4 ? Tr("Every thread pulls tight... Guard!", "Todos los hilos se tensan... ¡Defiende!", "Tous les fils se tendent... En garde !") :
+                        look == 3 ? Tr("The whole wood breathes in... Guard!", "El bosque entero toma aire... ¡Defiende!", "Le bois entier inspire... En garde !") :
+                                    Tr("The sun disc blazes... Guard!", "El disco solar arde... ¡Defiende!", "Le disque solaire flamboie... En garde !"));
                     Synth.Sfx(Music.light);
                     field.Burst(Gfx.Heal, 4, u.A.X, u.A.Y - 50, 12).Scale = 2;
                     yield return 60;
                 } else if (u.Turns % 6 == 2) {
                     // a blow for everyone who stands near the one it looks at
-                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda") : look == 1 ? Tr("Coil", "Abrazo") : look == 3 ? Tr("Grasping Root", "Raíz Tenaz") : look == 4 ? Tr("Fold", "Pliegue") : Tr("Staff of Noon", "Báculo de Mediodía"));
+                    Say(look == 0 ? Tr("Great Wheel", "Gran Rueda", "Grande Roue") : look == 1 ? Tr("Coil", "Abrazo", "Étreinte") : look == 3 ? Tr("Grasping Root", "Raíz Tenaz", "Racine Avide") : look == 4 ? Tr("Fold", "Pliegue", "Repli") : Tr("Staff of Noon", "Báculo de Mediodía", "Bâton de Midi"));
                     yield return 18;
                     field.Shake = 16;
                     Synth.Sfx(Music.crit);
                     foreach (Unit p in Reached(u, Aim.Circle, t)) Harm(u, p, Phys(u, p, 8), Element.None, false);
                     yield return 28;
                 } else {
-                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas") : look == 1 ? Tr("Mist", "Bruma") : look == 3 ? Tr("Leaf Storm", "Vendaval de Hojas") : look == 4 ? Tr("Storm of Moths", "Tormenta de Polillas") : Tr("Scorch", "Abrasar"));
+                    Say(look == 0 ? Tr("Starlight", "Luz de Estrellas", "Lueur d'Étoiles") : look == 1 ? Tr("Mist", "Bruma", "Brume") : look == 3 ? Tr("Leaf Storm", "Vendaval de Hojas", "Tempête de Feuilles") : look == 4 ? Tr("Storm of Moths", "Tormenta de Polillas", "Nuée de Mites") : Tr("Scorch", "Abrasar", "Brûlure"));
                     yield return 14;
                     Synth.Sfx(look == 0 ? Music.spark : look == 1 ? Music.ice : look >= 3 ? Music.slash : Music.fire);
                     foreach (Unit p in party) {
@@ -895,7 +895,7 @@ namespace Qasira
             case Trick.Shade:
                 if (u.Charged) {
                     u.Charged = false;
-                    Say(Tr("Night Without End", "Noche Sin Fin"));
+                    Say(Tr("Night Without End", "Noche Sin Fin", "Nuit sans Fin"));
                     Synth.Sfx(Music.roar);
                     for (int i = 0; i < 20; i++) {
                         field.Burst(Gfx.Fire, 4, u.A.X + Game.Roll(360) - 180, u.A.Y + Game.Roll(120) - 40, 5).Tint = 0xFFFF6080;
@@ -906,25 +906,25 @@ namespace Qasira
                     yield return 30;
                 } else if (u.F.Hp * 2 < u.F.MaxHp && u.Turns % 4 == 0) {
                     u.Charged = true;
-                    Say(Tr("The stolen ember flares... Guard!", "La brasa robada se aviva... ¡Defiende!"));
+                    Say(Tr("The stolen ember flares... Guard!", "La brasa robada se aviva... ¡Defiende!", "La braise volée s'embrase... En garde !"));
                     Synth.Sfx(Music.light);
                     field.Burst(Gfx.Fire, 4, u.A.X, u.A.Y - 50, 12).Scale = 2;
                     yield return 60;
                 } else if (u.Turns % 6 == 0) {
-                    Say(Tr("Drink Light", "Beber Luz"));
+                    Say(Tr("Drink Light", "Beber Luz", "Boire la Lumière"));
                     Synth.Sfx(Music.ice);
                     foreach (Unit p in party) {
                         if (!p.Alive) continue;
                         int n = Math.Min(p.H.Mp, 6);
                         p.H.Mp -= n;
-                        field.Float($"-{n} {Tr("MP", "PM")}", p.A.X, p.A.Y - 50, Gfx.BlueInk);
+                        field.Float($"-{n} {Tr("MP", "PM", "PM")}", p.A.X, p.A.Y - 50, Gfx.BlueInk);
                         field.Burst(Gfx.Heal, 4, p.A.X, p.A.Y, 8).Tint = 0xFFFF8080;
                     }
                     u.F.Hp = Math.Min(u.F.MaxHp, u.F.Hp + 40);
                     field.Float("40", u.A.X, u.A.Y - u.Height, Gfx.GreenInk);
                     yield return 40;
                 } else {
-                    Say(Tr("Smoke Wave", "Ola de Humo"));
+                    Say(Tr("Smoke Wave", "Ola de Humo", "Vague de Fumée"));
                     yield return 16;
                     Synth.Sfx(Music.roar);
                     foreach (Unit p in party) {
@@ -953,7 +953,7 @@ namespace Qasira
                 int d = u.F.Info.Drop;
                 if (d < 0 || Game.Roll(u.F.IsBig ? 1 : 6) != 0) continue;
                 Party.Bag[d]++;
-                found += "\n" + Tr("Found: ", "Encuentras: ") + Items.Name(d) + ".";
+                found += "\n" + Tr("Found: ", "Encuentras: ", "Trouvé : ") + Items.Name(d) + ".";
             }
             yield return 40;
             string ups = "";
@@ -962,12 +962,12 @@ namespace Qasira
                 if (!u.Alive) continue;
                 if (u.H.Gain(xp) == 0) continue;
                 any = true;
-                ups += Es ? $"\n¡{u.H.Name} sube al nivel {u.H.Level}!" : $"\n{u.H.Name} is now level {u.H.Level}!";
+                ups += Fr ? $"\n{u.H.Name} passe au niveau {u.H.Level} !" : Es ? $"\n¡{u.H.Name} sube al nivel {u.H.Level}!" : $"\n{u.H.Name} is now level {u.H.Level}!";
                 foreach (Tech k in Party.Techs)
-                    if (k.User == u.H.Id && k.Level == u.H.Level && Party.Knows(u.H, k)) ups += Es ? $" ¡Nueva técnica: {k.Name}!" : $" New tech: {k.Name}!";
+                    if (k.User == u.H.Id && k.Level == u.H.Level && Party.Knows(u.H, k)) ups += Fr ? $" Nouvelle technique : {k.Name} !" : Es ? $" ¡Nueva técnica: {k.Name}!" : $" New tech: {k.Name}!";
             }
             if (any) Synth.Sfx(Music.levelup);
-            Dialog.Tell((Es ? $"Ganas {xp} de experiencia y {gold} rupias." : $"Won {xp} experience and {gold} rupees.") + found + ups);
+            Dialog.Tell((Fr ? $"Vous gagnez {xp} points d'expérience et {gold} roupies." : Es ? $"Ganas {xp} de experiencia y {gold} rupias." : $"Won {xp} experience and {gold} rupees.") + found + ups);
             while (Dialog.Open) yield return 0;
             foreach (Unit u in party) if (u.A.Dance) { u.A.Dance = false; u.A.Pose = -1; }
             Over = true;

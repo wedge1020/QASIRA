@@ -5,6 +5,7 @@ Atlas drawn at 1x (512x512), saved 2x (1024x1024). All constants are SCREEN pixe
 Cells are packed edge to edge, left to right, rows top to bottom.
 Run:  python3 art/make_sprites2.py      (contact sheets go to /tmp/qasira-art2)
 """
+import handmade
 import os
 import sys
 
@@ -22,8 +23,6 @@ import new_items
 ROOT = os.path.dirname(HERE)
 SHEETS = "/tmp/qasira-art2"
 os.makedirs(SHEETS, exist_ok=True)
-os.makedirs(os.path.join(ROOT, "gfx"), exist_ok=True)
-os.makedirs(os.path.join(ROOT, "src"), exist_ok=True)
 
 IDX = []
 
@@ -158,8 +157,8 @@ def sheets(A):
 
 def main():
     A = build()
-    A.im.resize((1024, 1024), Image.NEAREST).save(os.path.join(ROOT, "gfx", "actors2.png"))
-    write_cs(os.path.join(ROOT, "src", "SpriteIndex2.cs"))
+    A.im.resize((1024, 1024), Image.NEAREST).save(handmade.out("actors2.png"))
+    write_cs(handmade.out("SpriteIndex2.cs"))
     sheets(A)
     print("ok: %d constants" % len(IDX))
 

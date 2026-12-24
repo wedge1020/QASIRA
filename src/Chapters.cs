@@ -1,9 +1,9 @@
-// Chapters.cs -- starts the game later in the story, so that new work can be tried without playing up to it:
-//     make CHAPTERS=1     the title gets "Chapters": pick one, pick the difficulty, and play from there
-// The normal cartridge has none of this. Each chapter gives the party what the story would have given it by
-// then: who has joined, their levels and gear, gold and the bag, the tools, the story's flags, and the maps
-// already played through, with their chests opened and their locks and gates open (the world solver below
-// works that out, as the world test does). The test scenes use it too (tests/play.sh: chapters, menu).
+// Chapters.cs -- starts the game later in the story, for whoever only wants to sample it, and to try new work
+// without playing up to it: "Chapters" on the title, then the difficulty, and play from there. Each chapter
+// gives the party what the story would have given it by then: who has joined, their levels and gear, gold and
+// the bag, the tools, the story's flags, and the maps already played through, with their chests opened and
+// their locks and gates open (the world solver below works that out, as the world test does). The test scenes
+// use it too (tests/play.sh: chapters, menu).
 using System;
 using System.Collections.Generic;
 using Vircon32;
@@ -11,12 +11,11 @@ using static Qasira.Lang;
 
 namespace Qasira
 {
-#if CHAPTERS || DEBUGSTART
     /// A point in the story to start from. Each chapter adds to the one before it: it lists only what is
     /// new since then (who joins, flags, maps played through).
     public class Chapter
     {
-        public string En, Es;                   // its name
+        public string En, Es, Fr;               // its name
         public string Area;                     // where the party stands, facing Dir
         public int X, Y, Dir;
         public int Level;                       // everyone's (the test player's, near enough)
@@ -29,7 +28,7 @@ namespace Qasira
         public string[] Done = new string[0];   // maps played through: their chests, locks and gates
         public string Rested = "inn";           // where a defeat wakes the party
         public int Minutes;                     // of play the test player needed to get here
-        public string Name => Tr(En, Es);
+        public string Name => Tr(En, Es, Fr);
     }
 
     public static class Chapters
@@ -37,70 +36,70 @@ namespace Qasira
         // In the order of the story. To add one, put it where it falls and list what is new; tests/play.sh
         // (scene "chapters") checks every one of them.
         public static readonly Chapter[] All = {
-            new Chapter { En = "The dunes", Es = "Las dunas", Area = "dunes", X = 31, Y = 2, Dir = Qasira.Dir.Down,
+            new Chapter { En = "The dunes", Es = "Las dunas", Fr = "Les dunes", Area = "dunes", X = 31, Y = 2, Dir = Qasira.Dir.Down,
                           Level = 1, Tier = 0, Gold = 40, Bag = new[] { 5, 0, 1, 0, 0, 0, 0 },
                           Join = new[] { 1 }, Flags = new[] { Flag.MetElder, Flag.NoorJoined },
                           Done = new[] { "town", "inn", "shop", "guild" } },
-            new Chapter { En = "The cistern", Es = "La cisterna", Area = "cistern", X = 22, Y = 36, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The cistern", Es = "La cisterna", Fr = "La citerne", Area = "cistern", X = 22, Y = 36, Dir = Qasira.Dir.Up,
                           Level = 5, Tier = 1, Gold = 250, Bag = new[] { 6, 0, 2, 1, 0, 0, 1 },
                           Flags = new[] { Flag.BanditBeaten, Flag.KeyTaken },
                           Done = new[] { "dunes" }, Minutes = 5 },
-            new Chapter { En = "The Red Canyon", Es = "El Cañón Rojo", Area = "canyon", X = 2, Y = 21, Dir = Qasira.Dir.Right,
+            new Chapter { En = "The Red Canyon", Es = "El Cañón Rojo", Fr = "Le Canyon Rouge", Area = "canyon", X = 2, Y = 21, Dir = Qasira.Dir.Right,
                           Level = 8, Tier = 2, Gold = 600, Bag = new[] { 6, 2, 2, 1, 0, 0, 1 },
                           Join = new[] { 2 }, Flags = new[] { Flag.TikJoined, Flag.GateOpen, Flag.Ram, Flag.SawDoor },
                           Done = new[] { "cistern" }, Minutes = 9 },
-            new Chapter { En = "The Reed Sea", Es = "El Mar de Juncos", Area = "marsh", X = 61, Y = 22, Dir = Qasira.Dir.Left,
+            new Chapter { En = "The Reed Sea", Es = "El Mar de Juncos", Fr = "La Mer de Roseaux", Area = "marsh", X = 61, Y = 22, Dir = Qasira.Dir.Left,
                           Level = 11, Tier = 3, Gold = 900, Bag = new[] { 6, 3, 3, 1, 1, 0, 1 },
                           Flags = new[] { Flag.SeenCanyon, Flag.MetIdris, Flag.CamelBell, Flag.BellGiven, Flag.Whistle, Flag.Keel, Flag.Swam, Flag.SealStar },
                           Done = new[] { "canyon", "tower", "orrery" }, Minutes = 18 },
-            new Chapter { En = "The buried palace", Es = "El palacio enterrado", Area = "dunes", X = 2, Y = 14, Dir = Qasira.Dir.Right,
+            new Chapter { En = "The buried palace", Es = "El palacio enterrado", Fr = "Le palais enseveli", Area = "dunes", X = 2, Y = 14, Dir = Qasira.Dir.Right,
                           Level = 13, Tier = 4, Gold = 1300, Bag = new[] { 6, 3, 3, 2, 1, 1, 1 },
                           Flags = new[] { Flag.SeenMarsh, Flag.MetIbis, Flag.Lens, Flag.SealMoon },
                           Done = new[] { "marsh", "inn2", "shop2", "shrine", "pool" }, Minutes = 31 },
-            new Chapter { En = "The great door", Es = "La gran puerta", Area = "cistern", X = 22, Y = 7, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The great door", Es = "La gran puerta", Fr = "La grande porte", Area = "cistern", X = 22, Y = 7, Dir = Qasira.Dir.Up,
                           Level = 14, Tier = 4, Gold = 1800, Bag = new[] { 6, 4, 3, 2, 1, 1, 1 },
                           Flags = new[] { Flag.SeenPalace, Flag.MetSamira, Flag.SealSun, Flag.SamiraRests },
                           Done = new[] { "palace", "throne" }, Minutes = 41 },
-            new Chapter { En = "The deep", Es = "Las profundidades", Area = "deep", X = 18, Y = 40, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The deep", Es = "Las profundidades", Fr = "Les profondeurs", Area = "deep", X = 18, Y = 40, Dir = Qasira.Dir.Up,
                           Level = 14, Tier = 4, Gold = 1800,
                           Flags = new[] { Flag.SealsSet }, Minutes = 42 },
-            new Chapter { En = "The Shade", Es = "La Sombra", Area = "deep", X = 18, Y = 12, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The Shade", Es = "La Sombra", Fr = "L'Ombre", Area = "deep", X = 18, Y = 12, Dir = Qasira.Dir.Up,
                           Level = 15, Tier = 5, Gold = 2000,
                           Done = new[] { "deep" }, Minutes = 46 },
-            new Chapter { En = "Homecoming", Es = "El regreso", Area = "town", X = 21, Y = 10, Dir = Qasira.Dir.Up,
+            new Chapter { En = "Homecoming", Es = "El regreso", Fr = "Le retour", Area = "town", X = 21, Y = 10, Dir = Qasira.Dir.Up,
                           Level = 15, Tier = 5, Gold = 2200,
                           Flags = new[] { Flag.ShadeBeaten }, Minutes = 47 },
             // the second act (Act2.cs)
-            new Chapter { En = "The Lampwrights' Rest", Es = "El Descanso", Area = "dunes", X = 31, Y = 2, Dir = Qasira.Dir.Down,
+            new Chapter { En = "The Lampwrights' Rest", Es = "El Descanso", Fr = "Le Repos des Lampistes", Area = "dunes", X = 31, Y = 2, Dir = Qasira.Dir.Down,
                           Level = 15, Tier = 5, Gold = 2200,
                           Leave = new[] { 1 }, Flags = new[] { Flag.LampFailed, Flag.NoorStays },
                           Done = new[] { "town" }, Minutes = 49 },
-            new Chapter { En = "The wilds", Es = "Las tierras salvajes", Area = "wilds", X = 2, Y = 27, Dir = Qasira.Dir.Right,
+            new Chapter { En = "The wilds", Es = "Las tierras salvajes", Fr = "Les terres sauvages", Area = "wilds", X = 2, Y = 27, Dir = Qasira.Dir.Right,
                           Level = 16, Tier = 5, Gold = 2400,
                           Join = new[] { 3 }, Flags = new[] { Flag.SeenGraves, Flag.SamiraJoined },
                           Done = new[] { "graves", "canyon" }, Minutes = 52 },
-            new Chapter { En = "The Ironroot Mine", Es = "La Mina de Raíz de Hierro", Area = "mine", X = 17, Y = 18, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The Ironroot Mine", Es = "La Mina de Raíz de Hierro", Fr = "La Mine de Racine-de-Fer", Area = "mine", X = 17, Y = 18, Dir = Qasira.Dir.Up,
                           Level = 17, Tier = 5, Gold = 2700, Bag = new[] { 6, 5, 4, 3, 1, 1, 1 },
                           Flags = new[] { Flag.SeenWilds, Flag.MetBashir, Flag.ForgeLit, Flag.SeenHills, Flag.MineOpen },
                           Done = new[] { "wilds", "hills" }, Minutes = 58 },
-            new Chapter { En = "The Whisperwood", Es = "El Bosque Susurrante", Area = "marsh", X = 10, Y = 43, Dir = Qasira.Dir.Down,
+            new Chapter { En = "The Whisperwood", Es = "El Bosque Susurrante", Fr = "Le Bois aux Murmures", Area = "marsh", X = 10, Y = 43, Dir = Qasira.Dir.Down,
                           Level = 18, Tier = 5, Gold = 3200,
                           Flags = new[] { Flag.SeenMine, Flag.WardenBeaten, Flag.StarIron, Flag.Axe, Flag.AxeForged },
                           Done = new[] { "mine", "mine3", "mine2" }, Minutes = 68 },
-            new Chapter { En = "The heart of the wood", Es = "El corazón del bosque", Area = "heart", X = 17, Y = 31, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The heart of the wood", Es = "El corazón del bosque", Fr = "Le coeur du bois", Area = "heart", X = 17, Y = 31, Dir = Qasira.Dir.Up,
                           Level = 19, Tier = 5, Gold = 3600,
                           Flags = new[] { Flag.SeenWood },
                           Done = new[] { "wood" }, Minutes = 75 },
             // the wick (Qamar.cs)
-            new Chapter { En = "The Salt", Es = "La Sal", Area = "salt", X = 47, Y = 2, Dir = Qasira.Dir.Down,
+            new Chapter { En = "The Salt", Es = "La Sal", Fr = "Le Sel", Area = "salt", X = 47, Y = 2, Dir = Qasira.Dir.Down,
                           Level = 19, Tier = 5, Gold = 6000, Bag = new[] { 6, 6, 6, 4, 1, 1, 1 },
                           Flags = new[] { Flag.RootYielded, Flag.Heartwood, Flag.KindlingHome },
                           Done = new[] { "heart" }, Minutes = 85 },
-            new Chapter { En = "The House of Looms", Es = "La Casa de los Telares", Area = "loom", X = 21, Y = 30, Dir = Qasira.Dir.Up,
+            new Chapter { En = "The House of Looms", Es = "La Casa de los Telares", Fr = "La Maison des Métiers", Area = "loom", X = 21, Y = 30, Dir = Qasira.Dir.Up,
                           Level = 20, Tier = 5, Gold = 7000,
                           Flags = new[] { Flag.SeenSalt, Flag.SeenQamar, Flag.MetZaynab, Flag.MetLayl },
                           Done = new[] { "salt", "qamar", "inn3", "shop3", "guild2" }, Minutes = 92 },
-            new Chapter { En = "Halim's room", Es = "El cuarto de Halim", Area = "veil", X = 17, Y = 22, Dir = Qasira.Dir.Up,
+            new Chapter { En = "Halim's room", Es = "El cuarto de Halim", Fr = "La chambre de Halim", Area = "veil", X = 17, Y = 22, Dir = Qasira.Dir.Up,
                           Level = 22, Tier = 5, Gold = 9000,
                           Flags = new[] { Flag.SeenLoom, Flag.MothHealed },
                           Done = new[] { "loom", "loom2" }, Minutes = 104 },
@@ -155,7 +154,7 @@ namespace Qasira
         {
             var r = new List<int>();
             for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) r.Add(i);
-            for (int i = 0; i < Party.FlagCount; i++) if (i != (int)Flag.Spanish && Party.Is((Flag)i)) r.Add(FlagMark + i);
+            for (int i = 0; i < Party.FlagCount; i++) if (!Party.IsLanguage(i) && Party.Is((Flag)i)) r.Add(FlagMark + i);
             for (int d = 0; d < Party.Keys.Length; d++) if (Party.Keys[d] > 0) r.Add(KeyMark + d * 100 + Party.Keys[d]);
             return r;
         }
@@ -452,5 +451,4 @@ namespace Qasira
             return bad;
         }
     }
-#endif
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""textcheck.py -- lays out every text of src/*.cs the way Dialog.cs does, in both languages, and says which
-ones need a second window that holds only a little, or have a sentence cut in two.
+"""textcheck.py -- lays out every text of src/*.cs the way Dialog.cs does, in every language, and says which
+ones need a second window that holds only a little, or have a sentence cut in two. Then the names and words that
+have a place of a fixed width (techs, items, gear, tools, foes, hints, the cast).
     python3 tests/textcheck.py [-v]      -v: every text of two pages or more, page by page
 It reads the source, so texts put together at run time ($"...") are not looked at. Exit 1: something to rework."""
 import glob, os, re, sys
@@ -8,6 +9,11 @@ import glob, os, re, sys
 ROWS, ROOM, FACE, WIDE = 4, 4, 47, 56
 STR = r'"((?:[^"\\]|\\.)*)"'
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+
+
+def gap(s, i):
+    """May a line end at the space at i? As Lang.Gap: not before French punctuation, nor after an opening quote."""
+    return s[i] == " " and not (i > 0 and s[i - 1] == "«") and (i + 1 >= len(s) or s[i + 1] not in "!?:;»")
 
 
 def lay(text, width):
@@ -19,7 +25,7 @@ def lay(text, width):
             if len(para) - at <= w:
                 break
             cut = at + w
-            while cut > at and para[cut] != " ":
+            while cut > at and not gap(para, cut):
                 cut -= 1
             if cut == at:
                 cut = at + w
@@ -39,11 +45,13 @@ def sentences(text):
             if text[j] == "\n":
                 end = j + 1
                 break
-            if text[j] != " " or j == i:
+            if not gap(text, j) or j == i:
                 continue
             k = j - 1
             if text[k] == '"' and k > i:
                 k -= 1
+            elif text[k] == "»" and k > i + 1:
+                k -= 2
             if text[k] in ".!?":
                 end = j + 1
                 break
@@ -80,6 +88,99 @@ def pages(text, width):
     return out, broken
 
 
+def source(name):
+    return open(os.path.join(here, name), encoding="utf-8").read()
+
+
+def rows(name, text):
+    """The strings of a table `name = { { ... }, ... }`, a list for each row."""
+    body = re.search(r"\b%s = \{\n?(.*?)\n? *\};" % name, text, re.S).group(1)
+    return [re.findall(STR, r) for r in re.findall(r"\{((?:[^{}\"]|%s)*)\}" % STR.replace("(", "(?:", 1).replace("(?:(?:", "(?:(?:"), body, re.S)]
+
+
+def lines(text, width):
+    """How many lines PauseMenu.Help and the cast make of it."""
+    n = 1
+    while len(text) > width:
+        cut = width
+        while cut > 0 and not gap(text, cut):
+            cut -= 1
+        if cut == 0:
+            return 99
+        text, n = text[cut + 1:], n + 1
+    return n
+
+
+def places():
+    """What does not fit its place on a menu page or in the cast."""
+    bad = []
+
+    def fit(what, text, most):
+        if len(text) > most:
+            bad.append("%s: %d letters, room for %d: %s" % (what, len(text), most, text))
+
+    def fill(what, text, width, most):
+        if lines(text, width) > most:
+            bad.append("%s: %d lines, room for %d: %s" % (what, lines(text, width), most, text))
+
+    # the BIOS font has the letters of Latin-1, and not the rest of cp1252: no long dash, no oe in one letter
+    for path in sorted(glob.glob(os.path.join(here, "*.cs"))):
+        for t in re.findall(STR, open(path, encoding="utf-8").read()):
+            if any(ord(c) > 255 or 127 <= ord(c) < 161 for c in t):
+                bad.append("%s: a letter that the font has not got: %s" % (os.path.basename(path), t))
+    party, quest = source("Party.cs"), source("Quest.cs")
+    for lang in ("En", "Es", "Fr"):
+        techs = re.findall(r"[{ ]%s = %s" % (lang, STR), party)
+        helps = re.findall(r"Help%s = %s" % (lang, STR), party)
+        if len(techs) != len(re.findall(r"new Tech \{", party)) or len(helps) != len(techs):
+            bad.append("techs: %d names and %d helps in %s" % (len(techs), len(helps), lang))
+        for t in techs:
+            fit("tech", t, 13)
+        for t in helps:
+            fit("tech help", t, 42)
+    for table, most in (("names", 15), ("weapons", 19), ("armors", 19), ("weaponWords", 48)):
+        got = rows(table, party)
+        if len({len(r) for r in got}) != 1 or len(got) % 3:
+            bad.append("%s: %s in a row" % (table, [len(r) for r in got]))
+        for r in got:
+            for t in r:
+                fit(table, t, most)
+    for r in rows("help", party):
+        for t in r:
+            fill("item help", t, 24, 4)
+    for r in rows("toolNames", quest):
+        for t in r:
+            fit("tool", t, 21)
+    for r in rows("toolHelp", quest):
+        for t in r:
+            fill("tool help", t, 30, 6)
+    hint = quest[quest.index("string Hint()"):]
+    hint = hint[:hint.index("\n        }\n")]
+    for t in re.findall(STR, hint):
+        fill("hint", t, 57, 2)
+    for m in re.finditer(r"new FoeInfo\(%s, %s, %s," % (STR, STR, STR), source("People.cs")):
+        for t in m.groups():
+            fit("foe", t, 24)
+    cast, width = source("Cast.cs"), 0
+    for line in cast.split("\n"):
+        m = re.search(r"CastRole\[\] (\w+) = \{", line)
+        if m:
+            width = {"Heroes": 46, "Friends": 19, "Foes": 19, "Guardians": 28}[m.group(1)]
+            words = m.group(1) in ("Heroes", "Guardians")
+        if line == "        };":
+            width = 0
+        if not width:
+            continue
+        texts = re.findall(STR, line)
+        if "new CastRole(" in line and "FoeKind" not in line:
+            for t in texts[:3]:
+                fit("cast, name", t, 19)
+            texts = texts[3:]
+        for t in texts:
+            fill("cast", t, width, 3)
+    return bad
+
+
 def main():
     verbose, bad, seen, two = "-v" in sys.argv, 0, 0, 0
     for path in sorted(glob.glob(os.path.join(here, "*.cs"))):
@@ -106,7 +207,9 @@ def main():
                         print("    | " + "\n    | ".join(p) + "\n    --")
                 bad += wrong
     print("%d texts, %d of two windows or more, %d to rework" % (seen, two, bad))
-    return bad > 0
+    tight = places()
+    print("\n".join(tight + ["%d that do not fit their place" % len(tight)]))
+    return bad > 0 or len(tight) > 0
 
 
 if __name__ == "__main__":

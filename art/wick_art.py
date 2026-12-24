@@ -9,6 +9,7 @@ It draws only into free places of the author's sheets and touches nothing else i
 Everything is a stand-in until the author draws his own; run it again only to put these back.
     python3 art/wick_art.py
 """
+import handmade
 import colorsys, math, os
 from PIL import Image, ImageDraw
 
@@ -231,14 +232,14 @@ def dyed(im, dye):
 
 
 def main():
-    path = os.path.join(ROOT, "tiles.png")
-    im = Image.open(path).convert("RGBA")
+    name = "tiles.png"
+    im = Image.open(handmade.base(name)).convert("RGBA")
     for n, t in ((475, salt(0)), (476, salt(1)), (477, art(SPOOL)), (478, lit_spool()), (479, art(KNOT)), (507, light_bridge()), (508, art(FLAX)), (509, art(ROADST))):
         stamp(im, t, n % 32 * 32, n // 32 * 32)
-    im.save(path)
+    im.save(handmade.out(name))
 
-    path = os.path.join(ROOT, "actors.png")
-    im = Image.open(path).convert("RGBA")
+    name = "actors.png"
+    im = Image.open(handmade.base(name)).convert("RGBA")
     row = lambda k: im.crop((0, k * 48, 640, k * 48 + 48))
     people = [dyed(row(9), [(150, 200, 232, 0.8, 1.05), (330, 361, 210, 0.45, 1.1), (0, 9, 210, 0.45, 1.1)]),           # a weaver, from the lady
               dyed(row(5), [(34, 60, 220, 0.35, 1.05), (330, 361, 236, 0.9, 0.9), (0, 12, 236, 0.9, 0.9)]),            # a merchant, from Yusuf
@@ -246,10 +247,10 @@ def main():
               dyed(row(3), [(150, 210, 262, 0.9, 1.0)])]                                                              # Old Zaynab's brother, from the Elder
     for k, r in enumerate(people):
         im.paste(r, (0, 704 + k * 48))
-    im.save(path)
+    im.save(handmade.out(name))
 
-    path = os.path.join(ROOT, "actors2.png")
-    im = Image.open(path).convert("RGBA")
+    name = "actors2.png"
+    im = Image.open(handmade.base(name)).convert("RGBA")
     for k in range(4):
         v = veil(min(k, 2) if k < 3 else 0)
         put(im, grey(v) if k == 3 else v, k * 160, 832)
@@ -259,7 +260,7 @@ def main():
         put(im, grey(m) if k == 3 else m, 640 + k * 48, 832)
     put(im, loom(), 640, 896)
     stamp(im, art(WICK), 736, 576)
-    im.save(path)
+    im.save(handmade.out(name))
     print("wick_art.py: drew into tiles.png, actors.png and actors2.png")
 
 

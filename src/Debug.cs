@@ -121,7 +121,9 @@ namespace Qasira
         public static void Start()
         {
 #if T_SPANISH
-            Lang.Es = true;
+            Lang.Now = 1;
+#elif T_FRENCH
+            Lang.Now = 2;
 #endif
             Party.NewGame();
             Party.Join(1);
@@ -451,23 +453,23 @@ namespace Qasira
             Atlas.Reveal("wilds");
             int cells = Atlas.Count();
             Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron);
-            Lang.Es = true;
+            if (Lang.Now == 0) Lang.Now = 1;
             Party.Gold = 1234;
             Party.Save("wilds");
-            Lang.Es = false;
+            Lang.Now = 0;
             Party.NewGame();
             Party.PeekLanguage();
             Party.Load();
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
-            Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, es {Lang.Es}, {Party.AreaName}, map {(Atlas.Count() == cells ? "kept" : "lost")}");
+            Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, language {Lang.Now}, {Party.AreaName}, map {(Atlas.Count() == cells ? "kept" : "lost")}");
 #elif T_LOADOLD
             // a save of version 0x5142 or 0x5143 still loads
             Party.PeekLanguage();
             Party.Load();
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
-            Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, es {Lang.Es}, {Party.AreaName}");
+            Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, language {Lang.Now}, {Party.AreaName}");
 #elif T_HOMEACT2
             // Homecoming: the Lamp will not take, Noor stays, Rafi and Tik go on
             Party.Join(2);
@@ -538,6 +540,9 @@ namespace Qasira
             while (true) Time.EndFrame();
 #elif T_END
             Game.Current = new EndScene();
+#elif T_CAST
+            Game.Current = new CastScene();
+            Game.Current.Enter();
 #elif T_LEVELUP
             // a level-up heals on Easy; on Normal and Hard the damage and the spent MP stay
             string said = "";

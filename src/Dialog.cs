@@ -66,7 +66,7 @@ namespace Qasira
                     int w = to.Count - start == Rows - 1 ? width - ButtonRoom : width;
                     if (para.Length - from <= w) break;
                     int cut = from + w;
-                    while (cut > from && para[cut] != ' ') cut--;
+                    while (cut > from && !Lang.Gap(para, cut)) cut--;
                     if (cut == from) cut = from + w;
                     to.Add(para.Substring(from, cut - from));
                     from = cut;
@@ -84,9 +84,10 @@ namespace Qasira
         {
             for (int i = from; i < s.Length; i++) {
                 if (s[i] == '\n') return i + 1;
-                if (s[i] != ' ' || i == from) continue;
+                if (!Lang.Gap(s, i) || i == from) continue;
                 int k = i - 1;
                 if (s[k] == '"' && k > from) k--;
+                else if (s[k] == '»' && k > from + 1) k -= 2;       // French puts a space before it
                 if (s[k] == '.' || s[k] == '!' || s[k] == '?') return i + 1;
             }
             return s.Length;

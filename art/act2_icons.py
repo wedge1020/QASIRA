@@ -7,6 +7,7 @@ Gfx.Tool2). Each picture is 16 x 16 art pixels, doubled, in the outline-and-shad
 They are stand-ins until the author draws his own; run it again only to put them back.
     python3 art/act2_icons.py
 """
+import handmade
 import os
 from PIL import Image
 
@@ -103,8 +104,8 @@ def draw(atlas, rows, cx):
 
 
 def main():
-    path = os.path.join(ROOT, "gfx", "actors2.png")
-    atlas = Image.open(path).convert("RGBA")
+    name = "actors2.png"
+    atlas = Image.open(handmade.base(name)).convert("RGBA")
     for cx in (X, X + 32, X + 64):
         for j in range(32):
             for i in range(32):
@@ -116,8 +117,8 @@ def main():
     draw(atlas, STAR_IRON, X)
     draw(atlas, AXE, X + 32)
     draw(atlas, HEARTWOOD, X + 64)
-    atlas.save(path)
-    print("act2_icons.py: drew Star Iron, the axe and the heartwood into gfx/actors2.png at (%d, %d)" % (X, Y))
+    atlas.save(handmade.out(name))
+    print("act2_icons.py: drew Star Iron, the axe and the heartwood into obj/art/actors2.png at (%d, %d)" % (X, Y))
 
 
 if __name__ == "__main__":

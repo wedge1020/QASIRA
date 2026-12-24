@@ -23,7 +23,8 @@ namespace Qasira
         {
             yield return 40;
             Unlight();
-            yield return Dialog.Tell(Tr("The fire catches, shivers, and dies. Without its ember, nothing here will stay lit.", "El fuego prende, tiembla y se apaga. Sin su brasa, aquí no dura ningún fuego."));
+            yield return Dialog.Tell(Tr("The fire catches, shivers, and dies. Without its ember, nothing here will stay lit.", "El fuego prende, tiembla y se apaga. Sin su brasa, aquí no dura ningún fuego.",
+                                        "Le feu prend, frissonne et meurt. Sans sa braise, rien ne restera allumé ici."));
         }
         protected int Id(int n) => Number * Party.PerMap + n;
         protected void Chest(int n, int x, int y, int item, int count) { AddChest(Party.Drawn + Id(n), x, y, item, count); }
@@ -36,7 +37,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Red Canyon", "El Cañón Rojo");
+            Title = Tr("The Red Canyon", "El Cañón Rojo", "Le Canyon Rouge");
             Song = Music.canyon;
             bool glow = Party.Is(Flag.SealStar);        // its ember is back: the beacon burns
             Tint = Party.Is(Flag.LampLit) ? 0xFFC0D0FF : glow ? 0xFFA8B8F0 : 0xFF90A0E0;
@@ -70,8 +71,10 @@ namespace Qasira
             Put(T.ROCK2, 40, 25, 2, 2, 1, 1); Put(T.ROCK2, 27, 8, 2, 2, 1, 1);
             Put(T.COLUMN, 35, 5, 1, 2, 1, 1); Put(T.COLUMN, 47, 8, 1, 2, 1, 1);
             Flat(T.BONES, 20, 18, 2, 1); Flat(T.BONES, 36, 33, 2, 1);
-            AddProp(PropKind.Post, 11, 21, 0).Text = Tr("EAST: the Star Tower. SOUTH: the Bone Yard, and past it the smiths' road to the wilds. Mind the vultures.", "ESTE: la Torre de las Estrellas. SUR: el Osario y, más allá, el camino de los herreros a las tierras salvajes. Cuidado con los buitres.");
-            AddProp(PropKind.Post, 47, 33, 0).Text = Tr("EAST: the smiths' road, to the wilds.", "ESTE: el camino de los herreros, a las tierras salvajes.");
+            AddProp(PropKind.Post, 11, 21, 0).Text = Tr("EAST: the Star Tower. SOUTH: the Bone Yard, and past it the smiths' road to the wilds. Mind the vultures.", "ESTE: la Torre de las Estrellas. SUR: el Osario y, más allá, el camino de los herreros a las tierras salvajes. Cuidado con los buitres.",
+                                                        "EST : la Tour des Étoiles. SUD : le Champ d'Os et, passé celui-ci, le chemin des forgerons vers les terres sauvages. Gare aux vautours.");
+            AddProp(PropKind.Post, 47, 33, 0).Text = Tr("EAST: the smiths' road, to the wilds.", "ESTE: el camino de los herreros, a las tierras salvajes.",
+                                                        "EST : le chemin des forgerons, vers les terres sauvages.");
             Scatter(T.ROCK, 41, 5, true);
             Scatter(T.BUSH, 97, 2, true);
             for (int i = 0; i < 3; i++) { AddProp(PropKind.Rock, 14 + i, 14, Id(i)); AddProp(PropKind.Rock, 44, 20 + i, Id(3 + i)); AddProp(PropKind.Fence, 54, 33 + i, Id(12 + i)); }
@@ -109,7 +112,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Star Tower", "La Torre de las Estrellas");
+            Title = Tr("The Star Tower", "La Torre de las Estrellas", "La Tour des Étoiles");
             Song = Music.tower;
             Tint = 0xFFE8C0A8;
             Dungeon = 0;
@@ -151,7 +154,8 @@ namespace Qasira
         }
         protected override string[] Tablets() => new[] {
             Tr("\"What will not open may want a weight.\" Below, in a hurry: \"If you push a stone into a corner, go out and come back. It sulks and returns.\"",
-               "\"Lo que no se abre quizá pida un peso.\" Debajo, con prisa: \"Si arrinconas una piedra, sal y vuelve a entrar. Se enfurruña y regresa a su sitio.\"") };
+               "\"Lo que no se abre quizá pida un peso.\" Debajo, con prisa: \"Si arrinconas una piedra, sal y vuelve a entrar. Se enfurruña y regresa a su sitio.\"",
+               "« Ce qui ne veut pas s'ouvrir attend peut-être un poids. » Dessous, à la hâte : « Si une pierre se coince dans un angle, sortez et revenez. Elle boude, puis elle reprend sa place. »") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "orrery", 17, 28, Dir.Up);
@@ -166,7 +170,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Hall of Planets", "La Sala de los Planetas");
+            Title = Tr("The Hall of Planets", "La Sala de los Planetas", "La Salle des Planètes");
             Song = Music.tower;
             Tint = 0xFFF0B8A0;
             Dungeon = 0;
@@ -214,7 +218,8 @@ namespace Qasira
             if (!Party.Is(Flag.SealStar)) AddFoe(FoeKind.Orrery, 17, 6, 9);
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"As the sun goes, so go the fires: first the east, then the noon, then the west.\"", "\"Como va el sol, van los fuegos: primero el este, luego el mediodía, luego el oeste.\"") };
+            Tr("\"As the sun goes, so go the fires: first the east, then the noon, then the west.\"", "\"Como va el sol, van los fuegos: primero el este, luego el mediodía, luego el oeste.\"",
+               "« Ainsi va le soleil, ainsi vont les feux : d'abord l'est, puis midi, puis l'ouest. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "tower", 17, 4, Dir.Up); }
         public override IEnumerator<int> BossSpeaks(Foe boss) => Quest.OrreryWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Quest.SealWon(Field.Now, Flag.SealStar) : base.PackDone(pack);
@@ -233,7 +238,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Reed Sea", "El Mar de Juncos");
+            Title = Tr("The Reed Sea", "El Mar de Juncos", "La Mer de Roseaux");
             Song = Music.marsh;
             bool glow = Party.Is(Flag.SealMoon);        // its ember is back: the village is lit
             Tint = Party.Is(Flag.LampLit) ? 0xFFF0FFE8 : glow ? 0xFFE8DCC0 : 0xFFD8C898;
@@ -258,8 +263,10 @@ namespace Qasira
             AddLamp(26, 25, glow);
             Put(T.CRATEF, 36, 20); Put(T.BARREL, 24, 20); Put(T.POT, 15, 19);
             Lantern(19, 20, glow); Lantern(34, 20, glow); Lantern(28, 28, glow); Lantern(40, 24, glow);
-            AddProp(PropKind.Post, 47, 20, 0).Text = Tr("WEST: Reedhaven, soup at all hours. NORTH-WEST: the Moon Shrine. SOUTH-WEST: the Whisperwood. Do not feed the crocodiles.", "OESTE: Juncal, sopa a todas horas. NOROESTE: el Santuario de la Luna. SUROESTE: el Bosque Susurrante. No dar de comer a los cocodrilos.");
-            AddProp(PropKind.Post, 8, 41, 0).Text = Tr("SOUTH: the Whisperwood. If it speaks to you, you are close.", "SUR: el Bosque Susurrante. Si os habla, es que estáis cerca.");
+            AddProp(PropKind.Post, 47, 20, 0).Text = Tr("WEST: Reedhaven, soup at all hours. NORTH-WEST: the Moon Shrine. SOUTH-WEST: the Whisperwood. Do not feed the crocodiles.", "OESTE: Juncal, sopa a todas horas. NOROESTE: el Santuario de la Luna. SUROESTE: el Bosque Susurrante. No dar de comer a los cocodrilos.",
+                                                        "OUEST : Roselière, soupe à toute heure. NORD-OUEST : le Sanctuaire de la Lune. SUD-OUEST : le Bois aux Murmures. Ne pas nourrir les crocodiles.");
+            AddProp(PropKind.Post, 8, 41, 0).Text = Tr("SOUTH: the Whisperwood. If it speaks to you, you are close.", "SUR: el Bosque Susurrante. Si os habla, es que estáis cerca.",
+                                                       "SUD : le Bois aux Murmures. S'il vous parle, vous êtes tout près.");
             SaveLamp(50, 20, false);
             Mangrove(45, 24); Mangrove(54, 21); Mangrove(26, 4); Mangrove(34, 5); Mangrove(41, 38); Mangrove(53, 36);
             Mangrove(6, 36); Mangrove(14, 38); Mangrove(3, 9); Mangrove(15, 11); Mangrove(56, 6); Mangrove(38, 17);
@@ -322,7 +329,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Moon Shrine", "El Santuario de la Luna");
+            Title = Tr("The Moon Shrine", "El Santuario de la Luna", "Le Sanctuaire de la Lune");
             Song = Music.cistern;
             Tint = 0xFFE0E8A8;
             Dungeon = 1;
@@ -356,7 +363,8 @@ namespace Qasira
             });
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"The moon keeps no fire of its own. It only passes on what it is given.\"", "\"La luna no tiene fuego propio. Solo pasa el que le dan.\"") };
+            Tr("\"The moon keeps no fire of its own. It only passes on what it is given.\"", "\"La luna no tiene fuego propio. Solo pasa el que le dan.\"",
+               "« La lune n'a pas de feu à elle. Elle transmet seulement ce qu'on lui donne. »") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "pool", 20, 21, Dir.Up);
@@ -370,7 +378,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Serpent's Pool", "El Estanque de la Sierpe");
+            Title = Tr("The Serpent's Pool", "El Estanque de la Sierpe", "Le Bassin du Serpent");
             Song = Music.cistern;
             Tint = 0xFFF0E0A0;
             Dungeon = 1;
@@ -409,7 +417,8 @@ namespace Qasira
             if (!Party.Is(Flag.SealMoon)) AddFoe(FoeKind.Serpent, 17, 6, 9);
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"The moon is born in the north-west, crosses to the east, sinks to the south, and comes home to the west.\"", "\"La luna nace en el noroeste, cruza hacia el este, se hunde en el sur y vuelve a casa por el oeste.\"") };
+            Tr("\"The moon is born in the north-west, crosses to the east, sinks to the south, and comes home to the west.\"", "\"La luna nace en el noroeste, cruza hacia el este, se hunde en el sur y vuelve a casa por el oeste.\"",
+               "« La lune naît au nord-ouest, passe à l'est, descend au sud, et rentre chez elle à l'ouest. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "shrine", 17, 5, Dir.Down); }
         public override IEnumerator<int> BossSpeaks(Foe boss) => Quest.SerpentWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Quest.SealWon(Field.Now, Flag.SealMoon) : base.PackDone(pack);
@@ -422,7 +431,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Buried Palace", "El Palacio Enterrado");
+            Title = Tr("The Buried Palace", "El Palacio Enterrado", "Le Palais Enseveli");
             Song = Music.palace;
             Tint = 0xFFA8D0FF;
             Dungeon = 2;
@@ -460,7 +469,8 @@ namespace Qasira
             if (Party.Mode == Difficulty.Normal) SaveLamp(19, 22, true);     // Normal: by the way in
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"Here lies the King who asked for a day without evening. Kneel, or at least wipe your feet.\"", "\"Aquí yace el Rey que pidió un día sin atardecer. Arrodíllate, o al menos límpiate los pies.\"") };
+            Tr("\"Here lies the King who asked for a day without evening. Kneel, or at least wipe your feet.\"", "\"Aquí yace el Rey que pidió un día sin atardecer. Arrodíllate, o al menos límpiate los pies.\"",
+               "« Ici repose le Roi qui demanda un jour sans soir. À genoux, ou essuyez au moins vos pieds. »") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "throne", 18, 21, Dir.Up);
@@ -475,7 +485,7 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Endless Noon", "El Mediodía Sin Fin");
+            Title = Tr("The Endless Noon", "El Mediodía Sin Fin", "Le Midi sans Fin");
             Song = Music.palace;
             Tint = 0xFF90C8FF;
             Dungeon = 2;
@@ -515,8 +525,10 @@ namespace Qasira
         }
         protected override string[] Tablets() => new[] {
             Tr("\"The King rose low in the west of this hall, and climbed. Then low in the east, and climbed again. Light his way.\"",
-               "\"El Rey se alzó, bajo, en el oeste de esta sala, y subió. Luego, bajo, en el este, y volvió a subir. Ilumina su camino.\""),
-            Tr("\"We made one great light, and to make it we swept up every small one. S.\"", "\"Hicimos una gran luz, y para hacerla barrimos todas las pequeñas. S.\"") };
+               "\"El Rey se alzó, bajo, en el oeste de esta sala, y subió. Luego, bajo, en el este, y volvió a subir. Ilumina su camino.\"",
+               "« Le Roi se leva bas, à l'ouest de cette salle, et monta. Puis bas, à l'est, et monta encore. Éclairez son chemin. »"),
+            Tr("\"We made one great light, and to make it we swept up every small one. S.\"", "\"Hicimos una gran luz, y para hacerla barrimos todas las pequeñas. S.\"",
+               "« Nous avons fait une seule grande lumière et, pour la faire, nous avons balayé toutes les petites. S. »") };
         // (when the King has gone to bed she goes too: Act2.SamiraRests)
         protected override void Person(int n, int x, int y) { if (!Party.Is(Flag.SealSun)) AddNpc("samira", Actor.NewRows + 2, x, y, Dir.Down); }
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "palace", 17, 5, Dir.Down); }

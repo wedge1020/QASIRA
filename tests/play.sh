@@ -71,8 +71,8 @@ scene world 60000 "" "the world is whole" -DT_WORLD
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,
 # and the field runs
 scene chapters 120000 "" "all 17 chapters start" -DT_CHAPTERS
-# the title's Chapters list, with the pad (make CHAPTERS=1): Chapters, the sixth, Normal
-scene menu 600 "DOWN@60-62,DOWN@70-72,A@80-82,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DCHAPTERS -DT_MENU
+# the title's Chapters list, with the pad: Chapters, the sixth, Normal
+scene menu 600 "DOWN@60-62,DOWN@70-72,A@80-82,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DT_MENU
 # the test player from a chapter to the end: bot_ch1 ... bot_ch16 (by name in SCENES only; bot covers them)
 for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
     case " $SCENES " in *" bot_ch$n "*) scene "bot_ch$n" 320000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH$n;; esac
@@ -80,7 +80,8 @@ done
 # the opening vignette, from the title's New Game: paged with A, in Spanish, and skipped with START
 taps() { i=$1; out=; while [ $i -lt $2 ]; do out="$out,A@$i-$((i + 1))"; i=$((i + 30)); done; echo "${out#,}"; }
 scene vignette 1500 "$(taps 60 1400)" "the vignette was told, 5 of 5 pages, in English" -DT_VIGNETTE
-scene vignette_es 1500 "DOWN@40-41,DOWN@50-51,A@60-61,UP@70-71,UP@80-81,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in Spanish" -DT_VIGNETTE
+scene vignette_es 1500 "DOWN@40-41,DOWN@44-45,DOWN@48-49,A@55-56,UP@62-63,UP@66-67,UP@70-71,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in Spanish" -DT_VIGNETTE
+scene vignette_fr 1500 "DOWN@40-41,DOWN@44-45,DOWN@48-49,LEFT@55-56,UP@62-63,UP@66-67,UP@70-71,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in French" -DT_VIGNETTE
 scene vignette_skip 400 "A@60-61,A@100-101,START@200-201" "the vignette was told, 1 of 5 pages" -DT_VIGNETTE
 # Bot.cs plays the whole game with the pad, from the title to the ending (some minutes)
 scene bot 400000 "" "the ending was reached" -DT_BOT -DT_AUTO
@@ -102,10 +103,15 @@ done
 for s in TOWN DUNES SHOP VILLAGE; do
     scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
 done
+for s in TOWN DUNES SHOP VILLAGE; do
+    scene "french_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_FRENCH
+done
+# the cast bows, all of them, by itself; in French, whose names are the longest
+scene cast 14000 "" "the cast has bowed: 71 of 71" -DT_CAST -DT_FRENCH
 scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "homecoming: Rafi Tik, Noor stays" -DT_BOSS -DT_AUTO -DT_HOMEACT2 -DT_SPANISH
 
 # ---- the second act (src/Act2.cs)
-# every text fits its windows, and none leaves a scrap for the next one
+# every text fits its windows, in every language, and none leaves a scrap for the next one; names and words fit their places
 case " ${SCENES:-texts} " in *" texts "*)
 $PY tests/textcheck.py >tests/out/texts.txt && echo "ok   texts" || { echo "FAIL texts"; cat tests/out/texts.txt; fail=1; };;
 esac
@@ -119,7 +125,8 @@ scene act2_plate 400 "UP@20-36,RIGHT@60-76,DOWN@90-130,LEFT@140-156,UP@170-300" 
 # (on a blank memory card: "V32-MEMC" and 262144 words)
 $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" tests/out/blank.memc
 SIMARGS="-M tests/out/blank.memc"
-scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, es True, wilds, map kept" -DT_SAVE
+scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, language 1, wilds, map kept" -DT_SAVE
+scene act2_save_fr 200 "" "axe False, language 2, wilds, map kept" -DT_SAVE -DT_FRENCH
 SIMARGS=""
 # the branch, cut with the axe; and the labyrinths' own maps
 scene branch 4000 "$(mash a 3800 1)" "the branch is cut: True, in the marsh" -DT_BRANCH
@@ -137,6 +144,7 @@ for s in GRAVES WILDS HILLS MINEDOOR MINE MINE3 MINE2 WOOD HEART ROOT SALT QAMAR
 done
 for s in GRAVES WILDS WOOD QAMAR LOOM2; do
     scene "spanish_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_SPANISH
+    scene "french_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_FRENCH
 done
 [ $fail = 0 ] && echo "all played"
 exit $fail

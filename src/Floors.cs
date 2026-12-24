@@ -197,18 +197,19 @@ namespace Qasira
                 Gfx.UiZoom(Gfx.Arrow, MidX(w.X + w.W / 2), MidY(w.Y + w.H / 2) - 6, 0.6f, 0.6f);
             }
             Atlas.Here(MidX(hereX), MidY(hereY) - (Game.Frame / 12 & 1));
-            Atlas.Legend(74, Tr("you", "tú"));
-            Key(WayOut, 100, Tr("out", "salida"));
-            Key(Way, 124, Tr("on", "sigue"));
-            Key(Bars, 148, Tr("shut", "reja"));
-            Key(Goods, 172, Tr("chest", "cofre"));
-            Key(Lantern, 196, Tr("lamp", "farol"));
-            Gfx.Text(532, 240, Tr("A: land", "A: mapa"), Gfx.GoldInk);
+            Atlas.Legend(74, Tr("you", "tú", "vous"));
+            Key(WayOut, 100, Tr("out", "salida", "sortie"));
+            Key(Way, 124, Tr("on", "sigue", "suite"));
+            Key(Bars, 148, Tr("shut", "reja", "fermé"));
+            Key(Goods, 172, Tr("chest", "cofre", "coffre"));
+            Key(Lantern, 196, Tr("lamp", "farol", "lampe"));
+            Gfx.Text(532, 240, Tr("A: land", "A: mapa", "A: carte"), Gfx.GoldInk);
             if (at > 0 && at <= ways.Count) {
                 Warp w = ways[at - 1];
-                Gfx.Text(34, 308, (Back(w) ? Tr("Way out, to: ", "Salida, hacia: ") : Tr("Way on, to: ", "Sigue hacia: ")) + PlaceName(w.To), Gfx.GoldInk);
+                Gfx.Text(34, 308, (Back(w) ? Tr("Way out, to: ", "Salida, hacia: ", "Sortie, vers ") : Tr("Way on, to: ", "Sigue hacia: ", "Suite, vers ")) + PlaceName(w.To), Gfx.GoldInk);
             } else Gfx.Text(34, 308, map.Title, Gfx.GoldInk);
-            Gfx.Text(34, 329, ways.Count > 0 ? Tr("Up and down: the ways from here", "Arriba y abajo: los caminos desde aquí") : Tr("The ways out show here once you've seen them.", "Las salidas aparecen aquí cuando las has visto."), Gfx.Dim);
+            Gfx.Text(34, 329, ways.Count > 0 ? Tr("Up and down: the ways from here", "Arriba y abajo: los caminos desde aquí", "Haut et bas : les chemins d'ici") : Tr("The ways out show here once you've seen them.", "Las salidas aparecen aquí cuando las has visto.",
+                                                            "Les sorties s'affichent ici une fois que vous les avez vues."), Gfx.Dim);
         }
 
         static void Key(int what, int y, string s)
@@ -218,26 +219,26 @@ namespace Qasira
         }
 
         static string PlaceName(string a) => a switch {
-            "dunes" => Tr("the dunes", "las dunas"),
-            "canyon" => Tr("the Red Canyon", "el Cañón Rojo"),
-            "marsh" => Tr("the Reed Sea", "el Mar de Juncos"),
-            "hills" => Tr("the Ironroot Hills", "las Colinas de Raíz de Hierro"),
-            "cistern" => Tr("the Sunken Cistern", "la Cisterna Hundida"),
-            "deep" => Tr("the Throne of Smoke", "el Trono de Humo"),
-            "tower" => Tr("the Star Tower", "la Torre de las Estrellas"),
-            "orrery" => Tr("the Hall of Planets", "la Sala de los Planetas"),
-            "shrine" => Tr("the Moon Shrine", "el Santuario de la Luna"),
-            "pool" => Tr("the Serpent's Pool", "el Estanque de la Sierpe"),
-            "palace" => Tr("the Buried Palace", "el Palacio Enterrado"),
-            "throne" => Tr("the Endless Noon", "el Mediodía sin Fin"),
-            "mine" => Tr("the Ironroot Mine, first floor", "la Mina de Raíz de Hierro, primer piso"),
-            "mine3" => Tr("the Flooded Galleries", "las Galerías Inundadas"),
-            "mine2" => Tr("the Iron Vein", "la Veta de Hierro"),
-            "wood" => Tr("the Whisperwood", "el Bosque Susurrante"),
-            "heart" => Tr("the heart of the wood", "el corazón del bosque"),
-            "loom" => Tr("the House of Looms", "la Casa de los Telares"),
-            "loom2" => Tr("the Loose Ends", "los Cabos Sueltos"),
-            "veil" => Tr("Halim's room", "el cuarto de Halim"),
+            "dunes" => Tr("the dunes", "las dunas", "les dunes"),
+            "canyon" => Tr("the Red Canyon", "el Cañón Rojo", "le Canyon Rouge"),
+            "marsh" => Tr("the Reed Sea", "el Mar de Juncos", "la Mer de Roseaux"),
+            "hills" => Tr("the Ironroot Hills", "las Colinas de Raíz de Hierro", "les Collines de Racine-de-Fer"),
+            "cistern" => Tr("the Sunken Cistern", "la Cisterna Hundida", "la Citerne Engloutie"),
+            "deep" => Tr("the Throne of Smoke", "el Trono de Humo", "le Trône de Fumée"),
+            "tower" => Tr("the Star Tower", "la Torre de las Estrellas", "la Tour des Étoiles"),
+            "orrery" => Tr("the Hall of Planets", "la Sala de los Planetas", "la Salle des Planètes"),
+            "shrine" => Tr("the Moon Shrine", "el Santuario de la Luna", "le Sanctuaire de la Lune"),
+            "pool" => Tr("the Serpent's Pool", "el Estanque de la Sierpe", "le Bassin du Serpent"),
+            "palace" => Tr("the Buried Palace", "el Palacio Enterrado", "le Palais Enseveli"),
+            "throne" => Tr("the Endless Noon", "el Mediodía sin Fin", "le Midi sans Fin"),
+            "mine" => Tr("the Ironroot Mine, first floor", "la Mina de Raíz de Hierro, primer piso", "la Mine de Racine-de-Fer, premier niveau"),
+            "mine3" => Tr("the Flooded Galleries", "las Galerías Inundadas", "les Galeries Inondées"),
+            "mine2" => Tr("the Iron Vein", "la Veta de Hierro", "le Filon de Fer"),
+            "wood" => Tr("the Whisperwood", "el Bosque Susurrante", "le Bois aux Murmures"),
+            "heart" => Tr("the heart of the wood", "el corazón del bosque", "le coeur du bois"),
+            "loom" => Tr("the House of Looms", "la Casa de los Telares", "la Maison des Métiers"),
+            "loom2" => Tr("the Loose Ends", "los Cabos Sueltos", "les Bouts de Fil"),
+            "veil" => Tr("Halim's room", "el cuarto de Halim", "la chambre de Halim"),
             "qamar" => "Qamar",
             _ => a
         };

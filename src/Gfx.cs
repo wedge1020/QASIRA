@@ -132,18 +132,23 @@ namespace Qasira
         }
 
         // ---- pieces
+        /// How large Actor and Actor2 draw: 1, but for the cast (Cast.cs).
+        public static int Size = 1;
+
         public static void Actor(int region, int x, int y)
         {
             Video.SelectTexture(ActorsTex);
             Video.SelectRegion(region);
-            Video.DrawRegionAt(x, y);
+            if (Size == 1) Video.DrawRegionAt(x, y);
+            else { Video.SetDrawingScale(Size, Size); Video.DrawRegionZoomedAt(x, y); }
         }
 
         public static void Actor2(int region, int x, int y)
         {
             Video.SelectTexture(Actors2Tex);
             Video.SelectRegion(region);
-            Video.DrawRegionAt(x, y);
+            if (Size == 1) Video.DrawRegionAt(x, y);
+            else { Video.SetDrawingScale(Size, Size); Video.DrawRegionZoomedAt(x, y); }
         }
 
         /// A portrait: 0 to 7 in UiTex, 20 and up in Actors2Tex.

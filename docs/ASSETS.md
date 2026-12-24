@@ -1,5 +1,8 @@
 # Embers of Qasira: asset specification
 
+Note (2026-12-24): this is what the pictures had to be when the scripts in `art/` drew them. The pictures in `gfx/` are the author's
+own now, and the scripts write to `obj/art/` only.
+
 A Vircon32 action RPG (640x360, 60 fps) in the manner of 16-bit console RPGs (seamless in-place
 ATB battles) and 8-bit Arabian-Nights adventures (real-time sword and rod in the field, classes,
 recruited allies). Everything is ORIGINAL: do not imitate any existing game's characters,

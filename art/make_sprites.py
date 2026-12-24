@@ -4,6 +4,7 @@
 Atlases are drawn at 1x and saved 2x (nearest). SpriteIndex.cs holds SCREEN pixels (already doubled).
 Run:  python3 art/make_sprites.py
 """
+import handmade
 import os
 import sys
 
@@ -23,8 +24,6 @@ import logo
 ROOT = os.path.dirname(HERE)
 SHEETS = "/tmp/qasira-art"
 os.makedirs(SHEETS, exist_ok=True)
-os.makedirs(os.path.join(ROOT, "gfx"), exist_ok=True)
-os.makedirs(os.path.join(ROOT, "src"), exist_ok=True)
 
 IDX = []          # (name, value, comment)
 
@@ -208,9 +207,9 @@ def sheets(A, U):
 def main():
     A = build_actors()
     U = build_ui()
-    save2x(A, os.path.join(ROOT, "gfx", "actors.png"))
-    save2x(U, os.path.join(ROOT, "gfx", "ui.png"))
-    write_cs(os.path.join(ROOT, "src", "SpriteIndex.cs"))
+    save2x(A, handmade.out("actors.png"))
+    save2x(U, handmade.out("ui.png"))
+    write_cs(handmade.out("SpriteIndex.cs"))
     sheets(A, U)
     print("ok: %d constants" % len(IDX))
 

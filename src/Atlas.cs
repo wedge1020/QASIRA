@@ -112,6 +112,8 @@ namespace Qasira
               "The Lampwrights' Rest", "Bashir's forge", "The Ironroot Mine", "The heart of the Whisperwood", "Qamar", "The House of Looms" },
             { "Nurabad", "La Cisterna Hundida", "El campamento de Zahir", "El Palacio Enterrado", "La Torre de las Estrellas", "El campamento de Idris", "Juncal", "El Santuario de la Luna",
               "El Descanso de los Lampareros", "La fragua de Bashir", "La Mina de Raíz de Hierro", "El corazón del Bosque Susurrante", "Qamar", "La Casa de los Telares" },
+            { "Nurabad", "La Citerne Engloutie", "Le camp de Zahir", "Le Palais Enseveli", "La Tour des Étoiles", "Le camp d'Idris", "Roselière", "Le Sanctuaire de la Lune",
+              "Le Repos des Lampistes", "La forge de Bashir", "La Mine de Racine-de-Fer", "Le coeur du Bois aux Murmures", "Qamar", "La Maison des Métiers" },
         };
 
         static void Add(List<int> to, string map, int x, int y)
@@ -235,22 +237,22 @@ namespace Qasira
             for (int i = marks.Count - 3; i >= 0; i -= 3) if (blink) Icon(marks[i + 2], marks[i], marks[i + 1] - (marks[i + 2] == Unknown ? 0 : 5));
             Icon(You, hereX, hereY - (Game.Frame / 12 & 1));
             // what the marks mean
-            Mark(You, 74, Tr("you", "tú"));
-            Mark(Star, 98, Tr("next", "ahora"));
-            Mark(Unknown, 122, Tr("unseen", "ignoto"));
-            Mark(Side, 146, Tr("errand", "recado"));
-            Mark(Town, 178, Tr("town", "pueblo"));
-            Mark(Camp, 202, Tr("camp", "campo"));
-            Mark(Door, 226, Tr("way in", "puerta"));
+            Mark(You, 74, Tr("you", "tú", "vous"));
+            Mark(Star, 98, Tr("next", "ahora", "but"));
+            Mark(Unknown, 122, Tr("unseen", "ignoto", "caché"));
+            Mark(Side, 146, Tr("errand", "recado", "tâche"));
+            Mark(Town, 178, Tr("town", "pueblo", "ville"));
+            Mark(Camp, 202, Tr("camp", "campo", "camp"));
+            Mark(Door, 226, Tr("way in", "puerta", "entrée"));
             Gfx.Text(536, 262, $"{known.Count}/{placeOn.Length}", Gfx.Dim);
-            if (indoors) Gfx.Text(526, 242, Tr("A: floor", "A: piso"), Gfx.GoldInk);
+            if (indoors) Gfx.Text(526, 242, Tr("A: floor", "A: piso", "A: étage"), Gfx.GoldInk);
             if (at > 0 && at <= known.Count) {
                 int k = known[at - 1];
                 Place(placeOn[k], placeX[k], placeY[k], out int wx, out int wy);
                 Gfx.Glow(Left + wx * 2, Top + wy * 2, 0.35f, 0xFF60A0C0);
                 Gfx.UiZoom(Gfx.Arrow, Left + wx * 2, Top + wy * 2 - 6, 0.6f, 0.6f);
-                Gfx.Text(34, 308, placeNames[Es ? 1 : 0, k], Gfx.GoldInk);
-                Gfx.Text(34, 329, Tr("Up and down: the places you know", "Arriba y abajo: los lugares que conoces"), Gfx.Dim);
+                Gfx.Text(34, 308, placeNames[Now, k], Gfx.GoldInk);
+                Gfx.Text(34, 329, Tr("Up and down: the places you know", "Arriba y abajo: los lugares que conoces", "Haut et bas : les lieux que vous connaissez"), Gfx.Dim);
             } else PauseMenu.Help(34, 307, 57, Quest.Hint());
         }
 

@@ -3,7 +3,8 @@
 
 SHOTS is a folder with the screens that src/Atlas.cs draws of every open map (tools/makemap.sh takes them):
 16 pixels a tile, 40 by 22 tiles a screen. Here each tile becomes 2 by 2 pixels of a drawing on parchment.
-The marks (20 by 20 each, below) are stand-ins until the author draws his own; see MARKS."""
+The marks (20 by 20 each, below) are stand-ins until the author draws his own; see MARKS. Marks that are in the
+picture already stay as they are: only the land is drawn again."""
 import os, random, re, sys
 from PIL import Image, ImageFilter
 
@@ -89,6 +90,12 @@ def main():
     im = Image.new("RGBA", (512, 440), (0, 0, 0, 0))
     im.paste(sheet, (0, 0))
     im.paste(land(shots, sheet), (0, H))
+    old = Image.open(path).convert("RGBA") if os.path.exists(path) else None
+    if old is not None and old.size == im.size:
+        im.paste(old.crop((W, 0, W + 32, H * 2)), (W, 0))
+        im.save(path)
+        print("wrote " + path + " (the land; the marks as they were)")
+        return
     for n, rows in enumerate(MARKS):
         for y, row in enumerate(rows):
             assert len(row) == 10, (n, row)

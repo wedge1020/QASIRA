@@ -1,7 +1,7 @@
 # Embers of Qasira: hand-off
 
 This note lets a new session pick up the project. It describes the game as of 2026-12-24, after the author
-played the second act up to the kindling, and the wick was added (archive `QASIRA-project-20261224.zip`): how it is built and tested, what the author
+played the second act up to the kindling, and the wick, French, the cast and the new credits were added (archive `QASIRA-project-20261224.zip`, the later one of that day): how it is built and tested, what the author
 wants next, and where each change goes in the code.
 
 ## Starting a new chat
@@ -9,21 +9,24 @@ wants next, and where each change goes in the code.
 - **Attach** the newest archive of the game and of the tools: QASIRA, v32cs and v32cc (all three of 2026-12-24), v32as, v32opt, v32sim. Unpack
   them side by side (`../v32cs` and so on); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
-- **How the author works**: he plays each cartridge and sends notes, often several at once. He wants the finished cartridge (and the one with
-  chapters), the archives, a commit blurb for the game and one for each tool that changed, and this file brought up to date (it is also in
+- **How the author works**: he plays each cartridge and sends notes, often several at once. He wants the finished cartridge (there is only one now: chapters
+  are always on its title), the archives, a commit blurb for the game and one for each tool that changed, and this file brought up to date (it is also in
   the claude.ai project, as `qasira/HANDOFF.md`).
 - **His standing wishes**: fix a bug found in a v32 tool in the tool; everything goes in the normal cartridge; no names out of Tolkien; dialog
-  keeps clear of the A button and leaves no scrap for a second window; Samira's "sitting down" line stays; every text in English and Spanish.
-- **State on 2026-12-24, 09:40**: the wick is built and sent, and he has not played it yet. His own save may have been spoiled by
-  the save bug (see "Memory card"); the chapter "The Salt" starts where he stopped.
-- **Before sending**: `SCENES="world chapters texts" make check`, the scenes of what changed, and `SCENES=bot_saves` in the background
-  (it plays the whole game, and saves at every door; about 10 minutes).
+  keeps clear of the A button and leaves no scrap for a second window; Samira's "sitting down" line stays; every text in English, Spanish and French;
+  his pictures in `gfx/` are never drawn over.
+- **State on 2026-12-24, 11:00**: the wick was built and sent in the morning, and he is playing it now; his notes come next. In the
+  meantime he asked for French, the credits, the cast, permanent chapters and the art guard: all done, see "Third round" below. His own
+  save may have been spoiled by the save bug (see "Memory card"); the chapter "The Salt" starts where he stopped.
+- **Before sending**: `OPT= SCENES="world chapters texts" sh tests/play.sh`, the scenes of what changed, and `SCENES=bot_saves` in the background
+  (it plays the whole game, and saves at every door; about 10 minutes). `make check` builds every scene with
+  `-O3`, which takes well over a minute each: `OPT=` as above skips v32opt, and the scenes take seconds.
 
 ## Where things stand
 
 The first act is whole: two towns, three open regions, five labyrinths, five bosses. The second act follows straight
 on in the same cartridge, as far as the second of three errands (the kindling, the wick), and stops at "to be continued": four more
-open regions, a third town, three labyrinths, three bosses. Three difficulty levels, English and Spanish. A test player (`src/Bot.cs`)
+open regions, a third town, three labyrinths, three bosses. Three difficulty levels; English, Spanish and French. A test player (`src/Bot.cs`)
 plays all of it on Normal with the pad: about 100 minutes in all, 50 of them the second act, to level 20.
 
 Done on 2026-12-21 (each with its tests, all in this archive):
@@ -32,7 +35,7 @@ Done on 2026-12-21 (each with its tests, all in this archive):
   The author counts ports from 1, as DesktopEmulator labels them: "port 3 (of 4)" is v32sim's port 2.
 - **Opening vignette**: five illustrated pages after New Game, English and Spanish, 16 s a page once the text is
   typed; START skips (`src/Vignette.cs`). The story text was a first draft for the author to shape.
-- **Chapters**: `make CHAPTERS=1` adds a Chapters list to the title with seventeen start points
+- **Chapters**: a list on the title with seventeen start points (in every cartridge since 2026-12-24; `CHAPTERS=1` is gone)
   (`src/Chapters.cs`, `src/ChapterWalks.cs`). Chapter gear goes up one step every three levels, and the party gets all the gold; the author
   chose to keep it that way.
 - **End credits** in their own file, `src/Credits.cs`.
@@ -70,13 +73,13 @@ You need the author's v32 tools: v32cs and v32cc (both `20261224-dev` or newer: 
 make                 # C# -> v32cs -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> tools/pack.py -> bin/QASIRA.v32
 make check           # tests/play.sh: test scenes in v32sim; SCENES="world bot" picks some
 make map             # draws gfx/map.png again from the maps (tools/makemap.sh): after changing an open map
-make assets          # DON'T, for now: it redraws all of gfx/*.png from art/*.py (see "Pictures"), and the music
+make music           # writes music/qasira.tone again (make assets only says that the pictures are drawn by hand)
 make archive         # ../QASIRA-project-YYYYMMDD.zip
 ```
 
-`make check` plays about 85 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
+`make check` plays about 97 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
-monkey_ch16, nocard, seer, branch, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
+monkey_ch16, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
 act2_wake, act2_save, act2_plate, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, SALT, QAMAR, LOOM, LOOM2, VEIL, and
 spanish_GRAVES, WILDS, WOOD, QAMAR, LOOM2. By name only: bot_ch1 to bot_ch16, and `bot_saves`.
 
@@ -92,12 +95,11 @@ ask first.
 - `bot` plays the whole game through the pad (`-DT_BOT -DT_AUTO`). It knows the route, so a new region means new
   steps in `Bot.cs` (in the second act: `Story` and `links`). This test is the slowest (several minutes in `v32sim --fast`), but it is the one that found the
   real bugs.
-- **Chapters** (`src/Chapters.cs`): `make CHAPTERS=1` builds the cartridge with **Chapters** on the title. Pick one
+- **Chapters** (`src/Chapters.cs`): **Chapters** is on the title, between Continue and the language. Pick one
   of seventeen points in the story (the dunes, the cistern, the Red Canyon, the Reed Sea, the buried palace, the great
   door, the deep, the Shade, Homecoming, the Lampwrights' Rest, the wilds, the mine, the Whisperwood, its heart, the Salt, the House of Looms, Halim's room), then the difficulty, and play from there with the party, levels, gear,
   tools and flags the story gives by then, and the maps before it played through (chests opened, locks and gates
-  open, worked out by the world solver, which moved from Debug.cs to Chapters.cs). The normal cartridge has none
-  of it. Tests: `chapters` (from every chapter the rest is reachable and the field runs), `menu` (the title list
+  open, worked out by the world solver, which moved from Debug.cs to Chapters.cs). Tests: `chapters` (from every chapter the rest is reachable and the field runs), `menu` (the title list
   with the pad), `monkey_ch1` to `monkey_ch16`; `SCENES="bot_ch5"` has the test player finish from chapter 5.
 - Debug scenes: `v32cs ... -DDEBUGSTART -DT_TOWER` etc. (list in `src/Debug.cs`) start in the middle of the game.
   `-DDEBUGSTART -DT_CHAPTER -DT_CH5` starts at chapter 5.
@@ -105,8 +107,8 @@ ask first.
 - Screenshots: `v32sim --screenshot-at=N --screenshot-file=... --input="A@100-102,..."`.
 
 Limits to keep in mind: 250,000 cycles a frame (the busiest region uses about 15%); textures at most 1024x1024
-(eight are used, `map.png` the newest; `gfx/actors2.png` still has free space in its lower right); the BIOS font is cp1252 (no em dash,
-no curly quotes beyond cp1252).
+(eight are used, `map.png` the newest; `gfx/actors2.png` still has free space in its lower right); the BIOS font has the letters of Latin-1 only: no em dash, no
+curly quotes, and no `oe` in one letter (it prints as nothing: French writes "coeur"). `texts` looks for them.
 
 ## Map of the code
 
@@ -122,24 +124,26 @@ no curly quotes beyond cp1252).
 | `src/People.cs` | actors, NPCs, foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
 | `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3), items, gear, techs, flags, difficulty, saving (`Version = 0x5145`) |
 | `src/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
-| `src/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es)` everywhere for the two languages |
-| `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, English and Spanish; no count to keep in step |
+| `src/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es, fr)` everywhere for the three languages (`src/Lang.cs`) |
+| `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, in three languages; a line that begins with `*` is a gold heading; no count to keep in step |
+| `src/Cast.cs` | the cast, between the ending and the credits: heroes, friends, foes, guardians, each with a name and a word |
 | `src/Keys.cs` | the v32kbd keyboard on the third gamepad port (`Keys.Port = 2`): its keys become the pad's buttons for `In` (Bot.cs) and `Pad` (Main.cs); the key list on the Options page |
 | `src/Vignette.cs` | the opening vignette before New Game; its pictures are `art/vignette.py` (gfx/story.png) |
-| `src/Chapters.cs` | the chapters (`make CHAPTERS=1`), and the solver that walks the maps (world test, chapters) |
+| `src/Chapters.cs` | the chapters, and the solver that walks the maps (world test, chapters) |
 | `src/Act2.cs` | the second act: Samira's rest, Homecoming, the graveyard, the wilds, the Ironroot Hills and Mine (three floors), the Whisperwood; its scripts first, then its maps |
 | `src/Qamar.cs` | the wick: the Salt, Qamar, the House of Looms; its scripts first, then its maps |
 | `src/Floors.cs` | the map page inside a labyrinth |
 | `src/Atlas.cs` | the map page: where each open map lies in the land, what has been seen, the marks |
 | `src/ChapterWalks.cs` | made by `tools/chapterwalks.sh`: what the maps before each chapter have opened, so a chapter starts at once; the `chapters` test says when to run it again |
-| `art/*.py` | the code that drew the first pictures and still writes the index files: `make_tiles.py` (tiles.png, title.png, `src/TileIndex.cs`), `make_sprites.py` (actors.png, ui.png, `src/SpriteIndex.cs`), `make_sprites2.py` (actors2.png, `src/SpriteIndex2.cs`), `make_glow.py`, `vignette.py` (story.png). The pictures in `gfx/` are now the author's, not these scripts' |
+| `art/*.py` | the code that drew the first pictures; it writes to `obj/art/` only (`art/handmade.py`): `make_tiles.py` (tiles.png, title.png, `src/TileIndex.cs`), `make_sprites.py` (actors.png, ui.png, `src/SpriteIndex.cs`), `make_sprites2.py` (actors2.png, `src/SpriteIndex2.cs`), `make_glow.py`, `vignette.py` (story.png). The pictures in `gfx/` are now the author's, not these scripts' |
 | `music/` | songs written in code (see `music/README.md`) |
 
 Rules that matter when you add content:
 
-- **Flags** (`enum Flag` in Party.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95;
+- **Flags** (`enum Flag` in Party.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95, `French` is 124
+  (neither: English; `Party.IsLanguage` knows both);
   the second act's flags start at 96 (`LampFailed` ... `WickHome`, 123), and `Party.FlagCount = 128` leaves room
-  for four more, up to 127 (then: a new save version). Loops over the flags go to `FlagCount` and skip `Spanish` (Bot.Progress, Chapters.Record).
+  for three more, 125 to 127 (then: a new save version). Loops over the flags go to `FlagCount` and skip the language (Bot.Progress, Chapters.Record).
 - **Per-map state** (chests, broken rocks, opened locks) uses ids `map number * Party.PerMap + n`; `Party.Maps = 24`.
   Numbers 0 to 7 are the first act's regions, 8 the cistern, 9 the dunes, 10 the wilds, 11, 15 and 12 the mine's
   floors, 13 the graveyard, 14 the Ironroot Hills, 16 and 17 the Whisperwood, 18 the Salt, 19 Qamar, 20 to 22 the House of Looms; 23 is free. More than that changes the save size: bump `Version` and keep loading the older ones.
@@ -153,7 +157,11 @@ Rules that matter when you add content:
 - **A new area**: add its name to `Area.Names`, (at the end: saves keep its place) a case in `Area.Make`, and warps both ways. An
   open map also needs its place in `Atlas.cs` (`Maps`, `X`, `Y`, `MW`, `MH`) and `make map`; one under a roof its door
   (`inside`, `doorOn`, ...).
-- **A tool**: a `Flag`, an entry in `Quest.Tools`/names/help (both languages), a picture, its use in `Field.cs` or
+- **A text**: `Tr(en, es, fr)`, all three, side by side; it does not compile with one missing. The tables of names have a row (or a
+  block of rows) for each language, picked with `Lang.Now`. French is typed with ordinary spaces before `! ? : ;` and in `« »`; `Lang.Gap`
+  keeps lines from breaking there. The language is `Lang.Now` (0, 1, 2); a fourth: `Lang.Count`, `Tr`, the tables, a flag.
+- **Somebody new** (a person, a foe): a line in `src/Cast.cs`, and the total in the `cast` test.
+- **A tool**: a `Flag`, an entry in `Quest.Tools`/names/help (all languages), a picture, its use in `Field.cs` or
   `Quest.Touch`, a line in `Quest.Hint()`, and the solver. Tools 0 to 8 have their pictures in the first twelve
   cells of `Gfx.Tool` (9 to 11 are the small key, the date and the fig); from the tenth tool on (Star Iron, the
   axe, the heartwood, the wick; all four cells are used) they are `Gfx.Tool2`, four cells at (640, 576) in `actors2.png`. `Quest.Icon(i)` maps one to the other, and
@@ -202,12 +210,14 @@ match. The lights the code draws over the pictures still sit where they should: 
 campfire, the tower's lamp, the Lamp over Nurabad, the oil lamp's flame and the palace tower; on the ending, the
 tower over the gate (`EndScene`, x 320, y 148).
 
-**`make assets` would overwrite all seven with the old pictures**, and rewrite the index files. Until that is
-changed, don't run it; to write only the music, run `python3 music/compose.py`. Ways to fix it (the author's
-call): take the pictures out of `make assets` and keep the scripts only for the index files, or have each script
-skip a picture that already exists. New pictures for the new act (the oil) go into the free space of the author's files: `actors2.png` still has room
-along its bottom and lower right, and the index files need the new entries by hand or from a script that
-draws nothing over the rest.
+**Nothing draws over them any more** (the author's wish, 2026-12-24). `make assets` only says so. The scripts in `art/` can still be run
+by hand, but `art/handmade.py` sends whatever they write, pictures and index files, to `obj/art/`; to use a picture from there, copy it over.
+`make map` draws the land in `map.png` again, and keeps the marks that are in it, in case the author has drawn his own. New pictures for the
+oil go into the free space of the author's files by hand, with their numbers in the index files; `actors2.png` still has room along its
+bottom and lower right.
+
+The author's `actors2.png` also holds three portraits of 78x78 at (640, 480), Rafi, Noor and Tik, which no code uses: they look made for
+the menu pages, which now shrink the 96x96 ones to 0.81 (see "Portraits"). Ask him whether to use them, and for one of Samira.
 
 ## The second act so far
 
@@ -269,7 +279,18 @@ draws nothing over the rest.
 - **Labyrinth maps** (`src/Floors.cs`): in a labyrinth the map page shows that floor, as far as it was seen, with the ways out and
   on, shut doors, chests and lanterns; A goes to the whole land and back. Kept in the save (0x5145). A new labyrinth: append its
   floors to `Floors.All` and name them in `PlaceName`.
-- **Credits**: Carra, Graphics Touch-up Director, and thanks for creating the Vircon32 (the author's wish).
+
+- **Third round, the same day**, while he plays the wick:
+  - **French**: every text, table and name; in the title and Options the language goes round (Left goes back). The Lampwrights are
+    *lampistes*, the Whisperwood is *le Bois aux Murmures*, Ironroot *Racine-de-Fer*, the House of Looms *la Maison des Métiers*, Reedhaven
+    *Roselière*, a Fighter a *Guerrier*. Older saves load, in English or Spanish as they were.
+  - **The cast** (`src/Cast.cs`), as at the end of Super Mario Bros. 2 (the author's idea): 71 of them walk on, stand with a name and a word,
+    and walk off. A goes to the next, START to the credits. About three minutes if nobody presses anything.
+  - **Credits**, as the author gave them: Matthew Haas, Creative Director, Story Editor, Play Tester; Carra, Graphics Enhancement, Gameplay
+    Consultant, Play Tester, Creator of the Vircon32; and "Written in C# for v32cs".
+  - **Chapters** in every cartridge, and **the pictures are safe** (see "Pictures").
+  - `tests/textcheck.py` also measures what has a place of a fixed width. It found a few English and Spanish lines that ran out of their
+    window (the names and words of three of Samira's techs, one of the magician's, a hint): shortened.
 
 ## The wick (`src/Qamar.cs`, 2026-12-24)
 
@@ -339,15 +360,15 @@ Suggested way to build the rest:
 2. **The oil**, with the Shade.
 3. Tik staying behind, darker maps and village barricades, and the new `Finale`.
 4. Portraits at full detail, if the author wants them, without the 0.81 zoom.
-5. `make assets` that keeps the author's pictures (see "Pictures").
-6. The unchecked items below.
+5. The unchecked items below.
 
 ## Not yet checked by a person
 
 - The newest music has not been listened to.
 - `make packrom` has not been tried.
 - Everything has run only in v32sim, not the real emulator. Keyboard play has not been tried on a real v32kbd.
-- The Spanish has been read only by Claude, including the vignette's and the credits'.
+- The Spanish and the French have been read only by Claude, including the vignette's, the cast's and the credits'.
+- The cast's words about everybody are Claude's draft, for the author to shape.
 - On Hard, the rod costs 1 MP a shot. Nothing has played Hard to the end.
 - The second act as it is now has been played only by the test player and in Claude's screenshots, in v32sim. Its English
   and Spanish are Claude's draft.

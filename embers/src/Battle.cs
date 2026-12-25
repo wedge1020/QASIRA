@@ -168,7 +168,12 @@ namespace Qasira
         public void Update()
         {
             if (bannerTime > 0) bannerTime--;
-            foreach (Unit u in party) { u.A.StepWalk(); if (act == null && !u.A.Walking) Settle(u, foes); }
+            foreach (Unit u in party) {
+                u.A.StepWalk();
+                if (u.A.Walking) continue;
+                if (!u.Alive) { u.A.Steps = 0; u.A.Pose = Actor.Down; }     // also who was down before this battle began
+                else if (act == null) Settle(u, foes);
+            }
             foreach (Unit u in foes) { u.A.StepWalk(); if (act == null && !u.A.Walking) Settle(u, party); }
             if (ending) { StepAct(); return; }
 
@@ -205,14 +210,14 @@ namespace Qasira
             else act = null;
         }
 
-        // standing ready: turned to the other side, or down
+        // standing ready: turned to the other side
         void Settle(Unit u, List<Unit> others)
         {
             if (!u.Alive) return;
             u.A.Steps = 0;
             Unit o = FirstAlive(others);
             if (o != null) u.A.Dir = o.HomeX < u.HomeX ? Dir.Left : Dir.Right;
-            if (!u.IsFoe) u.A.Pose = u.H.Hp <= 0 ? Actor.Down : u.Guard ? Actor.Hurt : -1;
+            if (!u.IsFoe) u.A.Pose = u.Guard ? Actor.Hurt : -1;
         }
 
         void FillGauges(List<Unit> l)
@@ -1039,18 +1044,31 @@ namespace Qasira
         }
 
         // ---- drawing
+        const int AlsoInk = 0xFF5050FF, TurnInk = 0xFF90FF58;      // over the yellow of the arrow: red, green
+
+#if T_KO
+        /// Is everybody who has fallen lying down, and nobody else?
+        public bool FallenLie() { foreach (Unit u in party) if ((u.A.Pose == Actor.Down) == u.Alive) return false; return true; }
+#endif
+
         public void Draw(int cx, int cy)
         {
+            // the arrows: yellow, whom one aims at, and can change; red, everybody else it reaches; green, whose turn it is
+            bool self = false;
             if (menu == Menu.Target) {
-                bool blink = (Game.Frame / 8 & 1) == 0;
-                foreach (Unit u in Reached(chooser, aimKind, aims[aim < aims.Count ? aim : 0]))
-                    if (blink || aimKind == Aim.Foe || aimKind == Aim.Ally)
-                        Gfx.Ui(Gfx.Arrow, (int)u.A.X - cx, (int)u.A.Y - cy - u.Height + 4 + (Game.Frame / 6 & 1) * 2);
+                Unit aimed = aims[aim < aims.Count ? aim : 0];
+                bool all = aimKind == Aim.AllFoes || aimKind == Aim.Party;      // nothing to choose: they are all red
+                foreach (Unit u in Reached(chooser, aimKind, aimed)) {
+                    if (u == chooser) self = true;
+                    int x = (int)u.A.X - cx, y = (int)u.A.Y - cy - u.Height + 4 + (Game.Frame / 6 & 1) * 2;
+                    if (u == aimed && !all) Gfx.Ui(Gfx.Arrow, x, y);
+                    else Gfx.UiTinted(Gfx.Arrow, x, y, AlsoInk);
+                }
             }
             if (wall > 0)
                 foreach (Unit u in party)
                     if (u.Alive && (Game.Frame / 4 + (int)u.HomeY) % 12 == 0) Gfx.Ui(Gfx.Shield, (int)u.A.X - cx, (int)u.A.Y - cy);
-            if (chooser != null) Gfx.UiZoom(Gfx.Arrow, (int)chooser.A.X - cx, (int)chooser.A.Y - cy - 50, 0.6f, 0.6f);
+            if (chooser != null && !self) Gfx.UiTinted(Gfx.Arrow, (int)chooser.A.X - cx, (int)chooser.A.Y - cy - chooser.Height + 4, TurnInk);
             foreach (Unit u in foes) {
                 if (!u.Alive || u.Safe || (menu != Menu.Target && u.A.Flash == 0)) continue;
                 int w = u.F.IsBoss ? 120 : 40;

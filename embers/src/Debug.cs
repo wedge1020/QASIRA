@@ -237,6 +237,22 @@ namespace Qasira
             Game.Current = new Field("guild", 7, 6, Dir.Up);
 #elif T_DUNES
             Game.Current = new Field("dunes", 31, 2, Dir.Down);
+#elif T_KO || T_ARROWS
+            // T_KO: a battle that two of the party come to on their backs. T_ARROWS: one to look at the arrows in
+            Party.Join(2);
+            Grow(12);
+            var kf = new Field("dunes", 18, 16, Dir.Down);
+            Game.Current = kf;
+            kf.Map.Foes.Clear();
+            for (int i = 0; i < 3; i++) kf.Map.Foes.Add(new Foe(FoeKind.Vulture, kf.Player.X + 90 + i % 2 * 40, kf.Player.Y - 40 + i * 40, 7));
+#if T_KO
+            Party.Members[0].Hp = Party.Members[1].Hp = 0;
+#endif
+            kf.StartFight(7, false);
+#if T_KO
+            for (int i = 0; i < 90; i++) { Game.Frame++; kf.Update(); }
+            Stop(kf.Fight != null && kf.Fight.FallenLie() ? "the fallen lie" : "somebody stands who should lie, or lies who should stand");
+#endif
 #elif T_FALL
             // too weak for the bandits: the party falls, and wakes at the inn
             foreach (Hero h in Party.Members) h.Hp = 1;

@@ -194,6 +194,14 @@ namespace Qasira
             Video.DrawRegionAt(x, y);
         }
 
+        /// One of UiTex in another color: the picture's own colors, multiplied.
+        public static void UiTinted(int region, int x, int y, int color)
+        {
+            Video.SetMultiplyColor(color);
+            Ui(region, x, y);
+            Video.SetMultiplyColor(Color.White);
+        }
+
         public static void UiZoom(int region, int x, int y, float sx, float sy)
         {
             Video.SelectTexture(UiTex);

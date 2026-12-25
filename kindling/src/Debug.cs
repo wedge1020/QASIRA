@@ -410,6 +410,21 @@ namespace Qasira
 #elif T_AT_TOWN
             Party.All[0].Joined = true;
             Game.Current = new Field("town", 20, 10, Dir.Down);
+#elif T_KO || T_ARROWS
+            // T_KO: a battle that two of the party come to on their backs. T_ARROWS: one to look at the arrows in
+            Chapters.Start(4);
+            var kf = new Field("dunes", 24, 6, Dir.Down);
+            Game.Current = kf;
+            kf.Map.Foes.Clear();
+            for (int i = 0; i < 3; i++) kf.Map.Foes.Add(new Foe(FoeKind.Vulture, kf.Player.X + 90 + i % 2 * 40, kf.Player.Y - 40 + i * 40, 7));
+#if T_KO
+            Party.Members[0].Hp = Party.Members[1].Hp = 0;
+#endif
+            kf.StartFight(7, false);
+#if T_KO
+            for (int i = 0; i < 90; i++) { Game.Frame++; kf.Update(); }
+            Stop(kf.Fight != null && kf.Fight.FallenLie() ? "the fallen lie" : "somebody stands who should lie, or lies who should stand");
+#endif
 #elif T_FALL
             Party.Gold = 90;
             Game.Current = new Field("dunes", 24, 3, Dir.Down);

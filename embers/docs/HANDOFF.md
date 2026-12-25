@@ -181,17 +181,13 @@ in the UI texture (Rafi, Noor, Tik, Elder, innkeeper, Yusuf, Safa, the Shade). I
 `actors2.png` (Ibis, Idris, Samira, Zahir).
 
 - In dialog they are drawn at 1:1, which is 96x96 on screen, so each art pixel is 2x2.
-- On the Party and Gear pages (`Scenes.cs`, two `Gfx.UiZoom(..., 0.81f, 0.81f)` calls) they are shrunk to 0.81, about
-  78x78. Because that is not a whole number, some art pixels come out one screen pixel wide and some two. That
-  uneven, "zoomed" look is what shows in the menus.
+- On the Party and Gear pages (`Scenes.cs`) the heroes have small portraits of their own since 2026-12-25: 39x39 art pixels, drawn at exactly 2 (`Gfx.MenuPortrait`; see "Pictures").
 
 To replace the portraits with new art:
 - **Same 48x48 resolution:** draw them doubled into the same places.
-- **Full 96x96 detail:** put them in the same 96x96 slots and they show crisply in dialog. In the menus, either
-  draw them at 1:1 (the boxes need a little more room) or at exactly 0.5 (48x48). Avoid 0.81.
+- **Full 96x96 detail:** put them in the same 96x96 slots and they show crisply in dialog. The menus have their own.
 
-The portraits in `ui.png` are still the 2026-12-21 ones; the author's new art so far left them as they were. The
-party pages now draw portraits with `Gfx.PortraitZoom`, which takes either texture (Samira's is in `actors2.png`).
+The portraits in `ui.png` are still the 2026-12-21 ones; the author's new art so far left them as they were.
 
 ## Pictures
 
@@ -223,9 +219,9 @@ by hand, but `art/handmade.py` sends whatever they write, pictures and index fil
 oil go into the free space of the author's files by hand, with their numbers in the index files; `actors2.png` still has room along its
 bottom and lower right.
 
-The author's `actors2.png` also holds three portraits of 78x78 at (640, 480), Rafi, Noor and Tik, which no code uses: they are the size of the
-menu pages' portraits, which are now the 96x96 ones shrunk to 0.81 (see "Portraits"). He is having new ones made, with Samira, who now plays
-a central role (2026-12-24). When they come: a row of regions, and draw them at 1:1 on the menu pages. The place for a fourth, (874, 480), is free.
+**The author's round of 2026-12-25** (pictures and code are his): five menu portraits of 39x39 at (640, 480) in `actors2.png`, in the order of the hero ids (`Gfx.MenuPort`); a wider
+pose for the fallen (48x36, in the place of the last two cells of a row) and, moved out of its way, the cheer, in a column at x 960 (`PronePoses` in `Pictures.cs`, for `actors.png` and
+`actors2.png`); Number One's portrait in `ui.png`; the cistern's raised gate, drawn among the walkers (`Cistern.GatePicture`). Kindling still has the older pictures, and the older poses.
 
 ## The second act so far
 
@@ -378,6 +374,14 @@ Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
 - **Tik and Yunus** (the author): nobody ever told Tik. See `docs/PREQUEL.md`, "Decided". One sentence for it in Marsa.
 - The prequel (`../kindling`) has its own copy of `Area`, `Battle` and `Field`, from before the oil chapter; this fix has been carried across to it.
 
+## Battles: the fallen, and the arrows (2026-12-25)
+
+From his tester, in both games (`Battle.cs`):
+
+- Who was down when one battle ended (one that was fled) stood upright in the next. Everybody still walks to a place, but the fallen lie down there (`Battle.Update`); the `ko` test plays it.
+- **Arrows**, all at their own size: green, whose turn it is; yellow, whom one aims at and can change; red, everybody else it reaches (all of them, if there is nothing to choose). The colors
+  are the one yellow arrow of `ui.png` multiplied (`Gfx.UiTinted`, `AlsoInk`, `TurnInk`). If a hero aims at himself, only the yellow one shows. `-DDEBUGSTART -DT_ARROWS` starts a battle to see them in.
+
 ## The expansion the author wanted (all done)
 
 Story (the author's idea, to be shaped further with them):
@@ -408,7 +412,7 @@ All of it is in the game now, items 1 to 7; item 8 is kept to in every line.
 ## Where to start next
 
 1. The author's notes on the wick, and then on the oil and the ending.
-2. The menu portraits he is having made (78x78, with Samira): see "Pictures". The Shade and Number One would need theirs too.
+2. Kindling could take his new pictures of 2026-12-25 over (the fallen pose, for Tik and the townspeople): ask him.
 3. His own pictures for the stand-ins, if he wants them.
 4. Perhaps darker maps as the second act goes on: only Marsa has barricades, and no map gets darker yet.
 5. The unchecked items below.

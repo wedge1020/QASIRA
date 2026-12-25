@@ -19,6 +19,7 @@ The engine is QASIRA's, in the same namespace. **Shared**, in `../engine` (a cha
 Gone: classes, the painted map of the land (the map page draws the open places from the map itself), the cast. Kept for later but unused: knots,
 spools, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks and the good head (`Ram`), thorns, crystals and the lens (`Lens`). Since chapter three: heartwood and the axe.
 **Carried over from QASIRA**: the stairs fix (`Battle.Place` and `Area.WayOut`, `Field.stay`, a second's peace after a door). `world` fails on a pack too near an arrival; `stairs` plays the case.
+The fallen lie down in the next battle too (`ko`), and the arrows are green (whose turn), yellow (the target), red (whom else it reaches): 2026-12-25, both games.
 
 | file | what it holds |
 |---|---|

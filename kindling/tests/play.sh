@@ -27,6 +27,8 @@ scene world 60000 "" "the world is whole" -DDEBUGSTART -DT_WORLD
 # what is saved comes back, language and all
 scene saved 300 "" "the save is whole" -DDEBUGSTART -DT_SAVED
 # a lost battle ends in the workshop, a third of the gold poorer
+# who was down when the last battle ended is lying down in the next one
+scene ko 3000 "" "the fallen lie" -DDEBUGSTART -DT_KO -DT_AUTO
 scene fall 1500 "A@200-202,A@260-262,A@320-322" "workshop gold 60" -DDEBUGSTART -DT_FALL
 # a battle won on the stairs does not send the party up them, and back into the same battle
 scene stairs 9000 "" "the stairs wait" -DDEBUGSTART -DT_STAIRS -DT_AUTO

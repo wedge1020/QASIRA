@@ -785,6 +785,10 @@ namespace Qasira
 
             // everyone, the farthest first
             int n = 0;
+            if (Map is Cistern cistern && cistern.RaisedGate != null) {
+                cistern.RaisedGate.Tint = tint;
+                n = Sort(cistern.RaisedGate, n);
+            }
             foreach (Npc a in Map.Npcs) n = Sort(a, n);
             foreach (Foe f in Map.Foes) if (!f.Hidden) n = Sort(f, n);
             for (int i = Afloat && Fight == null ? 0 : Walkers.Count - 1; i >= 0; i--) n = Sort(Walkers[i], n);

@@ -323,6 +323,30 @@ namespace Qasira
 
     public class Cistern : Area
     {
+        const int GateX = 22, GateY = 11;
+
+        public sealed class GatePicture : Actor
+        {
+            public int Tint;
+
+            public GatePicture()
+            {
+                X = GateX * 32;
+                Y = GateY * 32 + 62;  // the base of the posts, just above the threshold
+            }
+
+            public override void Draw(int camX, int camY)
+            {
+                Video.SelectTexture(TilesTex);
+                Video.SelectRegion(Gfx.CisternGate);
+                Video.SetMultiplyColor(Tint);
+                Video.DrawRegionAt((int)X - camX, (int)Y - camY);
+                Video.SetMultiplyColor(Color.White);
+            }
+        }
+
+        public GatePicture RaisedGate { get; private set; }
+
         protected override void Build()
         {
             Title = Tr("The Sunken Cistern", "La Cisterna Hundida", "La Citerne Engloutie");
@@ -362,7 +386,8 @@ namespace Qasira
             Flat(T.CRACK, 22, 21, 1, 1); Flat(T.CRACK, 38, 20, 1, 1); Flat(T.BONES, 11, 32, 2, 1); Flat(T.BONES, 39, 23, 2, 1);
 
             bool open = Party.Is(Flag.GateOpen);
-            Put(open ? T.GATEO : T.GATE, 22, 11, 1, 2, 0, open ? 0 : 2);
+            if (open) OpenGate();
+            else Put(T.GATE, GateX, GateY, 1, 2, 0, 2);
             AddLamp(6, 17, open); AddLamp(39, 17, open); AddLamp(12, 35, open);
 
             if (!Party.Is(Flag.TikJoined)) {
@@ -384,8 +409,10 @@ namespace Qasira
 
         public void OpenGate()
         {
-            Flat(T.GATEO, 22, 11, 1, 2);
-            Open(22, 11); Open(22, 12);
+            Deco[GateY * W + GateX] = Deco[(GateY + 1) * W + GateX] = -1;
+            RaisedGate = new GatePicture();
+            Open(GateX, GateY);
+            Open(GateX, GateY + 1);
         }
 
         public void OpenDoor()

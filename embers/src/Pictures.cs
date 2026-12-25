@@ -5,6 +5,9 @@ namespace Qasira
 {
     public static partial class Gfx
     {
+        // TilesTex: a second region over the two existing open-gate tiles.
+        public const int CisternGate = 512;
+
         // ActorsTex: people of Marsa (12 cells each), foes of the deep (art/sea_art.py)
         public const int People4 = 450, Small4 = 486;
         // Actors2Tex: the Weeper, and the oil's tools (art/sea_art.py)
@@ -14,6 +17,8 @@ namespace Qasira
 
         static void OwnRegions()
         {
+            Video.SelectTexture(TilesTex);
+            Matrix(CisternGate, T.GATEO % 32 * 32, T.GATEO / 32 * 32, 32, 64, 0, 62, 1, 1);
             Video.SelectTexture(ActorsTex);
             Matrix(People4, 640, 576, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 12, 3);
             Matrix(Small4, 640, 720, 48, 48, 24, 44, 6, 3);

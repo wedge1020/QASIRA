@@ -281,7 +281,7 @@ namespace Qasira
                 if (page == TechPage && i != who) continue;
                 if (page == TechPage) y = 60;
                 Gfx.Window(x, y, w, 94);
-                Gfx.PortraitZoom(h.Portrait, x + 8, y + 8, 0.81f);
+                Gfx.MenuPortrait(h, x + 8, y + 8);
                 int tx = x + 100;
                 Gfx.Text(tx, y + 10, h.Name, Gfx.GoldInk);
                 Gfx.Text(tx + 72, y + 10, h.Id == 0 ? Party.ClassName : h.Id == 1 ? Tr("Lamp-mage", "Maga", "Gardienne") : h.Id == 3 ? Tr("Lampwright", "Lamparera", "Lampiste") : h.Id == 4 ? Tr("Smoke", "Humo", "Fumée") : Tr("Knight", "Caballero", "Chevalier"));
@@ -353,7 +353,7 @@ namespace Qasira
                 Hero h = Party.Members[i];
                 int y = 60 + i * 98;
                 Gfx.Window(16, y, 608, 94);
-                Gfx.PortraitZoom(h.Portrait, 24, y + 8, 0.81f);
+                Gfx.MenuPortrait(h, 24, y + 8);
                 Gfx.Ui(Gfx.Icon + (h.Mage ? 1 : 0), 114, y + 10);
                 Gfx.Text(136, y + 8, Items.Weapon(h, h.Weapon), Gfx.GoldInk);
                 Gfx.Text(330, y + 8, $"{Tr("Attack", "Ataque", "Attaque")} +{h.WeaponAttack}  {Tr("Magic", "Magia", "Magie")} +{h.WeaponMagic}");

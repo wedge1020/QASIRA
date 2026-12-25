@@ -8,7 +8,7 @@ namespace Qasira
         // ActorsTex: people of Marsa (12 cells each), foes of the deep (art/sea_art.py)
         public const int People4 = 450, Small4 = 486;
         // Actors2Tex: the Weeper, and the oil's tools (art/sea_art.py)
-        public const int Boss4 = 176, Tool3 = 180;
+        public const int Boss4 = 176, Tool3 = 180, MenuPort = 184;
         // UiTex: Number One's portrait
         public const int PortOne = 80;
 
@@ -20,6 +20,7 @@ namespace Qasira
             Video.SelectTexture(Actors2Tex);
             Matrix(Boss4, 640, 608, 192, 112, 96, 104, 2, 2);
             Matrix(Tool3, 768, 576, 32, 32, 16, 16, 4, 1);
+            Matrix(MenuPort, 640, 480, 39, 39, 0, 0, 5, 1);
             Video.SelectTexture(UiTex);
             Matrix(PortOne, 400, 288, 96, 96, 0, 0, 1, 1);
             // the map page (Atlas.cs): 0 the empty sheet, 1 a strip of the drawn one, 2 and up the marks
@@ -27,6 +28,15 @@ namespace Qasira
             Video.SelectRegion(0);
             Video.DefineRegionTopLeft(0, 0, 479, 219);
             Matrix(2, 480, 0, 20, 20, 10, 10, 1, 10);
+        }
+
+        /// Menu portraits in hero ID order, drawn at two screen pixels per art pixel.
+        public static void MenuPortrait(Hero hero, int x, int y)
+        {
+            Video.SelectTexture(Actors2Tex);
+            Video.SelectRegion(MenuPort + hero.Id);
+            Video.SetDrawingScale(2, 2);
+            Video.DrawRegionZoomedAt(x, y);
         }
 
         /// Portrait 8: Number One.

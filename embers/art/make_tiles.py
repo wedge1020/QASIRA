@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Embers of Qasira: tile atlas, title backdrop and tile index.
-Writes gfx/tiles.png (2x), gfx/title.png (2x), src/TileIndex.cs, and review images in /tmp/qasira-art."""
+Writes gfx/tiles.png (2x), gfx/title.png (2x), ../engine/TileIndex.cs, and review images in /tmp/qasira-art."""
 import handmade
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

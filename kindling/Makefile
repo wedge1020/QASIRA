@@ -1,4 +1,4 @@
-# Kindling of Qasira: Before the Lamp -- builds the cartridge bin/KINDLING.v32
+# Kindling of Qasira: Before the Lamp -- builds the cartridge bin/KINDLINGofQASIRA.v32
 #
 #   make            translate, compile, assemble and pack (v32cs, v32cc, v32opt, v32as, python3)
 #   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
@@ -6,7 +6,7 @@
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
 #   make music      write music/kindling.tone again (python3). The pictures in gfx/ are drawn by hand: no rule draws them
 #   make check      play test scenes in v32sim (tests/play.sh)
-#   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../../v32cc/src)
+#   make wav        render the songs to obj/*.wav (../shared/tonewav.c; V32CCSRC=../../v32cc/src)
 #   make archive    zip the whole repository, both games (the Makefile above this folder)
 #   make clean      remove what the rules above made
 #
@@ -26,34 +26,49 @@ V32CCSRC ?= ../../v32cc/src
 # (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
 export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
-CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/../shared/opt.sh) $(DEFS)
 
 
-SRC = $(wildcard src/*.cs)
+# the name goes on the banner, and before what ../shared/opt.sh says
+export GAME = Kindling of Qasira
+CART = bin/KINDLINGofQASIRA.v32
+
+# the engine, which both games share, and what is this game's own
+SRC = $(wildcard ../engine/*.cs) $(wildcard src/*.cs)
 GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/prologue.png gfx/cast.png
 SONGS = title workshop hearths naming cellar zero kingsman skirmish scuffle road nonight tower dunes
 
-all: bin/KINDLING.v32
+all: $(CART)
+	@echo "[$(GAME)] ready: $(CART)"
+
+banner:
+	@echo
+	@echo "=================================================="
+	@echo "  $$(echo "$(GAME)" | tr a-z A-Z)"
+	@echo "=================================================="
+
+# first of all, whatever is made (also with -j)
+tools music assets check wav clean: | banner
 
 # the options and tools of the last build: when they change, so does this file, and make builds again
-obj/options: FORCE
+obj/options: FORCE | banner
 	@mkdir -p obj
 	@echo '$(V32CS) $(V32CC) $(V32OPT) $(V32AS) $(CSFLAGS)' >$@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 
-obj/kindling.vbin obj/kindling.xml: $(SRC) music/kindling.tone tools/opt.sh obj/options
+obj/kindling.vbin obj/kindling.xml: $(SRC) music/kindling.tone ../shared/opt.sh obj/options
 	@mkdir -p obj
 	$(V32CS) $(SRC) $(CSFLAGS) -o obj/kindling.vbin --rom-xml=obj/kindling.xml --no-build-scripts
 
-bin/KINDLING.v32: obj/kindling.vbin $(GFX) tools/pack.py
+$(CART): obj/kindling.vbin $(GFX) ../shared/pack.py
 	@mkdir -p bin
-	$(PYTHON) tools/pack.py obj/kindling.xml $@ gfx music
+	$(PYTHON) ../shared/pack.py obj/kindling.xml $@ gfx music
 
 packrom: obj/kindling.vbin $(GFX)
 	@mkdir -p bin
 	for f in $(GFX); do $(MEDIACONV) $$f -o obj/$$(basename $$f .png).vtex || exit 1; done
 	for f in music/v32synth_*.wav; do $(MEDIACONV) $$f -o obj/$$(basename $$f .wav).vsnd || exit 1; done
-	$(PACKROM) obj/kindling.xml -o bin/KINDLING.v32
+	$(PACKROM) obj/kindling.xml -o $(CART)
 
 tools:
 	@for t in "$(V32CS)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
@@ -72,7 +87,7 @@ check:
 
 wav:
 	@mkdir -p obj
-	$(CC) -O2 -I$(V32CCSRC) -o obj/tonewav tools/tonewav.c $(V32CCSRC)/v32synth.c -lm
+	$(CC) -O2 -I$(V32CCSRC) -o obj/tonewav ../shared/tonewav.c $(V32CCSRC)/v32synth.c -lm
 	for s in $(SONGS); do obj/tonewav music/kindling.tone $$s obj/$$s.wav; done
 
 clean:
@@ -81,4 +96,4 @@ clean:
 archive:
 	$(MAKE) -C .. archive
 
-.PHONY: FORCE tools all packrom music assets check wav archive clean
+.PHONY: FORCE banner tools all packrom music assets check wav archive clean

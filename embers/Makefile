@@ -1,4 +1,4 @@
-# Embers of Qasira -- builds the cartridge bin/QASIRA.v32
+# Embers of Qasira -- builds the cartridge bin/EMBERSofQASIRA.v32
 #
 #   make            translate, compile, assemble and pack (v32cs, v32cc, v32opt, v32as, python3)
 #   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
@@ -7,7 +7,7 @@
 #   make music      write music/qasira.tone again (python3). The pictures in gfx/ are drawn by hand: no rule draws them
 #   make map        draw gfx/map.png, the map page's picture, again from the maps (after changing one; tools/makemap.sh)
 #   make check      play test scenes in v32sim (tests/play.sh)
-#   make wav        render the songs to obj/*.wav (tools/tonewav.c; V32CCSRC=../../v32cc/src)
+#   make wav        render the songs to obj/*.wav (../shared/tonewav.c; V32CCSRC=../../v32cc/src)
 #   make archive    zip the whole repository, both games (the Makefile above this folder)
 #   make clean      remove what the rules above made
 #
@@ -27,34 +27,49 @@ V32CCSRC ?= ../../v32cc/src
 # (a plain = : only `make OPT=...` changes it, not a variable OPT that the shell happens to have)
 export OPT = -O3
 # garbage collection and exceptions: see README.md, "What it costs"
-CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/tools/opt.sh) $(DEFS)
+CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/../shared/opt.sh) $(DEFS)
 
 
-SRC = $(wildcard src/*.cs)
+# the name goes on the banner, and before what ../shared/opt.sh says
+export GAME = Embers of Qasira
+CART = bin/EMBERSofQASIRA.v32
+
+# the engine, which both games share, and what is this game's own
+SRC = $(wildcard ../engine/*.cs) $(wildcard src/*.cs)
 GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/story.png gfx/map.png
 SONGS = town title dunes cistern battle boss inn finale canyon marsh tower palace guardian tool seal
 
-all: bin/QASIRA.v32
+all: $(CART)
+	@echo "[$(GAME)] ready: $(CART)"
+
+banner:
+	@echo
+	@echo "=================================================="
+	@echo "  $$(echo "$(GAME)" | tr a-z A-Z)"
+	@echo "=================================================="
+
+# first of all, whatever is made (also with -j)
+tools music assets map check wav clean: | banner
 
 # the options and tools of the last build: when they change, so does this file, and make builds again
-obj/options: FORCE
+obj/options: FORCE | banner
 	@mkdir -p obj
 	@echo '$(V32CS) $(V32CC) $(V32OPT) $(V32AS) $(CSFLAGS)' >$@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 
-obj/qasira.vbin obj/qasira.xml: $(SRC) music/qasira.tone tools/opt.sh obj/options
+obj/qasira.vbin obj/qasira.xml: $(SRC) music/qasira.tone ../shared/opt.sh obj/options
 	@mkdir -p obj
 	$(V32CS) $(SRC) $(CSFLAGS) -o obj/qasira.vbin --rom-xml=obj/qasira.xml --no-build-scripts
 
-bin/QASIRA.v32: obj/qasira.vbin $(GFX) tools/pack.py
+$(CART): obj/qasira.vbin $(GFX) ../shared/pack.py
 	@mkdir -p bin
-	$(PYTHON) tools/pack.py obj/qasira.xml $@ gfx music
+	$(PYTHON) ../shared/pack.py obj/qasira.xml $@ gfx music
 
 packrom: obj/qasira.vbin $(GFX)
 	@mkdir -p bin
 	for f in $(GFX); do $(MEDIACONV) $$f -o obj/$$(basename $$f .png).vtex || exit 1; done
 	for f in music/v32synth_*.wav; do $(MEDIACONV) $$f -o obj/$$(basename $$f .wav).vsnd || exit 1; done
-	$(PACKROM) obj/qasira.xml -o bin/QASIRA.v32
+	$(PACKROM) obj/qasira.xml -o $(CART)
 
 tools:
 	@for t in "$(V32CS)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
@@ -77,7 +92,7 @@ check:
 
 wav:
 	@mkdir -p obj
-	$(CC) -O2 -I$(V32CCSRC) -o obj/tonewav tools/tonewav.c $(V32CCSRC)/v32synth.c -lm
+	$(CC) -O2 -I$(V32CCSRC) -o obj/tonewav ../shared/tonewav.c $(V32CCSRC)/v32synth.c -lm
 	for s in $(SONGS); do obj/tonewav music/qasira.tone $$s obj/$$s.wav; done
 
 clean:
@@ -86,4 +101,4 @@ clean:
 archive:
 	$(MAKE) -C .. archive
 
-.PHONY: FORCE tools all packrom music assets map check wav archive clean
+.PHONY: FORCE banner tools all packrom music assets map check wav archive clean

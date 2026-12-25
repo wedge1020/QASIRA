@@ -12,8 +12,8 @@ scene() {
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
     $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" "$o.memc"
-    "$V32CS" src/*.cs --alloc=gc --exceptions $OPT "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
-        $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
+    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+        $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" -M "$o.memc" --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
     if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|STUCK" "$o.txt" "$o.err" || ! grep -q "$want" "$o.txt"; then
         echo "FAIL $name"; grep . "$o.txt" | tail -12; fail=1

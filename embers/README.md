@@ -54,8 +54,8 @@ on the Options page (Start, Options), which says whether a keyboard was found.
 | Y | V, I | the map |
 | L | Q | (not used yet) |
 
-In v32sim: `v32sim --v32kbd=2 --kbd-input=stdin bin/QASIRA.v32` (v32sim counts the ports from 0), or `kbd attach 2` at its
-prompt. The keyboard is read in `src/Keys.cs`, which turns its keys into the pad's buttons for `In` and `Pad`.
+In v32sim: `v32sim --v32kbd=2 --kbd-input=stdin bin/EMBERSofQASIRA.v32` (v32sim counts the ports from 0), or `kbd attach 2` at its
+prompt. The keyboard is read in `../engine/Keys.cs`, which turns its keys into the pad's buttons for `In` and `Pad`.
 
 - **Lone beasts** are fought in real time, with sabre and rod.
 - **Packs** start a battle on the spot, without another screen. Gauges fill in real time, but wait
@@ -85,7 +85,7 @@ What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HAN
 
 ## Building
 
-`make` builds the cartridge, `bin/QASIRA.v32`. It needs v32cs and v32cc (both 20261224-dev or later), v32opt (20261219-dev or later), v32as
+`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32cs and v32cc (both 20261224-dev or later), v32opt (20261219-dev or later), v32as
 and python3, in `PATH` or in folders beside the repository (`../../v32cs/bin/v32cs` from here).
 
 The build is optimized (`-O3`) unless you say otherwise, and says so:
@@ -102,7 +102,7 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 | | |
 |---|---|
 | `make map` | draws the map page's picture again, after an open map was changed |
-| `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `tools/pack.py` |
+| `make packrom` | packs with the stock packrom and MEDIAtoVIRCON instead of `../shared/pack.py` |
 | `make check` | plays test scenes in v32sim; `SCENES="talk fall"` picks some, `SCENES="world bot"` proves that the game can be finished |
 | `make wav` | renders the songs |
 | `make music` | writes the music again. (The pictures in `gfx/` are drawn by hand: no rule draws them.) |
@@ -159,21 +159,24 @@ a chest, a lock or a chapter: the `chapters` test says when it is needed.
 
 ## The files
 
+What is in `../engine` and `../shared` belongs to both games of this repository: a change there is a change to both.
+
 | | |
 |---|---|
-| `src/Main.cs` | cartridge lines, the frame loop, fades |
+| `src/Main.cs`, `../engine/Game.cs` | the cartridge lines; the frame loop, fades |
+| `src/Pictures.cs` | the pictures only this game has, for `../engine/Gfx.cs` |
 | `src/Area.cs` | maps: ground, things on it, what can be pushed, broken, burnt and opened; maps drawn with letters |
 | `src/Maps.cs`, `src/World.cs` | the places: the town, the dunes and the cistern; the regions past them |
 | `src/Field.cs`, `src/People.cs` | walking, action fights, drawing; heroes, townspeople, foes |
 | `src/Battle.cs` | gauges, commands, techs, the foes' ways |
 | `src/Story.cs`, `src/Quest.cs` | every scene and conversation; the seals, the tools |
 | `src/Party.cs` | heroes, techs, items, the save file |
-| `src/Lang.cs` | the three languages: `Tr("The gate", "La puerta", "La porte")`, each text beside its translations |
-| `src/Dialog.cs`, `src/Scenes.cs`, `src/Gfx.cs` | windows; title, menus, shop, ending; drawing |
+| `../engine/Lang.cs` | the three languages: `Tr("The gate", "La puerta", "La porte")`, each text beside its translations |
+| `../engine/Dialog.cs`, `src/Scenes.cs`, `../engine/Gfx.cs` | windows; title, menus, shop, ending; drawing |
 | `src/Vignette.cs` | the opening vignette, its text in every language; its pictures are `art/vignette.py` |
 | `src/Cast.cs` | the cast, which takes its bow after the ending: who comes on, and a word about each |
 | `src/Credits.cs` | the end credits, a line each in every language |
-| `src/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
+| `../engine/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters on the title, and the solver that walks the maps (the world test uses it too) |
 | `src/Atlas.cs`, `src/Floors.cs` | the map page: the land, and the floors of the labyrinths |
@@ -210,7 +213,7 @@ entering it included.
 
 v32opt saves about a sixth of the cycles in town and more than a fifth in the last battle.
 
-- **Garbage collection**: the game allocates freely and collects at each fade (`v32.GCIdle` in `Main.cs`).
+- **Garbage collection**: the game allocates freely and collects at each fade (`v32.GCIdle` in `../engine/Game.cs`).
 - **Exceptions** are for saved games (`SaveException`: no card, a full or damaged one), which become a message. Any
   other exception stops the game and names itself.
 

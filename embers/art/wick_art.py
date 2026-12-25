@@ -2,7 +2,7 @@
 """wick_art.py -- the pictures of the wick's part of the second act: the Salt, Qamar, and the House of Looms.
 
 It draws only into free places of the author's sheets and touches nothing else in them:
-    gfx/tiles.png    ten single tiles, 475 to 479 and 507 to 511 (src/TileIndex.cs)
+    gfx/tiles.png    ten single tiles, 475 to 479 and 507 to 511 (../engine/TileIndex.cs)
     gfx/actors.png   four rows of people from (0, 704): older rows in other clothes (Actor.QamarRows)
     gfx/actors2.png  the Long Veil at (0, 832), the cloth moth at (640, 832), the great loom at (640, 896),
                      the wick's tool picture at (736, 576)

@@ -10,16 +10,32 @@ Each stands on its own.
 
 ## Building
 
-`make` builds both cartridges, `embers/bin/QASIRA.v32` and `kindling/bin/KINDLING.v32`; `make embers` or `make kindling` only one.
+`make` builds both cartridges, `embers/bin/EMBERSofQASIRA.v32` and `kindling/bin/KINDLINGofQASIRA.v32`; `make embers` or `make kindling` only one.
 `make check` plays the test scenes of both, `make archive` zips the whole repository. The same commands work inside each folder, for
 that game. The tools are found in `PATH`, or in folders beside this repository (`../v32cs/bin/v32cs`).
 
 ## Where things are
 
-Each game has its own `src`, `gfx`, `music`, `art`, `docs`, `tests` and `tools`. Kindling's engine is a copy of Embers' of
-2026-12-24, before the oil chapter, with that day's fix for battles on stairs put in by hand. **The plan** is one `engine/`, used by both,
-filled a file at a time, with both games' tests after each. `Keys.cs`, `Lang.cs`, `SpriteIndex.cs` and `SpriteIndex2.cs` are still the
-same in both and come first. Until then a fix in one game's engine has to be made in the other's too.
+| | |
+|---|---|
+| `engine/` | the C# both games share: the frame loop, dialog, drawing, keyboard, languages, where things are in the pictures |
+| `shared/` | the tools both share: the cartridge packer, the script that runs v32opt, the song previewer |
+| `embers/`, `kindling/` | each game's own `src`, `gfx`, `music`, `art`, `docs`, `tests` |
+
+**A change in `engine/` or `shared/` is a change to both games**: `make check` at the top tests both. What only one game has goes into
+that game: its cartridge lines are in `src/Main.cs`, the pictures only it has in `src/Pictures.cs`, the other half of `engine/Gfx.cs`.
+
+## Sharing the engine
+
+| step | what | state |
+|---|---|---|
+| 1 | one repository, a folder for each game | done, 2026-12-24 |
+| 2 | what was the same in both: `Keys`, `Lang`, `SpriteIndex`, `SpriteIndex2`, the three tools | done, 2026-12-24 |
+| 3 | what differed by a line or a few: `Dialog`, `TileIndex`, `Gfx`, the frame loop (`Game.cs`, out of `Main.cs`) | done, 2026-12-24 |
+| 4 | what has grown apart: `Scenes`, `Floors`, `Field`, `Area`, `Battle`, `People`, `Vignette`, `Party`. What belongs to one game (its heroes, foes and techs) is parted from the engine first | after Embers' ending has been played |
+
+Until step 4, **a fix in one of those eight files has to be made in the other game's too**. Always each game's own: `Story`, `Maps`,
+`Quest`, `Chapters`, `Credits`, `Debug`, `Bot`, the pictures and the songs.
 
 The story both games must agree on is in [embers/docs/PREQUEL.md](embers/docs/PREQUEL.md); Kindling's own is in
 [kindling/docs/STORY.md](kindling/docs/STORY.md).

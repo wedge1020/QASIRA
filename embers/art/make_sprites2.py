@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Embers of Qasira: builds gfx/actors2.png (second sprite atlas) and src/SpriteIndex2.cs (class S2).
+"""Embers of Qasira: builds gfx/actors2.png (second sprite atlas) and ../engine/SpriteIndex2.cs (class S2).
 
 Atlas drawn at 1x (512x512), saved 2x (1024x1024). All constants are SCREEN pixels (already doubled).
 Cells are packed edge to edge, left to right, rows top to bottom.

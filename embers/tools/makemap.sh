@@ -8,8 +8,8 @@ V32CS=${V32CS:-v32cs}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
 o=tests/out/map
 rm -rf "$o"; mkdir -p "$o"
 [ -f gfx/map.png ] || $PY -c "from PIL import Image; Image.new('RGBA', (512, 440)).save('gfx/map.png')"
-"$V32CS" src/*.cs --alloc=gc --exceptions -DDEBUGSTART -DT_ATLAS -o "$o/map.vbin" --rom-xml="$o/map.xml" --no-build-scripts >"$o/log" 2>&1 &&
-    $PY tools/pack.py "$o/map.xml" "$o/map.v32" gfx music >>"$o/log" || { echo "the build failed"; cat "$o/log"; exit 1; }
+"$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions -DDEBUGSTART -DT_ATLAS -o "$o/map.vbin" --rom-xml="$o/map.xml" --no-build-scripts >"$o/log" 2>&1 &&
+    $PY ../shared/pack.py "$o/map.xml" "$o/map.v32" gfx music >>"$o/log" || { echo "the build failed"; cat "$o/log"; exit 1; }
 "$V32SIM" -r -q --max-frames=900 --screenshot-at=3-900 --screenshot-file="$o/shot-%05d.png" --console "$o/map.v32" >"$o/txt" 2>&1 </dev/null
 grep -q "all the maps are drawn" "$o/txt" || { cat "$o/txt"; exit 1; }
 # a screen is whole when its last line says which one it is (Atlas.Sheets)

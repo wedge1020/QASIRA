@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""textcheck.py -- lays out every text of src/*.cs the way Dialog.cs does, in every language, and says which
+"""textcheck.py -- lays out every text of src/*.cs and ../engine/*.cs the way Dialog.cs does, in every language, and says which
 ones need a second window that holds only a little, or have a sentence cut in two. Then the names and words that
 have a place of a fixed width (techs, items, gear, tools, foes, hints).
     python3 tests/textcheck.py [-v]      -v: every text of two pages or more, page by page
@@ -9,6 +9,7 @@ import glob, os, re, sys
 ROWS, ROOM, FACE, WIDE = 4, 4, 47, 56
 STR = r'"((?:[^"\\]|\\.)*)"'
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+engine = os.path.join(here, "..", "..", "engine")
 
 
 def gap(s, i):
@@ -89,7 +90,8 @@ def pages(text, width):
 
 
 def source(name):
-    return open(os.path.join(here, name), encoding="utf-8").read()
+    d = here if os.path.exists(os.path.join(here, name)) else engine
+    return open(os.path.join(d, name), encoding="utf-8").read()
 
 
 def rows(name, text):
@@ -124,7 +126,7 @@ def places():
             bad.append("%s: %d lines, room for %d: %s" % (what, lines(text, width), most, text))
 
     # the BIOS font has the letters of Latin-1, and not the rest of cp1252: no long dash, no oe in one letter
-    for path in sorted(glob.glob(os.path.join(here, "*.cs"))):
+    for path in sorted(glob.glob(os.path.join(here, "*.cs")) + glob.glob(os.path.join(engine, "*.cs"))):
         for t in re.findall(STR, open(path, encoding="utf-8").read()):
             if any(ord(c) > 255 or 127 <= ord(c) < 161 for c in t):
                 bad.append("%s: a letter that the font has not got: %s" % (os.path.basename(path), t))
@@ -166,7 +168,7 @@ def places():
 
 def main():
     verbose, bad, seen, two = "-v" in sys.argv, 0, 0, 0
-    for path in sorted(glob.glob(os.path.join(here, "*.cs"))):
+    for path in sorted(glob.glob(os.path.join(here, "*.cs")) + glob.glob(os.path.join(engine, "*.cs"))):
         name = os.path.basename(path)
         for no, line in enumerate(re.sub(r",\n\s+(?=[\"])", ", ", open(path, encoding="utf-8").read()).split("\n"), 1):
             if "yield return" not in line and ".Text = " not in line and "LockedText" not in line and "OneLine" not in line and "Tell(" not in line:

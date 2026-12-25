@@ -7,8 +7,8 @@ wants next, and where each change goes in the code.
 ## Starting a new chat
 
 - **Where this is**: since the evening of 2026-12-24 the game lives in `embers/` of a repository it shares with its prequel, `kindling/`. Paths
-  in this file are from `embers/`. Only paths changed in the move, nothing in `src/`, `gfx/` or `music/`. What comes next for the two is in the
-  repository's `README.md`.
+  in this file are from `embers/`. `../engine` and `../shared` belong to both games: after a change there, run both games'
+  tests (`make check` at the top). What is still to be shared is in the repository's `README.md`, "Sharing the engine".
 - **Attach** the newest archive of the game and of the tools: QASIRA, v32cs and v32cc (all three of 2026-12-24), v32as, v32opt, v32sim. Unpack
   them side by side (`v32cs`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
@@ -35,7 +35,7 @@ plays all of it on Normal with the pad: about 114 minutes in all, to level 21.
 
 Done on 2026-12-21 (each with its tests, all in this archive):
 
-- **Keyboard play**: a v32kbd on the third gamepad port acts as a second pad (`src/Keys.cs`, `Keys.Port = 2`).
+- **Keyboard play**: a v32kbd on the third gamepad port acts as a second pad (`../engine/Keys.cs`, `Keys.Port = 2`).
   The author counts ports from 1, as DesktopEmulator labels them: "port 3 (of 4)" is v32sim's port 2.
 - **Opening vignette**: five illustrated pages after New Game, English and Spanish, 16 s a page once the text is
   typed; START skips (`src/Vignette.cs`). The story text was a first draft for the author to shape.
@@ -74,7 +74,7 @@ Battles never pause for menus on Hard. Saves from older versions load as Easy.
 You need the author's v32 tools: v32cs and v32cc (both `20261224-dev` or newer: see "Memory card" below), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
 
 ```
-make                 # C# -> v32cs -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> tools/pack.py -> bin/QASIRA.v32
+make                 # C# -> v32cs -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
 make check           # tests/play.sh: test scenes in v32sim; SCENES="world bot" picks some
 make map             # draws gfx/map.png again from the maps (tools/makemap.sh): after changing an open map
 make music           # writes music/qasira.tone again (make assets only says that the pictures are drawn by hand)
@@ -118,7 +118,9 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 
 | file | what it holds |
 |---|---|
-| `src/Main.cs` | the game loop, fades (`Game.Blink`, then `yield return Wait.Fade` in scripts) |
+| `src/Main.cs` | the cartridge lines: title, save id, pictures, songs |
+| `src/Pictures.cs` | the pictures only this game has: the other half of `../engine/Gfx.cs` (`OwnRegions`, `OwnFace`, `OwnTool`) |
+| `../engine/Game.cs` | the game loop, fades (`Game.Blink`, then `yield return Wait.Fade` in scripts) |
 | `src/Field.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
 | `src/Area.cs` | the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
 | `src/Maps.cs` | town, rooms (inn/shop/guild, shared by Reedhaven), dunes, cistern, deep |
@@ -128,10 +130,10 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/People.cs` | actors, NPCs, foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
 | `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3, the Shade 4), items, gear, techs, flags, difficulty, saving (`Version = 0x5146`) |
 | `src/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
-| `src/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es, fr)` everywhere for the three languages (`src/Lang.cs`) |
+| `../engine/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es, fr)` everywhere for the three languages (`../engine/Lang.cs`) |
 | `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, in three languages; a line that begins with `*` is a gold heading; no count to keep in step |
 | `src/Cast.cs` | the cast, between the ending and the credits: heroes, friends, foes, guardians, each with a name and a word |
-| `src/Keys.cs` | the v32kbd keyboard on the third gamepad port (`Keys.Port = 2`): its keys become the pad's buttons for `In` (Bot.cs) and `Pad` (Main.cs); the key list on the Options page |
+| `../engine/Keys.cs` | the v32kbd keyboard on the third gamepad port (`Keys.Port = 2`): its keys become the pad's buttons for `In` (Bot.cs) and `Pad` (Main.cs); the key list on the Options page |
 | `src/Vignette.cs` | the opening vignette before New Game; its pictures are `art/vignette.py` (gfx/story.png) |
 | `src/Chapters.cs` | the chapters, and the solver that walks the maps (world test, chapters) |
 | `src/Act2.cs` | the second act: Samira's rest, Homecoming, the graveyard, the wilds, the Ironroot Hills and Mine (three floors), the Whisperwood; its scripts first, then its maps |
@@ -140,7 +142,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Floors.cs` | the map page inside a labyrinth |
 | `src/Atlas.cs` | the map page: where each open map lies in the land, what has been seen, the marks |
 | `src/ChapterWalks.cs` | made by `tools/chapterwalks.sh`: what the maps before each chapter have opened, so a chapter starts at once; the `chapters` test says when to run it again |
-| `art/*.py` | the code that drew the first pictures; it writes to `obj/art/` only (`art/handmade.py`): `make_tiles.py` (tiles.png, title.png, `src/TileIndex.cs`), `make_sprites.py` (actors.png, ui.png, `src/SpriteIndex.cs`), `make_sprites2.py` (actors2.png, `src/SpriteIndex2.cs`), `make_glow.py`, `vignette.py` (story.png). The pictures in `gfx/` are now the author's, not these scripts' |
+| `art/*.py` | the code that drew the first pictures; it writes to `obj/art/` only (`art/handmade.py`): `make_tiles.py` (tiles.png, title.png, `../engine/TileIndex.cs`), `make_sprites.py` (actors.png, ui.png, `../engine/SpriteIndex.cs`), `make_sprites2.py` (actors2.png, `../engine/SpriteIndex2.cs`), `make_glow.py`, `vignette.py` (story.png). The pictures in `gfx/` are now the author's, not these scripts' |
 | `music/` | songs written in code (see `music/README.md`) |
 
 Rules that matter when you add content:
@@ -210,7 +212,7 @@ Claude's additions are in the free parts of two of them: 27 tiles in the last ro
 stump, mushrooms, an anvil: `art/act2_tiles.py`) and three tool pictures in `actors2.png` (`art/act2_icons.py`).
 `map.png` is made by `tools/makemap.py`, its ten marks too. All are stand-ins the author may redraw in place.
 
-Every texture kept its size and every picture its slot, so `src/TileIndex.cs` and `src/SpriteIndex*.cs` still
+Every texture kept its size and every picture its slot, so `../engine/TileIndex.cs` and `../engine/SpriteIndex*.cs` still
 match. The lights the code draws over the pictures still sit where they should: on the vignette pages the
 campfire, the tower's lamp, the Lamp over Nurabad, the oil lamp's flame and the palace tower; on the ending, the
 tower over the gate (`EndScene`, x 320, y 148).
@@ -374,7 +376,7 @@ Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
   battle ended on waits until the player has stepped off it (`Field.stay`), and nobody attacks in the first second after a door (`safe` in `Enter`).
   The `world` test now fails on a pack that is too near an arrival, and `stairs` plays his case.
 - **Tik and Yunus** (the author): nobody ever told Tik. See `docs/PREQUEL.md`, "Decided". One sentence for it in Marsa.
-- The prequel (`../kindling`) has a copy of this engine from before the oil chapter; this fix has been carried across to it.
+- The prequel (`../kindling`) has its own copy of `Area`, `Battle` and `Field`, from before the oil chapter; this fix has been carried across to it.
 
 ## The expansion the author wanted (all done)
 

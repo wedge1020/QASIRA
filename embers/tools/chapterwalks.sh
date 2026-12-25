@@ -13,8 +13,8 @@ i=0
 while [ $i -lt "$n" ]; do
     ch=; [ $i -gt 0 ] && ch=-DT_CH$i
     o=tests/out/walk$i
-    "$V32CS" src/*.cs --alloc=gc --exceptions -DDEBUGSTART -DT_CHAPTER -DT_CHWALK $ch -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
-        $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "chapter $i: the build failed"; cat "$o.log"; exit 1; }
+    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions -DDEBUGSTART -DT_CHAPTER -DT_CHWALK $ch -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+        $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "chapter $i: the build failed"; cat "$o.log"; exit 1; }
     "$V32SIM" -r -q --fast --max-frames=4000 --console "$o.v32" >"$o.txt" 2>&1 </dev/null
     grep -q "walk $i ends" "$o.txt" || { echo "chapter $i: no walk"; cat "$o.txt"; exit 1; }
     sed -n "/walk $i begins/,/walk $i ends/p" "$o.txt" | sed '1d;$d' | sed 's/ *$//' | sed 's/^/            /' >>"$out"

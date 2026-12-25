@@ -5,7 +5,7 @@ in English, Spanish and French.
 
 ![The title](docs/screenshots/title.png) ![Old Nurabad](docs/screenshots/town.png)
 
-    make            the cartridge, bin/KINDLING.v32 (v32cs, v32cc, v32opt, v32as, python3)
+    make            the cartridge, bin/KINDLINGofQASIRA.v32 (v32cs, v32cc, v32opt, v32as, python3)
     make OPT=       the same without v32opt: a second or two
     make check      the test scenes, in v32sim
     make music      writes music/kindling.tone again

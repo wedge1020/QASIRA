@@ -140,7 +140,7 @@ def words(s, size, top, bottom):
 def logo():
     """QASIRA as the author lettered it for Embers, with this game's words over and under it"""
     import re
-    s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "SpriteIndex.cs")).read()
+    s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "engine", "SpriteIndex.cs")).read()
     X, Y, W, H = (int(re.search(r"LOGO_%s = (\d+)" % k, s).group(1)) for k in "XYWH")
     old = u.crop((X, Y, X + W, Y + H)).resize((W // 2, H // 2), 0)
     u.paste((0, 0, 0, 0), (X, Y, X + W, Y + H))

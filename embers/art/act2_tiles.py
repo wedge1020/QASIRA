@@ -2,7 +2,7 @@
 """act2_tiles.py -- the second act's tiles: woods, heartwood, a stump, glowing mushrooms, an anvil.
 
 It draws into the last row of the author's gfx/tiles.png (tiles 480 to 506), which was empty, and touches
-nothing else; the numbers are in src/TileIndex.cs. Each tile is 16 x 16 art pixels, doubled, in colours taken
+nothing else; the numbers are in ../engine/TileIndex.cs. Each tile is 16 x 16 art pixels, doubled, in colours taken
 from the tree and the bushes of the same sheet. Stand-ins until the author draws his own.
     python3 art/act2_tiles.py
 """

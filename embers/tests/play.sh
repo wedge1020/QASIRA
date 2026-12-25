@@ -25,8 +25,8 @@ scene() {
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
     start=-DDEBUGSTART; case $name in bot|bot_saves|menu*|vignette*) start= ;; esac
-    "$V32CS" src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
-        $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
+    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+        $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" $SIMARGS --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
     if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|ends beside\|never fought" "$o.txt" "$o.err" ||
         { [ -n "$want" ] && ! grep -q "$want" "$o.txt"; }; then
@@ -41,8 +41,8 @@ kscene() {
     name=$1; frames=$2; cmds=$3; want=$4; shift 4
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
-    "$V32CS" src/*.cs --alloc=gc --exceptions $OPT -DDEBUGSTART "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
-        $PY tools/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
+    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT -DDEBUGSTART "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+        $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     { echo "$cmds" | tr ';' '\n'; echo "run $frames"; echo console; echo quit; } |
         "$V32SIM" --batch --fast --seed=7 "$o.v32" >"$o.txt" 2>"$o.err"
     if grep -q "Unhandled" "$o.txt" "$o.err" || ! grep -q "$want" "$o.txt"; then

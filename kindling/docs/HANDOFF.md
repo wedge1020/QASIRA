@@ -8,13 +8,14 @@ v32cc, v32as, v32opt, v32sim. v32as needs flex: `scripts/v32t-flex.sh` in v32too
 
 ## The name and the place
 
-The author named it on 2026-12-24: **Kindling of Qasira: Before the Lamp** ("Before the Lamp" was the working title). The cartridge is `bin/KINDLING.v32`, and saves go by
+The author named it on 2026-12-24: **Kindling of Qasira: Before the Lamp** ("Before the Lamp" was the working title). The cartridge is `bin/KINDLINGofQASIRA.v32`, and saves go by
 `Kindling of Qasira`, so those of `BEFORELAMP.v32` are not seen. It lives in `kindling/` of the repository it shares with *Embers of Qasira* (`embers/`; "QASIRA" below
-is that game). **Step two**, one `engine/` for both, waits until the author has played Embers' ending: see the repository's `README.md`.
+is that game). The engine is being shared, in steps: see "Sharing the engine" in the repository's `README.md`.
 
 ## What is QASIRA's and what is new
 
-The engine is QASIRA's as of the morning of 2026-12-24, before its oil chapter, in the same namespace, so that a fix can be carried across: Area, Field, Battle, Dialog, Gfx, Keys, Floors, People, Party, Scenes, Vignette.
+The engine is QASIRA's, in the same namespace. **Shared**, in `../engine` (a change there is a change to both games: run both games' tests): Game (the loop), Dialog, Gfx, Keys, Lang, TileIndex, SpriteIndex, SpriteIndex2.
+**Still a copy**, as of the morning of 2026-12-24, before QASIRA's oil chapter (a fix has to be carried across): Area, Field, Battle, Floors, People, Party, Scenes, Vignette.
 Gone: classes, the painted map of the land (the map page draws the open places from the map itself), the cast. Kept for later but unused: knots,
 spools, heartwood, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks and the good head (`Ram`), thorns, crystals and the lens (`Lens`).
 **Carried over from QASIRA**: the stairs fix (`Battle.Place` and `Area.WayOut`, `Field.stay`, a second's peace after a door). `world` fails on a pack too near an arrival; `stairs` plays the case.
@@ -25,6 +26,7 @@ spools, heartwood, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks
 | `src/Maps.cs` | the workshop, Nurabad, Hadi's shop, the near dunes, two cellar floors |
 | `src/Story2.cs`, `src/Road.cs` | chapter two: its scenes; the road, the court, the hall, the three floors of the tower |
 | `src/Chapters.cs` | the chapter list on the title: one entry, one state of the party, for each new chapter |
+| `src/Pictures.cs` | the pictures only this game has (`gfx/cast.png`): the other half of `../engine/Gfx.cs` |
 | `src/Quest.cs` | things carried, "what next", what one touches |
 | `src/Debug.cs` | scenes to start in the middle (`-DDEBUGSTART -DT_AT_TIK` ...), and the test that walks every map |
 | `src/Bot.cs` | the test player: `-DT_BOT -DT_AUTO` |

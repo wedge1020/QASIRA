@@ -859,7 +859,7 @@ namespace Qasira
             Gfx.Glow(x, y, 0.5f, 0xFF403020);
             int legs = Player.Steps / 10 & 1;
             bool tik = Party.All[2].Joined;
-            if (tik) Gfx.Actor(Gfx.People + 2 * 20 + Actor.Down, x, y + 6);
+            if (tik) Actor.Cell(2, Actor.Down, x, y + 12);
             else {
                 // the Shade spreads out on the water, and keeps an eye on them
                 Video.SetMultiplyColor(0xFF603040);

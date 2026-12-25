@@ -22,7 +22,10 @@ namespace Qasira
             Video.SelectTexture(ActorsTex);
             Matrix(People4, 640, 576, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 12, 3);
             Matrix(Small4, 640, 720, 48, 48, 24, 44, 6, 3);
+            PronePoses(People, 0, 0, 11);
+            PronePoses(People3, 704, 720, 6);
             Video.SelectTexture(Actors2Tex);
+            PronePoses(People2, 0, 0, S2.PEOPLE_ROWS);
             Matrix(Boss4, 640, 608, 192, 112, 96, 104, 2, 2);
             Matrix(Tool3, 768, 576, 32, 32, 16, 16, 4, 1);
             Matrix(MenuPort, 640, 480, 39, 39, 0, 0, 5, 1);
@@ -33,6 +36,17 @@ namespace Qasira
             Video.SelectRegion(0);
             Video.DefineRegionTopLeft(0, 0, 479, 219);
             Matrix(2, 480, 0, 20, 20, 10, 10, 1, 10);
+        }
+
+        // The last two poses keep their IDs. The prone pose is wider, and the
+        // celebration goes in a spare column beyond the neighboring sprites.
+        static void PronePoses(int first, int y, int cheerY, int rows)
+        {
+            for (int row = 0; row < rows; row++) {
+                int region = first + row * S.PEOPLE_CELLS;
+                Matrix(region + S.PC_KO, 576, y + row * 48 + 12, 48, 36, 24, 32, 1, 1);
+                Matrix(region + S.PC_CHEER, 960, cheerY + row * 48, 32, 48, 16, 44, 1, 1);
+            }
         }
 
         /// Menu portraits in hero ID order, drawn at two screen pixels per art pixel.

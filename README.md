@@ -6,7 +6,7 @@ Each stands on its own.
 | | |
 |---|---|
 | ![Embers of Qasira](embers/docs/screenshots/title.png) | ![Kindling of Qasira](kindling/docs/screenshots/title.png) |
-| **[Embers of Qasira](embers/README.md)** (`embers/`). Something made of smoke has stolen the embers of every village; Rafi, Noor and Tik go to fetch them back. Finished. | **[Kindling of Qasira: Before the Lamp](kindling/README.md)** (`kindling/`). Nine hundred years earlier: Samira, Yunus and a clockwork tortoise, before there was a Great Lamp. Being written: two chapters so far. |
+| **[Embers of Qasira](embers/README.md)** (`embers/`). Something made of smoke has stolen the embers of every village; Rafi, Noor and Tik go to fetch them back. Finished. | **[Kindling of Qasira: Before the Lamp](kindling/README.md)** (`kindling/`). Nine hundred years earlier: Samira, Yunus and a clockwork tortoise, before there was a Great Lamp. Being written: three chapters so far. |
 
 ## Building
 

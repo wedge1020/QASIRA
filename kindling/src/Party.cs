@@ -122,44 +122,44 @@ namespace Qasira
 
         // gear by hero and tier: a name and a word about it, in all three languages
         static readonly string[,] weapons = {
-            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole" },
-            { "Shutter Pole", "Good Broom", "Iron Crowbar" },
-            { "New Cog", "Brass Knuckle", "Ram Piston" },
-            { "Despabiladera", "Apagavelas", "Pértiga de Farolero" },
-            { "Palo de Postigos", "Escoba Buena", "Palanca de Hierro" },
-            { "Engranaje Nuevo", "Puño de Latón", "Pistón Ariete" },
-            { "Mouchettes", "Éteignoir", "Perche d'Allumeur" },
-            { "Perche à Volets", "Bon Balai", "Pied-de-Biche" },
-            { "Rouage Neuf", "Poing de Laiton", "Piston Bélier" },
+            { "Wick Trimmer", "Brass Snuffer", "Lamplighter's Pole", "Glassblower's Cane" },
+            { "Shutter Pole", "Good Broom", "Iron Crowbar", "Miner's Pick" },
+            { "New Cog", "Brass Knuckle", "Ram Piston", "Pump Fist" },
+            { "Despabiladera", "Apagavelas", "Pértiga de Farolero", "Caña de Soplar" },
+            { "Palo de Postigos", "Escoba Buena", "Palanca de Hierro", "Pico de Minero" },
+            { "Engranaje Nuevo", "Puño de Latón", "Pistón Ariete", "Puño de Bomba" },
+            { "Mouchettes", "Éteignoir", "Perche d'Allumeur", "Canne à Souffler" },
+            { "Perche à Volets", "Bon Balai", "Pied-de-Biche", "Pic de Mineur" },
+            { "Rouage Neuf", "Poing de Laiton", "Piston Bélier", "Poing de Pompe" },
         };
         static readonly string[,] weaponWords = {
-            { "Her first tool. She has never lost it.", "Puts out a fire. Or a jackal.", "Long enough to reach any lamp in town." },
-            { "Opens every shutter on the street.", "The other one is for floors.", "Omar has been looking for it since spring." },
-            { "Every tooth in place. He is very proud.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly." },
-            { "Su primera herramienta. Nunca la ha perdido.", "Apaga un fuego. O a un chacal.", "Llega a cualquier lámpara del pueblo." },
-            { "Abre todos los postigos de la calle.", "La otra es para los suelos.", "Omar la busca desde la primavera." },
-            { "Con todos sus dientes. Está muy orgulloso.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio." },
-            { "Son premier outil. Elle ne l'a jamais perdu.", "Éteint un feu. Ou un chacal.", "Assez longue pour toutes les lampes de la ville." },
-            { "Ouvre tous les volets de la rue.", "L'autre, c'est pour les sols.", "Omar le cherche depuis le printemps." },
-            { "Toutes ses dents. Il en est très fier.", "Pour frapper aux portes. Ou aux chacals.", "Part vite. Revient lentement." },
+            { "Her first tool. She has never lost it.", "Puts out a fire. Or a jackal.", "Long enough to reach any lamp in town.", "Dalila's second best. She has counted them." },
+            { "Opens every shutter on the street.", "The other one is for floors.", "Omar has been looking for it since spring.", "It goes in. Getting it out is the work." },
+            { "Every tooth in place. He is very proud.", "For knocking on doors. Or on jackals.", "Goes out fast. Comes back slowly.", "Up, down, up, down. He hums along." },
+            { "Su primera herramienta. Nunca la ha perdido.", "Apaga un fuego. O a un chacal.", "Llega a cualquier lámpara del pueblo.", "La segunda mejor de Dalila. Las tiene contadas." },
+            { "Abre todos los postigos de la calle.", "La otra es para los suelos.", "Omar la busca desde la primavera.", "Clavarlo es fácil. Lo que cuesta es sacarlo." },
+            { "Con todos sus dientes. Está muy orgulloso.", "Para llamar a puertas. O a chacales.", "Sale deprisa. Vuelve despacio.", "Arriba, abajo, arriba, abajo. Y él tararea." },
+            { "Son premier outil. Elle ne l'a jamais perdu.", "Éteint un feu. Ou un chacal.", "Assez longue pour toutes les lampes de la ville.", "La deuxième de Dalila. Elle les a comptées." },
+            { "Ouvre tous les volets de la rue.", "L'autre, c'est pour les sols.", "Omar le cherche depuis le printemps.", "Il entre bien. C'est le ressortir qui est dur." },
+            { "Toutes ses dents. Il en est très fier.", "Pour frapper aux portes. Ou aux chacals.", "Part vite. Revient lentement.", "En haut, en bas, en haut. Et il fredonne." },
         };
         static readonly string[,] armors = {
-            { "Work Apron", "Soot Apron", "Glazier's Coat" },
-            { "Hand-me-down Coat", "Quilted Vest", "Leather Jerkin" },
-            { "Bright Shell", "Waxed Shell", "Riveted Shell" },
-            { "Delantal", "Delantal de Hollín", "Bata de Vidriero" },
-            { "Abrigo Heredado", "Chaleco Acolchado", "Jubón de Cuero" },
-            { "Concha Brillante", "Concha Encerada", "Concha Remachada" },
-            { "Tablier", "Tablier de Suie", "Blouse de Verrier" },
-            { "Manteau Hérité", "Gilet Matelassé", "Pourpoint de Cuir" },
-            { "Coque Brillante", "Coque Cirée", "Coque Rivetée" },
+            { "Work Apron", "Soot Apron", "Glazier's Coat", "Smith's Apron" },
+            { "Hand-me-down Coat", "Quilted Vest", "Leather Jerkin", "Miner's Jacket" },
+            { "Bright Shell", "Waxed Shell", "Riveted Shell", "Star-Iron Shell" },
+            { "Delantal", "Delantal de Hollín", "Bata de Vidriero", "Mandil de Herrero" },
+            { "Abrigo Heredado", "Chaleco Acolchado", "Jubón de Cuero", "Chaqueta Minera" },
+            { "Concha Brillante", "Concha Encerada", "Concha Remachada", "Concha Estelar" },
+            { "Tablier", "Tablier de Suie", "Blouse de Verrier", "Tablier de Forge" },
+            { "Manteau Hérité", "Gilet Matelassé", "Pourpoint de Cuir", "Veste de Mineur" },
+            { "Coque Brillante", "Coque Cirée", "Coque Rivetée", "Coque Stellaire" },
         };
         const int Heroes = 3;                   // the rows of each language in the tables above
         public static string Weapon(Hero h, int tier) => weapons[h.Id + Now * Heroes, tier];
         public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + Now * Heroes, tier];
         public static string Armor(Hero h, int tier) => armors[h.Id + Now * Heroes, tier];
-        public const int BestTier = 2;
-        public static readonly int[] GearPrice = { 0, 70, 220 };
+        public const int BestTier = 3;
+        public static readonly int[] GearPrice = { 0, 70, 220, 480 };
     }
 
     /// Things that have happened. The numbers are in the save file: add at the end.
@@ -174,6 +174,11 @@ namespace Qasira
         Ram = 40, Keel, Lens,
         // chapter two
         Summoned, SeenRoad, SeenCourt, AtTable, StarKey, DinnerDone, SeenStar, MetSahar, NightBall, NightBack, Reported, StoneLaid, Chapter2Done,
+        // chapter three
+        CartReady, SeenHills, MetBashir, SeenMine, HamidFree, Scratched, Pumped, SeenDry, WardenDown, StarIron, Axe, MineShut,
+        SeenWood, SeenHeart, WoodStirs, FortyCut, HeardLie, Chapter3Done,
+        // nobody sets this one: a way that is shut for good needs it
+        Never = 125,
         // the language of this adventure (neither: English)
         Spanish = 126, French = 127
     }
@@ -248,6 +253,16 @@ namespace Qasira
             new Tech { En = "Overwind", Es = "Gran Cuerda", Fr = "Ressort Tendu", HelpEn = "One crushing spring-loaded punch.", HelpEs = "Un puñetazo de resorte demoledor.",
                        HelpFr = "Un coup de poing à ressort, écrasant.",
                        User = 2, Level = 8, Mp = 8, Power = 38, Aim = Aim.Foe, Anim = Anim.Leap },
+            // from chapter three
+            new Tech { En = "Daybreak", Es = "Alborada", Fr = "Point du Jour", HelpEn = "Morning, all at once, on every foe.", HelpEs = "La mañana, de golpe, sobre todos.",
+                       HelpFr = "Le matin, d'un coup, sur tous.",
+                       User = 0, Level = 12, Mp = 12, Power = 40, Magic = true, El = Element.Light, Aim = Aim.AllFoes, Anim = Anim.Spark },
+            new Tech { En = "Whole Loaf", Es = "Pan Entero", Fr = "Pain Entier", HelpEn = "Heals one friend, a great deal.", HelpEs = "Cura muchísimo a un amigo.",
+                       HelpFr = "Soigne énormément un ami.",
+                       User = 1, Level = 11, Mp = 8, Power = 80, Magic = true, Aim = Aim.Ally, Anim = Anim.Heal },
+            new Tech { En = "Rockfall", Es = "Derrumbe", Fr = "Éboulement", HelpEn = "The roof comes down round the target.", HelpEs = "El techo cae alrededor del objetivo.",
+                       HelpFr = "Le plafond tombe autour de la cible.",
+                       User = 2, Level = 12, Mp = 9, Power = 34, Aim = Aim.Circle, Anim = Anim.Quake },
             // two together: the one who swings, and the one who lights it
             new Tech { En = "Lamplighter", Es = "Farolero", Fr = "Allumeur", HelpEn = "YUNUS + SAMIRA: his pole, her flame.", HelpEs = "YUNUS + SAMIRA: su palo, la llama de ella.",
                        HelpFr = "YUNUS + SAMIRA : sa perche, sa flamme.",
@@ -307,6 +322,10 @@ namespace Qasira
 
         public static bool Is(Flag f) => flags[(int)f];
         public static void Set(Flag f) { flags[(int)f] = true; }
+#if DEBUGSTART
+        public static void Unset(Flag f) { flags[(int)f] = false; }
+        public static void Undo(int id) { done[id] = false; }
+#endif
         /// Every chest is one of a map's things (Area.Number * PerMap + n).
         public const int Drawn = 1000;
         public static bool IsChest(int n) => done[n - Drawn];

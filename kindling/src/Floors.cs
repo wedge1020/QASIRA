@@ -13,7 +13,8 @@ namespace Qasira
     public static class Floors
     {
         /// Saves keep a floor by its place here: only ever append.
-        public static readonly string[] All = { "town", "dunes", "cellar", "cellar2", "road", "court", "star1", "star2", "startop" };
+        public static readonly string[] All = { "town", "dunes", "cellar", "cellar2", "road", "court", "star1", "star2", "startop",
+            "hills", "mine", "galleries", "vein", "wood", "heart" };
         const int Wide = 64, High = 48, Words = Wide * High / 32;
         static int[] seen = new int[0];
 
@@ -233,6 +234,12 @@ namespace Qasira
             "star1" => Tr("the Star Tower", "la Torre de las Estrellas", "la Tour des Étoiles"),
             "star2" => Tr("Sahar's landing", "el rellano de Sahar", "le palier de Sahar"),
             "startop" => Tr("the clock of the sky", "el reloj del cielo", "l'horloge du ciel"),
+            "hills" => Tr("the Ironroot Hills", "Raíz de Hierro", "Racine-de-Fer"),
+            "mine" => Tr("the mine", "la mina", "la mine"),
+            "galleries" => Tr("the galleries", "las galerías", "les galeries"),
+            "vein" => Tr("the iron vein", "la veta de hierro", "le filon de fer"),
+            "wood" => Tr("the Whisperwood", "el Bosque Susurrante", "le Bois aux Murmures"),
+            "heart" => Tr("the heart of the wood", "el corazón del bosque", "le coeur du bois"),
             _ => a
         };
     }

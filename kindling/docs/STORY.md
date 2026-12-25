@@ -24,8 +24,8 @@ the same thing, done bigger, by people who mean well and are a bit behind with t
 
 | line | chapter one | later |
 |---|---|---|
-| "Until I'm back." | Yunus to Number One, at the workshop door. He comes back. | Yunus to Number One, at the stair in Marsa. |
-| "Did anybody tell him he could stop?" | Yunus, about Number Zero | the wardens, the numbers, the Shade; Samira's "I never told them to stop, either" in QASIRA |
+| "Until I'm back." | Yunus to Number One, at the workshop door. He comes back. | Yunus to Number One, at the stair in Marsa. (Chapter three: "I'm going to go back, and put it in.") |
+| "Did anybody tell him he could stop?" | Yunus, about Number Zero | Hamid on his plate, the warden, the numbers, the Shade; Samira's "I never told them to stop, either" in QASIRA |
 | "Why?" | Tik's first word, and Samira's joy | the question she stops answering |
 
 ## The people
@@ -62,11 +62,30 @@ will still see her window. That night she writes to Halim that she'll be a littl
 New in it, for the author to keep or not: why the King is afraid of evening; Sahar, and that nobody knows who built the Orrery ("it was old when I came");
 **Tik's promise**, which would be why he remembers the great door in QASIRA and never says what is behind it.
 
+## Chapter three: Just the One (written, playable)
+
+Morning. Samira wants heartwood, to start so big a wick. "How many?" Dalila asks. "One." Dalila writes it on the wall by the kiln: ONE. Only star iron cuts heartwood, and Omar, for once, is there with a
+cart. At Ironroot the miners sing, so that they always know where everybody is. Bashir the smith (they are all called Bashir; it saves painting the sign) says the iron is nobody's, and that's what's nice about
+it. In the mine Hamid has been a weight on a plate for longer than he knows; "Did nobody tell you that you could stop?" "It never came up." The party lights the boilers, and the water goes "down". The warden keeps the
+night shift, and has never been up to see that it is morning. They take the iron, and Samira winds it up again: "The same again tonight, please." Yunus: "How will it know?" "Somebody will come and tell it." The axe cuts the anvil.
+The King's man says everybody will want one, and so the player shuts the mine, just till the Lamp is lit. "And if YOU want some more?" "Well. We'd know where it was."
+
+The Whisperwood tells the truth, as it doesn't know there's another way to do it. The old tree says yes to one. Then there is a knot in it. Then a spare. Three sit steady on a cart. The men are paid for the day; green wood spits;
+a cart is one short; she promised him spring. The player cuts eight times, Omar's men cut the rest, and Tik makes a mark for each. The last reason is that thirty-nine isn't a round number. "You can stop counting now,
+Tik." The tree: "YOU SAID ONE, AND IT WAS NOT ONE. ...SO THAT CAN BE DONE." Then it tells its first lie, about the way home. Dalila doesn't change what is on the wall. At night the small cold thing is bigger. Yunus took one too:
+a seed. "I'm going to go back, and put it in." "When?" "When there's time."
+
+What QASIRA has of it: the tablet by the gate ("Use a rock, not Hamid": Yunus scratches it), the lunch one still smells behind the door, the sign "Closed until further notice", the warden and "nobody ever told it to stop", the
+lampwrights' sign that the wood never tells the truth, the forty marks where they stopped counting, "It said we would be sorry", and "One's plenty, if you light it properly. We never did learn that" (Omar drops the
+saws just as the tree says it).
+
+New in it, for the author to keep or not: why the mine was shut (so that nobody else cuts down the wood, and because "we'd know where it was"; in QASIRA Samira only owns to the second half); that the wood learned to lie from them; and
+**Yunus's seed**: he means to go back and plant it, which is what he is like, and why he goes back in the middle of the game. Nothing in QASIRA speaks of it. Where it ends up is open.
+
 ## The rest (all proposed)
 
 | | chapter | what one plays | where it arrives |
 |---|---|---|---|
-| 3 | **Just the One** | Star iron from the Ironroot Mine (Hamid, the plate, the wardens) and the Whisperwood, which still tells the truth. They ask it for one tree. The player cuts, and keeps being given reasons to cut again. | Forty trees; the mine sealed by Samira, "so neat"; the wood learns to lie |
 | 4 | **Back in the Spring** | Qamar, where it is always night and nobody minds. Halim hums as he weaves the wick. The lightest chapter, and the last such. "I'll be back in the spring." | Halim, the wick, the veil |
 | 5 | **Once** | Marsa, the harbour without a sea, and the way down under the Salt, where no light can go. The Weeper. All of them carry jars; Omar counts jars and hands. Four lamps go on hooks in its side, for one night. Yunus writes "It isn't angry" on the wall, and that somebody should come back and put them out. | "We fetched it ourselves once." |
 | | *the middle* | Nobody goes back to put them out, so Yunus does. "Hold it until I'm back." The player walks down with him alone, and the last thing to do is reach for the first lamp. | Number One on the stair; Yunus lost |
@@ -88,6 +107,7 @@ New in it, for the author to keep or not: why the King is afraid of evening; Sah
 
 ## Still open, for the author
 
+- Yunus's seed (chapter three): is it still in his pocket when he goes down? Does somebody else plant it, and where?
 - What happened to Yunus down there: does the player see it, or only the lamp going out?
 - Who told the lampwrights that the Weeper's tears burn, and was sorry afterwards?
 - Who thought of the hooks? (Real ones: the iron hooks that hold four lit lamps in the Weeper's side, to make it weep; `Seabed` in QASIRA. Chapter 5 needs the answer, not before.

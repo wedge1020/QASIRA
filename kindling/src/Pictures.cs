@@ -17,6 +17,15 @@ namespace Qasira
             Matrix(Glassware, 680, 192, 48, 24, 24, 20, 1, 1);
         }
 
+        /// One of ActorsTex, larger.
+        public static void ActorBig(int region, int x, int y, float size)
+        {
+            Video.SelectTexture(ActorsTex);
+            Video.SelectRegion(region);
+            Video.SetDrawingScale(size, size);
+            Video.DrawRegionZoomedAt(x, y);
+        }
+
         public static void ActorC(int region, int x, int y)
         {
             Video.SelectTexture(CastTex);

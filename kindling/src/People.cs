@@ -100,6 +100,7 @@ namespace Qasira
         public string Id;
         public bool Wanders;
         public int Look = -1;                   // a row of the Big foes, for one who was a foe
+        public bool Big;                        // (the smoke) it has grown
         public bool Smoke;                      // the small cold thing: a wisp the colour of an empty hearth
         public int Pic = -1;                    // a picture of CastTex that stands still: a thing, not a person
         public int Statue = -1;                 // a cell of the guardians' pictures, in stone
@@ -125,7 +126,9 @@ namespace Qasira
                 Video.SetMultiplyColor(Color.White);
             } else if (Smoke) {
                 Video.SetMultiplyColor(0xFF6C4858);
-                Gfx.Actor(Gfx.Small + 5 * 6 + (Game.Frame / 16 & 1), x, y - 6 - (int)(Math.Sin(Game.Frame * 0.08) * 3));
+                int by = y - 6 - (int)(Math.Sin(Game.Frame * 0.08) * 3);
+                if (Big) Gfx.ActorBig(Gfx.Small + 5 * 6 + (Game.Frame / 16 & 1), x, by, 1.5f);
+                else Gfx.Actor(Gfx.Small + 5 * 6 + (Game.Frame / 16 & 1), x, by);
                 Video.SetMultiplyColor(Color.White);
             } else if (Zero) {
                 Video.SetMultiplyColor(FoeInfo.Of[(int)FoeKind.NumberZero].Tint);
@@ -149,7 +152,9 @@ namespace Qasira
 
     public enum FoeKind { Jelly, Scorp, Jackal, GlassScorp, Bat, Draught, Cog, Boiler, NumberZero,
         // chapter two: the King's road, the Star Tower
-        Vulture, Scarab, Dust, Spider, Sentry, Moth, Imp, Orrery }
+        Vulture, Scarab, Dust, Spider, Sentry, Moth, Imp, Orrery,
+        // chapter three: the Ironroot Mine, the Whisperwood
+        GloomBat, OreSpider, Cinder, CoalGolem, Warden, DuskWolf, Toad, Glow, MossGolem }
 
     /// How a foe fights when it does not just strike (Battle.FoeAct plays them).
     public enum Trick { None, Fire, Venom, Dance, Curse, Slam, Shade, Bolt, Wave, Guardian }
@@ -203,6 +208,15 @@ namespace Qasira
             new FoeInfo("Lost Moth", "Polilla Perdida", "Papillon Perdu", 58, 24, 22, 6, 16, 42, 30, 1.5f, Element.Fire, Element.None, 2, Sheet.Small3, 0, Color.White, Trick.Venom, 3, "Wing Dust", "Polvo de Alas", "Poudre d'Ailes"),
             new FoeInfo("Homeless Dark", "Oscuridad sin Casa", "Noir sans Logis", 74, 24, 26, 8, 15, 48, 38, 1.4f, Element.Light, Element.None, 5, Sheet.Small2, 3, Color.White, Trick.Bolt, 2, "Dark Spark", "Chispa Oscura", "Étincelle Noire"),
             new FoeInfo("The Orrery", "El Planetario", "Le Planétaire", 1150, 34, 24, 13, 12, 480, 400, 0f, Element.Spark, Element.None, -1, Sheet.Boss2, 0, Color.White, Trick.Guardian, 2, "Falling Planets", "Caída de Planetas", "Chute de Planètes"),
+            new FoeInfo("Gloom Bat", "Murciélago Lóbrego", "Chauve-souris Noire", 96, 36, 12, 10, 18, 62, 42, 1.6f, Element.Light, Element.None, 2, Sheet.Small, 2, 0xFFC080A0, Trick.None, 0, "", "", ""),
+            new FoeInfo("Ore Spider", "Araña de Mena", "Araignée de Minerai", 122, 38, 24, 16, 14, 70, 52, 1.3f, Element.Fire, Element.None, 4, Sheet.Small2, 4, 0xFF8090A0, Trick.Bolt, 3, "Iron Web", "Red de Hierro", "Toile de Fer"),
+            new FoeInfo("Cinder Wisp", "Fuego de Ceniza", "Feu de Cendre", 104, 28, 36, 10, 15, 72, 50, 1.1f, Element.Ice, Element.Fire, 2, Sheet.Small, 5, 0xFF4080FF, Trick.Fire, 2, "Cinders", "Cenizas", "Escarbilles"),
+            new FoeInfo("Coal Golem", "Gólem de Carbón", "Golem de Charbon", 380, 46, 12, 20, 8, 170, 150, 0.7f, Element.Ice, Element.Fire, 3, Sheet.Big, 2, 0xFF607078, Trick.Slam, 3, "Rockfall", "Derrumbe", "Éboulis"),
+            new FoeInfo("The Warden", "El Guardián", "Le Gardien", 1950, 60, 20, 18, 12, 760, 600, 0f, Element.Spark, Element.None, -1, Sheet.Big2, 0, 0xFF9898B0, Trick.Slam, 3, "Ironfall", "Caída de Hierro", "Chute de Fer"),
+            new FoeInfo("Dusk Wolf", "Lobo del Ocaso", "Loup du Crépuscule", 132, 43, 10, 13, 17, 80, 56, 1.7f, Element.Fire, Element.None, 0, Sheet.Small, 4, 0xFFC09090, Trick.None, 0, "", "", ""),
+            new FoeInfo("Bramble Toad", "Sapo de Zarza", "Crapaud des Ronces", 148, 42, 26, 14, 11, 84, 60, 1.0f, Element.Fire, Element.None, 0, Sheet.Small2, 0, 0xFF80C0D0, Trick.Venom, 3, "Thorn Spit", "Escupir Espinas", "Crachat d'Épines"),
+            new FoeInfo("Marsh Glow", "Luz del Pantano", "Lueur des Marais", 118, 28, 40, 11, 16, 86, 62, 1.1f, Element.Light, Element.Fire, 2, Sheet.Small, 5, 0xFF80FFC0, Trick.Fire, 2, "Green Fire", "Fuego Verde", "Feu Vert"),
+            new FoeInfo("Moss Golem", "Gólem de Musgo", "Golem de Mousse", 460, 57, 14, 21, 8, 210, 170, 0.7f, Element.Fire, Element.Ice, 3, Sheet.Big, 2, 0xFF70C080, Trick.Slam, 3, "Falling Bough", "Rama Caída", "Branche Tombante"),
         };
     }
 
@@ -223,7 +237,7 @@ namespace Qasira
         public bool IsBig => Info.IsBig;
         public bool IsBoss => Info.IsBoss;
         /// Counts as a boss for the difficulty, though it has a Big foe's picture.
-        public bool IsGuardian => IsBoss || Kind == FoeKind.NumberZero;
+        public bool IsGuardian => IsBoss || Kind == FoeKind.NumberZero || Kind == FoeKind.Warden;
         public int Height => IsBoss ? 130 : IsBig ? 74 : 40;
 
         public Foe(FoeKind k, float x, float y, int pack)
@@ -250,7 +264,7 @@ namespace Qasira
         /// How high it floats now, if it is one that does.
         int Lift()
         {
-            return Kind == FoeKind.Bat || Kind == FoeKind.Draught || Kind == FoeKind.Vulture || Kind == FoeKind.Dust || Kind == FoeKind.Moth || Kind == FoeKind.Imp ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) : Kind == FoeKind.Orrery ? 4 + (int)(Math.Sin(Game.Frame * 0.05) * 5) : 0;
+            return Kind == FoeKind.Bat || Kind == FoeKind.Draught || Kind == FoeKind.Vulture || Kind == FoeKind.Dust || Kind == FoeKind.Moth || Kind == FoeKind.Imp || Kind == FoeKind.GloomBat || Kind == FoeKind.Cinder || Kind == FoeKind.Glow ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) : Kind == FoeKind.Orrery ? 4 + (int)(Math.Sin(Game.Frame * 0.05) * 5) : 0;
         }
 
         protected override void Sprite(int x, int y)

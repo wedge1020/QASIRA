@@ -78,6 +78,11 @@ namespace Qasira
             case "road": return new Field(area, 36, 15, Dir.Down);
             case "star1": return new Field(area, 18, 21, Dir.Up);
             case "star2": return new Field(area, 17, 20, Dir.Up);
+            case "hills": return new Field(area, 11, 30, Dir.Up);
+            case "mine": return new Field(area, 17, 17, Dir.Up);
+            case "galleries": return new Field(area, 21, 28, Dir.Up);
+            case "vein": return new Field(area, 20, 15, Dir.Up);
+            case "wood": return new Field(area, 39, 29, Dir.Up);
             default: return new Field("workshop", 9, 7, Dir.Down);
             }
         }
@@ -796,7 +801,12 @@ namespace Qasira
                 Video.SetMultiplyColor(Color.White);
             }
             foreach (Floater f in floats)
-                Gfx.Centered(f.X - cx, f.Y - cy - Math.Min(f.Age, 18), f.Text, f.Ink);
+                {
+                // (a long whisper keeps clear of the edges: letters are 10 wide)
+                int half = f.Text.Length * 5 + 6, x = f.X - cx;
+                if (f.Slow > 1) x = Math.Clamp(x, half, Math.Max(half, 640 - half));
+                Gfx.Centered(x, f.Y - cy - Math.Min(f.Age, 18), f.Text, f.Ink);
+            }
 
             if (Held >= 0) {
                 Gfx.Glow((int)Player.X - cx, (int)Player.Y - cy - 64, 0.9f, 0xFF3070A0);

@@ -89,8 +89,8 @@ namespace Qasira
             }
             else AddNpc("dalila", Actor.Dalila, 12, 4, Dir.Down);
             if (Party.Is(Flag.ChapterDone)) {
-                AddNpc("omar", Actor.Omar, 4, 9, Dir.Right);
-                Npcs.Add(new Npc("smoke", 0, 16 * 32 + 16, 4 * 32 + 28, Dir.Left) { Smoke = true });     // on the cellar stairs, where it is dark
+                if (!Party.Is(Flag.CartReady) || Party.Is(Flag.Chapter3Done)) AddNpc("omar", Actor.Omar, 4, 9, Dir.Right);
+                Npcs.Add(new Npc("smoke", 0, 16 * 32 + 16, 4 * 32 + 28, Dir.Left) { Smoke = true, Big = Party.Is(Flag.Chapter3Done) });     // on the cellar stairs, where it is dark
             }
             AddWarp(15, 4, 1, 1, "cellar", 5, 5, Dir.Down);
             Warp w = Warps[1];
@@ -120,7 +120,9 @@ namespace Qasira
             Party.Is(Flag.TikWoke) && !Party.Is(Flag.OmarCame) ? Story.Upstairs(Field.Now, this) :
             Party.Is(Flag.ChapterDone) && !Party.Is(Flag.Summoned) ? Story2.Morning(Field.Now, this) :
             Party.Is(Flag.DinnerDone) && !Party.Is(Flag.Lens) ? Story2.Fitting(Field.Now) :
-            Party.Is(Flag.StoneLaid) && !Party.Is(Flag.Chapter2Done) ? Story2.Letter(Field.Now, this) : null;
+            Party.Is(Flag.StoneLaid) && !Party.Is(Flag.Chapter2Done) ? Story2.Letter(Field.Now, this) :
+            Party.Is(Flag.Chapter2Done) && !Party.Is(Flag.CartReady) ? Story3.Morning(Field.Now) :
+            Party.Is(Flag.FortyCut) && !Party.Is(Flag.Chapter3Done) ? Story3.Night(Field.Now, this) : null;
         public override IEnumerator<int> Talk(Npc n) => n.Id == "one" ? Story.OneTalks(Field.Now, n) : n.Id == "dalila" ? Story.DalilaTalks(Field.Now, n) : n.Id == "omar" ? OmarTalks() : n.Id == "smoke" ? Story2.SmokeTalks(Field.Now, n) : null;
         static IEnumerator<int> OmarTalks()
         {
@@ -193,6 +195,7 @@ namespace Qasira
             AddNpc("driver", 5, 24, 10, Dir.Left);
             AddNpc("seller", 5, 13, 15, Dir.Down);
 
+            if (Party.Is(Flag.CartReady) && !Party.Is(Flag.Chapter3Done)) AddNpc("omar", Actor.Omar, 31, 26, Dir.Left);
             AddWarp(14, 7, 1, 1, "workshop", 9, 10, Dir.Up);
             AddWarp(32, 15, 1, 1, "shop", 7, 8, Dir.Up);
             AddWarp(18, 31, 4, 1, "dunes", 24, 2, Dir.Down);
@@ -219,7 +222,7 @@ namespace Qasira
         }
 
         public override IEnumerator<int> Arrive() => !Party.Is(Flag.SeenTown) ? Story.TownSeen(Field.Now) : Party.Is(Flag.Reported) && !Party.Is(Flag.StoneLaid) ? Story2.FirstStone(Field.Now, this) : null;
-        public override IEnumerator<int> Talk(Npc n) => Story.Town(Field.Now, n);
+        public override IEnumerator<int> Talk(Npc n) => n.Id == "omar" ? Story3.Cart(Field.Now) : Story.Town(Field.Now, n);
         public override IEnumerator<int> Look(Prop p) => p.Id == 1 ? Story.Pegs(Field.Now) : p.Id == 2 ? Story.Window(Field.Now, this) : null;
     }
 

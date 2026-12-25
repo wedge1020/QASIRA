@@ -37,7 +37,7 @@ namespace Qasira
 
     /// Fence: thorns that only Samira burns. Tree: heartwood, for the star-iron axe. Knot: cords that only a fighter
     /// cuts. Stone: a road stone. Note: something to look at that has its picture already (a letter on a table).
-    /// (Fence, Tree, Knot and Stone are QASIRA's; nothing here uses them yet.)
+    /// (Knot and Stone are QASIRA's; nothing here uses them yet.)
     public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post, Fence, Tree, Knot, Stone, Note }
 
     /// A thing one can do something to: see Field.Act and Area.Remove.
@@ -63,6 +63,7 @@ namespace Qasira
         /// Saves keep an area by its place here: only ever append.
         public static readonly string[] Names = { "workshop", "town", "shop", "dunes", "cellar", "cellar2",
             "road", "court", "hall", "star1", "star2", "startop",
+            "hills", "mine", "galleries", "vein", "wood", "heart",
         };
         public static int IndexOf(string name)
         {
@@ -86,6 +87,12 @@ namespace Qasira
                 "star1" => new Star1(),
                 "star2" => new Star2(),
                 "startop" => new StarTop(),
+                "hills" => new Hills(),
+                "mine" => new Mine(),
+                "galleries" => new Galleries(),
+                "vein" => new Vein(),
+                "wood" => new Wood(),
+                "heart" => new Heart(),
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;

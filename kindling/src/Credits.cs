@@ -34,7 +34,7 @@ namespace Qasira
             "is all notes, played by V32SYNTH",
             "",
             "",
-            "End of chapter two. Thank you for playing.",
+            "End of chapter three. Thank you for playing.",
         };
 
         static readonly string[] es = {
@@ -62,7 +62,7 @@ namespace Qasira
             "son notas que toca V32SYNTH",
             "",
             "",
-            "Fin del capítulo dos. Gracias por jugar.",
+            "Fin del capítulo tres. Gracias por jugar.",
         };
 
         static readonly string[] fr = {
@@ -90,7 +90,7 @@ namespace Qasira
             "n'est que des notes, jouées par V32SYNTH",
             "",
             "",
-            "Fin du chapitre deux. Merci d'avoir joué.",
+            "Fin du chapitre trois. Merci d'avoir joué.",
         };
 
         /// The lines in the language being played.

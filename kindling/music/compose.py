@@ -5,7 +5,7 @@
 #   python3 compose.py --lint     also checks the melodies against the chords
 #
 # The band and the tools are band.py, QASIRA's compose.py as it was. New here: title, workshop, hearths, naming, cellar, zero
-# and kingsman; for chapter two skirmish (fights under the sky), scuffle (fights indoors), road and nonight. Two of them know something: `title` is the theme of the Great Lamp (QASIRA's finale) in the major, by one
+# and kingsman; for chapter two skirmish (fights under the sky), scuffle (fights indoors), road and nonight; for chapter three ironroot, gallery, whisper and stumps. Two of them know something: `title` is the theme of the Great Lamp (QASIRA's finale) in the major, by one
 # player, who stops in the middle because the rest of it has not been thought of yet; `kingsman` is the hymn of the buried
 # palace, nine hundred years younger. `naming`, Tik's, is the tune of the town's windows, slowly, over his ticking.
 import os
@@ -261,7 +261,88 @@ def song_nonight():
     return S
 
 
-NEW = [song_title, song_workshop, song_hearths, song_naming, song_cellar, song_zero, song_kingsman, song_skirmish, song_scuffle, song_road, song_nonight]
+# chapter three. The miners' song: half a line, and half a line back; the smith up on the hill keeps time with it
+MI_CALL = "o4 a4 o5 c8 d8 e4 d4 | o5 c8 o4 a8 g4 a2"
+IR_A = ("o4 a4 o5 c8 d8 e4 d4 | o5 c8 o4 a8 g4 a2 | o5 c4 e8 g8 a4 g4 | o5 e8 d8 c4 d2 | "
+        "o5 f4 e8 f8 a4 f4 | o5 e4 c8 d8 e2 | o5 d4 f8 d8 o4 b4 g4 | o4 a2. r4")
+IR_B = ("o5 a4 g8 e8 c4 e4 | o5 f4. e8 c2 | o5 g4 e8 d8 o4 b4 o5 d4 | o5 e2 c2 | "
+        "o5 a4 g8 e8 c4 e4 | o5 f4 a8 g8 f4 c4 | o5 b4 a8 g8 d4 g4 | o5 a2. r4")
+
+
+def song_ironroot():
+    """A minor, 96: up a hill with a hammer going at the top of it, and somebody singing under one's feet"""
+    S = Song('ironroot', 96)
+    pI, pA, pB = Prog('Am G'), Prog('Am G C G F C G Am'), Prog('Am F G C Am F G Am')
+    hA, hB = bars(IR_A, 8), bars(IR_B, 8)
+    st = lambda pr, v: bass(pr, ['1 . . 5 1 . 5 .', '1 . . 5 8 . 5 a'], 12, 'bassb', v=v, g=0.7)
+    gt = lambda pr, v: arp(pr, '0 . 2 1 . 2 3 .', 12, 'harp', 45, v=v, g=0.8)
+    d = [('dum', 'x.....x.x.......', 9), ('shaker', '..x.x...x.x.x.x.', 4)]
+    a = [('rim', '....x.......x...', 6), ('tock', '....x.......x.x.', 7)]
+    sect(S, pI, c4=gt(pI, 8), c5=st(pI, 8), c7=perc(2, d), c8=perc(2, a))
+    for l1, l2 in (('reed', 'horn'), ('oboe', 'flute')):
+        sect(S, pA, c1=voice(hA, l1, 12), c3=pad(pA, 1, 'strings', 50, 66, 6), c4=gt(pA, 7), c5=st(pA, 8), c7=perc(8, d), c8=perc(8, a))
+        sect(S, pB, c1=voice(hB, l2, 12), c2=voice(harm(hB, CM, -2, pB), 'clarinet', 6), c3=pad(pB, 1, 'choir', 50, 66, 7), c4=gt(pB, 7), c5=st(pB, 8), c7=perc(8, d), c8=perc(8, a))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+def song_gallery():
+    """A minor, 84: the same song down in the mine: one voice calls half a line, three answer from further off; the pump keeps time"""
+    S = Song('gallery', 84)
+    pC, pR, pB = Prog('Am G'), Prog('F C G Am'), Prog('Dm Am F E Dm Am E Am')
+    call = bars(MI_CALL, 2)
+    ans = bars("o5 f4 e8 f8 a4 f4 | o5 e4 c8 d8 e2 | o5 d4 f8 d8 o4 b4 g4 | o4 a2. r4", 4)
+    hB = bars("o5 d2 f4 a4 | o5 e2. r4 | o5 c4 f4 a4 f4 | o5 e2 o4 b2 | o5 d4 f4 a4. g8 | o5 e2 c4 e4 | o4 b4 o5 d4 e4 g+4 | o4 a2. r4", 8)
+    pump = lambda n: perc(n, [('dum', 'X.......x.......', 9), ('timp', '........x.......', 5)])
+    drip = lambda pr, v: arp(pr, ['. . . 4 . . . .', '. 3 . . . . 5 .'], 12, 'drop', 57, v=v, g=0.5)
+    lo = lambda pr, v: bass(pr, '1 - - - 5 - - -', 12, 'sub', base=33, v=v)
+    sect(S, pC, c5=lo(pC, 8), c6=drip(pC, 7), c7=pump(2))
+    for lead in ('horn', 'reed'):
+        for _ in range(2):
+            sect(S, pC, c1=voice(call, lead, 11), c3=rests(pC.len), c5=lo(pC, 8), c6=drip(pC, 6), c7=pump(2))
+            sect(S, pR, c1=voice(ans, 'oboe', 8), c2=voice(harm(ans, CM, -2, pR), 'clarinet', 6), c3=voice(ans, 'horn', 5, oct=-1), c5=lo(pR, 8), c6=drip(pR, 6), c7=pump(4))
+        sect(S, pB, c1=voice(hB, 'flute', 10), c2=rests(pB.len), c3=pad(pB, 1, 'choir', 48, 64, 6), c5=lo(pB, 8), c6=drip(pB, 6), c7=pump(8))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+# the wood: an open tune that always comes to rest where it said it would. After the cutting it is the same tune, with bars gone out of it
+WH_A = ("o5 c4 g4 f+4 d4 | o5 e2 c2 | o5 d4 f+4 a4 f+4 | o5 g2. r4 | o5 e4 g4 b4 g4 | o5 a4. g8 e2 | o5 d4 e4 f+4 a4 | o5 g2 c2")
+WH_B = ("o5 e4 b4 a4 g4 | o5 f+2 d2 | o5 c4 e4 g4 e4 | o5 d2. r4 | o5 e4 g4 o6 c4 o5 b4 | o5 a2 f+2 | o5 g4 e4 d4 f+4 | o5 e2 c2")
+WHC_A, WHC_B = 'C C D G Em Am D C', 'Em D C G C D Em C'
+
+
+def song_whisper():
+    """C lydian, 76: the Whisperwood while it is still honest: a flute, a harp, leaves; every phrase ends where it said it would"""
+    S = Song('whisper', 76)
+    pI, pA, pB = Prog('C D'), Prog(WHC_A), Prog(WHC_B)
+    hA, hB = bars(WH_A, 8), bars(WH_B, 8)
+    LY = {0, 2, 4, 6, 7, 9, 11}
+    har = lambda pr, v: arp(pr, ['0 2 4 3 5 3 4 2', '0 2 3 4 5 4 3 2'], 12, 'harp', 48, v=v, g=1.0)
+    lv = [('shaker', ['x...x.x...x.x...', '..x...x.x...x.x.'], 3)]
+    sect(S, pI, c4=har(pI, 7), c5=low(pI, 5), c6=voice(chime_line(pI), 'chime', 4), c8=perc(2, lv))
+    for a, b in (('flute', 'clarinet'), ('piano2', 'flute')):
+        sect(S, pA, c1=voice(hA, a, 11), c3=pad(pA, 1, 'choir', 52, 67, 6), c4=har(pA, 7), c5=low(pA, 5), c6=voice(chime_line(pA), 'chime', 3), c8=perc(8, lv))
+        sect(S, pB, c1=voice(hB, b, 11), c2=voice(harm(hB, LY, -2, pB), 'horn', 5), c3=pad(pB, 1, 'strings', 52, 67, 6), c4=har(pB, 7), c5=low(pB, 5), c6=voice(chime_line(pB), 'chime', 3), c8=perc(8, lv))
+    S.melodic = [(1, 'lead'), (2, 'harm')]
+    return S
+
+
+def song_stumps():
+    """C, then not: the wood's tune with every other bar cut out, and a voice a half step off that says it is the same"""
+    S = Song('stumps', 60)
+    pA, pB = Prog(WHC_A), Prog(WHC_B)
+    hA, hB = bars(WH_A, 8), bars(WH_B, 8)
+    holes = lambda h, v, i: cat(*[voice(cut(h, k * BAR, (k + 1) * BAR), i, v) if k % 2 == 0 else rests(BAR) for k in range(8)])
+    wrong = lambda v: cat(*[cat(rests(3 * BAR), cat(rests(BAR // 2), voice(mel(m), 'ping', v))) for m in ('o6 c+4 c4', 'o5 b4 b-4')])
+    lo = lambda pr, v: bass(pr, '1 - - - - - - -', 12, 'sub', base=33, v=v)
+    for h, p, i in ((hA, pA, 'flute'), (hB, pB, 'clarinet')):
+        sect(S, p, c1=holes(h, 9, i), c3=pad(p, 1, 'choir', 48, 62, 4), c5=lo(p, 7), c6=wrong(4))
+    S.melodic = []
+    return S
+
+
+NEW = [song_title, song_workshop, song_hearths, song_naming, song_cellar, song_zero, song_kingsman, song_skirmish, song_scuffle, song_road, song_nonight, song_ironroot, song_gallery, song_whisper, song_stumps]
 SHARED = [band.song_dunes, band.song_tower, band.song_inn, band.song_victory, band.song_levelup, band.song_rest, band.song_gameover, band.song_join, band.song_treasure, band.song_tool]
 MORE_SFX = """sfx ticks
 1: @tink v15 o6 l32 e

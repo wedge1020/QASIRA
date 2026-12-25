@@ -451,17 +451,16 @@ namespace Qasira
             Party.RestAll();
             Party.Rested = "workshop";
             yield return Wait.Fade;
-            IEnumerator<int> kept = Story.ChapterEnds(Tr("End of chapter two: THE KING'S ROAD", "Fin del capítulo dos: EL CAMINO DEL REY", "Fin du chapitre deux : LA ROUTE DU ROI"),
-                Tr("It goes on from here when the next chapter is ready.", "Seguirá desde aquí cuando esté listo el próximo capítulo.", "Elle reprendra ici quand le prochain chapitre sera prêt."));
+            IEnumerator<int> kept = Story.ChapterEnds(Tr("End of chapter two: THE KING'S ROAD", "Fin del capítulo dos: EL CAMINO DEL REY", "Fin du chapitre deux : LA ROUTE DU ROI"), "");
             while (kept.MoveNext()) yield return kept.Current;
-            Synth.Play(Music.title);
-            Game.Go(new EndScene());
+            Game.Blink(() => f.Enter("workshop", 9, 8, Dir.Up));
             yield return 600;
         }
 
         // ================================================================ what the workshop and the town say in chapter two
         public static IEnumerator<int> DalilaTalks()
         {
+            if (Party.Is(Flag.CartReady)) { IEnumerator<int> now = Story3.DalilaTalks(); while (now.MoveNext()) yield return now.Current; yield break; }
             yield return Party.Is(Flag.Reported) ? Dalila("I'll make him his glass. I'll make it as well as I can. I just want it noted that I said no.", "Le haré el cristal. Lo haré lo mejor que sepa. Solo quiero que conste que dije que no.", "Je lui ferai son verre. Je le ferai du mieux que je peux. Je tiens seulement à ce qu'on note que j'ai dit non.") :
                 Party.Is(Flag.Lens) ? Dalila("Don't look at the sun with it. Don't let Tik look at the sun with it. Don't let Omar near it at all.", "No miréis el sol con ella. Que Tik no mire el sol con ella. Y que Omar ni se acerque.", "Ne regardez pas le soleil avec. Ne laissez pas Tik regarder le soleil avec. Et ne laissez pas Omar s'en approcher.") :
                 Dalila("There's a cold spot by those stairs. My tea goes off in it.", "Junto a esa escalera hay un rincón frío. Se me estropea el té.", "Il y a un coin froid près de cet escalier. Mon thé n'y résiste pas.");

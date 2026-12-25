@@ -95,6 +95,26 @@ namespace Qasira
             if (name == "hall" && !Party.Is(Flag.DinnerDone) && lamps) { Did(Flag.StarKey, Flag.DinnerDone); News("hall: dinner"); }
             if (name == "workshop" && Party.Is(Flag.DinnerDone) && !Party.Is(Flag.Lens)) { Did(Flag.Lens, Flag.Ram); News("workshop: the lens and the head"); }
             if (name == "startop" && !Party.Is(Flag.NightBack) && s.At[12 * a.W + 17]) { Party.Set(Flag.NightBack); News("startop: the night is back"); }
+            // chapter three: the cart, the mine, the wood
+            if (name == "workshop" && Party.Is(Flag.NightBack) && !Party.Is(Flag.CartReady)) { Did(Flag.Reported, Flag.StoneLaid, Flag.Chapter2Done, Flag.CartReady); world.Remove("town"); Visit("town", 14, 8); News("workshop: chapter three"); }
+            foreach (Npc n in a.Npcs) if (n.Id == "omar" && Party.Is(Flag.CartReady) && By(s, (int)n.X / 32, (int)(n.Y - 4) / 32)) {
+                if (name == "town") Visit("hills", 12, 31);
+                if (name == "hills") Visit("town", 29, 27);
+                if (Party.Is(Flag.MineShut)) Visit("wood", 14, 5);
+            }
+            if (name == "galleries" && !Party.Is(Flag.Pumped) && lamps) { Did(Flag.Pumped, Flag.SeenDry); world.Remove(name); Visit(name, 21, 29); News("galleries: the pump runs"); return; }
+            if (name == "vein" && !Party.Is(Flag.WardenDown) && s.At[8 * a.W + 17]) { Did(Flag.WardenDown, Flag.StarIron); News("vein: the warden, and the star iron"); }
+            if (name == "hills" && Party.Is(Flag.StarIron) && !Party.Is(Flag.MineShut) && By(s, 40, 10)) {
+                foreach (string m in new[] { "hills", "mine", "galleries", "vein" }) foreach (Chest c in world[m].A.Chests) if (!Party.IsChest(c.Id)) { Console.WriteLine($"{m}: the chest at {c.X},{c.Y} is left when the mine is shut"); }
+                Did(Flag.Axe, Flag.MineShut); News("hills: the axe; the mine is shut");
+            }
+            if (name == "heart" && !Party.Is(Flag.FortyCut)) {
+                int red = 0;
+                foreach (Prop p in a.Props) if (p.Kind == PropKind.Tree && By(s, p.X, p.Y)) red++;
+                if (red == 40) { foreach (Chest c in world["wood"].A.Chests) if (!Party.IsChest(c.Id)) Console.WriteLine($"wood: the chest at {c.X},{c.Y} is not reached before the cutting");
+                    Did(Flag.SeenHeart, Flag.FortyCut); world.Remove("wood"); world.Remove("heart"); Visit("heart", 17, 27); News("heart: forty trees"); return; }
+            }
+            if (name == "wood" && Party.Is(Flag.FortyCut) && !Party.Is(Flag.Chapter3Done) && By(s, 13, 4)) { Party.Set(Flag.Chapter3Done); News("wood: out again, and home"); }
             foreach (Warp w in a.Warps)
                 for (int j = 0; j < w.H; j++)
                     for (int i = 0; i < w.W; i++)
@@ -109,7 +129,7 @@ namespace Qasira
                 news = false;
                 var names = new List<string>();
                 foreach (string n in world.Keys) names.Add(n);
-                foreach (string n in names) Sweep(n, world[n]);
+                foreach (string n in names) if (world.ContainsKey(n)) Sweep(n, world[n]);
             }
             int bad = 0;
             foreach (string name in Area.Names) {
@@ -134,6 +154,7 @@ namespace Qasira
                         if (!f.IsBoss && Math.Sqrt(dx * dx + dy * dy) < 130) { Console.WriteLine($"{w.To}: {f.Info.Name} is too near the door from {s.A.Name}"); bad++; }
                     }
             if (!Party.Is(Flag.NightBack)) { Console.WriteLine("there is no way to the top of the tower"); bad++; }
+            if (!Party.Is(Flag.Chapter3Done)) { Console.WriteLine("there is no way to the end of chapter three"); bad++; }
             if (!Party.Is(Flag.TikWoke)) { Console.WriteLine("there is no way to number seven"); bad++; }
             Stop(bad == 0 ? "the world is whole" : $"{bad} things are wrong");
         }
@@ -241,6 +262,43 @@ namespace Qasira
         }
 #endif
 
+#if T_THREE
+        static void Three()
+        {
+            Chapters.Start(4);
+#if T_HILLS || T_FORGE || T_SHUT || T_MINE || T_VEIN
+            for (Flag f = Flag.SeenHills; f <= Flag.MineShut; f++) Party.Unset(f);
+            Did(Flag.CartReady);
+#endif
+#if T_FORGE || T_SHUT
+            Did(Flag.SeenHills, Flag.MetBashir, Flag.SeenMine, Flag.WardenDown, Flag.StarIron);
+#endif
+#if T_HILLS
+            Game.Current = new Field("hills", 12, 31, Dir.Up);
+#elif T_FORGE
+            Game.Current = new Field("hills", 40, 12, Dir.Up);
+#elif T_SHUT
+            Did(Flag.Axe);
+            Game.Current = new Field("hills", 45, 11, Dir.Up);
+#elif T_MINE
+            for (int n = 13 * Party.PerMap; n < 16 * Party.PerMap; n++) Party.Undo(n);
+            Game.Current = new Field("mine", 27, 13, Dir.Up);
+#elif T_VEIN
+            Did(Flag.SeenMine);
+            Game.Current = new Field("vein", 17, 11, Dir.Up);
+#elif T_HEART
+            Did(Flag.SeenWood);
+            Game.Current = new Field("heart", 17, 27, Dir.Up);
+#elif T_BACK
+            Did(Flag.SeenWood, Flag.SeenHeart, Flag.FortyCut);
+            Game.Current = new Field("wood", 41, 29, Dir.Up);
+#elif T_NIGHT
+            Did(Flag.SeenWood, Flag.SeenHeart, Flag.FortyCut, Flag.HeardLie);
+            Game.Current = new Field("workshop", 9, 9, Dir.Up);
+#endif
+        }
+#endif
+
         public static void Start()
         {
 #if T_SPANISH
@@ -254,6 +312,13 @@ namespace Qasira
             Game.Current = Chapters.Start(1);
 #elif T_CH2
             Game.Current = Chapters.Start(2);
+#elif T_CH3
+            Game.Current = Chapters.Start(3);
+#elif T_CH4
+            Game.Current = Chapters.Start(4);
+#elif T_THREE && !T_BALANCE
+            // T_THREE with T_HILLS, T_FORGE, T_SHUT, T_MINE, T_VEIN, T_HEART, T_BACK, T_NIGHT: a place of chapter three
+            Three();
 #elif T_ON
             // T_ON with T_DINNER, T_COURT, T_HALL, T_TOP, T_REPORT, T_STONE, T_LETTER, T_STAR1, T_STAR2, T_ROAD: a place of chapter two
             On();
@@ -272,6 +337,17 @@ namespace Qasira
 #if T_WORLD
             World();
 #elif T_BALANCE
+#if T_THREE
+            Try("spiders", 11, 2, FoeKind.OreSpider, FoeKind.OreSpider);
+            Try("coal", 11, 2, FoeKind.CoalGolem, FoeKind.GloomBat, FoeKind.OreSpider);
+            Try("cinders", 11, 2, FoeKind.Cinder, FoeKind.Cinder, FoeKind.OreSpider);
+            Try("WARDEN", 12, 2, FoeKind.Warden);
+            Try("WARDEN", 12, 3, FoeKind.Warden);
+            Try("wood", 12, 3, FoeKind.Toad, FoeKind.Glow, FoeKind.Glow);
+            Try("roots", 13, 3, FoeKind.MossGolem, FoeKind.MossGolem, FoeKind.Toad);
+            Try("ambush", 13, 3, FoeKind.MossGolem, FoeKind.Toad, FoeKind.Toad);
+            Stop("measured");
+#endif
             Try("the pit", 2, 0, FoeKind.Scorp, FoeKind.GlassScorp, FoeKind.Scorp);
             Try("ZERO", 5, 1, FoeKind.NumberZero);
             Try("road", 7, 1, FoeKind.Dust, FoeKind.Vulture, FoeKind.Vulture);

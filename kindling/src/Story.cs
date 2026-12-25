@@ -40,7 +40,7 @@ namespace Qasira
         static void AllFace(Field f, Actor o) { foreach (Actor a in f.Walkers) if (a != o) a.Face(o); }
 
         /// What time it is: the story moves the sun. 0 before breakfast, 1 noon, 2 evening, 3 night.
-        public static int Hour => Party.Is(Flag.Summoned) ? (!Party.Is(Flag.SeenRoad) ? 1 : !Party.Is(Flag.DinnerDone) ? 2 : !Party.Is(Flag.NightBack) ? 1 : !Party.Is(Flag.Reported) ? 0 : 2) :
+        public static int Hour => Party.Is(Flag.Chapter2Done) ? (Party.Is(Flag.Chapter3Done) || !Party.Is(Flag.CartReady) ? 0 : Party.Is(Flag.FortyCut) ? 3 : 1) : Party.Is(Flag.Summoned) ? (!Party.Is(Flag.SeenRoad) ? 1 : !Party.Is(Flag.DinnerDone) ? 2 : !Party.Is(Flag.NightBack) ? 1 : !Party.Is(Flag.Reported) ? 0 : 2) :
             Party.Is(Flag.ChapterDone) ? 0 : Party.Is(Flag.TikWoke) ? 3 : Party.Is(Flag.EyesDone) ? 2 : Party.Is(Flag.SandTaken) ? 1 : 0;
 
         /// Where a new game begins: Samira in her bed, asleep.
@@ -609,7 +609,7 @@ namespace Qasira
         public static IEnumerator<int> Town(Field f, Npc n)
         {
             int h = Hour;
-            string word = Party.Is(Flag.Summoned) ? Story2.TownWord(n.Id) : null;
+            string word = n.Id == "omar" ? null : Party.Is(Flag.CartReady) ? Story3.TownWord(n.Id) : Party.Is(Flag.Summoned) ? Story2.TownWord(n.Id) : null;
             if (word != null) {
                 yield return Dialog.Say(n.Id == "zara" ? "ZARA" : n.Id == "guard" ? Tr("GUARD", "GUARDIA", "GARDE") : Tr("KID", "NIÑA", "ENFANT"), -1, word);
                 yield break;
@@ -664,7 +664,7 @@ namespace Qasira
                                                    "Des lampistes ! Pour les lampistes, tout est à moitié prix. Après je double, sinon je mourrais de faim."),
                                     Tr("Show me", "A ver", "Montrez-moi"), Tr("Goodbye", "Adiós", "Au revoir"));
             if (Dialog.Picked != 0) yield break;
-            Game.Current = new ShopMenu(f, f.Map.Title, Party.Is(Flag.DinnerDone) ? 2 : 1);
+            Game.Current = new ShopMenu(f, f.Map.Title, Party.Is(Flag.CartReady) ? 3 : Party.Is(Flag.DinnerDone) ? 2 : 1);
             yield return 2;
             yield return Dialog.Say("HADI", -1, Tr("Tell Omar he owes me for the crowbar!", "¡Decidle a Omar que me debe la palanca!", "Dites à Omar qu'il me doit le pied-de-biche !"));
         }

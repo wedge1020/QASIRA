@@ -1,9 +1,9 @@
 # Kindling of Qasira: Before the Lamp
 
-An action RPG for the Vircon32, written in C# for v32cs: nine hundred years before [*Embers of Qasira*](../embers/README.md). Two chapters, "Number Seven" and "The King's Road", can be played from start to end
+An action RPG for the Vircon32, written in C# for v32cs: nine hundred years before [*Embers of Qasira*](../embers/README.md). Three chapters, "Number Seven", "The King's Road" and "Just the One", can be played from start to end
 in English, Spanish and French.
 
-![The title](docs/screenshots/title.png) ![Old Nurabad](docs/screenshots/town.png)
+![The title](docs/screenshots/title.png) ![Old Nurabad](docs/screenshots/town.png) ![The Whisperwood](docs/screenshots/wood.png)
 
     make            the cartridge, bin/KINDLINGofQASIRA.v32 (v32cs, v32cc, v32opt, v32as, python3)
     make OPT=       the same without v32opt: a second or two

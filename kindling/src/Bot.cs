@@ -56,7 +56,7 @@ namespace Qasira
             Field f = Field.Now;
             Console.WriteLine($"at {f.Player.X}, {f.Player.Y} next {Next(f.Map.Name)}");
             string flags = "";
-            for (int i = 0; i < 58; i++) flags += Party.Is((Flag)i) ? "1" : "0";
+            for (int i = 0; i < 75; i++) flags += Party.Is((Flag)i) ? "1" : "0";
             Console.WriteLine($"flags {flags} keys {Party.Keys[0]}");
             string h = "";
             for (int i = 0; i < 16; i++) h += Was[i] ? "1" : "0";
@@ -95,7 +95,7 @@ namespace Qasira
                 Party.Bag[0] = Math.Max(Party.Bag[0], 5);
                 Party.Bag[3] = Math.Max(Party.Bag[3], 1);
                 if (Party.All[0].Level > 6) Party.Bag[1] = Math.Max(Party.Bag[1], 3);
-                foreach (Hero h in Party.Members) { h.Weapon = Math.Max(h.Weapon, Math.Min(1, Party.All[0].Level / 3)); h.Armor = h.Weapon; }
+                foreach (Hero h in Party.Members) { h.Weapon = Math.Max(h.Weapon, Math.Min(Party.Is(Flag.CartReady) ? 3 : 1, Party.All[0].Level / 3)); h.Armor = h.Weapon; }
             }
             int mark = Progress();
             if (mark != lastMark) { lastMark = mark; idle = 0; }
@@ -271,7 +271,7 @@ namespace Qasira
                 }
             foreach (Prop p in a.Props) {
                 if (p.Gone) continue;
-                bool look = p.Kind == PropKind.Note && (a.Name == "dunes" ? Party.Is(Flag.MetDalila) && !Party.Is(Flag.SandTaken) :
+                bool look = p.Kind == PropKind.Tree && a is Heart || p.Kind == PropKind.Note && (a.Name == "hills" ? Party.Is(Flag.Axe) && !Party.Is(Flag.MineShut) : a.Name == "dunes" ? Party.Is(Flag.MetDalila) && !Party.Is(Flag.SandTaken) :
                             a.Name == "town" && p.Id == 2 && p.X == 6 && Party.Is(Flag.EyesDone) && !Party.Is(Flag.FlameTaken));
                 bool can = look || p.Kind == PropKind.Rock && Party.Is(Flag.Ram) || p.Kind == PropKind.Thorn && Party.Is(Flag.Lens) || p.Kind == PropKind.Lock && Party.Keys[a.Dungeon] > 0;
                 if (!can) continue;
@@ -284,7 +284,8 @@ namespace Qasira
             foreach (Lamp l in a.Lamps)
                 if (!l.Lit && f.Map.Wild && (!l.Crystal || Party.Is(Flag.Lens)) && (l.Order == 0 || l.Order == lit + 1) && (!l.Spool || a.SpoolsTurn) && Use(f, l.X, l.Y, Button.X, l.Spool ? 7 : 3)) { Say($"{a.Name}: lamp at {l.X},{l.Y}"); return true; }
             foreach (Npc n in a.Npcs) {
-                bool ask = n.Id == "dalila" && !Party.Is(Flag.MetDalila) || n.Id == "tik" || n.Id == "sahar" && !Party.Is(Flag.MetSahar);
+                bool ask = n.Id == "dalila" && !Party.Is(Flag.MetDalila) || n.Id == "tik" || n.Id == "sahar" && !Party.Is(Flag.MetSahar) || n.Id == "bashir" && (!Party.Is(Flag.MetBashir) || Party.Is(Flag.StarIron) && !Party.Is(Flag.Axe)) ||
+                    n.Id == "omar" && (a.Name == "town" ? Party.Is(Flag.CartReady) && !Party.Is(Flag.FortyCut) : a.Name == "hills" ? Party.Is(Flag.MineShut) && !Party.Is(Flag.FortyCut) : a.Name == "wood" && Party.Is(Flag.FortyCut));
                 if (ask && Use(f, (int)n.X / 32, (int)(n.Y - 4) / 32, Button.A, 1)) { Say($"{a.Name}: {n.Id}"); return true; }
             }
             foreach (Foe e in a.Foes) {

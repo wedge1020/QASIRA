@@ -8,23 +8,26 @@ namespace Qasira
 {
     public static class Quest
     {
-        public static readonly Flag[] Tools = { Flag.WhiteSand, Flag.GlassEyes, Flag.HomeFlame, Flag.StarKey, Flag.Lens, Flag.Ram, Flag.NightBall };
-        static readonly string[,] toolNames = { { "White Sand", "Glass Eyes", "Yunus's Lamp", "Tower Key", "Dalila's Lens", "Tik's Good Head", "The Night" }, { "Arena Blanca", "Ojos de Vidrio", "Luz de Yunus", "Llave de la Torre", "Lente de Dalila", "Cabeza Buena", "La Noche" }, { "Sable Blanc", "Yeux de Verre", "Lampe de Yunus", "Clé de la Tour", "Lentille de Dalila", "Bonne Tête de Tik", "La Nuit" } };
+        public static readonly Flag[] Tools = { Flag.WhiteSand, Flag.GlassEyes, Flag.HomeFlame, Flag.StarKey, Flag.Lens, Flag.Ram, Flag.NightBall, Flag.StarIron, Flag.Axe, Flag.FortyCut };
+        static readonly string[,] toolNames = { { "White Sand", "Glass Eyes", "Yunus's Lamp", "Tower Key", "Dalila's Lens", "Tik's Good Head", "The Night", "Star Iron", "Star-Iron Axe", "Heartwood" }, { "Arena Blanca", "Ojos de Vidrio", "Luz de Yunus", "Llave de la Torre", "Lente de Dalila", "Cabeza Buena", "La Noche", "Hierro Estelar", "Hacha Estelar", "Madera de Corazón" }, { "Sable Blanc", "Yeux de Verre", "Lampe de Yunus", "Clé de la Tour", "Lentille de Dalila", "Bonne Tête de Tik", "La Nuit", "Fer Stellaire", "Hache Stellaire", "Bois de Coeur" } };
         static readonly string[,] toolHelp = {
             { "From the old kiln pit. Dalila wants it, to blow number seven his eyes.", "Dalila's best. They keep the first thing you show them.",
               "The flame itself, not a copy. It is blue, and warm as a hand.",
               "Opens the Star Tower, at the east end of the King's road.", "The rod's spark (X) now burns thorns and wakes crystals.",
-              "Tik wears it. Face a cracked rock and press A: no more rock.", "It was taken out of the clock of the sky. It is heavy, and very quiet." },
+              "Tik wears it. Face a cracked rock and press A: no more rock.", "It was taken out of the clock of the sky. It is heavy, and very quiet.",
+              "It fell a long way to get here. Take it to Bashir, in the Ironroot Hills.", "Cuts heartwood. Cuts anything. Face it and press A.", "Forty trees, in four carts, for one lamp." },
             { "Del foso del horno viejo. Dalila la quiere para soplarle los ojos al número siete.", "Lo mejor de Dalila. Se quedan con lo primero que les enseñas.",
               "La llama misma, no una copia. Es azul, y tibia como una mano.",
               "Abre la Torre de las Estrellas, al este del camino del Rey.", "La chispa de la vara (X) quema zarzas y despierta cristales.",
-              "La lleva Tik. Ponte ante una roca agrietada y pulsa A: adiós, roca.", "La sacaron del reloj del cielo. Pesa, y está muy callada." },
+              "La lleva Tik. Ponte ante una roca agrietada y pulsa A: adiós, roca.", "La sacaron del reloj del cielo. Pesa, y está muy callada.",
+              "Ha caído de muy lejos. Llévaselo a Bashir, en las Colinas de Raíz de Hierro.", "Corta madera de corazón. Corta lo que sea. Ponte delante y pulsa A.", "Cuarenta árboles, en cuatro carros, para una lámpara." },
             { "De la fosse du vieux four. Dalila le veut, pour souffler ses yeux au numéro sept.", "Le plus bel ouvrage de Dalila. Ils gardent la première chose qu'on leur montre.",
               "La flamme elle-même, pas une copie. Elle est bleue, et tiède comme une main.",
               "Ouvre la Tour des Étoiles, à l'est de la route du Roi.", "L'étincelle du bâton (X) brûle les épines et éveille les cristaux.",
-              "Tik la porte. Face à un rocher fendu, appuyez sur A : plus de rocher.", "On l'a ôtée de l'horloge du ciel. Elle est lourde, et très silencieuse." },
+              "Tik la porte. Face à un rocher fendu, appuyez sur A : plus de rocher.", "On l'a ôtée de l'horloge du ciel. Elle est lourde, et très silencieuse.",
+              "Il est tombé de très haut. À porter à Bashir, dans les Collines de Racine-de-Fer.", "Elle coupe le bois de coeur. Elle coupe tout. Mettez-vous en face et appuyez sur A.", "Quarante arbres, dans quatre charrettes, pour une lampe." },
         };
-        static readonly int[] icons = { 12, 3, 16, 0, 3, 1, 12 };
+        static readonly int[] icons = { 12, 3, 16, 0, 3, 1, 12, 12, 13, 14 };
         public static string ToolName(int i) => toolNames[Now, i];
         public static string ToolHelp(int i) => toolHelp[Now, i];
         public static int Icon(int i) => icons[i];
@@ -34,7 +37,7 @@ namespace Qasira
             Flag t = Tools[i];
             if (!Party.Is(t)) return false;
             if (i < 3) return !(t == Flag.WhiteSand && Party.Is(Flag.EyesDone)) && !Party.Is(Flag.TikWoke);
-            return !(t == Flag.NightBall && Party.Is(Flag.NightBack));
+            return !(t == Flag.NightBall && Party.Is(Flag.NightBack)) && !(t == Flag.StarIron && Party.Is(Flag.Axe));
         }
 
         /// The Tools page's "what next".
@@ -57,7 +60,15 @@ namespace Qasira
             if (!Party.Is(Flag.NightBall)) return Tr("The night was put away in a chest: the tower's second floor, the east room.", "La noche está guardada en un cofre: segundo piso de la torre, sala del este.", "La nuit a été rangée dans un coffre : deuxième étage de la tour, salle de l'est.");
             if (!Party.Is(Flag.NightBack)) return Tr("Take the night up to the clock of the sky, at the top of the tower.", "Sube la noche al reloj del cielo, en lo alto de la torre.", "Montez la nuit à l'horloge du ciel, tout en haut de la tour.");
             if (!Party.Is(Flag.Reported)) return Tr("Tell the King how big the sky is.", "Dile al Rey cómo es de grande el cielo.", "Dites au Roi comme le ciel est grand.");
-            return Tr("Heartwood, for the kindling. That part of the story is still to come.", "Madera de corazón, para las astillas. Esa parte de la historia está por venir.", "Du bois de coeur, pour le petit bois. Cette partie de l'histoire reste à venir.");
+            if (!Party.Is(Flag.StoneLaid)) return Tr("The first stone, in the square.", "La primera piedra, en la plaza.", "La première pierre, sur la place.");
+            if (!Party.Is(Flag.SeenHills)) return Tr("Omar's cart, in the south-east of the square, goes to the Ironroot Hills.", "El carro de Omar, al sureste de la plaza, va a las Colinas de Raíz de Hierro.", "La charrette d'Omar, au sud-est de la place, va aux Collines de Racine-de-Fer.");
+            if (!Party.Is(Flag.WardenDown)) return Tr("Star iron, from the bottom of the mine. Its door is at the top of the Ironroot Hills.", "Hierro estelar, del fondo de la mina. La puerta está en lo alto de Raíz de Hierro.", "Du fer stellaire, au fond de la mine. Sa porte est tout en haut de Racine-de-Fer.");
+            if (!Party.Is(Flag.Axe)) return Tr("Take the star iron up to Bashir, at his forge by the mine.", "Lleva el hierro estelar a Bashir, a su fragua junto a la mina.", "Apportez le fer stellaire à Bashir, à sa forge près de la mine.");
+            if (!Party.Is(Flag.MineShut)) return Tr("Shut the door of the mine.", "Cierra la puerta de la mina.", "Fermez la porte de la mine.");
+            if (!Party.Is(Flag.SeenHeart)) return Tr("The heart of the Whisperwood. Omar has a cart; the wood will tell you the way.", "El corazón del Bosque Susurrante. Omar tiene un carro; el bosque os dirá el camino.", "Le coeur du Bois aux Murmures. Omar a une charrette ; le bois vous dira le chemin.");
+            if (!Party.Is(Flag.FortyCut)) return Field.Now.Map is Heart h && h.Count == 0 ? Tr("One tree. Just the one.", "Un árbol. Solo uno.", "Un arbre. Un seul.") : Tr("One more.", "Uno más.", "Encore un.");
+            if (!Party.Is(Flag.Chapter3Done)) return Tr("Home. Omar's cart is at the north end of the wood. Don't ask the wood.", "A casa. El carro de Omar está al norte del bosque. No le preguntéis al bosque.", "À la maison. La charrette d'Omar est au nord du bois. Ne demandez pas au bois.");
+            return Tr("The wick, from Qamar. That part of the story is still to come.", "La mecha, de Qamar. Esa parte de la historia está por venir.", "La mèche, de Qamar. Cette partie de l'histoire reste à venir.");
         }
 
         static int Tell(string en, string es, string fr) => Dialog.Tell(Tr(en, es, fr));
@@ -89,7 +100,7 @@ namespace Qasira
             case PropKind.Lock: return Unlock(f, p);
             case PropKind.Gate: return OneLine(Tr("Bars, and no keyhole. Something else must open this.", "Barrotes, y ninguna cerradura. Esto se abre de otra manera.",
                                                   "Des barreaux, et pas de serrure. Autre chose doit ouvrir ça."));
-            case PropKind.Tablet: case PropKind.Post: case PropKind.Note: return p.Text == null ? null : OneLine(p.Text);
+            case PropKind.Tablet: case PropKind.Post: case PropKind.Note: case PropKind.Fence: return p.Text == null ? null : OneLine(p.Text);
             }
             return null;
         }

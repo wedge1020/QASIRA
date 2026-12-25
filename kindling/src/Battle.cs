@@ -436,7 +436,7 @@ namespace Qasira
         void Fall(Unit t)
         {
             t.F.Dead = true;
-            t.F.Hidden = t.F.Kind != FoeKind.NumberZero;        // he only stops
+            t.F.Hidden = t.F.Kind != FoeKind.NumberZero && t.F.Kind != FoeKind.Warden;        // they only stop
             field.Burst(Gfx.Smoke, 4, t.A.X, t.A.Y, 6).Scale = t.F.IsBig ? 2 : 1;
             Synth.Sfx(Music.poof);
         }

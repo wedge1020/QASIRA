@@ -103,9 +103,10 @@ namespace Qasira
                 return;
             }
             if (listing) {
-                Gfx.Window(180, 254, 290, Chapters.Count * 22 + 20);
-                for (int i = 0; i < Chapters.Count; i++) Gfx.Text(222, 265 + i * 22, Chapters.Name(i), i == chapter ? Gfx.GoldInk : Gfx.Ink);
-                Gfx.Ui(Gfx.Hand, 216 + (Game.Frame / 12 & 1) * 2, 275 + chapter * 22);
+                int top = 341 - Chapters.Count * 22;
+                Gfx.Window(180, top - 11, 290, Chapters.Count * 22 + 20);
+                for (int i = 0; i < Chapters.Count; i++) Gfx.Text(222, top + i * 22, Chapters.Name(i), i == chapter ? Gfx.GoldInk : Gfx.Ink);
+                Gfx.Ui(Gfx.Hand, 216 + (Game.Frame / 12 & 1) * 2, top + 10 + chapter * 22);
                 return;
             }
             int y0 = 341 - Rows * 22;

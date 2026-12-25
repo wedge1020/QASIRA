@@ -221,6 +221,17 @@ namespace Qasira
             }
         }
 
+        /// Puts an order of the party's in line. Help (an item, a healing, a guard) goes before whatever the foes
+        /// still have waiting, or an ash would come five blows late; not in Hard.
+        void Line(Order o)
+        {
+            int i = orders.Count;
+            bool help = o.Guard || o.Item >= 0 && o.Item != (int)Item.Flask || o.Tech != null && (o.Tech.Aim == Aim.Ally || o.Tech.Aim == Aim.Party);
+            if (help && Party.Mode != Difficulty.Hard)
+                for (i = 0; i < orders.Count && !orders[i].By.IsFoe; ) i++;
+            orders.Insert(i, o);
+        }
+
         // ---- the player's side: menus
         void CloseMenu() { menu = Menu.None; chooser = null; draft = null; prompt = null; }
 
@@ -317,7 +328,7 @@ namespace Qasira
             }
             u.Queued = true;
             if (o.With != null) o.With.Queued = true;
-            orders.Add(o);
+            Line(o);
         }
 #endif
 
@@ -388,7 +399,7 @@ namespace Qasira
         {
             chooser.Queued = true;
             if (draft.With != null) draft.With.Queued = true;
-            orders.Add(draft);
+            Line(draft);
             CloseMenu();
         }
 

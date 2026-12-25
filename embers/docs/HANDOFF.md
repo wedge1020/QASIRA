@@ -357,8 +357,8 @@ Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
 - **The Shade as a hero** (id 4, row `Actor.ShadeRow`, portrait 7): quick, strong and thin. A new element, Dark. Seven techs, the last at level 24, and one each
   with Rafi (Eclipse) and Samira (Chiaroscuro). New ways: `Anim.Dark`, `Drain`, `Hush`.
 - **Gear, tier 7** for everybody (2600 rupees at Daoud's; three pieces in chests). Chests before the Salt's far side still give tier 6.
-- **Balance** (`-DT_BALANCE -DT_OIL -DT_AUTO`, Normal): packs leave 75 to 90% HP. The Weeper is meant for level 23 with tier 7: about nine fights in ten won by the
-  test player, who never guards.
+- **Balance** (`-DT_BALANCE -DT_OIL -DT_AUTO`, Normal): packs leave 75 to 90% HP. The Weeper was far too hard for a person and is much gentler since 2026-12-25: see
+  "The Weeper, gentler" below. **Measure a guardian with `-DT_HUMAN` (and `-DT_SLOW`), never only with the player who chooses at once.**
 - **Pictures** (`art/sea_art.py`, all stand-ins, only in places that were empty; every other pixel of the author's files is as it was): the Shade's and Number One's
   rows at (0, 896) in `actors.png`; three people of Marsa with 12 cells at (640, 576); lampfish, goad and crab at (640, 720); the Weeper, 2 by 2 cells of
   192x112, at (640, 608) in `actors2.png`; two tool pictures at (768, 576); tiles 510 and 511 (**`tiles.png` is full now**); Number One's portrait at (400, 288) in `ui.png`.
@@ -381,6 +381,19 @@ From his tester, in both games (`Battle.cs`):
 - Who was down when one battle ended (one that was fled) stood upright in the next. Everybody still walks to a place, but the fallen lie down there (`Battle.Update`); the `ko` test plays it.
 - **Arrows**, all at their own size: green, whose turn it is; yellow, whom one aims at and can change; red, everybody else it reaches (all of them, if there is nothing to choose). The colors
   are the one yellow arrow of `ui.png` multiplied (`Gfx.UiTinted`, `AlsoInk`, `TurnInk`). If a hero aims at himself, only the yellow one shows. `-DDEBUGSTART -DT_ARROWS` starts a battle to see them in.
+
+## The Weeper, gentler (2026-12-25)
+
+The author, on Normal: "Absolutely destroyed me ... I couldn't even give phoenix ash and HP replenishers fast enough." It had been tuned with a test player who chooses at once;
+with one who takes over a second (`-DT_HUMAN`), the party won one fight in four to one in two. Now all of them on Normal, and mostly 85 to 100% (65% at worst) with 2.5 seconds for each choice (`-DT_SLOW`, new);
+on Hard, with `-DT_HUMAN`, 85 to 100% from level 21, about half when the party comes at level 19 in old gear. `-DT_BALANCE -DT_WEEPER -DT_AUTO -DT_NORMAL` measures it.
+
+- **Help goes first** (`Battle.Line`, both games, every battle, Easy and Normal): an item, a healing or a guard goes before the blows that the foes have waiting. Before, orders were taken strictly
+  in turn, so with five foes an ash came up to five blows late. On Hard they still wait their turn. The `line` test (Embers) checks it.
+- **The goads** had a common foe's bonus on Normal and Hard, not a guardian's (`Foe.IsGuardian`; the Iron Warden's old mistake). They are also slower (speed 10 to 5), weaker (magic 58 to 44) and
+  have less health (850 to 650).
+- **The Weeper** acts less often (`FillGauges`), and hurts less (attack 92 to 84, magic 53 to 44).
+- With the slow player, who never guards, some earlier guardians on Normal (the Moon Serpent, the Sun King, the Shade, the Long Veil) win most fights. The author got past them all on Normal, so they were left alone: ask him.
 
 ## The expansion the author wanted (all done)
 

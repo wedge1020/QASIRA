@@ -236,8 +236,8 @@ namespace Qasira
             new FoeInfo("Brine Jelly", "Gelatina Salobre", "Gelée Saumâtre", 330, 80, 66, 20, 10, 290, 210, 0.8f, Element.Spark, Element.Ice, 0, Sheet.Small, 0, 0xFFFFC890, Trick.Venom, 3, "Sting", "Picadura", "Piqûre"),
             new FoeInfo("Black Eel", "Anguila Negra", "Anguille Noire", 270, 100, 60, 22, 19, 310, 250, 1.5f, Element.Spark, Element.Dark, 4, Sheet.Small, 3, 0xFFA07868, Trick.Bolt, 3, "Slow Lightning", "Rayo Lento", "Éclair Lent"),
             new FoeInfo("Anchor Golem", "Gólem del Ancla", "Golem à l'Ancre", 900, 112, 30, 38, 9, 700, 620, 0.7f, Element.Spark, Element.Ice, 3, Sheet.Big, 2, 0xFFD8B880, Trick.Slam, 3, "Drop Anchor", "Echar el Ancla", "Jeter l'Ancre"),
-            new FoeInfo("Goad", "Aguijón", "Aiguillon", 850, 60, 58, 26, 10, 700, 400, 0f, Element.Dark, Element.Light, -1, Sheet.Small4, 1, Color.White, Trick.Bolt, 1, "Look at the Light", "Mira la Luz", "Regarde la Lumière"),
-            new FoeInfo("The Weeper", "La Que Llora", "La Pleureuse", 4000, 92, 53, 30, 14, 1200, 0, 0f, Element.None, Element.None, -1, Sheet.Boss4, 0, Color.White, Trick.Guardian, 2, "The Whole Sea", "El Mar Entero", "La Mer Entière") { Calm = true },
+            new FoeInfo("Goad", "Aguijón", "Aiguillon", 650, 60, 44, 26, 5, 700, 400, 0f, Element.Dark, Element.Light, -1, Sheet.Small4, 1, Color.White, Trick.Bolt, 1, "Look at the Light", "Mira la Luz", "Regarde la Lumière"),
+            new FoeInfo("The Weeper", "La Que Llora", "La Pleureuse", 4000, 84, 44, 30, 14, 1200, 0, 0f, Element.None, Element.None, -1, Sheet.Boss4, 0, Color.White, Trick.Guardian, 2, "The Whole Sea", "El Mar Entero", "La Mer Entière") { Calm = true },
         };
     }
 
@@ -258,7 +258,7 @@ namespace Qasira
         public bool IsBig => Info.IsBig;
         public bool IsBoss => Info.IsBoss;
         /// Counts as a boss for the difficulty: the Iron Warden too, though it has a Big foe's picture.
-        public bool IsGuardian => IsBoss || Kind == FoeKind.IronWarden;
+        public bool IsGuardian => IsBoss || Kind == FoeKind.IronWarden || Kind == FoeKind.Goad;
         public int Height => IsBoss ? 130 : IsBig ? 74 : 40;
 
         public Foe(FoeKind k, float x, float y, int pack)

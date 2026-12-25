@@ -64,9 +64,11 @@ kscene keys 200 "kbd attach 2;run 40;kbd key z;run 40;kbd key space;run 40;kbd k
 scene levelup 100 "" "missing hp/mp: Easy 0/0 Normal 10/2 Hard 10/2" -DT_LEVELUP
 # who fell in a battle won gets up on Easy; on Normal and Hard only Rafi does, with 1 HP
 scene getup 100 "" "fallen, hp after a battle won: Easy 20,14 Normal 1,0 Hard 1,0" -DT_GETUP
-# a lost battle ends at the inn, rested, a quarter of the gold poorer
 # who was down when the last battle ended is lying down in the next one
 scene ko 3000 "" "the fallen lie" -DT_KO -DT_AUTO
+# help goes before the blows that the foes have waiting (Battle.Line), but not on Hard
+scene line 300 "" "help first: Easy yes, Normal yes, Hard no" -DT_LINE
+# a lost battle ends at the inn, rested, a quarter of the gold poorer
 scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 # every map, chest, foe and door can be reached, with the tools in the order the game gives them
 scene world 60000 "" "the world is whole" -DT_WORLD

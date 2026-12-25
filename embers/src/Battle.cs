@@ -225,13 +225,38 @@ namespace Qasira
             foreach (Unit u in l) {
                 if (!u.Alive) { u.Gauge = 0; continue; }
                 if (u.Gauge >= 100) continue;
-                u.Gauge += (0.22f + u.Spd * 0.026f) * (u.IsFoe && Party.Mode == Difficulty.Hard ? 1.12f : 1) * (u.Safe ? 0.4f + 0.15f * Goads : 1);
+                u.Gauge += (0.22f + u.Spd * 0.026f) * (u.IsFoe && Party.Mode == Difficulty.Hard ? 1.12f : 1) * (u.Safe ? 0.25f + 0.1f * Goads : 1);
                 if (u.Gauge >= 100) { u.Gauge = 100; if (!u.IsFoe) Synth.Sfx(Music.ready); }
             }
         }
 
         // what still hurts the Weeper: the fewer, the quieter it lies
         int Goads { get { int n = 0; foreach (Unit u in foes) if (u.Alive && !u.Safe) n++; return n; } }
+
+#if T_LINE
+        /// A test: two foes have their blows waiting, then somebody attacks, then somebody takes out an ash. Is the ash first?
+        public bool HelpIsFirst()
+        {
+            orders.Clear();
+            orders.Add(new Order { By = foes[0], Target = party[0] });
+            orders.Add(new Order { By = foes[1], Target = party[0] });
+            Line(new Order { By = party[0], Target = foes[0] });
+            var ash = new Order { By = party[1], Target = party[0], Item = (int)Item.Ash };
+            Line(ash);
+            return orders[0] == ash && orders[3].By == party[0];
+        }
+#endif
+
+        /// Puts an order of the party's in line. Help (an item, a healing, a guard) goes before whatever the foes
+        /// still have waiting, or an ash would come five blows late; not in Hard.
+        void Line(Order o)
+        {
+            int i = orders.Count;
+            bool help = o.Guard || o.Item >= 0 && o.Item != (int)Item.Flask || o.Tech != null && (o.Tech.Aim == Aim.Ally || o.Tech.Aim == Aim.Party);
+            if (help && Party.Mode != Difficulty.Hard)
+                for (i = 0; i < orders.Count && !orders[i].By.IsFoe; ) i++;
+            orders.Insert(i, o);
+        }
 
         // ---- the player's side: menus
         void CloseMenu() { menu = Menu.None; chooser = null; draft = null; prompt = null; }
@@ -243,7 +268,11 @@ namespace Qasira
 #if T_AUTO
                 foreach (Unit u in party) if (u.Ready) {
 #if T_HUMAN
+#if T_SLOW
+                    if (++autoWait < 150) return;       // and looks for the right thing
+#else
                     if (++autoWait < 75) return;        // someone who reads the menu first
+#endif
                     autoWait = 0;
 #endif
                     Auto(u);
@@ -329,7 +358,7 @@ namespace Qasira
             }
             u.Queued = true;
             if (o.With != null) o.With.Queued = true;
-            orders.Add(o);
+            Line(o);
         }
 #endif
 
@@ -400,7 +429,7 @@ namespace Qasira
         {
             chooser.Queued = true;
             if (draft.With != null) draft.With.Queued = true;
-            orders.Add(draft);
+            Line(draft);
             CloseMenu();
         }
 

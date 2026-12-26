@@ -41,7 +41,7 @@ about them; then the credits.
 
 **By keyboard.** A v32kbd, the keyboard adapter of the v32io project, plugged into gamepad port 3 works as a
 second pad: the pad on port 1 keeps working, and both can be used at once. The keys are also listed, in the language being played,
-on the Options page (Start, Options), which says whether a keyboard was found.
+on the Options page (Start, Options), as long as the keyboard is plugged in; without one the page does not mention it.
 
 | pad | keys | |
 |---|---|---|

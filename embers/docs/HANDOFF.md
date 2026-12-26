@@ -36,6 +36,7 @@ plays all of it on Normal with the pad: about 114 minutes in all, to level 21.
 Done on 2026-12-21 (each with its tests, all in this archive):
 
 - **Keyboard play**: a v32kbd on the third gamepad port acts as a second pad (`../engine/Keys.cs`, `Keys.Port = 2`).
+  Since 2026-12-26 the Options page lists its keys only while something is plugged into that port (the author's wish); a v32kbd does not say what it is, so a plain gamepad there counts too.
   The author counts ports from 1, as DesktopEmulator labels them: "port 3 (of 4)" is v32sim's port 2.
 - **Opening vignette**: five illustrated pages after New Game, English and Spanish, 16 s a page once the text is
   typed; START skips (`src/Vignette.cs`). The story text was a first draft for the author to shape.

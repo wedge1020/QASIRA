@@ -1,7 +1,8 @@
 // Keys.cs -- play by keyboard: a v32kbd (the v32io project's keyboard adapter) on gamepad port 3
 // works as a second pad. It is read once a frame (Main.cs) and its keys become the pad's buttons
 // (In and Pad, in Bot.cs and Main.cs), so the gamepad on port 0 works as before, and both can be
-// used at once. The keys are listed on the Options page (Start, Options) and in README.md.
+// used at once. The keys are listed on the Options page (Start, Options), while it is
+// plugged in, and in README.md.
 using System;
 using Vircon32;
 using static Qasira.Lang;
@@ -103,12 +104,13 @@ namespace Qasira
             for (int b = 0; b < 11; b++) held[b] = on[b] ? held[b] + 1 : 0;
         }
 
-        /// The keys, for the Options page: a window at (x, y), 608 by 142.
+        /// The keys, for the Options page: a window at (x, y), 608 by 142. Nothing while no keyboard is plugged in.
         public static void DrawHelp(int x, int y)
         {
+            if (!connected) return;
             Gfx.Window(x, y, 608, 142);
             Gfx.Text(x + 20, y + 6, Tr("Keyboard (v32kbd on gamepad port 3):", "Teclado (v32kbd en el puerto 3):", "Clavier (v32kbd sur le port 3) :"), Gfx.GoldInk);
-            Gfx.Text(x + 400, y + 6, connected ? Tr("connected", "conectado", "branché") : Tr("not found", "no está", "absent"), connected ? Gfx.GreenInk : Gfx.Dim);
+            Gfx.Text(x + 400, y + 6, Tr("connected", "conectado", "branché"), Gfx.GreenInk);
             string[] rows = {
                 Tr("Walk, choose", "Andar, elegir", "Marcher, choisir"), Tr("arrows or W A S D", "flechas o W A S D", "flèches ou W A S D"),
                 Tr("Talk, sabre, OK (A)", "Hablar, sable, aceptar (A)", "Parler, sabre, OK (A)"), Tr("Z, J, Space, Enter", "Z, J, Espacio, Intro", "Z, J, Espace, Entrée"),

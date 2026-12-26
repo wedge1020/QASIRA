@@ -249,6 +249,8 @@ namespace Qasira
             sam.Pose = -1;
             yield return 70;
             Party.Set(Flag.MineShut);
+            // nobody may wake up behind that door
+            if (Party.Rested == "mine" || Party.Rested == "galleries" || Party.Rested == "vein") Party.Rest("hills", -1);
             sam.Dir = Dir.Down;
             yield return Yunus("It's very neat.", "Ha quedado muy pulcro.", "C'est très soigné.");
             yield return Samira("Isn't it?", "¿A que sí?", "N'est-ce pas ?");
@@ -717,7 +719,7 @@ namespace Qasira
             yield return 10;
             Party.Set(Flag.Chapter3Done);
             Party.RestAll();
-            Party.Rested = "workshop";
+            Party.Rest("workshop", -1);
             yield return Wait.Fade;
             IEnumerator<int> kept = Story.ChapterEnds(Tr("End of chapter three: JUST THE ONE", "Fin del capítulo tres: SOLO UNO", "Fin du chapitre trois : UN SEUL"),
                 Tr("It goes on from here when the next chapter is ready.", "Seguirá desde aquí cuando esté listo el próximo capítulo.", "Elle reprendra ici quand le prochain chapitre sera prêt."));

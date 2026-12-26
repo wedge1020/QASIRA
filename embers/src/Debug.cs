@@ -248,6 +248,13 @@ namespace Qasira
                 first += (d > 0 ? ", " : " ") + new[] { "Easy", "Normal", "Hard" }[d] + (lf.Fight.HelpIsFirst() ? " yes" : " no");
             }
             Stop(first);
+#elif T_REST
+            foreach (int c in new[] { 1, 5, 14, 20 }) {
+                Chapters.Apply(c, Difficulty.Normal);
+                Checkpoint.Everywhere($"chapter {c}", c == 5 || c == 20);
+                Console.WriteLine($"chapter {c}: {Checkpoint.Result()}");
+            }
+            Stop(Checkpoint.Result());
 #elif T_KO || T_ARROWS
             // T_KO: a battle that two of the party come to on their backs. T_ARROWS: one to look at the arrows in
             Party.Join(2);
@@ -560,7 +567,7 @@ namespace Qasira
             Act2Party(19);
             Game.Current = new FloorShow();
 #elif T_SAVE
-            // a save (0x5144) comes back as it went: who walks, in which order, the flags, the language, the map
+            // a save comes back as it went: who walks, in which order, the flags, the language, the map
             Act2Party(16);
             Atlas.Reveal("wilds");
             int cells = Atlas.Count();

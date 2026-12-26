@@ -70,38 +70,15 @@ namespace Qasira
             Enter(area, x, y, dir);
         }
 
-        /// Where a saved game goes on: beside the place it was kept.
-        public static Field Wake(string area)
+        /// Where the party goes on: on the very spot where it last rested (Checkpoint.cs).
+        public static Field Wake(string area, int spot)
         {
-            switch (area) {
-            case "dunes": return new Field(area, 18, 16, Dir.Down);
-            case "cistern": return new Field(area, 26, 7, Dir.Down);
-            case "deep": return new Field(area, 21, 16, Dir.Down);
-            case "canyon": return new Field(area, 31, 20, Dir.Down);
-            case "tower": return new Field(area, 17, 24, Dir.Up);
-            case "orrery": return new Field(area, 21, 16, Dir.Down);
-            case "marsh": return new Field(area, 49, 22, Dir.Left);
-            case "shrine": return new Field(area, 16, 18, Dir.Down);
-            case "pool": return new Field(area, 20, 13, Dir.Down);
-            case "palace": return new Field(area, 17, 13, Dir.Down);
-            case "throne": return new Field(area, 18, 14, Dir.Down);
-            case "inn2": return new Field(area, 8, 6, Dir.Down);
-            case "wilds": return new Field(area, 44, 20, Dir.Down);
-            case "mine": return new Field(area, 17, 17, Dir.Up);
-            case "mine2": return new Field(area, 20, 15, Dir.Down);
-            case "salt": return new Field(area, 28, 13, Dir.Down);
-            case "inn3": return new Field(area, 8, 6, Dir.Down);
-            case "loom": return new Field(area, 21, 28, Dir.Up);
-            case "loom2": return new Field(area, 7, 26, Dir.Up);
-            case "veil": return new Field(area, 20, 21, Dir.Up);
-            case "shore": return new Field(area, 4, 17, Dir.Right);
-            case "marsa": case "inn4": return new Field("inn4", 8, 6, Dir.Down);
-            case "stair": return new Field(area, 21, 5, Dir.Down);
-            case "black": return new Field(area, 8, 5, Dir.Down);
-            case "seabed": return new Field(area, 17, 24, Dir.Up);
-            case "heart": return new Field(area, 13, 29, Dir.Down);
-            default: return new Field("inn", 8, 6, Dir.Down);
-            }
+            // the inns, for saves that do not know the spot: before the counter
+            if (area == "marsa") area = "inn4";
+            if (area == "inn2" || area == "inn3" || area == "inn4") { if (spot < 0) spot = Checkpoint.Pack(8, 6); }
+            if (area == "inn" && spot < 0) spot = Checkpoint.Pack(8, 6);
+            int at = Checkpoint.Resolve(area, spot);
+            return at < 0 ? new Field("inn", 8, 6, Dir.Down) : Checkpoint.Quiet(new Field(area, at % 1024, at / 1024, Dir.Down));
         }
 
         public bool Busy => script != null || Dialog.Open;
@@ -245,9 +222,9 @@ namespace Qasira
         }
 
         // ---- a frame
+        public override bool Played => true;
         public override void Update()
         {
-            Game.PlayFrames++;
 #if T_TALK
             if (Game.Frame == 240) Debug.Stop($"talks {Runs}, {(Busy ? "still talking" : "over")}");
 #endif

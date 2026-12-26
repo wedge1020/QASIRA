@@ -572,7 +572,7 @@ namespace Qasira
             yield return 160;
             Party.Set(Flag.ChapterDone);
             Party.RestAll();
-            Party.Rested = "workshop";
+            Party.Rest("workshop", -1);
             foreach (Actor a in f.Walkers) a.Hidden = false;
             f.Map.Npcs.Remove(s);
             Game.Blink(() => { foreach (Actor a in f.Walkers) { a.X = 9 * 32 + 16; a.Y = 7 * 32 + 28; a.Dir = Dir.Down; } f.FillTrail(); });
@@ -684,7 +684,7 @@ namespace Qasira
                 while (Synth.IsPlaying(Music.rest)) yield return 10;
                 f.PlayMusic();
             }
-            Party.Rested = f.Map.Name;
+            Party.Rest(f.Map.Name, Checkpoint.Under(f.Player));
             Party.Save(f.Map.Name);
             Synth.Sfx(Music.save);
             yield return Tell("Your story is saved.", "Tu historia está guardada.", "Votre histoire est sauvegardée.");
@@ -727,7 +727,7 @@ namespace Qasira
         public static IEnumerator<int> SaveLantern(Field f)
         {
             Party.RestAll();
-            Party.Rested = f.Map.Name;
+            Party.Rest(f.Map.Name, Checkpoint.Under(f.Player));
             Synth.Sfx(Music.heal);
             foreach (Actor a in f.Walkers) f.Burst(Gfx.Heal, 4, a.X, a.Y, 8);
             yield return Dialog.Ask(null, -1, Tr("One of the workshop's lanterns, still burning. Its warmth heals everyone.\nSave your story?", "Uno de los faroles del taller, aún encendido. Su calor os cura a todos.\n¿Guardar tu historia?",
@@ -754,7 +754,7 @@ namespace Qasira
             else {
                 Party.Gold -= lost;
                 Party.RestAll();
-                Game.Go(Field.Wake(Party.Rested));
+                Game.Go(Field.Wake(Party.Rested, Party.RestSpot));
             }
             yield return 600;
         }

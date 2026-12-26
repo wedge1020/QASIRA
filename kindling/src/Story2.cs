@@ -449,7 +449,7 @@ namespace Qasira
             yield return 10;
             Party.Set(Flag.Chapter2Done);
             Party.RestAll();
-            Party.Rested = "workshop";
+            Party.Rest("workshop", -1);
             yield return Wait.Fade;
             IEnumerator<int> kept = Story.ChapterEnds(Tr("End of chapter two: THE KING'S ROAD", "Fin del capítulo dos: EL CAMINO DEL REY", "Fin du chapitre deux : LA ROUTE DU ROI"), "");
             while (kept.MoveNext()) yield return kept.Current;

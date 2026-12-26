@@ -91,6 +91,7 @@ namespace Qasira
             Game.Go(new Field("town", 21, 12, Dir.Up));
         }
 
+        public override bool Played => true;
         public override void Update()
         {
             t++;

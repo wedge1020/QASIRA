@@ -68,23 +68,12 @@ namespace Qasira
             Enter(area, x, y, dir);
         }
 
-        /// Where a saved game goes on: beside the place it was kept.
-        public static Field Wake(string area)
+        /// Where the party goes on: on the very spot where it last rested (Checkpoint.cs).
+        public static Field Wake(string area, int spot)
         {
-            switch (area) {
-            case "cellar": return new Field(area, 5, 5, Dir.Down);
-            case "cellar2": return new Field(area, 17, 21, Dir.Up);
-            case "dunes": return new Field(area, 24, 6, Dir.Down);
-            case "road": return new Field(area, 36, 15, Dir.Down);
-            case "star1": return new Field(area, 18, 21, Dir.Up);
-            case "star2": return new Field(area, 17, 20, Dir.Up);
-            case "hills": return new Field(area, 11, 30, Dir.Up);
-            case "mine": return new Field(area, 17, 17, Dir.Up);
-            case "galleries": return new Field(area, 21, 28, Dir.Up);
-            case "vein": return new Field(area, 20, 15, Dir.Up);
-            case "wood": return new Field(area, 39, 29, Dir.Up);
-            default: return new Field("workshop", 9, 7, Dir.Down);
-            }
+            if (area == "workshop" && spot < 0) spot = Checkpoint.Pack(9, 7);
+            int at = Checkpoint.Resolve(area, spot);
+            return at < 0 ? new Field("workshop", 9, 7, Dir.Down) : Checkpoint.Quiet(new Field(area, at % 1024, at / 1024, Dir.Down));
         }
 
         public bool Busy => script != null || Dialog.Open;
@@ -227,9 +216,9 @@ namespace Qasira
         }
 
         // ---- a frame
+        public override bool Played => true;
         public override void Update()
         {
-            Game.PlayFrames++;
 #if T_TALK
             if (Game.Frame == 240) Debug.Stop($"talks {Runs}, {(Busy ? "still talking" : "over")}");
 #endif

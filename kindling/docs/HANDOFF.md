@@ -20,6 +20,8 @@ Gone: classes, the painted map of the land (the map page draws the open places f
 spools, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks and the good head (`Ram`), thorns, crystals and the lens (`Lens`). Since chapter three: heartwood and the axe.
 **Carried over from QASIRA**: the stairs fix (`Battle.Place` and `Area.WayOut`, `Field.stay`, a second's peace after a door). `world` fails on a pack too near an arrival; `stairs` plays the case.
 The fallen lie down in the next battle too (`ko`), and the arrows are green (whose turn), yellow (the target), red (whom else it reaches): 2026-12-25, both games.
+Time played (Start, Options) is the real time on every screen of the adventure since the same evening (`Game.Clock`, `Scene.Played`; the `clock` test).
+Saves keep the very tile the party rested on (`../engine/Checkpoint.cs`, `Party.Rest`; 2026-12-26; the `rest` test); whoever rested in the mine wakes in the hills once its door is shut (`Story3.ShutMine`).
 Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guard goes before the blows the foes have waiting; 2026-12-25, both games.
 
 | file | what it holds |
@@ -38,7 +40,7 @@ Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guar
 
 - **Hours**: `Story.Hour` (0 before breakfast, 1 noon, 2 evening, 3 night) follows the flags, and tints every map.
 - **Looking at things**: `PropKind.Note` is an unseen prop on something that has its picture; `Area.Look` answers for one with an `Id`.
-- **Saves**: version 0x4C01, no older ones. Flags are kept by number: append only. A new map: append to `Area.Names`, give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
+- **Saves**: version 0x4C02 (the resting spot); 0x4C01 still loads. Flags are kept by number: append only. A new map: append to `Area.Names`, give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
 - **People** are `gfx/cast.png`: rows Samira, Yunus, Dalila, Omar, the King's man, Number One, Zara, the King, Sahar (one more is free), faces at (640, 0), numbers 40 and up (one free).
   Things that stand still (`Npc.Pic`): Samira asleep in her bed, the glass on Dalila's bench. `Npc.Statue` is a guardian's picture in stone.
 - **The end of a chapter**: `Story.ChapterEnds` offers to save; then `Enter("workshop")`, whose `Arrive` begins the next one. So a save made there goes on with it.

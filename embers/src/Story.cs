@@ -264,7 +264,7 @@ namespace Qasira
                 while (Synth.IsPlaying(Music.rest)) yield return 10;
                 f.PlayMusic();
             }
-            Party.Rested = f.Map.Name;
+            Party.Rest(f.Map.Name, Checkpoint.Under(f.Player));
             Party.Save(f.Map.Name);
             Synth.Sfx(Music.save);
             yield return Keeper("There, all written down. Mind the step on your way out!", "Listo, todo anotado. ¡Cuidado con el escalón al salir!",
@@ -401,7 +401,7 @@ namespace Qasira
         public static IEnumerator<int> SaveLantern(Field f)
         {
             Party.RestAll();
-            Party.Rested = f.Map.Name;
+            Party.Rest(f.Map.Name, Checkpoint.Under(f.Player));
             Synth.Sfx(Music.heal);
             foreach (Actor a in f.Walkers) f.Burst(Gfx.Heal, 4, a.X, a.Y, 8);
             yield return Dialog.Ask(null, -1, Tr("A small flame, still burning out here on its own. Its warmth heals everyone.\nSave your story?", "Una pequeña llama que sigue ardiendo aquí sola. Su calor os cura a todos.\n¿Guardar tu historia?",
@@ -427,7 +427,7 @@ namespace Qasira
             else {
                 Party.Gold -= lost;
                 Party.RestAll();
-                Game.Go(Field.Wake(Party.Rested));
+                Game.Go(Field.Wake(Party.Rested, Party.RestSpot));
             }
             yield return 600;
         }

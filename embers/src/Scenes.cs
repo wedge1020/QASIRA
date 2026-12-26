@@ -88,7 +88,7 @@ namespace Qasira
             try {
                 Party.Load();
                 Synth.Sfx(Music.confirm);
-                Game.Go(Field.Wake(Party.AreaName));
+                Game.Go(Field.Wake(Party.AreaName, Party.AreaName == Party.Rested ? Party.RestSpot : -1));
             } catch (SaveException e) {
                 Synth.Sfx(Music.buzz);
                 note = e.Message;
@@ -163,6 +163,7 @@ namespace Qasira
             if (page == MapPage) Atlas.Open(f);
         }
 
+        public override bool Played => true;
         public override void Update()
         {
             if (choosing) {
@@ -223,7 +224,7 @@ namespace Qasira
             if (field.Map.Name == Party.Rested) { Synth.Sfx(Music.buzz); return; }
             Party.Bag[(int)Item.Bell]--;
             Synth.Sfx(Music.save);
-            Game.Go(Field.Wake(Party.Rested));
+            Game.Go(Field.Wake(Party.Rested, Party.RestSpot));
         }
 
         void Use(Hero h)
@@ -341,8 +342,7 @@ namespace Qasira
             Gfx.Text(72, 102, TitleScene.OptionsHelp((int)Party.Mode), Gfx.Dim);
             Gfx.Text(72, 136, Tr("Language: < English >", "Idioma: < Español >", "Langue : < Français >"), at == 1 ? Gfx.GoldInk : Gfx.Ink);
             Gfx.Ui(Gfx.Hand, 64, at == 0 ? 88 : 146);
-            int sec = Game.PlayFrames / 60;
-            Gfx.Text(72, 176, $"{Tr("Time", "Tiempo", "Temps ")}: {sec / 3600:D2}:{sec / 60 % 60:D2}:{sec % 60:D2}", Gfx.Dim);
+            Gfx.Text(72, 176, Tr("Time played: ", "Tiempo de juego: ", "Temps de jeu : ") + Game.PlayTime());
             Keys.DrawHelp(16, 212);
         }
 
@@ -419,6 +419,7 @@ namespace Qasira
                            : $"{h.Name}: {Tr("Attack", "Ataque", "Attaque")} {h.Attack} > {h.Attack + 6}, {Tr("Magic", "Magia", "Magie")} {h.Magic} > {h.Magic + 4}";
         }
 
+        public override bool Played => true;
         public override void Update()
         {
             Goods(at, out string name, out int price, out _);
@@ -548,8 +549,7 @@ namespace Qasira
                 }
             }
             if (t > Done) {
-                int sec = Game.PlayFrames / 60;
-                Gfx.Centered(320, 16, $"Rafi: {Tr("level", "nivel", "niveau")} {Party.All[0].Level}    {Tr("time", "tiempo", "temps")} {sec / 3600}:{sec / 60 % 60:D2}:{sec % 60:D2}", Gfx.Dim);
+                Gfx.Centered(320, 16, $"Rafi: {Tr("level", "nivel", "niveau")} {Party.All[0].Level}    {Tr("time", "tiempo", "temps")} {Game.PlayTime()}", Gfx.Dim);
             }
         }
     }

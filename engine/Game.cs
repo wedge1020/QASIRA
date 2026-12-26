@@ -12,13 +12,15 @@ namespace Qasira
         public virtual void Enter() { }
         public abstract void Update();
         public abstract void Draw();
+        /// Does the time on this screen count as play (Game.PlayFrames)? The title, the cast and the credits do not.
+        public virtual bool Played => false;
     }
 
     public static class Game
     {
         public static Scene Current;
         public static int Frame;                // frames since power-on
-        public static int PlayFrames;           // frames of this adventure (kept in the save)
+        public static int PlayFrames;           // sixtieths of a second played in this adventure (kept in the save; Clock)
         public static Random Rnd = new Random(Time.Seed());
 
         static Scene next;
@@ -50,6 +52,26 @@ namespace Qasira
             }
         }
 
+        static int clock;                       // the console's frame counter, the last time Clock looked
+        /// Counts the time that really went by, dropped frames too, on every screen that is part of the adventure.
+        static void Clock()
+        {
+#if T_BOT
+            int gone = 1;                       // it does not wait for frames: each step is one
+#else
+            int now = Time.FrameCounter(), gone = now - clock;
+            clock = now;
+#endif
+            if (Current.Played && gone > 0) PlayFrames += gone;
+        }
+
+        /// The time played, for a page: 12:34:56.
+        public static string PlayTime()
+        {
+            int s = PlayFrames / 60;
+            return $"{s / 3600}:{s / 60 % 60:D2}:{s % 60:D2}";
+        }
+
         static void Main()
         {
             Gfx.Init();
@@ -62,6 +84,10 @@ namespace Qasira
 #endif
             while (true) {
                 Frame++;
+                Clock();
+#if T_CLOCK
+                if (Frame == 900) Debug.Stop("played " + PlayTime());       // most of it in the pause menu
+#endif
 #if T_BOT
                 Bot.Think();
 #else

@@ -425,6 +425,17 @@ namespace Qasira
             for (int i = 0; i < 90; i++) { Game.Frame++; kf.Update(); }
             Stop(kf.Fight != null && kf.Fight.FallenLie() ? "the fallen lie" : "somebody stands who should lie, or lies who should stand");
 #endif
+#elif T_REST
+            Chapters.Start(0); Checkpoint.Everywhere("chapter one", false);
+            for (int c = 1; c < Chapters.Count; c++) {
+                Party.NewGame();
+                Chapters.Start(c);
+                Checkpoint.Everywhere($"start {c}", c > 2);
+            }
+            Party.Set(Flag.Pumped); Party.Set(Flag.FortyCut);
+            Checkpoint.Everywhere("the wood cut", true);
+            // rested in the mine, and then its door was shut for good: not behind it (Story3.ShutMine)
+            Stop(Checkpoint.Result());
 #elif T_FALL
             Party.Gold = 90;
             Game.Current = new Field("dunes", 24, 3, Dir.Down);

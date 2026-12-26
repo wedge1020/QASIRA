@@ -86,6 +86,7 @@ namespace Qasira
             Game.Go(Story.Begin());
         }
 
+        public override bool Played => true;
         public override void Update()
         {
             t++;

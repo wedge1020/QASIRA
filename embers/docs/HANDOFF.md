@@ -121,6 +121,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Main.cs` | the cartridge lines: title, save id, pictures, songs |
 | `src/Pictures.cs` | the pictures only this game has: the other half of `../engine/Gfx.cs` (`OwnRegions`, `OwnFace`, `OwnTool`) |
 | `../engine/Game.cs` | the game loop, fades (`Game.Blink`, then `yield return Wait.Fade` in scripts) |
+| `../engine/Checkpoint.cs` | where the party goes on after Continue, a defeat or the bell |
 | `src/Field.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
 | `src/Area.cs` | the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
 | `src/Maps.cs` | town, rooms (inn/shop/guild, shared by Reedhaven), dunes, cistern, deep |
@@ -128,7 +129,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Story.cs`, `src/Quest.cs` | scripts (C# iterators: `yield return` a frame count, `Wait.Talk`, `Wait.Walk`, `Wait.Fade`); `Quest.Hint()` is the Tools page's "what next" |
 | `src/Battle.cs` | battles on the field map, techs, guardians' tricks, victory and defeat |
 | `src/People.cs` | actors, NPCs, foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
-| `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3, the Shade 4), items, gear, techs, flags, difficulty, saving (`Version = 0x5146`) |
+| `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3, the Shade 4), items, gear, techs, flags, difficulty, saving (`Version = 0x5147`) |
 | `src/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
 | `../engine/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es, fr)` everywhere for the three languages (`../engine/Lang.cs`) |
 | `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, in three languages; a line that begins with `*` is a gold heading; no count to keep in step |
@@ -154,7 +155,7 @@ Rules that matter when you add content:
 - **Per-map state** (chests, broken rocks, opened locks) uses ids `map number * Party.PerMap + n`; `Party.Maps = 40`.
   Numbers 0 to 7 are the first act's regions, 8 the cistern, 9 the dunes, 10 the wilds, 11, 15 and 12 the mine's
   floors, 13 the graveyard, 14 the Ironroot Hills, 16 and 17 the Whisperwood, 18 the Salt, 19 Qamar, 20 to 22 the House of Looms, 23 the far shore, 24 Marsa, 25 to 27 under the Salt; 28 to 39 are free. More than that changes the save size: bump `Version` and keep loading the older ones.
-- **Saves**: 0x5146 has five heroes, 40 maps, 160 flags and a fifth place for small keys. 0x5145 adds what was seen of the labyrinths. 0x5144 has 24 maps and what the map page shows. 0x5143 (still loads; its wilds and mine are shut again,
+- **Saves**: 0x5147 adds the tile the party rested on (`Party.RestSpot`, before the flags). 0x5146 has five heroes, 40 maps, 160 flags and a fifth place for small keys. 0x5145 adds what was seen of the labyrinths. 0x5144 has 24 maps and what the map page shows. 0x5143 (still loads; its wilds and mine are shut again,
   because they were laid out anew) had four heroes, the members in their walking order, 128 flags (last, so that
   `PeekLanguage` can count back to `Spanish`) and 16 maps. 0x5142 (three heroes, 96 flags, 12 maps) and 0x5141 still
   load.
@@ -394,6 +395,31 @@ on Hard, with `-DT_HUMAN`, 85 to 100% from level 21, about half when the party c
   have less health (850 to 650).
 - **The Weeper** acts less often (`FillGauges`), and hurts less (attack 92 to 84, magic 53 to 44).
 - With the slow player, who never guards, some earlier guardians on Normal (the Moon Serpent, the Sun King, the Shade, the Long Veil) win most fights. The author got past them all on Normal, so they were left alone: ask him.
+
+## Time played, and the archive (2026-12-25, evening)
+
+- **Time played** (Start, Options; also at the credits): the real time, dropped frames too, on every screen of the adventure: the opening, walking, talk, battles, Start pages,
+  shops, fades. `Game.Clock` counts it for a scene that is `Played`; the title, the cast and the credits are not. It goes into the save as before (`Game.PlayFrames`, no new save version).
+  Before, it stood still in the pages, the shops, the opening and the fades. Time since the last save is lost with it if the console is switched off. A **chapter from the title starts at 0:00:00** (before: at the
+  minutes the test player had needed), so only a New Game gives the length of the whole. Both games; the `clock` test.
+- **`make archive`** keeps one archive: once the new one is written, other `../QASIRA-project-<eight digits>.zip` are removed, and nothing else.
+- **The author's pictures, second round of 2026-12-25** (Embers): the Weeper, the Long Veil, the moth and the loom (`actors2.png`), lampfish, goad and crab (`actors.png`), and the wick's and the sea's
+  tiles in the last rows of `tiles.png`. Not stand-ins any more; same places, same sizes.
+
+## Where a saved game goes on (2026-12-26)
+
+The author's tester saved, restarted, and went on somewhere else, once shut in. The save kept only the map's name, and a table in `Field.Wake` guessed the spot, by hand; the
+lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gate, without the key: stuck), the Serpent's Pool on Easy (inside the lantern: stuck), the Buried Palace on Normal
+(ten tiles in), the Black Water on Easy (the other end of the floor). Both games, `../engine/Checkpoint.cs`:
+
+- **The save keeps the tile somebody stood on** at the lantern or inn (`Party.Rest(area, spot)`; `Party.RestSpot`). There is no table any more. A new lantern needs nothing but `SaveLamp`.
+  If something stands on that tile in a later version of a map, the nearest free one is taken.
+- **Older saves** (and a chapter's start, spot -1) go to the map's own lantern: below it, or beside it. If the difficulty was changed and the map has none now: Normal's, then Easy's.
+- **Nobody lies in wait** (`Checkpoint.Quiet`): foes within 130 pixels of the waking spot, with their pack, are away until the next visit. Never a guardian. (The Black Water's eels, the palace's scarabs.)
+- The `rest` test, both games: at every lantern and inn, on every difficulty, at several points of the story, it rests, saves on a card, loads, and checks the spot, the room to walk, the foes, a changed difficulty and an old save.
+- Older cartridges cannot read the new saves.
+
+**The author's pictures of 2026-12-26** (Embers): four guardians redrawn, in `actors.png` (the Shade) and `actors2.png` (the Orrery, the Moon Serpent, the Sun King). Same places, same sizes.
 
 ## The expansion the author wanted (all done)
 

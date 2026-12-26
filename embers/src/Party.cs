@@ -240,6 +240,9 @@ namespace Qasira
         public static string ClassName => classes[Now, (int)Class];
         /// Where the party last slept or sat by a lantern: where it wakes after a defeat (an area).
         public static string Rested = "inn";
+        public static int RestSpot = -1;        // the tile there (Checkpoint.cs)
+        /// The party rested here: this is where a defeat, the bell and Continue take it. No spot: wherever one stands in that room.
+        public static void Rest(string area, int spot) { Rested = area; RestSpot = spot; }
         public static int Gold;
         public static int[] Bag;
         public static Difficulty Mode;
@@ -449,7 +452,7 @@ namespace Qasira
             Gold = 40;
             Class = Role.Fighter;
             AreaName = "town";
-            Rested = "inn";
+            Rest("inn", -1);
             Atlas.Clear();
             Floors.Clear();
             Game.PlayFrames = 0;
@@ -461,7 +464,7 @@ namespace Qasira
 
         /// The flags kept: Spanish (95) is not the last any more, since the second act's start at 96.
         public const int FlagCount = 160;
-        static int FlagsIn(int version) => version >= Version ? FlagCount : version >= Version3 ? 128 : 96;
+        static int FlagsIn(int version) => version >= Version6 ? FlagCount : version >= Version3 ? 128 : 96;
 
         /// Someone stays behind: they keep their level and gear, and can join again.
         public static void Leave(int id)
@@ -524,7 +527,7 @@ namespace Qasira
         // ---- the save file: one int[], its first word a version and its last a checksum
         // 0x5146: five heroes, 40 maps, 160 flags. 0x5145: what was seen of the labyrinths (Floors). 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
         // heroes, 96 flags, 12 maps. 0x5141: as 0x5142, but four items, and no regions past the cistern
-        const int Version = 0x5146, Version5 = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
+        const int Version = 0x5147, Version6 = 0x5146, Version5 = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
         static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
         const string File = "game";
 
@@ -564,6 +567,7 @@ namespace Qasira
             // who walks where: the order they joined in (0x5143)
             d.Add(Members.Count);
             foreach (Hero h in Members) d.Add(h.Id);
+            d.Add(RestSpot);
             foreach (bool b in flags) d.Add(b ? 1 : 0);      // last: PeekLanguage counts from the end
             int[] raw = d.ToArray();
             int[] all = new int[raw.Length + 1];
@@ -621,7 +625,7 @@ namespace Qasira
                 Members.Clear();
                 var order = new List<Hero>();
                 foreach (Hero h in All) {
-                    if (h.Id == 3 && d[0] < Version3 || h.Id == 4 && d[0] < Version) break;       // Samira came with 0x5143, the Shade with 0x5146
+                    if (h.Id == 3 && d[0] < Version3 || h.Id == 4 && d[0] < Version6) break;       // Samira came with 0x5143, the Shade with 0x5146
                     h.Joined = d[at++] != 0;
                     h.Level = d[at++]; h.Xp = d[at++]; h.Hp = d[at++]; h.MaxHp = d[at++]; h.Mp = d[at++]; h.MaxMp = d[at++];
                     h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
@@ -631,8 +635,8 @@ namespace Qasira
                 if (d[0] != OldVersion) {
                     Mode = (Difficulty)d[at++];
                     Rested = Area.Names[d[at++]];
-                    for (int i = 0; i < (d[0] >= Version ? 5 : 4); i++) Keys[i] = d[at++];
-                    for (int i = 0; i < PerMap * (d[0] >= Version ? Maps : d[0] >= Version4 ? 24 : d[0] == Version3 ? 16 : 12); i += 32) {
+                    for (int i = 0; i < (d[0] >= Version6 ? 5 : 4); i++) Keys[i] = d[at++];
+                    for (int i = 0; i < PerMap * (d[0] >= Version6 ? Maps : d[0] >= Version4 ? 24 : d[0] == Version3 ? 16 : 12); i += 32) {
                         int bits = d[at++];
                         for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
                     }
@@ -642,6 +646,7 @@ namespace Qasira
                 if (d[0] >= Version3) {
                     int n = d[at++];
                     for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
+                    RestSpot = d[0] >= Version ? d[at++] : -1;
                 } else foreach (Hero h in order) Members.Add(h);
                 for (int i = 0; i < FlagsIn(d[0]); i++) flags[i] = d[at++] != 0;
                 if (d[0] < Version5) Floors.FromStory();

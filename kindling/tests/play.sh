@@ -26,9 +26,13 @@ case " ${SCENES:-texts} " in *" texts "*) $PY tests/textcheck.py >tests/out/text
 scene world 60000 "" "the world is whole" -DDEBUGSTART -DT_WORLD
 # what is saved comes back, language and all
 scene saved 300 "" "the save is whole" -DDEBUGSTART -DT_SAVED
+# rest at every lantern, load, and go on: on the same spot, with room to walk, and nobody lying in wait (../engine/Checkpoint.cs)
+scene rest 60000 "" "everybody goes on where they rested" -DDEBUGSTART -DT_REST
 # a lost battle ends in the workshop, a third of the gold poorer
 # who was down when the last battle ended is lying down in the next one
 scene ko 3000 "" "the fallen lie" -DDEBUGSTART -DT_KO -DT_AUTO
+# the time played goes on in the menus too: 900 frames, 700 of them in the pause menu
+scene clock 1000 "START@200-202,LEFT@230-232" "played 0:00:15" -DDEBUGSTART -DT_TOWN -DT_CLOCK
 scene fall 1500 "A@200-202,A@260-262,A@320-322" "workshop gold 60" -DDEBUGSTART -DT_FALL
 # a battle won on the stairs does not send the party up them, and back into the same battle
 scene stairs 9000 "" "the stairs wait" -DDEBUGSTART -DT_STAIRS -DT_AUTO

@@ -69,6 +69,8 @@ scene ko 3000 "" "the fallen lie" -DT_KO -DT_AUTO
 # help goes before the blows that the foes have waiting (Battle.Line), but not on Hard
 scene line 300 "" "help first: Easy yes, Normal yes, Hard no" -DT_LINE
 # a lost battle ends at the inn, rested, a quarter of the gold poorer
+# the time played goes on in the menus too: 900 frames, 700 of them in the pause menu
+scene clock 1000 "START@200-202,LEFT@230-232" "played 0:00:15" -DT_TOWN -DT_CLOCK
 scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 # every map, chest, foe and door can be reached, with the tools in the order the game gives them
 scene world 60000 "" "the world is whole" -DT_WORLD
@@ -131,6 +133,8 @@ $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144
 SIMARGS="-M tests/out/blank.memc"
 scene act2_save 200 "" "loaded: Rafi Tik Samira, 1234, iron True, axe False, language 1, wilds, map kept" -DT_SAVE
 scene sea_save 200 "" "loaded: Rafi Samira Shade, True, True, keys 1, rests True, inn4" -DT_SAVESEA
+# rest at every lantern and inn, on every difficulty, load, and go on: on the same spot, with room to walk (../engine/Checkpoint.cs)
+scene rest 200000 "" "everybody goes on where they rested" -DT_REST
 scene act2_save_fr 200 "" "axe False, language 2, wilds, map kept" -DT_SAVE -DT_FRENCH
 SIMARGS=""
 # the branch, cut with the axe; and the labyrinths' own maps

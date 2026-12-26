@@ -194,6 +194,9 @@ namespace Qasira
         public static List<Hero> Members = new List<Hero>();
         /// Where the party last slept or sat by a lantern: where it wakes after a defeat (an area).
         public static string Rested = "workshop";
+        public static int RestSpot = -1;        // the tile there (Checkpoint.cs)
+        /// The party rested here: this is where a defeat, the bell and Continue take it. No spot: wherever one stands in that room.
+        public static void Rest(string area, int spot) { Rested = area; RestSpot = spot; }
         public static int Gold;
         public static int[] Bag;
         public static Difficulty Mode;
@@ -290,7 +293,7 @@ namespace Qasira
             Bag[0] = 5;
             Bag[2] = 1;
             Gold = 40;
-            AreaName = Rested = "workshop";
+            AreaName = "workshop"; Rest("workshop", -1);
             Floors.Clear();
             Game.PlayFrames = 0;
             Join(0);
@@ -362,9 +365,9 @@ namespace Qasira
         }
 
         // ---- the save file: one int[], its first word a version and its last a checksum
-        // (no older versions: this game has not been released. When the layout changes, change Version)
-        const int Version = 0x4C01;
-        static bool KnownVersion(int v) => v == Version;
+        // (when the layout changes, change Version, and go on reading the older ones)
+        const int Version = 0x4C02, OldVersion = 0x4C01;     // 0x4C02: RestSpot
+        static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
         const string File = "game";
 
         static int Sum(int[] d, int n)
@@ -402,6 +405,7 @@ namespace Qasira
             // who walks where: the order they joined in
             d.Add(Members.Count);
             foreach (Hero h in Members) d.Add(h.Id);
+            d.Add(RestSpot);
             foreach (bool b in flags) d.Add(b ? 1 : 0);      // last: PeekLanguage counts from the end
             int[] raw = d.ToArray();
             int[] all = new int[raw.Length + 1];
@@ -472,6 +476,7 @@ namespace Qasira
                 at = Floors.Load(d, at);
                 int n = d[at++];
                 for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
+                RestSpot = d[0] >= Version ? d[at++] : -1;
                 for (int i = 0; i < FlagCount; i++) flags[i] = d[at++] != 0;
             } catch (IndexOutOfRangeException) {
                 throw new SaveException(Tr("The saved game is from another version.",

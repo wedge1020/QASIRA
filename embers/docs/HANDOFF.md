@@ -431,6 +431,11 @@ lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gat
 - `Party.Info(slot)` reads what the page shows. It counts places from the start of the save, as `Party.Save` writes them: change both together.
 - The tests `slots`, `slotpage` and `slottitle`, in both games. `bot_saves` (Kindling: `bot_es`, `bot_fr`) writes to the four in turn.
 
+**The flicker** (2026-12-26; the author saw it on Kindling's King's Road, and found the cause; both games, `src/Floors.cs`): what the map page keeps of the
+  floors was looked up all at once every 16 frames, which took up to 228000 of a frame's 250000 cycles in the open. The frame ended before it was drawn, and the
+  treetops and the HUD were missing from it. Now `Floors.Watch`, called every frame, looks at 12 tiles a time (under 21000 cycles, on every floor of both games); `Floors.Look`, all at once,
+  is only for coming into a map. The `look` test measures every floor. Average CPU hides such a thing: look at v32sim's `--frame-stats` for frames that end in `b`, or v32emu's "missed WAIT".
+
 **The author's pictures of 2026-12-26** (Embers): four guardians redrawn, in `actors.png` (the Shade) and `actors2.png` (the Orrery, the Moon Serpent, the Sun King). Same places, same sizes.
 
 ## The expansion the author wanted (all done)

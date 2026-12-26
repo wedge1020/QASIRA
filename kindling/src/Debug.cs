@@ -18,6 +18,35 @@ namespace Qasira
             while (true) Time.EndFrame();
         }
 
+#if T_LOOK
+        // what the map page's look round costs while one walks: the dearest frame, on every floor, from every third tile
+        static void LookRound()
+        {
+            int worst = 0;
+            foreach (string name in Floors.All) {
+                Area a = Area.Make(name);
+                int most = 0, mx = 0, my = 0;
+                for (int i = 0; i < a.W * a.H; i += 3) {
+                    if (a.Solid[i]) continue;
+                    int x = i % a.W, y = i / a.W;
+                    for (int n = 0; n < 16; n++) {
+                        Time.EndFrame();
+                        Game.Frame = n;
+                        int f = Time.FrameCounter(), c = Time.CycleCounter();
+                        Floors.Watch(a, x, y);
+                        c = Time.CycleCounter() - c + (Time.FrameCounter() - f) * 250000;
+                        if (c > most) { most = c; mx = x; my = y; }
+                    }
+                    if (Floors.Watching) Stop($"{name} at {x},{y}: 16 frames are not enough to look round");
+                }
+                Console.WriteLine($"{name}: {most} cycles at {mx},{my}, {a.Props.Count} props");
+                if (most > worst) worst = most;
+                v32.GCCollect();
+            }
+            Stop(worst < 25000 ? "looking round costs little" : $"looking round costs {worst} cycles in one frame");
+        }
+#endif
+
         static void Grow(int level)
         {
             foreach (Hero h in Party.Members) while (h.Level < level) h.Gain(Hero.XpFor(h.Level) - h.Xp);
@@ -322,6 +351,8 @@ namespace Qasira
 #elif T_ON
             // T_ON with T_DINNER, T_COURT, T_HALL, T_TOP, T_REPORT, T_STONE, T_LETTER, T_STAR1, T_STAR2, T_ROAD: a place of chapter two
             On();
+#elif T_LOOK
+            LookRound();
 #elif T_CRASH
             Game.Current = new Field("nowhere", 1, 1, 0);
 #elif T_MAPS

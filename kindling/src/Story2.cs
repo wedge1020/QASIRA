@@ -229,7 +229,7 @@ namespace Qasira
             sam.WalkTo(12 * 32, 6 * 32 + 30, 2); yun.WalkTo(14 * 32, 7 * 32 + 4, 2); tik.WalkTo(10 * 32 + 8, 7 * 32 + 8, 2);
             yield return Wait.Walk;
             sam.Dir = Dir.Up; yun.Dir = Dir.Up; tik.Dir = Dir.Up;
-            yield return Samira("...and then they'd none of them have to go home. You see?", "...y así ninguno tendría que irse a casa. ¿Lo ves?", "...et comme ça, plus personne n'aurait à rentrer. Tu vois ?");
+            yield return Samira("...and then none of them would ever have to go home. You see?", "...y así ninguno tendría que irse a casa. ¿Lo ves?", "...et comme ça, plus personne n'aurait à rentrer. Tu vois ?");
             yield return Dalila("He doesn't need a lamp. He needs somebody to stay for breakfast.", "Ese no necesita una lámpara. Necesita que alguien se quede a desayunar.", "Ce n'est pas d'une lampe qu'il a besoin. C'est de quelqu'un qui reste au petit déjeuner.");
             sam.Show(3);
             yield return 50;

@@ -74,6 +74,8 @@ scene clock 1000 "START@200-202,LEFT@230-232" "played 0:00:15" -DT_TOWN -DT_CLOC
 scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 # every map, chest, foe and door can be reached, with the tools in the order the game gives them
 scene world 60000 "" "the world is whole" -DT_WORLD
+# the map page's look round (Floors.Watch) is spread over the frames: no frame pays for much of it, on any floor
+scene look 200000 "" "looking round costs little" -DT_LOOK
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,
 # and the field runs
 scene chapters 120000 "" "all 21 chapters start" -DT_CHAPTERS

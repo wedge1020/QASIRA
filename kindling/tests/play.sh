@@ -24,6 +24,8 @@ scene() {
 case " ${SCENES:-texts} " in *" texts "*) $PY tests/textcheck.py >tests/out/texts.txt && echo "ok   texts" || { echo "FAIL texts"; cat tests/out/texts.txt; fail=1; };; esac
 # every map, chest, foe and door can be reached, with the story in its order
 scene world 60000 "" "the world is whole" -DDEBUGSTART -DT_WORLD
+# the map page's look round (Floors.Watch) is spread over the frames: no frame pays for much of it, on any floor
+scene look 200000 "" "looking round costs little" -DDEBUGSTART -DT_LOOK
 # what is saved comes back, language and all
 scene saved 300 "" "the save is whole" -DDEBUGSTART -DT_SAVED
 # the four slots: each keeps its own story, a damaged one is told from the rest (../engine/Slots.cs)

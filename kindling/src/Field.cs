@@ -261,7 +261,7 @@ namespace Qasira
             Actor p = Player;
             if (In.IsPressed(Button.Start)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this); return; }
             if (In.IsPressed(Button.Y)) { Synth.Sfx(Music.confirm); Game.Current = new PauseMenu(this, PauseMenu.MapPage); return; }
-            if (Game.Frame % 16 == 0) Floors.Look(Map, (int)p.X / 32, (int)(p.Y - 4) / 32);
+            Floors.Watch(Map, (int)p.X / 32, (int)(p.Y - 4) / 32);
             foreach (Npc n in Map.Npcs) { n.StepWalk(); n.Idle(Map, p); }
 
             if (hurtX != 0 || hurtY != 0) {

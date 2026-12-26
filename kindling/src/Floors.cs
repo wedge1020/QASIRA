@@ -18,7 +18,7 @@ namespace Qasira
         const int Wide = 64, High = 48, Words = Wide * High / 32;
         static int[] seen = new int[0];
 
-        public static void Clear() { seen = new int[All.Length * Words]; }
+        public static void Clear() { seen = new int[All.Length * Words]; todo.Clear(); }
         public static bool Has(string map) => Array.IndexOf(All, map) >= 0;
 
         static bool Seen(int floor, int x, int y)
@@ -43,22 +43,52 @@ namespace Qasira
         }
 
         static readonly Queue<int> todo = new Queue<int>();
-        static readonly int[] been = new int[Wide * High];
-        static int turn;
+        static readonly int[] been = new int[Wide * High], shut = new int[Wide * High];     // the turn that came by; the turn that found it shut
+        static int turn, floor, fromX, fromY;
+        static Area around;
 
         /// What the party sees from where it stands: as far as the screen shows, but not through walls and shut doors.
-        public static void Look(Area a, int px, int py)
+        /// All at once, which may take most of a frame: for a map one has just come into.
+        public static void Look(Area a, int px, int py) { Begin(a, px, py); Spread(Wide * High); }
+
+        /// The same while one walks, for every frame: a look begins every 16 frames and goes on a few tiles at a time. (All at
+        /// once it took up to 228000 cycles in the open, on the road; with the rest of the game that is over a frame, and it flickered.)
+        public static void Watch(Area a, int px, int py)
         {
-            int f = Array.IndexOf(All, a.Name);
-            if (f < 0 || px < 0 || py < 0 || px >= a.W || py >= a.H) return;
-            turn++;
+            if (Game.Frame % 16 == 0 && todo.Count == 0) Begin(a, px, py);
+            Spread(12);         // at most some 180 tiles are in sight
+        }
+        public static bool Watching => todo.Count > 0;
+
+        static void Begin(Area a, int px, int py)
+        {
             todo.Clear();
+            floor = Array.IndexOf(All, a.Name);
+            if (floor < 0 || px < 0 || py < 0 || px >= a.W || py >= a.H) return;
+            around = a; fromX = px; fromY = py;
+            turn++;
+            foreach (Prop p in a.Props) {
+                if (p.Gone) continue;
+                if (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) { Shut(p.X, p.Y); Shut(p.X, p.Y + 1); }
+                else if (p.Kind == PropKind.Rock || p.Kind == PropKind.Thorn || p.Kind == PropKind.Tree) shut[p.Y * Wide + p.X] = turn;
+            }
             todo.Enqueue(py * Wide + px);
             been[py * Wide + px] = turn;
-            while (todo.Count > 0) {
+        }
+
+        static void Shut(int x, int y)
+        {
+            if (y < around.H && around.Solid[y * around.W + x]) shut[y * Wide + x] = turn;
+        }
+
+        static void Spread(int tiles)
+        {
+            Area a = around;
+            int px = fromX, py = fromY;
+            while (todo.Count > 0 && tiles-- > 0) {
                 int at = todo.Dequeue(), x = at % Wide, y = at / Wide;
-                See(f, x, y);
-                if (a.Wall[y * a.W + x] || Shut(a, x, y)) continue;
+                See(floor, x, y);
+                if (a.Wall[y * a.W + x] || shut[at] == turn) continue;
                 for (int dy = -1; dy <= 1; dy++)
                     for (int dx = -1; dx <= 1; dx++) {
                         int nx = x + dx, ny = y + dy;
@@ -70,16 +100,6 @@ namespace Qasira
                         todo.Enqueue(ny * Wide + nx);
                     }
             }
-        }
-
-        static bool Shut(Area a, int x, int y)
-        {
-            foreach (Prop p in a.Props) {
-                if (p.Gone || p.X != x) continue;
-                if (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) { if (p.Y == y || p.Y + 1 == y) return a.Solid[y * a.W + x]; }
-                else if (p.Y == y && (p.Kind == PropKind.Rock || p.Kind == PropKind.Thorn || p.Kind == PropKind.Tree)) return true;
-            }
-            return false;
         }
 
         public static void Save(List<int> d)

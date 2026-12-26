@@ -456,6 +456,7 @@ namespace Qasira
             Atlas.Clear();
             Floors.Clear();
             Game.PlayFrames = 0;
+            Slots.Now = -1;
             Join(0);
         }
 
@@ -529,7 +530,6 @@ namespace Qasira
         // heroes, 96 flags, 12 maps. 0x5141: as 0x5142, but four items, and no regions past the cistern
         const int Version = 0x5147, Version6 = 0x5146, Version5 = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
         static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
-        const string File = "game";
 
         static int Sum(int[] d, int n)
         {
@@ -538,7 +538,8 @@ namespace Qasira
             return s;
         }
 
-        public static void Save(string area)
+        /// In one of the four slots, from 0 (Slots, SlotMenu).
+        public static void Save(string area, int slot)
         {
             flags[(int)Flag.Spanish] = Es;
             flags[(int)Flag.French] = Fr;
@@ -573,7 +574,7 @@ namespace Qasira
             int[] all = new int[raw.Length + 1];
             Array.Copy(raw, all, raw.Length);
             all[raw.Length] = Sum(raw, raw.Length);
-            if (!MemoryCard.Save(File, all)) throw new SaveException(Tr("The game was not saved.", "La partida no se ha guardado.", "La partie n'a pas été sauvegardée.") + "\n" + CardTrouble(MemoryCard.Error()));
+            if (!Slots.Write(slot, all)) throw new SaveException(Tr("The game was not saved.", "La partida no se ha guardado.", "La partie n'a pas été sauvegardée.") + "\n" + CardTrouble(MemoryCard.Error()));
             AreaName = area;
         }
 
@@ -590,27 +591,44 @@ namespace Qasira
                                           "La carte mémoire n'a pas gardé ce qu'on y a écrit. Elle est peut-être absente, ou en lecture seule.") :
             (Fr ? $"Problème de carte mémoire, numéro {(int)why}." : Es ? $"Fallo de la tarjeta de memoria, número {(int)why}." : $"Memory card trouble, number {(int)why}.");
 
-        public static bool HasSave() => MemoryCard.State() == CardState.Ready && MemoryCard.Exists(File);
+        /// Is this a saved game that this version can read?
+        static bool Whole(int[] d) => d != null && d.Length > 40 && KnownVersion(d[0]) && Sum(d, d.Length - 1) == d[d.Length - 1];
 
-        /// The language the saved game was played in (the title starts in it); no save: as it is.
+        /// The language the game saved last was played in (the title starts in it); no save: as it is.
         public static void PeekLanguage()
         {
-            int[] d = HasSave() ? MemoryCard.Load(File) : null;
-            if (d != null && d.Length > 40 && KnownVersion(d[0]) && Sum(d, d.Length - 1) == d[d.Length - 1]) {
+            int[] d = Slots.Any() ? Slots.Read(Slots.Last()) : null;
+            if (Whole(d)) {
                 int first = d.Length - 1 - FlagsIn(d[0]);     // the flags come last
                 Now = d[first + (int)Flag.Spanish] != 0 ? 1 : d[0] >= Version3 && d[first + (int)Flag.French] != 0 ? 2 : 0;
             }
         }
 
+        /// What the page of the slots shows of a saved game (../engine/Slots.cs); no Area: it cannot be loaded.
+        public static SlotInfo Info(int slot)
+        {
+            var s = new SlotInfo();
+            int[] d = Slots.Read(slot);
+            if (!Whole(d)) return s;
+            // as Save writes them: the heroes come after five numbers and the bag, 13 numbers each, and then the difficulty
+            int hero = 5 + (d[0] == OldVersion ? 4 : Bag.Length), at = hero + 13 * (d[0] < Version3 ? 3 : d[0] < Version6 ? 4 : 5);
+            if (at >= d.Length || d[1] < 0 || d[1] >= Area.Names.Length) return s;
+            s.Level = d[hero + 1];
+            s.Frames = d[4];
+            s.Mode = d[0] == OldVersion ? Difficulty.Easy : (Difficulty)d[at];
+            s.Area = Area.Names[d[1]];
+            return s;
+        }
+
         /// Reads the save; throws SaveException when it is missing or damaged, with nothing changed
         /// that NewGame does not set again.
-        public static void Load()
+        public static void Load(int slot)
         {
-            int[] d = MemoryCard.Load(File);
+            int[] d = Slots.Read(slot);
             if (d == null) throw new SaveException(MemoryCard.Error() == CardError.NoCard ? Tr("There is no memory card.", "No hay tarjeta de memoria.", "Il n'y a pas de carte mémoire.") :
                 MemoryCard.Error() == CardError.Foreign ? Tr("This card is another game's.", "La tarjeta es de otro juego.", "Cette carte est celle d'un autre jeu.") :
                 Tr("There is no saved game.", "No hay ninguna partida guardada.", "Il n'y a pas de partie sauvegardée."));
-            if (d.Length < 8 || !KnownVersion(d[0]) || Sum(d, d.Length - 1) != d[d.Length - 1])
+            if (!Whole(d))
                 throw new SaveException(Tr("The saved game is damaged.",
                     "La partida guardada está dañada.",
                     "La sauvegarde est abîmée."));
@@ -658,6 +676,7 @@ namespace Qasira
                     if (Is(Flag.SamiraJoined)) Set(Flag.SamiraRests);
                     if (Is(Flag.SeenMine)) Set(Flag.MineOpen);
                 }
+                Slots.Now = slot;
             } catch (IndexOutOfRangeException) {
                 throw new SaveException(Tr("The saved game is from another version.",
                     "La partida guardada es de otra versión.",

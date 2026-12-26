@@ -219,7 +219,7 @@ namespace Qasira
             }
 #elif T_NOCARD
             // no card, or a bad one: which words does the player get?
-            try { Party.Save("inn"); Stop("saved"); } catch (SaveException e) { Stop(e.Message.Replace("\n", " ")); }
+            try { Party.Save("inn", 0); Stop("saved"); } catch (SaveException e) { Stop(e.Message.Replace("\n", " ")); }
 #elif T_SEERTALK
             Party.Gold = 50;
             Game.Current = new Field("town", 11, 20, Dir.Left);
@@ -574,23 +574,38 @@ namespace Qasira
             Party.Set(Flag.MetBashir); Party.Set(Flag.StarIron);
             if (Lang.Now == 0) Lang.Now = 1;
             Party.Gold = 1234;
-            Party.Save("wilds");
+            Party.Save("wilds", 0);
             Lang.Now = 0;
             Party.NewGame();
             Party.PeekLanguage();
-            Party.Load();
+            Party.Load(0);
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
             Debug.Stop($"loaded:{who}, {Party.Gold}, iron {Party.Is(Flag.StarIron)}, axe {Party.Is(Flag.Axe)}, language {Lang.Now}, {Party.AreaName}, map {(Atlas.Count() == cells ? "kept" : "lost")}");
+#elif T_SLOTS
+            // the four slots (../engine/Slots.cs)
+            Stop(Slots.Try("inn"));
+#elif T_SLOTPAGE
+            // ... and their page, with the pad: at a lantern, with a new story and no slot free
+            Slots.Try("inn");
+            Party.NewGame();
+            Party.Gold = 4321;
+            Game.Current = new Field("inn", 8, 6, Dir.Up);
+            Field.Now.Run(Slots.TryPage(Field.Now));
+#elif T_SLOTTITLE
+            // ... and at the title
+            Slots.Try("inn");
+            Game.Current = new TitleScene();
+            Game.Current.Enter();
 #elif T_SAVESEA
             // the same with the Shade in Tik's place, small keys, and what is past 0x5145
             Chapters.Apply(20, Difficulty.Normal);
             Party.Keys[4] = 1; Party.Set(Flag.OneRests);
             int hp = Party.All[4].MaxHp, was = 0, now = 0;
             for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) was++;
-            Party.Save("inn4");
+            Party.Save("inn4", 0);
             Party.NewGame();
-            Party.Load();
+            Party.Load(0);
             for (int i = 0; i < Party.PerMap * Party.Maps; i++) if (Party.IsDone(i)) now++;
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
@@ -598,7 +613,7 @@ namespace Qasira
 #elif T_LOADOLD
             // a save of version 0x5142 or 0x5143 still loads
             Party.PeekLanguage();
-            Party.Load();
+            Party.Load(0);
             string who = "";
             foreach (Hero h in Party.Members) who += " " + h.Name;
             Debug.Stop($"old save:{who}, {Party.Gold}, star {Party.Is(Flag.SealStar)}, language {Lang.Now}, {Party.AreaName}, map {Atlas.Count()}, wilds {Party.Is(Flag.MetBashir)}, Samira {Party.All[3].Level}, Shade {Party.All[4].Level}");

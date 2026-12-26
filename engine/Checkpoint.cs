@@ -116,9 +116,9 @@ namespace Qasira
             Difficulty kept = Party.Mode;
             var f = new Field(area, spot % 1024, spot / 1024, Dir.Up);
             Party.Rest(area, Under(f.Player));
-            Party.Save(area);
+            Party.Save(area, 0);
             Party.Rest("town", 5);
-            Party.Load();
+            Party.Load(0);
             Field w = Field.Wake(Party.AreaName, Party.AreaName == Party.Rested ? Party.RestSpot : -1);
             if (w.Map.Name != area || Under(w.Player) != spot) Wrong(when, area, spot, $"goes on in {w.Map.Name} at {(int)w.Player.X / 32},{(int)w.Player.Y / 32}");
             bool[] near = Reach(w.Map, spot);

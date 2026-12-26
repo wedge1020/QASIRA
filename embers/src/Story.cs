@@ -265,7 +265,9 @@ namespace Qasira
                 f.PlayMusic();
             }
             Party.Rest(f.Map.Name, Checkpoint.Under(f.Player));
-            Party.Save(f.Map.Name);
+            yield return SlotMenu.Save();
+            if (SlotMenu.Picked < 0) yield break;
+            Party.Save(f.Map.Name, SlotMenu.Picked);
             Synth.Sfx(Music.save);
             yield return Keeper("There, all written down. Mind the step on your way out!", "Listo, todo anotado. ¡Cuidado con el escalón al salir!",
                                 "Voilà, tout est noté. Attention à la marche en sortant !");
@@ -408,7 +410,9 @@ namespace Qasira
                                                  "Une petite flamme, qui brûle encore ici toute seule. Sa chaleur soigne tout le monde.\nSauvegarder votre histoire ?"),
                                     Tr("Save", "Guardar", "Sauvegarder"), Tr("Not now", "Ahora no", "Pas maintenant"));
             if (Dialog.Picked == 1) yield break;
-            Party.Save(f.Map.Name);
+            yield return SlotMenu.Save();
+            if (SlotMenu.Picked < 0) yield break;
+            Party.Save(f.Map.Name, SlotMenu.Picked);
             Synth.Sfx(Music.save);
             yield return Tell("Your story is saved.", "Tu historia está guardada.", "Votre histoire est sauvegardée.");
         }

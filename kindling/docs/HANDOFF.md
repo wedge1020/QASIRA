@@ -22,6 +22,7 @@ spools, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks and the go
 The fallen lie down in the next battle too (`ko`), and the arrows are green (whose turn), yellow (the target), red (whom else it reaches): 2026-12-25, both games.
 Time played (Start, Options) is the real time on every screen of the adventure since the same evening (`Game.Clock`, `Scene.Played`; the `clock` test).
 Saves keep the very tile the party rested on (`../engine/Checkpoint.cs`, `Party.Rest`; 2026-12-26; the `rest` test); whoever rested in the mine wakes in the hills once its door is shut (`Story3.ShutMine`).
+Four save slots (`../engine/Slots.cs`; 2026-12-26, both games): see "Four save slots" in `../../embers/docs/HANDOFF.md`. A chapter's end asks for the slot too (`Story.ChapterEnds`).
 Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guard goes before the blows the foes have waiting; 2026-12-25, both games.
 
 | file | what it holds |

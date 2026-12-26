@@ -589,9 +589,11 @@ namespace Qasira
         {
             yield return Dialog.Ask(null, -1, title + "\n" + Tr("Save your story?", "¿Guardar tu historia?", "Sauvegarder votre histoire ?") + (more == "" ? "" : " " + more), Tr("Save", "Guardar", "Sauvegarder"), Tr("Not now", "Ahora no", "Pas maintenant"));
             if (Dialog.Picked != 0) yield break;
+            yield return SlotMenu.Save();
+            if (SlotMenu.Picked < 0) yield break;
             // no card is no reason to miss what comes next
             string trouble = null;
-            try { Party.Save("workshop"); } catch (SaveException e) { trouble = e.Message; }
+            try { Party.Save("workshop", SlotMenu.Picked); } catch (SaveException e) { trouble = e.Message; }
             Synth.Sfx(trouble == null ? Music.save : Music.buzz);
             if (trouble != null) yield return Dialog.Tell(trouble);
             yield return 40;
@@ -685,7 +687,9 @@ namespace Qasira
                 f.PlayMusic();
             }
             Party.Rest(f.Map.Name, Checkpoint.Under(f.Player));
-            Party.Save(f.Map.Name);
+            yield return SlotMenu.Save();
+            if (SlotMenu.Picked < 0) yield break;
+            Party.Save(f.Map.Name, SlotMenu.Picked);
             Synth.Sfx(Music.save);
             yield return Tell("Your story is saved.", "Tu historia está guardada.", "Votre histoire est sauvegardée.");
         }
@@ -734,7 +738,9 @@ namespace Qasira
                                                  "Une des lanternes de l'atelier, qui brûle encore. Sa chaleur soigne tout le monde.\nSauvegarder votre histoire ?"),
                                     Tr("Save", "Guardar", "Sauvegarder"), Tr("Not now", "Ahora no", "Pas maintenant"));
             if (Dialog.Picked == 1) yield break;
-            Party.Save(f.Map.Name);
+            yield return SlotMenu.Save();
+            if (SlotMenu.Picked < 0) yield break;
+            Party.Save(f.Map.Name, SlotMenu.Picked);
             Synth.Sfx(Music.save);
             yield return Tell("Your story is saved.", "Tu historia está guardada.", "Votre histoire est sauvegardée.");
         }

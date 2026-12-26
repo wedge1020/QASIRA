@@ -66,9 +66,10 @@ namespace Qasira
         }
 
         /// The time played, for a page: 12:34:56.
-        public static string PlayTime()
+        public static string PlayTime() => PlayTime(PlayFrames);
+        public static string PlayTime(int frames)
         {
-            int s = PlayFrames / 60;
+            int s = frames / 60;
             return $"{s / 3600}:{s / 60 % 60:D2}:{s % 60:D2}";
         }
 

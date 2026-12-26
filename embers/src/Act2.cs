@@ -359,13 +359,6 @@ namespace Qasira
 #endif
         }
 
-        // null, or what went wrong (the credits roll all the same)
-        static string TrySave()
-        {
-            try { Party.Save("inn"); return null; }
-            catch (SaveException e) { return e.Message; }
-        }
-
         // ---- the wilds
         public static IEnumerator<int> WildsSeen()
         {

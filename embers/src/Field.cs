@@ -127,7 +127,7 @@ namespace Qasira
 #endif
 #if T_SAVES
             // the test player keeps its story at every door: does it ever fail? (tests/play.sh, bot_saves)
-            try { Party.Save("inn"); saves++; }
+            try { Party.Save("inn", saves % Slots.Count); saves++; }
             catch (SaveException e) { Debug.Stop($"save {saves + 1} failed in {area}: {e.Message}"); }
 #endif
             IEnumerator<int> s = Map.Arrive();

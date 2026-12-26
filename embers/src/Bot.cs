@@ -81,6 +81,7 @@ namespace Qasira
             if (Game.Fading || !(Game.Current is Field)) {
                 if (Game.Current is TitleScene && frame % 30 == 0) Press(Button.A);
                 if (Game.Current is VignetteScene && frame % 30 == 0) Press(Button.A);
+                if (Game.Current is SlotMenu && frame % 30 == 0) Press(Button.A);
                 if (Game.Current is ShopMenu && frame % 30 == 0) Press(Button.B);
                 return;
             }

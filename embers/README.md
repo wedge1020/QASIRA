@@ -80,6 +80,7 @@ prompt. The keyboard is read in `../engine/Keys.cs`, which turns its keys into t
   best and takes the least harm. Each road has techs of its own. You will need all three.
 - Y shows the map: of the whole land or, in a labyrinth, of the floor you are on (A switches between them).
 - Save at the inn, or at the floating lanterns (these heal too). A memory card is needed; when a save fails, the game says why.
+  There are four slots; writing over another story asks first. Continue, on the title, shows all four.
 
 What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HANDOFF.md).
 
@@ -151,7 +152,7 @@ It follows straight on from the first (`src/Act2.cs`, `src/Qamar.cs`, `src/Sea.c
 save made at the old "to be continued" goes on from there. What happens in it, and where, is in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 Saves are version `0x5146` from this version on: five heroes, 40 maps, 160 flags. Older ones (`0x5145`, `0x5144`, `0x5143`, `0x5142`,
-`0x5141`) still load.
+`0x5141`) still load. A card from before the four slots (2026-12-26) shows its story in slot 1.
 
 What the maps before a chapter have opened (chests, locks, gates) is worked out ahead of time by
 `tools/chapterwalks.sh` into `src/ChapterWalks.cs`, so a chapter starts at once. Run it again after changing a map,

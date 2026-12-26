@@ -26,6 +26,11 @@ case " ${SCENES:-texts} " in *" texts "*) $PY tests/textcheck.py >tests/out/text
 scene world 60000 "" "the world is whole" -DDEBUGSTART -DT_WORLD
 # what is saved comes back, language and all
 scene saved 300 "" "the save is whole" -DDEBUGSTART -DT_SAVED
+# the four slots: each keeps its own story, a damaged one is told from the rest (../engine/Slots.cs)
+scene slots 600 "" "damaged: 100 555 none 103, the fourth workshop 6 Easy 3:03:00" -DDEBUGSTART -DT_SLOTS
+# their page, with the pad: a new story asks before it takes the place of another (No, then Yes); and Continue, the second slot
+scene slotpage 900 "A@200-201,A@270-271,A@300-301,DOWN@320-321,A@340-341,RIGHT@360-361,A@380-381,A@440-441,A@480-481" "picked 3 now 3: 100 555 none 4321" -DDEBUGSTART -DT_SLOTPAGE
+scene slottitle 600 "A@260-261,UP@300-301,A@330-331" "slot 2 goes on: 555 in workshop" -DDEBUGSTART -DT_SLOTTITLE
 # rest at every lantern, load, and go on: on the same spot, with room to walk, and nobody lying in wait (../engine/Checkpoint.cs)
 scene rest 60000 "" "everybody goes on where they rested" -DDEBUGSTART -DT_REST
 # a lost battle ends in the workshop, a third of the gold poorer

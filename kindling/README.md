@@ -10,6 +10,6 @@ in English, Spanish and French.
     make check      the test scenes, in v32sim
     make music      writes music/kindling.tone again
 
-A: talk, open, strike. X: a spark (lights lamps, too). B: run. Y: the map. Start: the menu.
+A: talk, open, strike. X: a spark (lights lamps, too). B: run. Y: the map. Start: the menu. Four stories can be kept on a memory card.
 
 `docs/STORY.md` is the story, all of it; `docs/HANDOFF.md` how the game is built; `../embers/docs/PREQUEL.md` what the first game has settled.

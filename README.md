@@ -18,7 +18,7 @@ that game. The tools are found in `PATH`, or in folders beside this repository (
 
 | | |
 |---|---|
-| `engine/` | the C# both games share: the frame loop, dialog, drawing, keyboard, languages, where things are in the pictures |
+| `engine/` | the C# both games share: the frame loop, dialog, drawing, keyboard, languages, the four save slots, where things are in the pictures |
 | `shared/` | the tools both share: the cartridge packer, the script that runs v32opt, the song previewer |
 | `embers/`, `kindling/` | each game's own `src`, `gfx`, `music`, `art`, `docs`, `tests` |
 

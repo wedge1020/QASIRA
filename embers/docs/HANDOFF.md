@@ -122,6 +122,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Pictures.cs` | the pictures only this game has: the other half of `../engine/Gfx.cs` (`OwnRegions`, `OwnFace`, `OwnTool`) |
 | `../engine/Game.cs` | the game loop, fades (`Game.Blink`, then `yield return Wait.Fade` in scripts) |
 | `../engine/Checkpoint.cs` | where the party goes on after Continue, a defeat or the bell |
+| `../engine/Slots.cs` | the four save slots, and the page that picks one (`SlotMenu`) |
 | `src/Field.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
 | `src/Area.cs` | the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
 | `src/Maps.cs` | town, rooms (inn/shop/guild, shared by Reedhaven), dunes, cistern, deep |
@@ -418,6 +419,16 @@ lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gat
 - **Nobody lies in wait** (`Checkpoint.Quiet`): foes within 130 pixels of the waking spot, with their pack, are away until the next visit. Never a guardian. (The Black Water's eels, the palace's scarabs.)
 - The `rest` test, both games: at every lantern and inn, on every difficulty, at several points of the story, it rests, saves on a card, loads, and checks the spot, the room to walk, the foes, a changed difficulty and an old save.
 - Older cartridges cannot read the new saves.
+
+**Four save slots** (the author's wish, 2026-12-26; both games, `../engine/Slots.cs`):
+
+- `SlotMenu` is one page for both uses: Continue on the title, and the inn or a lantern. In a script: `yield return SlotMenu.Save();`, then
+  `if (SlotMenu.Picked < 0) yield break;`, then `Party.Save(area, SlotMenu.Picked)`. Without a card no page opens, and `Party.Save` says why.
+- **Files on the card**: slot 1 is `game`, the only file until now, so an older card shows its story in slot 1; the others are `game2` to `game4`, and `last` holds
+  the slot written last (the title's cursor and language). The layout of a save did not change: still 0x5147, and 0x4C02 in Kindling.
+- `Slots.Now` is the slot of the story being played (-1: a new one or a chapter; its cursor starts at the first free slot). Saving in it again does not ask; any other full slot does, with No first.
+- `Party.Info(slot)` reads what the page shows. It counts places from the start of the save, as `Party.Save` writes them: change both together.
+- The tests `slots`, `slotpage` and `slottitle`, in both games. `bot_saves` (Kindling: `bot_es`, `bot_fr`) writes to the four in turn.
 
 **The author's pictures of 2026-12-26** (Embers): four guardians redrawn, in `actors.png` (the Shade) and `actors2.png` (the Orrery, the Moon Serpent, the Sun King). Same places, same sizes.
 

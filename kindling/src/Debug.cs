@@ -441,16 +441,31 @@ namespace Qasira
             Game.Current = new Field("dunes", 24, 3, Dir.Down);
             foreach (Hero h in Party.Members) h.Hp = 0;
             Field.Now.Run(Story.Fallen(Field.Now));
+#elif T_SLOTS
+            // the four slots (../engine/Slots.cs)
+            Stop(Slots.Try("workshop"));
+#elif T_SLOTPAGE
+            // ... and their page, with the pad: at a lantern, with a new story and no slot free
+            Slots.Try("workshop");
+            Party.NewGame();
+            Party.Gold = 4321;
+            Game.Current = new Field("workshop", 9, 7, Dir.Up);
+            Field.Now.Run(Slots.TryPage(Field.Now));
+#elif T_SLOTTITLE
+            // ... and at the title
+            Slots.Try("workshop");
+            Game.Current = new TitleScene();
+            Game.Current.Enter();
 #elif T_SAVED
             // what is saved comes back
             Party.Gold = 77; Party.Bag[3] = 4; Party.SetChest(Party.Drawn + 70);
             int level = Party.All[1].Level, hp = Party.All[1].Hp;
             Lang.Now = 2;
-            Party.Save("workshop");
+            Party.Save("workshop", 0);
             Lang.Now = 0;
             Party.NewGame();
             Party.PeekLanguage();
-            Party.Load();
+            Party.Load(0);
             bool ok = Party.Gold == 77 && Party.Bag[3] == 4 && Party.IsChest(Party.Drawn + 70) && Party.All[1].Level == level && Party.All[1].Hp == hp && Party.Members.Count == 2 &&
                       Party.Is(Flag.EyesDone) && !Party.Is(Flag.FlameTaken) && Lang.Now == 2 && Party.AreaName == "workshop" && Party.Mode == Difficulty.Normal;
             Stop(ok ? "the save is whole" : "the save came back wrong");

@@ -23,7 +23,7 @@ namespace Qasira
         public override void Enter()
         {
             Synth.Play(Music.title);
-            hasSave = Party.HasSave();
+            hasSave = Slots.Any();
             if (!languageKnown) { Party.PeekLanguage(); languageKnown = true; }
             at = hasSave ? 1 : 0;
         }
@@ -85,11 +85,10 @@ namespace Qasira
                 listing = true;
                 return;
             }
-            try {
-                Party.Load();
-                Synth.Sfx(Music.confirm);
-                Game.Go(Field.Wake(Party.AreaName, Party.AreaName == Party.Rested ? Party.RestSpot : -1));
-            } catch (SaveException e) {
+            if (hasSave) { Synth.Sfx(Music.confirm); SlotMenu.Load(this); return; }
+            // nothing to continue: why?
+            try { Party.Load(0); }
+            catch (SaveException e) {
                 Synth.Sfx(Music.buzz);
                 note = e.Message;
                 noteTime = 180;

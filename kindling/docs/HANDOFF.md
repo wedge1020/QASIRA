@@ -1,6 +1,6 @@
 # Kindling of Qasira: Before the Lamp: hand-off
 
-For a new session. State of 2026-12-25: chapters one to three are playable (the author has played one); the story of the rest is a proposal (`STORY.md`). Attach the newest archives of QASIRA (both games), v32csharp (called v32cs until 2026-12-27),
+For a new session. State of 2026-12-27: chapters one to three are playable (the author has played one and two, and has begun three); the story of the rest is a proposal (`STORY.md`). Attach the newest archives of QASIRA (both games), v32csharp (called v32cs until 2026-12-27),
 v32cc, v32as, v32opt, v32sim. v32as needs flex: `scripts/v32t-flex.sh` in v32tools builds one without network.
 
 **The author's standing wishes** are QASIRA's: fix a tool's bug in the tool; nothing from Tolkien; dialog keeps clear of the A button; every text in English, Spanish and French
@@ -24,6 +24,7 @@ Time played (Start, Options) is the real time on every screen of the adventure s
 Saves keep the very tile the party rested on (`../engine/Checkpoint.cs`, `Party.Rest`; 2026-12-26; the `rest` test); whoever rested in the mine wakes in the hills once its door is shut (`Story3.ShutMine`).
 Four save slots (`../engine/Slots.cs`; 2026-12-26, both games): see "Four save slots" in `../../embers/docs/HANDOFF.md`. A chapter's end asks for the slot too (`Story.ChapterEnds`).
 The flicker on the King's Road is gone (`Floors.Watch`; 2026-12-26, both games; the `look` test): see "The flicker" in `../../embers/docs/HANDOFF.md`.
+No WAIT is missed in saving or at doors (`Game.Breathe`, `Area.TitleOf`; 2026-12-27, both games; the `waits` test): see "No missed WAITs" in `../../embers/docs/HANDOFF.md`.
 Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guard goes before the blows the foes have waiting; 2026-12-25, both games.
 
 | file | what it holds |
@@ -42,7 +43,7 @@ Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guar
 
 - **Hours**: `Story.Hour` (0 before breakfast, 1 noon, 2 evening, 3 night) follows the flags, and tints every map.
 - **Looking at things**: `PropKind.Note` is an unseen prop on something that has its picture; `Area.Look` answers for one with an `Id`.
-- **Saves**: version 0x4C02 (the resting spot); 0x4C01 still loads. Flags are kept by number: append only. A new map: append to `Area.Names`, give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
+- **Saves**: version 0x4C02 (the resting spot); 0x4C01 still loads. Flags are kept by number: append only. A new map: append to `Area.Names`, name it in `Area.TitleOf`, give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
 - **People** are `gfx/cast.png`: rows Samira, Yunus, Dalila, Omar, the King's man, Number One, Zara, the King, Sahar (one more is free), faces at (640, 0), numbers 40 and up (one free).
   Things that stand still (`Npc.Pic`): Samira asleep in her bed, the glass on Dalila's bench. `Npc.Statue` is a guardian's picture in stone.
 - **The end of a chapter**: `Story.ChapterEnds` offers to save; then `Enter("workshop")`, whose `Arrive` begins the next one. So a save made there goes on with it.
@@ -61,6 +62,6 @@ tune with no rests in it). For chapter three: ironroot and gallery (the miners' 
 
 ## Not yet checked by a person
 
-Chapters two and three, and all songs since chapter two. The test player finishes the three chapters in the three languages in 44 minutes, without reading, at level 13. Battles on Normal: packs leave 73 to 95% health, the Orrery 60 to 70% (on Hard, at level 9 with the first gear, the party loses one time in four),
+Chapter three, all songs since chapter two, and the longer talk after the Orrery (`Story2.NightBack`, 2026-12-27: Samira says why she isn't worried about the night). The test player finishes the three chapters in the three languages in 44 minutes, without reading, at level 13. Battles on Normal: packs leave 73 to 95% health, the Orrery 60 to 70% (on Hard, at level 9 with the first gear, the party loses one time in four),
 the warden about 60 to 70% (on Hard 47 to 60%, with many vials). It has run in v32sim only. The Spanish and French are Claude's.
 All pictures are stand-ins cut or recoloured from QASIRA's: Yunus's face is Rafi's with other colours, and most wants redrawing. Hamid, the miners and Bashir are townspeople of QASIRA's; the old tree is one of the marsh's.

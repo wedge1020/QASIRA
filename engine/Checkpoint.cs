@@ -40,12 +40,16 @@ namespace Qasira
             return ByLantern(a);
         }
 
+        /// The party goes on there: fades out, makes the map in the dark, fades in.
+        public static void GoOn(string area, int spot) => Game.Blink(() => { Game.Current = Field.Wake(area, spot); });
+
         static bool Close(Foe e, Actor a) => !e.IsBoss && e.Distance(a) < 130;
 
         /// Nobody lies in wait where the party wakes: who stands that close to the spot, with their whole pack, is away until the
         /// next visit. (A defeat would lead straight back into a battle.) A guardian stays where it is.
         public static Field Quiet(Field f)
         {
+            Game.Breathe();
             var packs = new System.Collections.Generic.List<int>();
             foreach (Foe e in f.Map.Foes) if (e.Pack != 0 && Close(e, f.Player)) packs.Add(e.Pack);
             f.Map.Foes.RemoveAll(e => packs.Contains(e.Pack) || e.Pack == 0 && Close(e, f.Player));

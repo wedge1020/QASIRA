@@ -51,16 +51,23 @@ namespace Qasira
             return -1;
         }
 
-        public static int[] Read(int slot) => MemoryCard.Load(Name(slot));
+        public static int[] Read(int slot)
+        {
+            Game.Breathe();
+            return MemoryCard.Load(Name(slot));
+        }
 
         /// False: MemoryCard.Error() says why.
         public static bool Write(int slot, int[] data)
         {
+            Game.Breathe(230000);               // writing and reading back takes most of a frame
             if (!MemoryCard.Save(Name(slot), data)) return false;
             Now = slot;
+            Game.Breathe();
             // the story is safe by now: when only this fails, the title's cursor starts somewhere else, and that is all
             int[] d = MemoryCard.Exists(LastFile) ? MemoryCard.Load(LastFile) : null;
             if (d == null || d.Length != 1 || d[0] != slot) MemoryCard.Save(LastFile, new int[] { slot });
+            Game.Breathe();
             return true;
         }
 
@@ -102,14 +109,18 @@ namespace Qasira
             return s + $", the fourth {last.Area} {last.Level} {last.Mode} {Game.PlayTime(last.Frames)}";
         }
 
+#if T_SLOTPAGE && T_WAITS
         /// A new story, kept with the pad in place of an old one.
         public static System.Collections.Generic.IEnumerator<int> TryPage(Field f)
         {
             System.Collections.Generic.IEnumerator<int> lamp = Story.SaveLantern(f);
+            int before = Waits.Missed;
             while (lamp.MoveNext()) yield return lamp.Current;
             int now = Now;
-            Debug.Stop($"picked {SlotMenu.Picked} now {now}:{Gold()}");
+            int missed = Waits.Missed - before;
+            Debug.Stop($"picked {SlotMenu.Picked} now {now}:{Gold()}, {missed} WAITs missed");
         }
+#endif
 #endif
     }
 
@@ -134,7 +145,7 @@ namespace Qasira
         {
             this.behind = behind;
             this.saving = saving;
-            if (Party.All == null) Party.NewGame();     // the maps, whose names are shown, look at the story's flags
+            if (Party.All == null) Party.NewGame();     // Draw names the hero
             int free = Slots.FirstFree();
             at = !saving ? Slots.Last() : Slots.Now >= 0 ? Slots.Now : free >= 0 ? free : Slots.Last();
         }
@@ -169,7 +180,7 @@ namespace Qasira
             if (Game.Fading) return;
             if (read < Slots.Count) {
                 slots[read] = Slots.Used(read) ? Party.Info(read) : null;
-                if (slots[read] != null && slots[read].Area != "") places[read] = Area.Make(slots[read].Area).Title;
+                if (slots[read] != null && slots[read].Area != "") places[read] = Area.TitleOf(slots[read].Area);
                 read++;
                 return;
             }
@@ -197,7 +208,7 @@ namespace Qasira
                 while (true) Time.EndFrame();
 #endif
                 Synth.Sfx(Music.confirm);
-                Game.Go(Field.Wake(Party.AreaName, Party.AreaName == Party.Rested ? Party.RestSpot : -1));
+                Checkpoint.GoOn(Party.AreaName, Party.AreaName == Party.Rested ? Party.RestSpot : -1);
             } catch (SaveException e) {
                 Synth.Sfx(Music.buzz);
                 note = e.Message;

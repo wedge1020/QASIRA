@@ -431,7 +431,7 @@ namespace Qasira
             else {
                 Party.Gold -= lost;
                 Party.RestAll();
-                Game.Go(Field.Wake(Party.Rested, Party.RestSpot));
+                Checkpoint.GoOn(Party.Rested, Party.RestSpot);
             }
             yield return 600;
         }

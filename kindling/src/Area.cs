@@ -72,6 +72,30 @@ namespace Qasira
             return i;
         }
 
+        /// What a map is called. (Here, and not in its Build: the page of the save slots names maps without making them, which takes
+        /// up to ten frames.)
+        public static string TitleOf(string name) => name switch {
+            "workshop" => Tr("The Lampwrights' Workshop", "El Taller de los Lampareros", "L'Atelier des Lampistes"),
+            "town" => Tr("Nurabad, a Small Town", "Nurabad, un Pueblo Pequeño", "Nurabad, un Petit Bourg"),
+            "shop" => Tr("Hadi's, Nearly Everything", "Casa Hadi, Casi de Todo", "Chez Hadi, Presque Tout"),
+            "dunes" => Tr("The Near Dunes", "Las Dunas Cercanas", "Les Dunes Proches"),
+            "cellar" => Tr("The Cellar", "El Sótano", "La Cave"),
+            "cellar2" => Tr("The Deep Cellar", "El Sótano Hondo", "La Cave du Fond"),
+            "road" => Tr("The King's Road", "El Camino del Rey", "La Route du Roi"),
+            "court" => Tr("The King's House", "La Casa del Rey", "La Maison du Roi"),
+            "hall" => Tr("The Long Table", "La Mesa Larga", "La Longue Table"),
+            "star1" => Tr("The Star Tower", "La Torre de las Estrellas", "La Tour des Étoiles"),
+            "star2" => Tr("Sahar's Landing", "El Rellano de Sahar", "Le Palier de Sahar"),
+            "startop" => Tr("The Clock of the Sky", "El Reloj del Cielo", "L'Horloge du Ciel"),
+            "hills" => Tr("The Ironroot Hills", "Las Colinas de Raíz de Hierro", "Les Collines de Racine-de-Fer"),
+            "mine" => Tr("The Ironroot Mine", "La Mina de Raíz de Hierro", "La Mine de Racine-de-Fer"),
+            "galleries" => Tr("The Long Galleries", "Las Galerías Largas", "Les Longues Galeries"),
+            "vein" => Tr("The Iron Vein", "La Veta de Hierro", "Le Filon de Fer"),
+            "wood" => Tr("The Whisperwood", "El Bosque Susurrante", "Le Bois aux Murmures"),
+            "heart" => Tr("The Heart of the Wood", "El Corazón del Bosque", "Le Coeur du Bois"),
+            _ => throw new ArgumentException("There is no area called " + name)
+        };
+
         public static Area Make(string name)
         {
             Area a = name switch {
@@ -96,10 +120,13 @@ namespace Qasira
                 _ => throw new ArgumentException("There is no area called " + name)
             };
             a.Name = name;
+            a.Title = TitleOf(name);
             a.Build();
+            Game.Breathe();
             if (!a.house && a.Dungeon < 0) a.Edge();
             a.Paint();
             a.Painted();
+            Game.Breathe();
             return a;
         }
 
@@ -157,21 +184,29 @@ namespace Qasira
         {
             W = w; H = h;
             cells = new char[w * h];
+            Game.Breathe();
             Ground = new int[w * h];
             Deco = new int[w * h];
+            Game.Breathe();
             Over = new int[w * h];
             feet = new int[w * h];
+            Game.Breathe();
             Solid = new bool[w * h];
             Water = new bool[w * h];
+            Game.Breathe();
             Wall = new bool[w * h];
+            Game.Breathe();
             Array.Fill(cells, fill);
+            Game.Breathe();
             Array.Fill(Deco, -1);
+            Game.Breathe();
             Array.Fill(Over, -1);
+            Game.Breathe();
         }
 
         protected void Rect(char c, int x, int y, int w, int h)
         {
-            for (int j = y; j < y + h; j++)
+            for (int j = y; j < y + h; j++, Game.Breathe())
                 for (int i = x; i < x + w; i++)
                     if (i >= 0 && j >= 0 && i < W && j < H) cells[j * W + i] = c;
         }
@@ -179,7 +214,7 @@ namespace Qasira
         /// A rounded patch; the edge wavers a little, always the same way.
         protected void Blob(char c, int cx, int cy, int rx, int ry)
         {
-            for (int y = cy - ry; y <= cy + ry; y++)
+            for (int y = cy - ry; y <= cy + ry; y++, Game.Breathe())
                 for (int x = cx - rx; x <= cx + rx; x++) {
                     if (x < 0 || y < 0 || x >= W || y >= H) continue;
                     int dx = (x - cx) * 100 / rx, dy = (y - cy) * 100 / ry;
@@ -196,8 +231,8 @@ namespace Qasira
 
         char At(int x, int y)
         {
-            x = Math.Clamp(x, 0, W - 1);
-            y = Math.Clamp(y, 0, H - 1);
+            x = x < 0 ? 0 : x >= W ? W - 1 : x;
+            y = y < 0 ? 0 : y >= H ? H - 1 : y;
             return cells[y * W + x];
         }
 
@@ -239,7 +274,7 @@ namespace Qasira
         /// wall (its lowest row is the face), '-' planks, ' ' nothing.
         void Paint()
         {
-            for (int y = 0; y < H; y++)
+            for (int y = 0; y < H; y++, Game.Breathe())
                 for (int x = 0; x < W; x++) {
                     int i = y * W + x, h = Hash(x, y);
                     char c = cells[i];
@@ -277,7 +312,7 @@ namespace Qasira
                     Wall[i] = Solid[i] && c != '.' && c != ',' && c != '"' && c != '~' && c != '=' && c != '_' && c != '-' && !(c == ' ' && Dungeon >= 0);
                 }
             // the cliffs' faces
-            for (int y = 0; y < H; y++)
+            for (int y = 0; y < H; y++, Game.Breathe())
                 for (int x = 0; x < W; x++) {
                     if (cells[y * W + x] != '^' || At(x, y + 1) == '^') continue;
                     int part = At(x - 1, y) != '^' || At(x - 1, y + 1) == '^' ? 0 : At(x + 1, y) != '^' || At(x + 1, y + 1) == '^' ? 2 : 1;
@@ -321,6 +356,7 @@ namespace Qasira
 
         protected void Put(int tile, int x, int y, int w, int h, int over, int solid)
         {
+            Game.Breathe();
             for (int j = 0; j < h; j++)
                 for (int i = 0; i < w; i++) {
                     int at = (y + j) * W + x + i;
@@ -369,6 +405,7 @@ namespace Qasira
         /// A house w tiles wide: two rows of roof, two of wall, and a door; its sign hangs beside it.
         protected void House(int x, int y, int w, bool teal, int door, int sign)
         {
+            Game.Breathe();
             int roof = teal ? T.ROOF2 : T.ROOF;
             for (int j = 0; j < 2; j++)
                 for (int i = 0; i < w; i++) {
@@ -407,6 +444,7 @@ namespace Qasira
 
         protected void AddFoe(FoeKind k, int x, int y, int pack)
         {
+            Game.Breathe();
             Foes.Add(new Foe(k, x * 32 + 16, y * 32 + 28, pack));
         }
 
@@ -461,7 +499,7 @@ namespace Qasira
         /// Scatters small things on open sand, the same every time.
         protected void Scatter(int tile, int every, int salt, bool solid)
         {
-            for (int y = 2; y < H - 2; y++)
+            for (int y = 2; y < H - 2; y++, Game.Breathe())
                 for (int x = 1; x < W - 1; x++) {
                     int i = y * W + x;
                     if (Hash(x + salt, y - salt) % every != 0 || cells[i] != '.' || Deco[i] >= 0 || Solid[i]) continue;
@@ -474,7 +512,7 @@ namespace Qasira
         /// Something to see wherever the map ends and no way leads on: a fence, rocks, bushes, reeds.
         void Edge()
         {
-            for (int y = 0; y < H; y++)
+            for (int y = 0; y < H; y++, Game.Breathe())
                 for (int x = 0; x < W; x++) {
                     if (x > 0 && y > 0 && x < W - 1 && y < H - 1) continue;
                     int i = y * W + x, h = Hash(x + 3, y + 8);
@@ -668,7 +706,7 @@ namespace Qasira
         {
             Size(rows[0].Length, rows.Length, floor);
             nextId = Number * Party.PerMap;
-            for (int y = 0; y < H; y++) {
+            for (int y = 0; y < H; y++, Game.Breathe()) {
                 string row = rows[y];
                 for (int x = 0; x < W; x++) {
                     char c = row[x];
@@ -678,7 +716,7 @@ namespace Qasira
                 }
             }
             int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0, spool = 0;
-            for (int y = 0; y < H; y++) {
+            for (int y = 0; y < H; y++, Game.Breathe()) {
                 string row = rows[y];
                 for (int x = 0; x < W; x++) {
                     char c = row[x];

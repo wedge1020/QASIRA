@@ -330,8 +330,27 @@ namespace Qasira
                                "Tu as vu ce que ça a fait à une horloge, ma fille. On ôte la nuit d'une chose, et elle n'en brille pas plus. Elle se fatigue, c'est tout.");
             yield return Samira("Mm. If the tower's a hundred and twenty high... Yunus, write this down.", "Mm. Si la torre mide ciento veinte... Yunus, apunta esto.", "Mm. Si la tour fait cent vingt de haut... Yunus, note ça.");
             yun.Face(sah);
-            yield return Yunus("She said...", "Ha dicho...", "Elle a dit...");
-            yield return Samira("I heard her. A hundred and twenty.", "La he oído. Ciento veinte.", "J'ai entendu. Cent vingt.");
+            yield return Yunus("She said it only gets tired. If we take the night away, won't everybody?", "Ha dicho que solo se cansa. Si quitamos la noche, ¿no se cansará todo el mundo?", "Elle a dit que ça se fatigue, c'est tout. Si on enlève la nuit, tout le monde va se fatiguer, non ?");
+            sam.Face(yun);
+            yield return Samira("That was a clock, and they took the night right out of it, with a hammer. I'm not taking it out of anything. I'm lighting one town.",
+                                "Eso era un reloj, y le arrancaron la noche a martillazos. Yo no se la quito a nada. Yo alumbro un pueblo.",
+                                "Ça, c'était une horloge, et on lui a arraché la nuit à coups de marteau. Moi, je ne l'ôte à rien du tout. J'éclaire un bourg.");
+            sam.Dir = Dir.Up;
+            yield return Samira("Look how much of it there is! It isn't going anywhere. Anybody who misses it can walk out past the last house, and there it'll be.",
+                                "¡Mira cuánta hay! No se va a ir a ningún sitio. Quien la eche de menos, que pase de la última casa, y ahí la tendrá.",
+                                "Regarde tout ce qu'il y en a ! Elle ne va pas s'en aller. Si elle manque à quelqu'un, il n'aura qu'à dépasser la dernière maison, et elle sera là.");
+            yield return Yunus("And the bit that's in the town now? Where does that go?", "¿Y el trozo que ahora está en el pueblo? ¿Ese adónde va?", "Et le morceau qui est dans le bourg, maintenant ? Il va où, celui-là ?");
+            sam.Face(yun);
+            yield return Samira("Out there, with the rest. It's only a bit of dark, Yunus. It'll find somewhere.", "Ahí fuera, con el resto. Es solo un poco de oscuridad, Yunus. Ya encontrará dónde.", "Dehors, avec le reste. Ce n'est qu'un peu de noir, Yunus. Il trouvera bien une place.");
+            tik.Face(yun); yun.Face(tik);
+            yield return Tell("Yunus thinks of the cellar stairs. Tik looks at him, and keeps the secret.", "Yunus piensa en la escalera del sótano. Tik lo mira, y guarda el secreto.", "Yunus pense à l'escalier de la cave. Tik le regarde, et garde le secret.");
+            sam.Face(sah);
+            yield return Sahar("One town. Then what did you want to measure the whole sky for?", "Un pueblo. ¿Y entonces para qué querías medir el cielo entero?", "Un bourg. Alors pourquoi tu voulais mesurer le ciel tout entier ?");
+            sam.Show(3);
+            yield return 60;
+            yield return Samira("...To see if it could be done.", "...Para ver si se podía.", "...Pour voir si c'était faisable.");
+            yun.Face(sam);
+            yield return Samira("A hundred and twenty, Yunus.", "Ciento veinte, Yunus.", "Cent vingt, Yunus.");
             Party.Set(Flag.NightBack);
             Party.RestAll();
             f.Map.Npcs.Remove(sah);

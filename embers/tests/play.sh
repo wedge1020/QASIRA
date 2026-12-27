@@ -141,8 +141,10 @@ scene act2_save_fr 200 "" "axe False, language 2, wilds, map kept" -DT_SAVE -DT_
 # the four slots: each keeps its own story, a damaged one is told from the rest (../engine/Slots.cs)
 scene slots 600 "" "damaged: 100 555 none 103, the fourth inn 6 Easy 3:03:00" -DT_SLOTS
 # their page, with the pad: a new story asks before it takes the place of another (No, then Yes); and Continue, the second slot
-scene slotpage 900 "A@200-201,A@270-271,A@300-301,DOWN@320-321,A@340-341,RIGHT@360-361,A@380-381,A@440-441,A@480-481" "picked 3 now 3: 100 555 none 4321" -DT_SLOTPAGE
+scene slotpage 900 "A@200-201,A@270-271,A@300-301,DOWN@320-321,A@340-341,RIGHT@360-361,A@380-381,A@440-441,A@480-481" "picked 3 now 3: 100 555 none 4321, 0 WAITs missed" -DT_SLOTPAGE -DT_WAITS
 scene slottitle 600 "A@260-261,UP@300-301,A@330-331" "slot 2 goes on: 555 in inn" -DT_SLOTTITLE
+# through every door, and behind each the story is saved, loaded and goes on: no frame's work runs past its end (../engine/Waits.cs)
+scene waits 16000 "" "no WAIT is missed" -DT_WAITS
 SIMARGS=""
 # the branch, cut with the axe; and the labyrinths' own maps
 scene branch 4000 "$(mash a 3800 1)" "the branch is cut: True, in the marsh" -DT_BRANCH

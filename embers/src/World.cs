@@ -37,7 +37,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Red Canyon", "El Cañón Rojo", "Le Canyon Rouge");
             Song = Music.canyon;
             bool glow = Party.Is(Flag.SealStar);        // its ember is back: the beacon burns
             Tint = Party.Is(Flag.LampLit) ? 0xFFC0D0FF : glow ? 0xFFA8B8F0 : 0xFF90A0E0;
@@ -112,7 +111,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Star Tower", "La Torre de las Estrellas", "La Tour des Étoiles");
             Song = Music.tower;
             Tint = 0xFFE8C0A8;
             Dungeon = 0;
@@ -170,7 +168,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Hall of Planets", "La Sala de los Planetas", "La Salle des Planètes");
             Song = Music.tower;
             Tint = 0xFFF0B8A0;
             Dungeon = 0;
@@ -238,7 +235,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Reed Sea", "El Mar de Juncos", "La Mer de Roseaux");
             Song = Music.marsh;
             bool glow = Party.Is(Flag.SealMoon);        // its ember is back: the village is lit
             Tint = Party.Is(Flag.LampLit) ? 0xFFF0FFE8 : glow ? 0xFFE8DCC0 : 0xFFD8C898;
@@ -329,7 +325,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Moon Shrine", "El Santuario de la Luna", "Le Sanctuaire de la Lune");
             Song = Music.cistern;
             Tint = 0xFFE0E8A8;
             Dungeon = 1;
@@ -378,7 +373,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Serpent's Pool", "El Estanque de la Sierpe", "Le Bassin du Serpent");
             Song = Music.cistern;
             Tint = 0xFFF0E0A0;
             Dungeon = 1;
@@ -431,7 +425,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Buried Palace", "El Palacio Enterrado", "Le Palais Enseveli");
             Song = Music.palace;
             Tint = 0xFFA8D0FF;
             Dungeon = 2;
@@ -485,7 +478,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Endless Noon", "El Mediodía Sin Fin", "Le Midi sans Fin");
             Song = Music.palace;
             Tint = 0xFF90C8FF;
             Dungeon = 2;

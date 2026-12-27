@@ -71,6 +71,7 @@ namespace Qasira
         public static void Save(List<int> d)
         {
             for (int i = 0; i < seen.Length; i += 32) {
+                if (i % 512 == 0) Game.Breathe();
                 int bits = 0;
                 for (int j = 0; j < 32 && i + j < seen.Length; j++) if (seen[i + j]) bits |= 1 << j;
                 d.Add(bits);
@@ -80,6 +81,7 @@ namespace Qasira
         public static int Load(int[] d, int at)
         {
             for (int i = 0; i < seen.Length; i += 32) {
+                if (i % 512 == 0) Game.Breathe();
                 int bits = d[at++];
                 for (int j = 0; j < 32 && i + j < seen.Length; j++) seen[i + j] = (bits >> j & 1) != 0;
             }

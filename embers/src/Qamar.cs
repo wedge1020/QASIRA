@@ -399,7 +399,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Salt", "La Sal", "Le Sel");
             Song = Music.canyon;
             Tint = 0xFFFFD0B8;
             Size(56, 25, '^');
@@ -456,7 +455,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("Qamar, Town of Weavers", "Qamar, Villa de Tejedores", "Qamar, Ville des Tisserands");
             Song = Music.qamar;
             Wild = false;
             bool blue = Party.Is(Flag.Wick);
@@ -538,7 +536,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The House of Looms", "La Casa de los Telares", "La Maison des Métiers");
             Song = Music.loom;
             Tint = 0xFFF0C8B8;
             Dungeon = 9;                        // no small keys here
@@ -612,7 +609,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Loose Ends", "Los Cabos Sueltos", "Les Bouts de Fil");
             Song = Music.loom;
             Tint = 0xFFF0C0B8;
             Dungeon = 9;                        // no small keys here
@@ -684,7 +680,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("Halim's Room", "El Cuarto de Halim", "La Chambre de Halim");
             Song = Music.loom;
             Tint = 0xFFE8C0C0;
             Dungeon = 9;                        // no small keys here

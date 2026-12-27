@@ -16,7 +16,6 @@ namespace Qasira
         protected override void Build()
         {
             cut = Party.Is(Flag.FortyCut);
-            Title = Tr("The Whisperwood", "El Bosque Susurrante", "Le Bois aux Murmures");
             Song = cut ? Music.stumps : Music.whisper;
             Tint = cut ? 0xFFB0A098 : 0xFFE4F0E8;
             Wild = Dark = true;
@@ -65,7 +64,7 @@ namespace Qasira
             };
             Letters('"', rows);
             // 'i' is open before the cutting and full of brambles after it; 'j' the other way round
-            for (int y = 0; y < H; y++)
+            for (int y = 0; y < H; y++, Game.Breathe())
                 for (int x = 0; x < W; x++) {
                     if (rows[y][x] == 'j' && !cut) cells[y * W + x] = 'T';
                     if (rows[y][x] == 'i' && cut) AddProp(PropKind.Fence, x, y, Number * Party.PerMap + 30).Text = Tr("Brambles, as thick as a wall. They weren't here this morning.", "Zarzas, espesas como un muro. Esta mañana no estaban.", "Des ronces, épaisses comme un mur. Elles n'étaient pas là ce matin.");
@@ -130,7 +129,6 @@ namespace Qasira
         protected override void Build()
         {
             bool cut = Party.Is(Flag.FortyCut);
-            Title = Tr("The Heart of the Wood", "El Corazón del Bosque", "Le Coeur du Bois");
             Song = cut ? Music.stumps : Music.whisper;
             Tint = cut ? 0xFFB0A098 : 0xFFE8F4EC;
             Wild = Dark = true;

@@ -373,7 +373,10 @@ namespace Qasira
         static int Sum(int[] d, int n)
         {
             int s = 17;
-            for (int i = 0; i < n; i++) s = s * 31 + d[i];
+            for (int i = 0; i < n; i++) {
+                s = s * 31 + d[i];
+                if ((i & 511) == 511) Game.Breathe();
+            }
             return s;
         }
 
@@ -382,12 +385,13 @@ namespace Qasira
         {
             flags[(int)Flag.Spanish] = Es;
             flags[(int)Flag.French] = Fr;
-            var d = new List<int>(200);
+            var d = new List<int>(2048);         // room for all of it: growing would copy it again and again
             d.Add(Version);
             d.Add(Area.IndexOf(area));
             d.Add(Gold);
             d.Add(0);                           // free
             d.Add(Game.PlayFrames);
+            Game.Breathe();
             foreach (int n in Bag) d.Add(n);
             foreach (Hero h in All) {
                 d.Add(h.Joined ? 1 : 0);
@@ -397,21 +401,26 @@ namespace Qasira
             d.Add((int)Mode);
             d.Add(Area.IndexOf(Rested));
             foreach (int n in Keys) d.Add(n);
+            Game.Breathe();
             for (int i = 0; i < done.Length; i += 32) {
                 int bits = 0;
                 for (int j = 0; j < 32; j++) if (done[i + j]) bits |= 1 << j;
                 d.Add(bits);
             }
+            Game.Breathe();
             Floors.Save(d);
             // who walks where: the order they joined in
             d.Add(Members.Count);
             foreach (Hero h in Members) d.Add(h.Id);
             d.Add(RestSpot);
+            Game.Breathe();
             foreach (bool b in flags) d.Add(b ? 1 : 0);      // last: PeekLanguage counts from the end
-            int[] raw = d.ToArray();
-            int[] all = new int[raw.Length + 1];
-            Array.Copy(raw, all, raw.Length);
-            all[raw.Length] = Sum(raw, raw.Length);
+            d.Add(0);                           // the checksum's place
+            Game.Breathe();
+            int[] all = d.ToArray();
+            Game.Breathe();
+            all[all.Length - 1] = Sum(all, all.Length - 1);
+            Game.Breathe();
             if (!Slots.Write(slot, all)) throw new SaveException(Tr("The game was not saved.", "La partida no se ha guardado.", "La partie n'a pas été sauvegardée.") + "\n" + CardTrouble(MemoryCard.Error()));
             AreaName = area;
         }
@@ -470,7 +479,9 @@ namespace Qasira
                 throw new SaveException(Tr("The saved game is damaged.",
                     "La partida guardada está dañada.",
                     "La sauvegarde est abîmée."));
+            Game.Breathe();
             NewGame();
+            Game.Breathe();
             int at = 1;
             try {
                 AreaName = Area.Names[d[at++]];
@@ -495,6 +506,7 @@ namespace Qasira
                 int n = d[at++];
                 for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
                 RestSpot = d[0] >= Version ? d[at++] : -1;
+                Game.Breathe();
                 for (int i = 0; i < FlagCount; i++) flags[i] = d[at++] != 0;
                 Slots.Now = slot;
             } catch (IndexOutOfRangeException) {

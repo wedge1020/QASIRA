@@ -45,7 +45,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Lampwrights' Workshop", "El Taller de los Lampareros", "L'Atelier des Lampistes");
             Shell(19, 13, 14, 8);
             Number = 1;
             Song = Music.workshop;
@@ -148,7 +147,6 @@ namespace Qasira
         protected override void Build()
         {
             int hour = Story.Hour;
-            Title = Tr("Nurabad, a Small Town", "Nurabad, un Pueblo Pequeño", "Nurabad, un Petit Bourg");
             Song = Music.hearths;
             Tint = hour == 0 ? 0xFFE8D4E0 : hour == 1 ? 0xFFF4F8FF : hour == 2 ? 0xFF9484C4 : 0xFFA87C84;
             Dark = true;
@@ -230,7 +228,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("Hadi's, Nearly Everything", "Casa Hadi, Casi de Todo", "Chez Hadi, Presque Tout");
             Shell(15, 11, 32, 16);
             Song = Music.inn;
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
@@ -247,7 +244,6 @@ namespace Qasira
         protected override void Build()
         {
             int hour = Story.Hour;
-            Title = Tr("The Near Dunes", "Las Dunas Cercanas", "Les Dunes Proches");
             Song = Music.dunes;
             Tint = hour == 0 ? 0xFFF0E0E8 : hour == 1 ? Color.White : hour == 2 ? 0xFF9C94D4 : 0xFFB89098;
             Wild = Dark = true;
@@ -309,7 +305,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Cellar", "El Sótano", "La Cave");
             Song = Music.cellar;
             Tint = 0xFFC0A8A8;
             Wild = Dark = true;
@@ -376,7 +371,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Deep Cellar", "El Sótano Hondo", "La Cave du Fond");
             Song = Music.cellar;
             Tint = 0xFFB89CA4;
             Wild = Dark = true;

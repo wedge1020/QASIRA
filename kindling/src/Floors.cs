@@ -48,8 +48,12 @@ namespace Qasira
         static Area around;
 
         /// What the party sees from where it stands: as far as the screen shows, but not through walls and shut doors.
-        /// All at once, which may take most of a frame: for a map one has just come into.
-        public static void Look(Area a, int px, int py) { Begin(a, px, py); Spread(Wide * High); }
+        /// All at once: for a map one has just come into.
+        public static void Look(Area a, int px, int py)
+        {
+            Begin(a, px, py);
+            while (Watching) { Spread(24); Game.Breathe(); }
+        }
 
         /// The same while one walks, for every frame: a look begins every 16 frames and goes on a few tiles at a time. (All at
         /// once it took up to 228000 cycles in the open, on the road; with the rest of the game that is over a frame, and it flickered.)
@@ -105,14 +109,21 @@ namespace Qasira
         public static void Save(List<int> d)
         {
             d.Add(seen.Length);
-            foreach (int w in seen) d.Add(w);
+            for (int i = 0; i < seen.Length; i++) {
+                if (i % Words == 0) Game.Breathe();
+                d.Add(seen[i]);
+            }
+            Game.Breathe();
         }
 
         public static int Load(int[] d, int at)
         {
             Clear();
             int n = d[at++];
-            for (int i = 0; i < n; i++) if (i < seen.Length) seen[i] = d[at + i];
+            for (int i = 0; i < n && i < seen.Length; i++) {
+                if (i % Words == 0) Game.Breathe();
+                seen[i] = d[at + i];
+            }
             return at + n;
         }
 

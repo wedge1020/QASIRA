@@ -707,7 +707,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Lampwrights' Rest", "El Descanso de los Lampareros", "Le Repos des Lampistes");
             Song = Music.inn;
             Tint = 0xFFC8A0A0;
             Wild = true;                        // the rod is needed; no beast comes here
@@ -761,7 +760,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Wilds", "Las Tierras Salvajes", "Les Terres Sauvages");
             Song = Music.canyon;
             Tint = 0xFFB09898;                  // darker than it used to be
             Size(56, 42, '"');
@@ -841,7 +839,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Ironroot Hills", "Las Colinas de Raíz de Hierro", "Les Collines de Racine-de-Fer");
             Song = Music.canyon;
             Tint = 0xFFC0A8A8;
             Size(56, 36, '^');
@@ -905,7 +902,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Ironroot Mine", "La Mina de Raíz de Hierro", "La Mine de Racine-de-Fer");
             Song = Music.cistern;
             Tint = 0xFFC0B0A8;
             Dungeon = 3;
@@ -957,7 +953,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Flooded Galleries", "Las Galerías Inundadas", "Les Galeries Inondées");
             Song = Music.cistern;
             Tint = 0xFFC8B8A0;
             Dungeon = 3;
@@ -1023,7 +1018,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Iron Vein", "La Veta de Hierro", "Le Filon de Fer");
             Song = Music.cistern;
             Tint = 0xFFB8A8A0;
             Dungeon = 3;
@@ -1090,7 +1084,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Whisperwood", "El Bosque Susurrante", "Le Bois aux Murmures");
             Song = Music.marsh;
             Tint = 0xFFC0B090;
             Goods = new[] { (int)Item.Leaf, 2, (int)Item.Honey, 2, (int)Item.Ash, 1, Loot.Date, 1, Loot.Fig, 1, -1, 500 };
@@ -1192,7 +1185,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Heart of the Wood", "El Corazón del Bosque", "Le Coeur du Bois");
             Song = Music.marsh;
             Tint = 0xFFB8C090;
             Goods = new[] { (int)Item.Honey, 2, (int)Item.Ash, 2 };

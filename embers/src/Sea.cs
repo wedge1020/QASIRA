@@ -695,7 +695,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Far Shore", "La Otra Orilla", "L'Autre Rive");
             Song = Music.canyon;
             Tint = 0xFFFFE0D0;
             Size(26, 30, '^');
@@ -739,7 +738,6 @@ namespace Qasira
         protected override void Build()
         {
             bool spring = Party.Is(Flag.Spring), calm = Party.Is(Flag.BeastCalm), day = Party.Is(Flag.LampLit);
-            Title = Tr("Marsa, Harbour without a Sea", "Marsa, Puerto sin Mar", "Marsa, Port sans Mer");
             Song = Music.marsa;
             Wild = false;
             Tint = day ? 0xFFF4F8FF : 0xFFC8A8A0;
@@ -802,7 +800,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Drowned Stair", "La Escalera Hundida", "L'Escalier Noyé");
             Song = Music.deep;
             Tint = 0xFFE0C0A8;
             Dungeon = 4;
@@ -879,7 +876,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Black Water", "El Agua Negra", "L'Eau Noire");
             Song = Music.deep;
             Tint = 0xFF987060;
             NoLight = true;
@@ -948,7 +944,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Bed of the Sea", "El Lecho del Mar", "Le Lit de la Mer");
             Song = Music.deep;
             Tint = 0xFF886058;
             NoLight = true;

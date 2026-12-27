@@ -12,7 +12,6 @@ namespace Qasira
         protected override void Build()
         {
             int hour = Story.Hour;
-            Title = Tr("The King's Road", "El Camino del Rey", "La Route du Roi");
             Song = Music.road;
             Tint = hour == 0 ? 0xFFF0E0E8 : hour == 1 ? Color.White : hour == 2 ? 0xFF9C94D4 : 0xFFB89098;
             Wild = Dark = true;
@@ -68,7 +67,6 @@ namespace Qasira
         protected override void Build()
         {
             int hour = Story.Hour;
-            Title = Tr("The King's House", "La Casa del Rey", "La Maison du Roi");
             Song = Music.kingsman;
             Tint = !Party.Is(Flag.DinnerDone) ? 0xFFA8B8F0 : hour == 0 ? 0xFFF0E0E8 : hour == 1 ? Color.White : hour == 2 ? 0xFFA0B0F0 : 0xFFB89098;
             Dark = true;
@@ -111,7 +109,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Long Table", "La Mesa Larga", "La Longue Table");
             Shell(27, 19, 20, 6, "court");
             Number = 8;
             Song = Music.kingsman;
@@ -161,7 +158,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Star Tower", "La Torre de las Estrellas", "La Tour des Étoiles");
             Look(9);
             GateWhen = "b";
             Goods = new[] { Loot.Date, 1, Loot.Key, 1, (int)Item.Honey, 1, (int)Item.Leaf, 2 };
@@ -213,7 +209,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("Sahar's Landing", "El Rellano de Sahar", "Le Palier de Sahar");
             Look(10);
             GateWhen = "o";
             Goods = new[] { Loot.Tool + (int)Flag.NightBall, 1, (int)Item.Ash, 1 };
@@ -266,7 +261,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Clock of the Sky", "El Reloj del Cielo", "L'Horloge du Ciel");
             Look(11);
             bool night = Party.Is(Flag.NightBack);
             Tint = night ? 0xFF805864 : 0xFFF4FFFF;

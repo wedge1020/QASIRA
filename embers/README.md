@@ -86,7 +86,7 @@ What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HAN
 
 ## Building
 
-`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32csharp (20261227-dev or later; before that it was called v32cs), v32cc (20261224-dev or later), v32opt (20261219-dev or later), v32as
+`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32csharp (20261227-dev or later; before that it was called v32cs), v32cc (20261227-dev or later), v32opt (20261219-dev or later), v32as
 and python3, in `PATH` or in folders beside the repository (`../../v32csharp/bin/v32csharp` from here).
 
 The build is optimized (`-O3`) unless you say otherwise, and says so:
@@ -214,6 +214,7 @@ entering it included.
 
 v32opt saves about a sixth of the cycles in town and more than a fifth in the last battle.
 
+- **Long work** (making a map, saving) is spread over frames with `Game.Breathe`, so that no WAIT is missed; the `waits` test checks it.
 - **Garbage collection**: the game allocates freely and collects at each fade (`v32.GCIdle` in `../engine/Game.cs`).
 - **Exceptions** are for saved games (`SaveException`: no card, a full or damaged one), which become a message. Any
   other exception stops the game and names itself.

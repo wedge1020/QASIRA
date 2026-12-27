@@ -475,6 +475,9 @@ namespace Qasira
 #elif T_SLOTS
             // the four slots (../engine/Slots.cs)
             Stop(Slots.Try("workshop"));
+#elif T_WAITS && !T_SLOTPAGE
+            // no WAIT is missed at any door, nor in saving, loading and going on (../engine/Waits.cs)
+            Game.Current = Waits.Start();
 #elif T_SLOTPAGE
             // ... and their page, with the pad: at a lantern, with a new story and no slot free
             Slots.Try("workshop");

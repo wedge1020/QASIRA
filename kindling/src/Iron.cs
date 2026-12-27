@@ -16,7 +16,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Ironroot Hills", "Las Colinas de Raíz de Hierro", "Les Collines de Racine-de-Fer");
             Song = Music.ironroot;
             Tint = Party.Is(Flag.MineShut) ? 0xFFC8D0F4 : Color.White;
             Wild = Dark = true;
@@ -101,7 +100,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Ironroot Mine", "La Mina de Raíz de Hierro", "La Mine de Racine-de-Fer");
             Look(13);
             GateWhen = "o";
             Goods = new[] { Loot.Date, 1, (int)Item.Honey, 2, Loot.Key, 1 };
@@ -166,7 +164,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Long Galleries", "Las Galerías Largas", "Les Longues Galeries");
             Look(14);
             GateWhen = "o";
             Goods = new[] { Loot.Key, 1, (int)Item.Soup, 1, (int)Item.Flask, 2, (int)Item.Ash, 1, (int)Item.Honey, 1, Loot.Key, 1 };
@@ -235,7 +232,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Iron Vein", "La Veta de Hierro", "Le Filon de Fer");
             Look(15);
             GateWhen = "b";
             LampOrder = new[] { 1, 3, 2 };

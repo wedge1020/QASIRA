@@ -56,11 +56,16 @@ it's only him. The sun sets, the wind takes the lamps, and the player lights the
 sits with him until he sleeps (three stories, all about bats). Dalila: "He doesn't need a lamp. He needs somebody to stay for breakfast." Samira: "I can't build that."
 She makes a lens of the second jar of sand, and Tik gets his good head, which he will never leave anywhere. In the Star Tower, Sahar keeps the clock of the sky.
 The King had the night taken out of it, and it can't stop. They bring the night back, and the stars come out ("Other people's windows"). Sahar: take the
-night out of a thing, and it doesn't get brighter, it only gets tired. Samira is doing sums. She promises the King the Lamp by next spring, and old Zara that she
+night out of a thing, and it doesn't get brighter, it only gets tired. Yunus asks if everybody won't, then. Samira has an answer: that was a clock, and they
+took the night right out of it; she is only lighting one town, and there is plenty of night past the last house. Where does the bit go that is in the town now? "It'll find somewhere." Yunus thinks of the
+cellar stairs, and Tik keeps the secret. Sahar: one town, so why measure the whole sky? "...To see if it could be done." She promises the King the Lamp by next spring, and old Zara that she
 will still see her window. That night she writes to Halim that she'll be a little late. "It's only one lamp, dear."
 
 New in it, for the author to keep or not: why the King is afraid of evening; Sahar, and that nobody knows who built the Orrery ("it was old when I came");
 **Tik's promise**, which would be why he remembers the great door in QASIRA and never says what is behind it.
+
+Samira's view of the night (2026-12-27; the author wanted her to have a reason, and not brush Yunus off): she means what she says, and is wrong twice. The dark that is driven out does go somewhere (the small cold thing on the
+stairs is the proof, and Yunus and Tik know it and don't tell her), and "one town" grows into the whole land, as "just the one" tree grows into forty. *Proposed* for chapters seven to nine: somebody reminds her of "one town".
 
 ## Chapter three: Just the One (written, playable)
 

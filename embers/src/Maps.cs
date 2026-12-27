@@ -22,7 +22,6 @@ namespace Qasira
         protected override void Build()
         {
             bool lit = Party.Is(Flag.LampLit);
-            Title = Tr("Nurabad, the Lamp Town", "Nurabad, la Villa de la Lámpara", "Nurabad, la Ville de la Lampe");
             Song = Music.town;
             Tint = lit ? Day : Night;
             Dark = true;
@@ -147,7 +146,6 @@ namespace Qasira
         {
             bool reeds = Name == "inn2";
             bool qamar = Name == "inn3", marsa = Name == "inn4";
-            Title = marsa ? Tr("The Patient Anchor", "El Ancla Paciente", "L'Ancre Patiente") : qamar ? Tr("The Long Night's Rest", "El Descanso de la Noche Larga", "Le Repos de la Longue Nuit") : reeds ? Tr("The Sleeping Heron", "La Garza Dormida", "Le Héron Endormi") : Tr("The Crescent Pillow", "La Luna Mullida", "L'Oreiller du Croissant");
             Shell(marsa ? 6 : reeds ? 19 : 7, marsa ? 8 : qamar ? 9 : reeds ? 18 : 16);
             Rug(6, 5, 3, 3);
             Put(T.BED, 2, 3, 1, 2, 0, 2); Put(T.BED, 4, 3, 1, 2, 0, 2); Put(T.BED, 2, 6, 1, 2, 0, 2);
@@ -165,7 +163,6 @@ namespace Qasira
         {
             bool reeds = Name == "shop2";
             bool qamar = Name == "shop3", marsa = Name == "shop4";
-            Title = marsa ? Tr("Daoud's Ship Chandlery", "Efectos Navales Daoud", "Daoud, Articles de Marine") : qamar ? Tr("Nizar's Moonlit Goods", "Géneros de Luna de Nizar", "Nizar, Articles de Lune") : reeds ? Tr("Naila's Nets and Blades", "Redes y Filos de Naila", "Naila, Filets et Lames") : Tr("Yusuf's Wares", "La Tienda de Yusuf", "Chez Yusuf");
             Shell(marsa ? 19 : qamar ? 39 : reeds ? 32 : 36, marsa ? 8 : qamar ? 9 : reeds ? 18 : 16);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 10, 2, 2, 2, 0, 1); Put(T.SHELF, 4, 2, 2, 2, 0, 1);
             Put(T.COUNTER, 6, 4, 3, 1, 0, 1);
@@ -181,7 +178,6 @@ namespace Qasira
         protected override void Build()
         {
             bool qamar = Name == "guild2";
-            Title = qamar ? Tr("The Other Guild of Three Roads", "El Otro Gremio de los Tres Caminos", "L'Autre Guilde des Trois Voies") : Tr("The Guild of Three Roads", "El Gremio de los Tres Caminos", "La Guilde des Trois Voies");
             Shell(qamar ? 9 : 29, qamar ? 18 : 28);
             Rug(5, 4, 5, 4);
             Put(T.SHELF, 2, 2, 2, 2, 0, 1); Put(T.SHELF, 11, 2, 2, 2, 0, 1);
@@ -195,7 +191,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("The Whispering Dunes", "Las Dunas Susurrantes", "Les Dunes Murmurantes");
             Song = Music.dunes;
             Tint = Party.Is(Flag.LampLit) ? Color.White : 0xFFD8B8C0;
             Wild = Dark = true;
@@ -299,7 +294,7 @@ namespace Qasira
 
         void CactusField(int every)
         {
-            for (int y = 3; y < H - 4; y++)
+            for (int y = 3; y < H - 4; y++, Game.Breathe())
                 for (int x = 1; x < W - 1; x++) {
                     if (Hash(x + 5, y * 3) % every != 0 || Deco[y * W + x] >= 0 || Solid[y * W + x]) continue;
                     if (cells[y * W + x] != '.' || cells[(y - 1) * W + x] != '.' || cells[(y - 2) * W + x] != '.' || cells[(y - 3) * W + x] == '^') continue;
@@ -349,7 +344,6 @@ namespace Qasira
 
         protected override void Build()
         {
-            Title = Tr("The Sunken Cistern", "La Cisterna Hundida", "La Citerne Engloutie");
             Song = Music.cistern;
             Tint = 0xFFC8B0A8;
             Wild = Dark = true;
@@ -446,7 +440,6 @@ namespace Qasira
     {
         protected override void Build()
         {
-            Title = Tr("Throne of Smoke", "El Trono de Humo", "Le Trône de Fumée");
             Song = Music.cistern;
             Tint = 0xFFC898A0;
             Wild = Dark = true;

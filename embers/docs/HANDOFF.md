@@ -9,7 +9,7 @@ wants next, and where each change goes in the code.
 - **Where this is**: since the evening of 2026-12-24 the game lives in `embers/` of a repository it shares with its prequel, `kindling/`. Paths
   in this file are from `embers/`. `../engine` and `../shared` belong to both games: after a change there, run both games'
   tests (`make check` at the top). What is still to be shared is in the repository's `README.md`, "Sharing the engine".
-- **Attach** the newest archive of the game and of the tools: QASIRA, v32csharp (2026-12-27 or later), v32cc (2026-12-24 or later), v32as, v32opt, v32sim. Unpack
+- **Attach** the newest archive of the game and of the tools: QASIRA, v32csharp (2026-12-27 or later), v32cc (2026-12-27 or later), v32as, v32opt, v32sim. Unpack
   them side by side (`v32csharp`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
 - **v32csharp was called v32cs** until 2026-12-27, when the author renamed it. The Makefiles and test scripts look for `v32csharp` only (in `PATH`, or
@@ -75,7 +75,7 @@ Battles never pause for menus on Hard. Saves from older versions load as Easy.
 
 ## Building and testing
 
-You need the author's v32 tools: v32csharp (`20261227-dev` or newer), v32cc (`20261224-dev` or newer: see "Memory card" below), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
+You need the author's v32 tools: v32csharp (`20261227-dev` or newer), v32cc (`20261227-dev` or newer; `20261224-dev` works, but saving may miss a WAIT), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
 
 ```
 make                 # C# -> v32csharp -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
@@ -167,7 +167,7 @@ Rules that matter when you add content:
 - **Heroes who leave**: `Party.Leave(id)`, then `Field.Regroup(x, y)`, which now also drops walkers and keeps
   `Field.Walkers` in the order of `Party.Members` (a battle pairs them by index). `Hero.Row` and `Hero.Portrait`
   say where a hero's pictures are (Samira's are in `actors2.png`: row `Actor.NewRows + 2`, portrait 22).
-- **A new area**: add its name to `Area.Names`, (at the end: saves keep its place) a case in `Area.Make`, and warps both ways. An
+- **A new area**: add its name to `Area.Names`, (at the end: saves keep its place) what it is called to `Area.TitleOf`, a case in `Area.Make`, and warps both ways. An
   open map also needs its place in `Atlas.cs` (`Maps`, `X`, `Y`, `MW`, `MH`) and `make map`; one under a roof its door
   (`inside`, `doorOn`, ...).
 - **A text**: `Tr(en, es, fr)`, all three, side by side; it does not compile with one missing. The tables of names have a row (or a
@@ -438,6 +438,15 @@ lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gat
   floors was looked up all at once every 16 frames, which took up to 228000 of a frame's 250000 cycles in the open. The frame ended before it was drawn, and the
   treetops and the HUD were missing from it. Now `Floors.Watch`, called every frame, looks at 12 tiles a time (under 21000 cycles, on every floor of both games); `Floors.Look`, all at once,
   is only for coming into a map. The `look` test measures every floor. Average CPU hides such a thing: look at v32sim's `--frame-stats` for frames that end in `b`, or v32emu's "missed WAIT".
+
+**No missed WAITs in saving and at doors** (the author's notes, 2026-12-27; both games): they came the moment Save was chosen, and a few when going in and out of town. Three causes:
+- The page of the four slots made the whole map of every saved story, only to ask its name. The names are in `Area.TitleOf` now, and no longer in each map's `Build`.
+- Saving and loading took up to five frames each. The list in `Party.Save` no longer grows as it is filled, v32cc `20261227-dev` reads and writes files in whole blocks
+  (with an older one a WAIT may be missed when saving), and the rest is spread over frames.
+- A new map takes 3 to 11 frames to make. It still does, in the dark between the fades, but spread over frames: `Game.Breathe()` ends the frame when little of it is left.
+- **`Game.Breathe()`** belongs in every long loop that runs from `Update` (a map's `Build`, a save), never in `Draw`. What comes between two calls has to fit in 150000 cycles.
+- Continue, the bell and a defeat make the map in the dark too (`Checkpoint.GoOn`), not before the fade as they did.
+- The `waits` test goes through every door of the game, and saves, loads and goes on behind each; it names the place where a WAIT is missed. `slotpage` counts them on the page.
 
 **The author's pictures of 2026-12-26** (Embers): four guardians redrawn, in `actors.png` (the Shade) and `actors2.png` (the Orrery, the Moon Serpent, the Sun King). Same places, same sizes.
 

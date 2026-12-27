@@ -223,7 +223,7 @@ namespace Qasira
             if (field.Map.Name == Party.Rested) { Synth.Sfx(Music.buzz); return; }
             Party.Bag[(int)Item.Bell]--;
             Synth.Sfx(Music.save);
-            Game.Go(Field.Wake(Party.Rested, Party.RestSpot));
+            Checkpoint.GoOn(Party.Rested, Party.RestSpot);
         }
 
         void Use(Hero h)

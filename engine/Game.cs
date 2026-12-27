@@ -42,14 +42,43 @@ namespace Qasira
             if (fade >= 16) {
                 fade = 16;
                 fadeDir = -1;
+                Video.FillRect(0, 0, 640, 360, Black);          // what stays on the screen while the next map is made
                 if (onBlack != null) { Action a = onBlack; onBlack = null; a(); }
                 else if (next != null) { Current = next; next = null; Current.Enter(); }
                 // black is the moment to collect: the old map is garbage and nobody sees a pause
+                Breathe();
                 v32.GCIdle(20000);
+                Breathe();
             } else if (fade <= 0) {
                 fade = 0;
                 fadeDir = 0;
             }
+        }
+
+        static readonly int Black = Color.RGBA(8, 5, 18, 255);
+
+        /// Long work that nobody watches (a map being made, a story being saved) calls this now and then, from Update and never from
+        /// Draw: when fewer than `room` of the frame's 250000 cycles are left, the frame ends here and the work goes on in the next. What was
+        /// on the screen stays there, and the music keeps its time. Without it such work runs past the end of the frame: a
+        /// missed WAIT. What comes before the next call has to fit in `room`. The `waits` test looks for places that need one.
+        public static void Breathe(int room = 150000)
+        {
+#if !T_BOT
+            if (Time.CycleCounter() < 250000 - room) return;
+            EndFrame();
+            Keys.Poll();                        // every frame has its key event
+#endif
+        }
+
+        static void EndFrame()
+        {
+#if T_WAITS
+            Waits.Count();
+#endif
+            Time.EndFrame();
+#if T_WAITS
+            Waits.Begin();
+#endif
         }
 
         static int clock;                       // the console's frame counter, the last time Clock looked
@@ -94,6 +123,9 @@ namespace Qasira
 #else
                 Keys.Poll();                    // every frame, fades and all: one key event comes a frame
 #endif
+#if T_WAITS
+                Waits.Step();
+#endif
                 StepFade();
                 if (fadeDir <= 0) Current.Update();
 #if T_BOT
@@ -109,7 +141,7 @@ namespace Qasira
 #if PERF
                 Perf.Draw();
 #endif
-                Time.EndFrame();
+                EndFrame();
             }
         }
 

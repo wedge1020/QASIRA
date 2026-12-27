@@ -1,7 +1,7 @@
 # Embers of Qasira
 
 An action RPG for the [Vircon32](https://www.vircon32.com/) console, written in C# and built with
-v32cs, v32cc, v32opt and v32as. In the land of Qasira every village keeps one ember of the Great Lamp
+v32csharp, v32cc, v32opt and v32as. In the land of Qasira every village keeps one ember of the Great Lamp
 of Nurabad, and tonight something made of smoke has stolen them all. Rafi, the lamp-mage Noor and Tik,
 a clockwork tortoise, go to fetch them back: through the dunes, the Red Canyon and its star tower, the
 Reed Sea and its shrine, and the buried palace of a king who sent the evening away.
@@ -86,8 +86,8 @@ What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HAN
 
 ## Building
 
-`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32cs and v32cc (both 20261224-dev or later), v32opt (20261219-dev or later), v32as
-and python3, in `PATH` or in folders beside the repository (`../../v32cs/bin/v32cs` from here).
+`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32csharp (20261227-dev or later; before that it was called v32cs), v32cc (20261224-dev or later), v32opt (20261219-dev or later), v32as
+and python3, in `PATH` or in folders beside the repository (`../../v32csharp/bin/v32csharp` from here).
 
 The build is optimized (`-O3`) unless you say otherwise, and says so:
 
@@ -229,7 +229,7 @@ v32opt saves about a sixth of the cycles in town and more than a fifth in the la
 | Play Testers | Matthew Haas, Carra |
 | Creator of the Vircon32 | Carra |
 
-Written in C# for v32cs. The town's music is "dream" from Hullabahue, unchanged. Everything else was made for this game.
+Written in C# for v32csharp. The town's music is "dream" from Hullabahue, unchanged. Everything else was made for this game.
 
 ## License
 

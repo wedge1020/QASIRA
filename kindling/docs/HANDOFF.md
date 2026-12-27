@@ -1,6 +1,6 @@
 # Kindling of Qasira: Before the Lamp: hand-off
 
-For a new session. State of 2026-12-25: chapters one to three are playable (the author has played one); the story of the rest is a proposal (`STORY.md`). Attach the newest archives of QASIRA (both games), v32cs,
+For a new session. State of 2026-12-25: chapters one to three are playable (the author has played one); the story of the rest is a proposal (`STORY.md`). Attach the newest archives of QASIRA (both games), v32csharp (called v32cs until 2026-12-27),
 v32cc, v32as, v32opt, v32sim. v32as needs flex: `scripts/v32t-flex.sh` in v32tools builds one without network.
 
 **The author's standing wishes** are QASIRA's: fix a tool's bug in the tool; nothing from Tolkien; dialog keeps clear of the A button; every text in English, Spanish and French

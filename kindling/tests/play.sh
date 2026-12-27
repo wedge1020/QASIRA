@@ -1,8 +1,8 @@
 #!/bin/sh
 # play.sh -- plays test scenes of the game in v32sim (src/Debug.cs has the scenes) and checks what is on the text screen at
-# the end. V32CS, V32CC, V32AS, V32SIM: the tools. OPT=-O3 tests that build. SCENES="world bot" plays only those.
+# the end. V32CSHARP, V32CC, V32AS, V32SIM: the tools. OPT=-O3 tests that build. SCENES="world bot" plays only those.
 cd "$(dirname "$0")/.." || exit 1
-V32CS=${V32CS:-v32cs}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
+V32CSHARP=${V32CSHARP:-v32csharp}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
 mkdir -p tests/out
 fail=0
 
@@ -12,7 +12,7 @@ scene() {
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
     $PY -c "import sys; open(sys.argv[1], 'wb').write(b'V32-MEMC' + bytes(4 * 262144))" "$o.memc"
-    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+    "$V32CSHARP" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" -M "$o.memc" --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
     if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|STUCK" "$o.txt" "$o.err" || ! grep -q "$want" "$o.txt"; then

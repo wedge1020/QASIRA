@@ -1,5 +1,5 @@
 #!/bin/sh
-# opt.sh -- v32cs runs this in place of v32opt (--opt=../shared/opt.sh in the Makefiles). v32opt works in
+# opt.sh -- v32csharp runs this in place of v32opt (--opt=../shared/opt.sh in the Makefiles). v32opt works in
 # silence and the cartridge hardly changes its size; this says that it ran, which one, and what it did.
 #     opt.sh -O3 IN.asm -o OUT.asm
 tool=${V32OPT:-v32opt}

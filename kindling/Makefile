@@ -1,6 +1,6 @@
 # Kindling of Qasira: Before the Lamp -- builds the cartridge bin/KINDLINGofQASIRA.v32
 #
-#   make            translate, compile, assemble and pack (v32cs, v32cc, v32opt, v32as, python3)
+#   make            translate, compile, assemble and pack (v32csharp, v32cc, v32opt, v32as, python3)
 #   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
 #   make tools      say which tools a build uses, and their versions
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
@@ -10,11 +10,11 @@
 #   make archive    zip the whole repository, both games (the Makefile above this folder)
 #   make clean      remove what the rules above made
 #
-# The tools come from PATH, or V32CS=, V32CC=, V32AS=, V32OPT=, V32SIM= name them; a v32tools tree
-# beside the repository (../../v32cs/bin/v32cs ...) is used when they are not in PATH.
+# The tools come from PATH, or V32CSHARP=, V32CC=, V32AS=, V32OPT=, V32SIM= name them; a v32tools tree
+# beside the repository (../../v32csharp/bin/v32csharp ...) is used when they are not in PATH.
 
 tool = $(or $(shell command -v $(1) 2>/dev/null),$(wildcard $(CURDIR)/../../$(1)/bin/$(1)),$(1))
-export V32CS ?= $(call tool,v32cs)
+export V32CSHARP ?= $(call tool,v32csharp)
 export V32CC ?= $(call tool,v32cc)
 export V32AS ?= $(call tool,v32as)
 export V32OPT ?= $(call tool,v32opt)
@@ -53,12 +53,12 @@ tools music assets check wav clean: | banner
 # the options and tools of the last build: when they change, so does this file, and make builds again
 obj/options: FORCE | banner
 	@mkdir -p obj
-	@echo '$(V32CS) $(V32CC) $(V32OPT) $(V32AS) $(CSFLAGS)' >$@.new
+	@echo '$(V32CSHARP) $(V32CC) $(V32OPT) $(V32AS) $(CSFLAGS)' >$@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 
 obj/kindling.vbin obj/kindling.xml: $(SRC) music/kindling.tone ../shared/opt.sh obj/options
 	@mkdir -p obj
-	$(V32CS) $(SRC) $(CSFLAGS) -o obj/kindling.vbin --rom-xml=obj/kindling.xml --no-build-scripts
+	$(V32CSHARP) $(SRC) $(CSFLAGS) -o obj/kindling.vbin --rom-xml=obj/kindling.xml --no-build-scripts
 
 $(CART): obj/kindling.vbin $(GFX) ../shared/pack.py
 	@mkdir -p bin
@@ -71,7 +71,7 @@ packrom: obj/kindling.vbin $(GFX)
 	$(PACKROM) obj/kindling.xml -o $(CART)
 
 tools:
-	@for t in "$(V32CS)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
+	@for t in "$(V32CSHARP)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
 	    printf '%s: ' "$$t"; "$$t" --version 2>&1 | head -n 1; done
 	@echo "options: $(CSFLAGS)"
 

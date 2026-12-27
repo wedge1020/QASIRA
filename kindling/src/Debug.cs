@@ -1,4 +1,4 @@
-// Debug.cs -- starts the game in the middle of things, for tests: v32cs -DDEBUGSTART -DT_... (tests/play.sh uses them);
+// Debug.cs -- starts the game in the middle of things, for tests: v32csharp -DDEBUGSTART -DT_... (tests/play.sh uses them);
 // nothing of this is in the cartridge otherwise. Scenes to look at: T_AT_x starts on a map at a point of the story, T_MAPS
 // shows every map small. Tests that end with a line on the text screen: T_WORLD, T_BALANCE, T_CRASH, T_SAVED.
 using System;

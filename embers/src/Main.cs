@@ -1,4 +1,4 @@
-// Embers of Qasira -- an action RPG for Vircon32, written in C# for v32cs.
+// Embers of Qasira -- an action RPG for Vircon32, written in C# for v32csharp.
 //   make            (see the Makefile; README.md says how the game is put together)
 // The program begins in ../engine/Game.cs. What the engine needs of a game: TilesTex, ActorsTex, Actors2Tex, UiTex, TitleTex and
 // GlowTex laid out as engine/SpriteIndex*.cs and TileIndex.cs say, the songs `cursor` and `text`, and src/Pictures.cs.

@@ -1,9 +1,9 @@
 #!/bin/sh
 # play.sh -- plays test scenes of the game in v32sim (src/Debug.cs has the scenes) and checks what is
-# on the text screen at the end. V32CS, V32CC, V32AS, V32SIM: the tools. OPT=-O3 tests that build.
+# on the text screen at the end. V32CSHARP, V32CC, V32AS, V32SIM: the tools. OPT=-O3 tests that build.
 # SCENES="talk fall" plays only those.
 cd "$(dirname "$0")/.." || exit 1
-V32CS=${V32CS:-v32cs}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
+V32CSHARP=${V32CSHARP:-v32csharp}; V32SIM=${V32SIM:-v32sim}; PY=${PYTHON:-python3}
 mkdir -p tests/out
 fail=0
 
@@ -25,7 +25,7 @@ scene() {
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
     start=-DDEBUGSTART; case $name in bot|bot_saves|menu*|vignette*) start= ;; esac
-    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+    "$V32CSHARP" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT $start "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     "$V32SIM" -r -q --fast --max-frames="$frames" --seed=7 --input="$input" $SIMARGS --console "$o.v32" >"$o.txt" 2>"$o.err" </dev/null
     if grep -q "Unhandled\|is walled in\|cannot be reached\|no way to\|in a wall\|ends beside\|never fought" "$o.txt" "$o.err" ||
@@ -41,7 +41,7 @@ kscene() {
     name=$1; frames=$2; cmds=$3; want=$4; shift 4
     case " ${SCENES:-$name} " in *" $name "*) ;; *) return ;; esac
     o=tests/out/$name
-    "$V32CS" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT -DDEBUGSTART "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
+    "$V32CSHARP" ../engine/*.cs src/*.cs --alloc=gc --exceptions $OPT -DDEBUGSTART "$@" -o "$o.vbin" --rom-xml="$o.xml" --no-build-scripts >"$o.log" 2>&1 &&
         $PY ../shared/pack.py "$o.xml" "$o.v32" gfx music >>"$o.log" || { echo "FAIL $name (build)"; cat "$o.log"; fail=1; return; }
     { echo "$cmds" | tr ';' '\n'; echo "run $frames"; echo console; echo quit; } |
         "$V32SIM" --batch --fast --seed=7 "$o.v32" >"$o.txt" 2>"$o.err"
@@ -95,7 +95,7 @@ scene vignette_skip 400 "A@60-61,A@100-101,START@200-201" "the vignette was told
 scene bot 400000 "" "the ending was reached" -DT_BOT -DT_AUTO
 # the same, saving at every door on a memory card (by name in SCENES only)
 case " $SCENES " in *" bot_saves "*)
-    $PY -I "${MKCART:-../../v32cs/tests/mkcart.py}" --blank-card tests/out/saves.memc; SIMARGS="-M tests/out/saves.memc"
+    $PY -I "${MKCART:-../../v32csharp/tests/mkcart.py}" --blank-card tests/out/saves.memc; SIMARGS="-M tests/out/saves.memc"
     scene bot_saves 400000 "" "saves, none failed" -DT_BOT -DT_AUTO -DT_SAVES; SIMARGS="";;
 esac
 # the Shade, the way home and Homecoming, by a player who tries every tech

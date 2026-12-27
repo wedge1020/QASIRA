@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pack.py GAME.xml OUT.v32 DIR... -- makes the cartridge without the stock tools.
 
-GAME.xml is the ROM definition v32cs writes (--rom-xml); its .vbin is beside it. For each
+GAME.xml is the ROM definition v32csharp writes (--rom-xml); its .vbin is beside it. For each
 NAME.vtex and NAME.vsnd in it, NAME.png or NAME.wav is looked for in the DIRs and converted. Needs
 Python 3 only (Pillow when it is there makes the PNGs faster). `make packrom` uses the real
 tools instead and gives the same cartridge."""

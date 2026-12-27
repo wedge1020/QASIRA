@@ -9,9 +9,12 @@ wants next, and where each change goes in the code.
 - **Where this is**: since the evening of 2026-12-24 the game lives in `embers/` of a repository it shares with its prequel, `kindling/`. Paths
   in this file are from `embers/`. `../engine` and `../shared` belong to both games: after a change there, run both games'
   tests (`make check` at the top). What is still to be shared is in the repository's `README.md`, "Sharing the engine".
-- **Attach** the newest archive of the game and of the tools: QASIRA, v32cs and v32cc (all three of 2026-12-24), v32as, v32opt, v32sim. Unpack
-  them side by side (`v32cs`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
+- **Attach** the newest archive of the game and of the tools: QASIRA, v32csharp (2026-12-27 or later), v32cc (2026-12-24 or later), v32as, v32opt, v32sim. Unpack
+  them side by side (`v32csharp`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
+- **v32csharp was called v32cs** until 2026-12-27, when the author renamed it. The Makefiles and test scripts look for `v32csharp` only (in `PATH`, or
+  `../../v32csharp/bin/v32csharp`), and the variable that names another one is `V32CSHARP=`, no longer `V32CS=`. The credits say v32csharp too. Saves
+  are not touched by it: both games have a `#saveid` of their own.
 - **How the author works**: he plays each cartridge and sends notes, often several at once. He wants the finished cartridge (there is only one now: chapters
   are always on its title), the archives, a commit blurb for the game and one for each tool that changed, and this file brought up to date (it is also in
   the claude.ai project, as `qasira/HANDOFF.md`).
@@ -72,10 +75,10 @@ Battles never pause for menus on Hard. Saves from older versions load as Easy.
 
 ## Building and testing
 
-You need the author's v32 tools: v32cs and v32cc (both `20261224-dev` or newer: see "Memory card" below), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
+You need the author's v32 tools: v32csharp (`20261227-dev` or newer), v32cc (`20261224-dev` or newer: see "Memory card" below), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
 
 ```
-make                 # C# -> v32cs -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
+make                 # C# -> v32csharp -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
 make check           # tests/play.sh: test scenes in v32sim; SCENES="world bot" picks some
 make map             # draws gfx/map.png again from the maps (tools/makemap.sh): after changing an open map
 make music           # writes music/qasira.tone again (make assets only says that the pictures are drawn by hand)
@@ -90,9 +93,9 @@ spanish_GRAVES, WILDS, WOOD, QAMAR, LOOM2, and the oil's: sea_lamp, sea_tik, sea
 
 When a bug turns up in one of the v32 tools, fix it in the tool, with a test and a line in its change log, bump its version
 (`YYYYMMDD-dev`), and give the author a commit blurb for it (the author's wish, 2026-12-23). Two were fixed that way in
-v32cs `20261223-dev`: `x is Type ? a : b`, and nested classes that use the static members of the class round them.
+v32csharp `20261223-dev` (then called v32cs): `x is Type ? a : b`, and nested classes that use the static members of the class round them.
 `20261224-dev` added `MemoryCard.Error()`, because the author asked for messages that tell the card's troubles apart, and
-fixed `fwrite` in v32cc. **The game needs both.** For something new that v32cs can't do yet,
+fixed `fwrite` in v32cc. **The game needs both.** For something new that v32csharp can't do yet,
 ask first.
 
 - `world` (Debug.cs, `-DT_WORLD`; the solver is in Chapters.cs) is a solver: it walks every map with the tools given in story order and reports
@@ -106,7 +109,7 @@ ask first.
   tools and flags the story gives by then, and the maps before it played through (chests opened, locks and gates
   open, worked out by the world solver, which moved from Debug.cs to Chapters.cs). Tests: `chapters` (from every chapter the rest is reachable and the field runs), `menu` (the title list
   with the pad), `monkey_ch1` to `monkey_ch20`; `SCENES="bot_ch5"` has the test player finish from chapter 5.
-- Debug scenes: `v32cs ... -DDEBUGSTART -DT_TOWER` etc. (list in `src/Debug.cs`) start in the middle of the game.
+- Debug scenes: `v32csharp ... -DDEBUGSTART -DT_TOWER` etc. (list in `src/Debug.cs`) start in the middle of the game.
   `-DDEBUGSTART -DT_CHAPTER -DT_CH5` starts at chapter 5.
   `-DT_MAPS` shows every map small, one after the other.
 - Screenshots: `v32sim --screenshot-at=N --screenshot-file=... --input="A@100-102,..."`.
@@ -277,7 +280,7 @@ pose for the fallen (48x36, in the place of the last two cells of a row) and, mo
 - **Memory card**: the author could not save any more ("the card is full"). The cause was in v32cc: `fwrite` took a word of -1 for
   `EOF`, and the map page keeps 32 cells in a word, so that once 32 cells in a row were seen every save failed, and cut the save before it
   short. Fixed in v32cc `20261224-dev` (`fread` too). The `bot_saves` test saves at every door of the whole game. Besides,
-  `MemoryCard.Error()` (v32cs `20261224-dev`) tells the reasons apart, `Save` reads back what it wrote, and `Party.CardTrouble` has words for each.
+  `MemoryCard.Error()` (v32csharp `20261224-dev`) tells the reasons apart, `Save` reads back what it wrote, and `Party.CardTrouble` has words for each.
 - **The heartwood is cut, not given**: when the Old Root yields it lowers a bough (`Heart.Bough`, flag `RootYielded`), and the
   player swings the axe at it (`Act2.CutBranch`). Asking the tree where to cut earns some honey.
 - **The Whisperwood's chests** could all be reached, but three of them are seen long before the way round to them is found. Each has a
@@ -293,7 +296,7 @@ pose for the fallen (48x36, in the place of the last two cells of a row) and, mo
   - **The cast** (`src/Cast.cs`), as at the end of Super Mario Bros. 2 (the author's idea): all of them (87 with the oil) walk on, stand with a name and a word,
     and walk off. A goes to the next, START to the credits. About three minutes if nobody presses anything.
   - **Credits**, as the author gave them: Matthew Haas, Creative Director, Story Editor, Play Tester; Carra, Graphics Enhancement, Gameplay
-    Consultant, Play Tester, Creator of the Vircon32; and "Written in C# for v32cs".
+    Consultant, Play Tester, Creator of the Vircon32; and "Written in C# for v32csharp".
   - **Chapters** in every cartridge, and **the pictures are safe** (see "Pictures").
   - `tests/textcheck.py` also measures what has a place of a fixed width. It found a few English and Spanish lines that ran out of their
     window (the names and words of three of Samira's techs, one of the magician's, a hint): shortened.

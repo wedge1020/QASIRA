@@ -1,6 +1,6 @@
 # Qasira
 
-Two action RPGs for the [Vircon32](https://www.vircon32.com/) console, written in C# and built with v32cs, v32cc, v32opt and v32as.
+Two action RPGs for the [Vircon32](https://www.vircon32.com/) console, written in C# and built with v32csharp, v32cc, v32opt and v32as.
 Each stands on its own.
 
 | | |
@@ -12,7 +12,7 @@ Each stands on its own.
 
 `make` builds both cartridges, `embers/bin/EMBERSofQASIRA.v32` and `kindling/bin/KINDLINGofQASIRA.v32`; `make embers` or `make kindling` only one.
 `make check` plays the test scenes of both, `make archive` zips the whole repository. The same commands work inside each folder, for
-that game. The tools are found in `PATH`, or in folders beside this repository (`../v32cs/bin/v32cs`).
+that game. The tools are found in `PATH`, or in folders beside this repository (`../v32csharp/bin/v32csharp`).
 
 ## Where things are
 

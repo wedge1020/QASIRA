@@ -7,12 +7,15 @@ Each stands on its own.
 |---|---|
 | ![Embers of Qasira](embers/docs/screenshots/title.png) | ![Kindling of Qasira](kindling/docs/screenshots/title.png) |
 | **[Embers of Qasira](embers/README.md)** (`embers/`). Something made of smoke has stolen the embers of every village; Rafi, Noor and Tik go to fetch them back. Finished. | **[Kindling of Qasira: Before the Lamp](kindling/README.md)** (`kindling/`). Nine hundred years earlier: Samira, Yunus and a clockwork tortoise, before there was a Great Lamp. Being written: three chapters so far. |
+| ![The Orrery](embers/docs/screenshots/orrery.png) | ![Dinner with the King](kindling/docs/screenshots/king.png) |
+| ![The Shade](embers/docs/screenshots/boss.png) | ![The heart of the Whisperwood](kindling/docs/screenshots/wood.png) |
 
 ## Building
 
 `make` builds both cartridges, `embers/bin/EMBERSofQASIRA.v32` and `kindling/bin/KINDLINGofQASIRA.v32`; `make embers` or `make kindling` only one.
 `make check` plays the test scenes of both, `make archive` zips the whole repository. The same commands work inside each folder, for
-that game. The tools are found in `PATH`, or in folders beside this repository (`../v32csharp/bin/v32csharp`).
+that game. Where `v32pack` (it comes with v32sim) is found too, each cartridge is also made compressed, as `.v32z`, for v32emu and
+v32sim; the stock emulator does not take those. The tools are found in `PATH`, or in folders beside this repository (`../v32csharp/bin/v32csharp`).
 
 ## Where things are
 

@@ -8,7 +8,7 @@ v32cc, v32as, v32opt, v32sim. v32as needs flex: `scripts/v32t-flex.sh` in v32too
 
 ## The name and the place
 
-The author named it on 2026-12-24: **Kindling of Qasira: Before the Lamp** ("Before the Lamp" was the working title). The cartridge is `bin/KINDLINGofQASIRA.v32`, and saves go by
+The author named it on 2026-12-24: **Kindling of Qasira: Before the Lamp** ("Before the Lamp" was the working title). The cartridge is `bin/KINDLINGofQASIRA.v32` (compressed for v32emu: `.v32z`, see "The `.v32z` cartridges" in `../../embers/docs/HANDOFF.md`), and saves go by
 `Kindling of Qasira`, so those of `BEFORELAMP.v32` are not seen. It lives in `kindling/` of the repository it shares with *Embers of Qasira* (`embers/`; "QASIRA" below
 is that game). The engine is being shared, in steps: see "Sharing the engine" in the repository's `README.md`.
 

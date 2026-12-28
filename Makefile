@@ -1,6 +1,7 @@
 # Qasira -- both games: Embers of Qasira (embers/) and its prequel, Kindling of Qasira (kindling/)
 #
 #   make                 both cartridges: embers/bin/EMBERSofQASIRA.v32 and kindling/bin/KINDLINGofQASIRA.v32
+#                        (and each one compressed, .v32z, when v32pack is there)
 #   make embers          only that one (make kindling: only the other)
 #   make check           the test scenes of both; SCENES="texts world" picks some
 #   make music, make wav, make tools, make clean     the same rule in both
@@ -30,7 +31,7 @@ check music wav tools clean:
 archive:
 	@rm -f "$(ARCHIVE).new"
 	@zip -qr "$(ARCHIVE).new" . -x '.git' '.git/*' '*/obj/*' '*/bin/*' '*/build/*' '*/out/*' 'obj/*' 'bin/*' '*/v32synth_*.wav' \
-	    '*/__pycache__/*' '*.pyc' '*.zip' '*.patch' '*.v32' '*.vbin' '*.vtex' '*.vsnd' '*.asm' \
+	    '*/__pycache__/*' '*.pyc' '*.zip' '*.patch' '*.v32' '*.v32z' '*.vbin' '*.vtex' '*.vsnd' '*.asm' \
 	    '*.memc' '*~' '.*.sw[op]' '*.DS_Store' '*.tmp'
 	@mv -f "$(ARCHIVE).new" "$(ARCHIVE)"
 	@echo "wrote $(ARCHIVE)"

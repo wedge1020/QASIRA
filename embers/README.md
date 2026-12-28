@@ -18,12 +18,18 @@ about them; then the credits.
 
 | | |
 |---|---|
-| ![The title screen](docs/screenshots/title.png) | ![Noor says what came in the night](docs/screenshots/town.png) |
-| The walled town of Nurabad, its Great Lamp dark | The town square: people, portraits, a story |
-| ![Tik carries the party over the Reed Sea](docs/screenshots/marsh.png) | ![The Orrery attacks](docs/screenshots/orrery.png) |
-| With the right tool Tik is a boat | One of the three guardians |
-| ![Choosing a tech against the bandits](docs/screenshots/battle.png) | ![Yusuf asks before he replaces a sabre](docs/screenshots/shop.png) |
-| Battles start where you stand; time waits while you read a list | The shop says what gear changes, and asks first |
+| ![The title screen](docs/screenshots/title.png) | ![The Elder asks for that sabre](docs/screenshots/town.png) |
+| The walled town of Nurabad, its Great Lamp dark | The town square, that evening: people, portraits, a story |
+| ![Tik carries the party over the Reed Sea](docs/screenshots/marsh.png) | ![Noor casts Frost Ring on the bandit chief](docs/screenshots/battle.png) |
+| With the right tool Tik is a boat | Battles start where you stand; time waits while you read a list |
+| ![The Orrery turns its Great Wheel](docs/screenshots/orrery.png) | ![Rafi strikes the Moon Serpent](docs/screenshots/serpent.png) |
+| The Orrery, at the top of the star tower: one of the three guardians | The Moon Serpent, in its pool under the Reed Sea's shrine |
+| ![The Sun King raises the Staff of Noon](docs/screenshots/sunking.png) | ![The Shade, in the fire of Noor's Phoenix](docs/screenshots/boss.png) |
+| The king who sent the evening away | And the thing made of smoke |
+| ![Rafi, Tik and Samira in the Whisperwood](docs/screenshots/wood.png) | ![The moon plaza of Qamar](docs/screenshots/qamar.png) |
+| The second act: the Whisperwood, where the whispers always lie | Qamar, the town of weavers, where it has always been night |
+| ![Samira burns the Long Veil](docs/screenshots/veil.png) | ![Yusuf asks before he replaces a sabre](docs/screenshots/shop.png) |
+| The Long Veil, in the House of Looms | The shop says what gear changes, and asks first |
 | ![Rafi takes his bow](docs/screenshots/cast.png) | ![Yusuf, in French](docs/screenshots/french.png) |
 | The cast, after the ending | In French |
 

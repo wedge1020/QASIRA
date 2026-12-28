@@ -79,11 +79,16 @@ You need the author's v32 tools: v32csharp (`20261227-dev` or newer), v32cc (`20
 
 ```
 make                 # C# -> v32csharp -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
+                     # and that one compressed with v32pack: bin/EMBERSofQASIRA.v32z (see below)
 make check           # tests/play.sh: test scenes in v32sim; SCENES="world bot" picks some
 make map             # draws gfx/map.png again from the maps (tools/makemap.sh): after changing an open map
 make music           # writes music/qasira.tone again (make assets only says that the pictures are drawn by hand)
 make archive         # both games, the whole repository: ../../QASIRA-project-YYYYMMDD.zip
 ```
+
+**The `.v32z` cartridges** (2026-12-28, both games, the author's wish, as in his RAIDERS): the optimized cartridge, compressed by `v32pack --lossy=vorbis`, for
+his web emulator, v32emu; the stock emulator refuses them. `v32pack` comes with v32sim (`20261226-dev` or newer); without it, or with `OPT=`, none is made. Only
+sounds of 5 seconds or more would become Vorbis, and the games have none (V32SYNTH plays the music from short waves), so `v32pack unpack` gives the very same `.v32`.
 
 `make check` plays about 115 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
@@ -113,6 +118,8 @@ ask first.
   `-DDEBUGSTART -DT_CHAPTER -DT_CH5` starts at chapter 5.
   `-DT_MAPS` shows every map small, one after the other.
 - Screenshots: `v32sim --screenshot-at=N --screenshot-file=... --input="A@100-102,..."`.
+  Those in both READMEs (all but `french`, and Kindling's `tik` and `workshop`) were taken on 2026-12-28, with the author's new title and story pictures: 640x360, straight from v32sim, from the debug scenes (battles with `-DT_AUTO`).
+  `docs/screenshots/backdrop.png`, in each game, is the title without its menu, for the start screen of the author's web emulator: taken from a build whose `TitleScene.Draw` returns right after the logo.
 
 Limits to keep in mind: 250,000 cycles a frame (the busiest region uses about 15%); textures at most 1024x1024
 (eight are used, `map.png` the newest; `gfx/actors2.png` still has free space in its lower right); the BIOS font has the letters of Latin-1 only: no em dash, no

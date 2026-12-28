@@ -1,7 +1,8 @@
 # Embers of Qasira -- builds the cartridge bin/EMBERSofQASIRA.v32
 #
-#   make            translate, compile, assemble and pack (v32csharp, v32cc, v32opt, v32as, python3)
-#   make OPT=       the same without v32opt (OPT=-O2, -Os: its other levels); it rebuilds by itself
+#   make            translate, compile, assemble and pack (v32csharp, v32cc, v32opt, v32as, python3),
+#                   and that one compressed, bin/EMBERSofQASIRA.v32z, for v32emu, when v32pack is there (it comes with v32sim)
+#   make OPT=       the same without v32opt, and without the .v32z (OPT=-O2, -Os: its other levels); it rebuilds by itself
 #   make tools      say which tools a build uses, and their versions
 #   make packrom    pack with the stock packrom, and png2vircon / wav2vircon or MEDIAtoVIRCON
 #   make music      write music/qasira.tone again (python3). The pictures in gfx/ are drawn by hand: no rule draws them
@@ -21,6 +22,10 @@ export V32AS ?= $(call tool,v32as)
 export V32OPT ?= $(call tool,v32opt)
 export V32SIM ?= $(call tool,v32sim)
 export PYTHON ?= python3
+# v32pack comes with v32sim, and is in its folder when it is not in PATH. Long sounds as Ogg Vorbis, the rest without loss
+V32PACK ?= $(or $(shell command -v v32pack 2>/dev/null),$(wildcard $(CURDIR)/../../v32sim/bin/v32pack),v32pack)
+PACKFLAGS ?= --lossy=vorbis
+HAVE_PACK := $(shell command -v "$(V32PACK)" 2>/dev/null)
 PACKROM ?= packrom
 MEDIACONV ?= MEDIAtoVIRCON
 V32CCSRC ?= ../../v32cc/src
@@ -33,14 +38,16 @@ CSFLAGS = --alloc=gc --exceptions $(if $(strip $(OPT)),$(OPT) --opt=$(CURDIR)/..
 # the name goes on the banner, and before what ../shared/opt.sh says
 export GAME = Embers of Qasira
 CART = bin/EMBERSofQASIRA.v32
+# the optimized cartridge, compressed: only with v32opt and v32pack
+PACKED = $(if $(strip $(OPT)),$(if $(HAVE_PACK),$(CART)z))
 
 # the engine, which both games share, and what is this game's own
 SRC = $(wildcard ../engine/*.cs) $(wildcard src/*.cs)
 GFX = gfx/tiles.png gfx/actors.png gfx/actors2.png gfx/ui.png gfx/title.png gfx/glow.png gfx/story.png gfx/map.png
 SONGS = town title dunes cistern battle boss inn finale canyon marsh tower palace guardian tool seal
 
-all: $(CART)
-	@echo "[$(GAME)] ready: $(CART)"
+all: $(CART) $(PACKED)
+	@echo "[$(GAME)] ready: $(CART) $(PACKED)"
 
 banner:
 	@echo
@@ -64,6 +71,12 @@ obj/qasira.vbin obj/qasira.xml: $(SRC) music/qasira.tone ../shared/opt.sh obj/op
 $(CART): obj/qasira.vbin $(GFX) ../shared/pack.py
 	@mkdir -p bin
 	$(PYTHON) ../shared/pack.py obj/qasira.xml $@ gfx music
+	@rm -f $@z
+
+# (the .v32z of the cartridge before goes, above, so that the two never differ.) Where v32pack finds neither oggenc nor
+# an ffmpeg with libvorbis, everything without loss
+$(CART)z: $(CART)
+	$(V32PACK) pack $(PACKFLAGS) $< $@ || $(V32PACK) pack $< $@
 
 packrom: obj/qasira.vbin $(GFX)
 	@mkdir -p bin
@@ -72,7 +85,7 @@ packrom: obj/qasira.vbin $(GFX)
 	$(PACKROM) obj/qasira.xml -o $(CART)
 
 tools:
-	@for t in "$(V32CSHARP)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)"; do \
+	@for t in "$(V32CSHARP)" "$(V32CC)" "$(V32OPT)" "$(V32AS)" "$(V32SIM)" "$(V32PACK)"; do \
 	    printf '%s: ' "$$t"; "$$t" --version 2>&1 | head -n 1; done
 	@echo "options: $(CSFLAGS)"
 

@@ -4,6 +4,7 @@ __pycache__/
 
 # Final Vircon32 ROM cartridge (publish releases on GitHub Releases instead)
 *.v32
+*.v32z
 
 # Intermediate Vircon32 binary, texture, and sound outputs
 *.vbin

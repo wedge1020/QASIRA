@@ -90,6 +90,12 @@ make archive         # both games, the whole repository: ../../QASIRA-project-YY
 his web emulator, v32emu; the stock emulator refuses them. `v32pack` comes with v32sim (`20261226-dev` or newer); without it, or with `OPT=`, none is made. Only
 sounds of 5 seconds or more would become Vorbis, and the games have none (V32SYNTH plays the music from short waves), so `v32pack unpack` gives the very same `.v32`.
 
+**The web page** (2026-12-28, the author's wish, as in his HULLABAHUE): https://wedge1020.github.io/QASIRA/, from `web/` at the top, published by
+`.github/workflows/pages.yml` on a push to `main`. It plays the two `.v32z` files, which the author commits (`.gitignore` lets those two through, and
+`make archive` leaves them out). A build with `OPT=` removes the `.v32z`: do not commit that. The pictures are from each game's `docs/screenshots`: behind Play a scene (`town.png`, `tower.png`; the author's wish, as v32emu's logo
+covered the title in `backdrop.png`), `backdrop.png` on the page to choose from, `title.png` for links.
+The Download button makes the `.v32` out of the `.v32z` in the browser. The keys on the page are v32emu's (X = A, Z = B, S = X, A = Y, W = R), not the game's own v32kbd keys.
+
 `make check` plays about 115 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
 monkey_ch20, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, rootgate, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,

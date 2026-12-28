@@ -1,5 +1,7 @@
 # Kindling of Qasira: Before the Lamp
 
+**[Play it in your browser](https://wedge1020.github.io/QASIRA/kindling/)**, with nothing to install.
+
 An action RPG for the Vircon32, written in C# for v32csharp: nine hundred years before [*Embers of Qasira*](../embers/README.md). Three chapters, "Number Seven", "The King's Road" and "Just the One", can be played from start to end
 in English, Spanish and French.
 

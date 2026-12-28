@@ -1,0 +1,40 @@
+name: Pages
+
+# Both games at https://OWNER.github.io/QASIRA/ : web/index.html to choose one, then embers/ and kindling/, each with its page (web/embers/, web/kindling/),
+# its committed .v32z and three pictures from docs/screenshots: a scene (behind the Play button: town, tower), the backdrop (on the page to choose from)
+# and the title (for links to the page). Nothing is compiled.
+# The emulator is https://OWNER.github.io/v32emu/embed.js, which v32emu's own Pages workflow publishes.
+# Once, in this repository's Settings, Pages: Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '*/bin/*.v32z', '*/docs/screenshots/backdrop.png', '*/docs/screenshots/title.png', 'embers/docs/screenshots/town.png', 'kindling/docs/screenshots/tower.png', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          cp -r web site
+          cp embers/bin/EMBERSofQASIRA.v32z embers/docs/screenshots/backdrop.png embers/docs/screenshots/title.png embers/docs/screenshots/town.png site/embers/
+          cp kindling/bin/KINDLINGofQASIRA.v32z kindling/docs/screenshots/backdrop.png kindling/docs/screenshots/title.png kindling/docs/screenshots/tower.png site/kindling/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

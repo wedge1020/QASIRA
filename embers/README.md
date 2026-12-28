@@ -1,5 +1,7 @@
 # Embers of Qasira
 
+**[Play it in your browser](https://wedge1020.github.io/QASIRA/embers/)**, with nothing to install.
+
 An action RPG for the [Vircon32](https://www.vircon32.com/) console, written in C# and built with
 v32csharp, v32cc, v32opt and v32as. In the land of Qasira every village keeps one ember of the Great Lamp
 of Nurabad, and tonight something made of smoke has stolen them all. Rafi, the lamp-mage Noor and Tik,

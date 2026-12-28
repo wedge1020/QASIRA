@@ -14,7 +14,7 @@ __pycache__/
 # Generated intermediate code from transpiling / compiling
 # (Remove any extension if you hand-write .c or .asm files in this repo)
 build/
-bin/
+**/bin/*
 out/
 obj/
 *.gen.c
@@ -33,3 +33,6 @@ obj/
 .DS_Store
 Thumbs.db
 
+# The two cartridges that the web page plays are kept (.github/workflows/pages.yml)
+!embers/bin/EMBERSofQASIRA.v32z
+!kindling/bin/KINDLINGofQASIRA.v32z

@@ -431,8 +431,11 @@ namespace Qasira
                 if (Party.Gold < 50) { Synth.Sfx(Music.buzz); yield return Dialog.Say(Tr("AUNT SALMA", "TÍA SALMA", "TANTE SALMA"), -1, Tr("Soup costs money, love. So do lentils.", "La sopa cuesta dinero, cielo. Y las lentejas también.",
                                                             "La soupe, ça se paie, mon chou. Les lentilles aussi.")); break; }
                 Party.Gold -= 50;
-                Party.Bag[(int)Item.Soup]++;
-                Synth.Sfx(Music.coin);
+                Party.EatSoup();
+                Synth.Sfx(Music.heal);
+                for (int i = 0; i < f.Walkers.Count; i++)
+                    if (Party.Members[i].Hp > 0) f.Burst(Gfx.Heal, 4, f.Walkers[i].X, f.Walkers[i].Y, 8);
+                yield return 32;
                 yield return Tik("SOUP.", "SOPA.", "SOUPE.");
                 break;
             }

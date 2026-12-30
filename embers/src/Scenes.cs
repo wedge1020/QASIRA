@@ -202,7 +202,7 @@ namespace Qasira
                     if (Party.Bag[at] > 0 && at == (int)Item.Bell) { RingBell(); return; }
                     if (Party.Bag[at] > 0 && at == (int)Item.Soup) {
                         Party.Bag[at]--;
-                        foreach (Hero h in Party.Members) if (h.Hp > 0) h.Heal(120, 0);
+                        Party.EatSoup();
                         Synth.Sfx(Music.heal);
                         return;
                     }

@@ -507,6 +507,11 @@ namespace Qasira
             foreach (Hero h in Members) { h.Hp = h.MaxHp; h.Mp = h.MaxMp; }
         }
 
+        public static void EatSoup()
+        {
+            foreach (Hero h in Members) if (h.Hp > 0) h.Heal(120, 0);
+        }
+
         /// A tech the hero knows now (level, class, and for a dual tech a partner who is here and
         /// far enough too).
         public static bool Knows(Hero h, Tech t)

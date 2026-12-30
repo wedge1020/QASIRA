@@ -818,6 +818,7 @@ namespace Qasira
             }
             for (int i = 0; i < n; i++) {
                 if (Afloat && Fight == null && order[i] == Player) DrawRaft(cx, cy);
+                else if (Fight != null && order[i] is Foe foe && foe.Pack != Fight.Pack) foe.DrawInactive(cx, cy, Fight.StartFrame);
                 else order[i].Draw(cx, cy);
             }
 

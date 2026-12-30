@@ -272,31 +272,46 @@ namespace Qasira
             timer = Game.Roll(60);
         }
 
-        public override void Draw(int camX, int camY)
+        public override void Draw(int camX, int camY) => DrawAtFrame(camX, camY, Game.Frame, false);
+
+        public void DrawInactive(int camX, int camY, int frame) => DrawAtFrame(camX, camY, frame, true);
+
+        void DrawAtFrame(int camX, int camY, int frame, bool inactive)
         {
             int x = (int)X - camX, y = (int)Y - camY;
             if (Hidden || x < -90 || y < -20 || x > 730 || y > 500) return;
-            if (Info.Sheet != Sheet.Boss4) Gfx.Ui(IsBig || IsBoss ? Gfx.BigShadow : Gfx.Shadow, x, y - 2);
-            Sprite(x, y - (int)Z - Lift());
+            if (Info.Sheet != Sheet.Boss4) {
+                int shadow = IsBig || IsBoss ? Gfx.BigShadow : Gfx.Shadow;
+                if (inactive) Gfx.UiTinted(shadow, x, y - 2, 0xFFFFFF | Gfx.InactiveFoeAlpha);
+                else Gfx.Ui(shadow, x, y - 2);
+            }
+            SpriteAtFrame(x, y - (int)Z - Lift(frame), frame, inactive);
         }
 
-        public override void Portray(int x, int y) => Sprite(x, y - Lift() * Gfx.Size);
+        public override void Portray(int x, int y) => Sprite(x, y - Lift(Game.Frame) * Gfx.Size);
 
         /// How high it floats now, if it is one that does.
-        int Lift()
+        int Lift(int frame)
         {
-            return     Kind == FoeKind.Batty || Kind == FoeKind.Wisp || Kind == FoeKind.Vulture || Kind == FoeKind.MarshWisp || Kind == FoeKind.Imp || Kind == FoeKind.GloomBat || Kind == FoeKind.CinderWisp || Kind == FoeKind.Lantern || Kind == FoeKind.Mirage || Kind == FoeKind.ClothMoth || Kind == FoeKind.Glare || Kind == FoeKind.Lampfish ? 12 + (int)(Math.Sin(Game.Frame * 0.12 + HomeX) * 4) :
-                       Kind == FoeKind.Shade || Kind == FoeKind.Orrery || Kind == FoeKind.LongVeil ? 4 + (int)(Math.Sin(Game.Frame * 0.05) * 5) : 0;
+            return     Kind == FoeKind.Batty || Kind == FoeKind.Wisp || Kind == FoeKind.Vulture || Kind == FoeKind.MarshWisp || Kind == FoeKind.Imp || Kind == FoeKind.GloomBat || Kind == FoeKind.CinderWisp || Kind == FoeKind.Lantern || Kind == FoeKind.Mirage || Kind == FoeKind.ClothMoth || Kind == FoeKind.Glare || Kind == FoeKind.Lampfish ? 12 + (int)(Math.Sin(frame * 0.12 + HomeX) * 4) :
+                       Kind == FoeKind.Shade || Kind == FoeKind.Orrery || Kind == FoeKind.LongVeil ? 4 + (int)(Math.Sin(frame * 0.05) * 5) : 0;
         }
 
-        protected override void Sprite(int x, int y)
+        protected override void Sprite(int x, int y) => SpriteAtFrame(x, y, Game.Frame, false);
+
+        void SpriteAtFrame(int x, int y, int frame, bool inactive)
         {
-            if (Dead && Kind == FoeKind.Bandit) { Gfx.Actor2(Gfx.Beaten + (Game.Frame / 12 & 1), x, y); return; }
-            if (Flash > 0) Flash--;
-            int beat = Game.Frame / 14 + (int)HomeX & 1;
-            bool hurt = Flash > 0 && Flash / 3 % 2 == 1 || Pose == Hurt;
-            int c = hurt ? 3 : Pose == Attack ? 2 : IsBig || IsBoss || Dir != Qasira.Dir.Right ? beat : 4 + beat;
-            Video.SetMultiplyColor(Info.Tint);
+            if (Dead && Kind == FoeKind.Bandit) {
+                if (inactive) Video.SetMultiplyColor(0xFFFFFF | Gfx.InactiveFoeAlpha);
+                Gfx.Actor2(Gfx.Beaten + (frame / 12 & 1), x, y);
+                if (inactive) Video.SetMultiplyColor(Color.White);
+                return;
+            }
+            if (!inactive && Flash > 0) Flash--;
+            int beat = frame / 14 + (int)HomeX & 1;
+            bool hurt = !inactive && (Flash > 0 && Flash / 3 % 2 == 1 || Pose == Hurt);
+            int c = hurt ? 3 : !inactive && Pose == Attack ? 2 : IsBig || IsBoss || Dir != Qasira.Dir.Right ? beat : 4 + beat;
+            Video.SetMultiplyColor(inactive ? (Info.Tint & 0xFFFFFF) | Gfx.InactiveFoeAlpha : Info.Tint);
             switch (Info.Sheet) {
             case Sheet.Small: Gfx.Actor(Gfx.Small + Info.Row * 6 + c, x, y); break;
             case Sheet.Big: Gfx.Actor(Gfx.Big + Info.Row * 4 + c, x, y); break;

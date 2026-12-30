@@ -48,6 +48,7 @@ namespace Qasira
         IEnumerator<int> act;
         int actWait;
         public readonly int Pack;
+        public readonly int StartFrame;
         public int CenterX, CenterY;
         public bool Over, Lost, Fled;
         bool hasBoss;
@@ -72,6 +73,7 @@ namespace Qasira
         {
             field = f;
             Pack = packId;
+            StartFrame = Game.Frame;
             float px = f.Player.X, py = f.Player.Y, ex = 0, ey = 0;
             bool boss = false;
             foreach (Foe e in pack) { ex += e.X; ey += e.Y; if (e.IsBoss) boss = true; }

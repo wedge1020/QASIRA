@@ -24,6 +24,7 @@ namespace Qasira
             Ember = 62, Logo = 64, Icon = 66;                            // a game's own begin at 80
 
         public const int Ink = 0xFFE8F4FF;          // warm white, for text
+        public const int InactiveFoeAlpha = 0x4D000000; // 30% opacity, rounded to the nearest byte
         public const int Dim = 0xFFB09890;
         public const int GoldInk = 0xFF6CDCFC;
         public const int RedInk = 0xFF6E78F0;

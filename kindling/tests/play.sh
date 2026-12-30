@@ -42,6 +42,8 @@ scene rest 60000 "" "everybody goes on where they rested" -DDEBUGSTART -DT_REST
 # a lost battle ends in the workshop, a third of the gold poorer
 # who was down when the last battle ended is lying down in the next one
 scene ko 3000 "" "the fallen lie" -DDEBUGSTART -DT_KO -DT_AUTO
+# every battle, from every spot it can begin on: open ground for all, nobody off the screen, and found within a frame (../engine/Places.cs, Stage.cs)
+scene places 60000 "" "everybody has a place" -DDEBUGSTART -DT_PLACES
 # the time played goes on in the menus too: 900 frames, 700 of them in the pause menu
 scene clock 1000 "START@200-202,LEFT@230-232" "played 0:00:15" -DDEBUGSTART -DT_TOWN -DT_CLOCK
 scene fall 1500 "A@200-202,A@260-262,A@320-322" "workshop gold 60" -DDEBUGSTART -DT_FALL

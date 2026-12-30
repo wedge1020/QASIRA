@@ -803,6 +803,12 @@ namespace Qasira
 #endif
             Console.WriteLine("balance done");
             while (true) Time.EndFrame();
+#elif T_PLACES
+            // every battle from every spot it can begin on: has everybody a place? (../engine/Places.cs)
+            Party.Join(2);
+            Places.Look("new", Area.Names);
+            foreach (int n in new[] { 4, 9, 13, 17, 19 }) { Chapters.Apply(n, Difficulty.Normal); Places.Look($"ch{n}", Area.Names); }
+            Debug.Stop(Places.Result());
 #elif T_LOOK
             LookRound();
 #elif T_CRASH

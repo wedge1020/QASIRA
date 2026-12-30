@@ -96,7 +96,7 @@ sounds of 5 seconds or more would become Vorbis, and the games have none (V32SYN
 covered the title in `backdrop.png`), `backdrop.png` on the page to choose from, `title.png` for links.
 The Download button makes the `.v32` out of the `.v32z` in the browser. The keys on the page are v32emu's (X = A, Z = B, S = X, A = Y, W = R), not the game's own v32kbd keys.
 
-`make check` plays about 115 scenes: crash, talk, keys, levelup, getup, fall, world, chapters, menu, vignette,
+`make check` plays about 115 scenes: crash, talk, keys, levelup, getup, places, fall, world, chapters, menu, vignette,
 vignette_es, vignette_skip, bot, boss (the Shade to Homecoming), monkey_TOWN ... monkey_THRONE (11), monkey_ch1 ...
 monkey_ch20, vignette_fr, cast, act2_save_fr, french_TOWN/DUNES/SHOP/VILLAGE/GRAVES/WILDS/WOOD/QAMAR/LOOM2, nocard, seer, branch, rootgate, floors, spin, wickhome, spanish_TOWN/DUNES/SHOP/VILLAGE, spanish_boss, and the second act's: texts (`tests/textcheck.py`), act2_home,
 act2_wake, act2_save, act2_plate, act2_kindling, monkey_GRAVES, WILDS, HILLS, MINEDOOR, MINE, MINE3, MINE2, WOOD, HEART, ROOT, SALT, QAMAR, LOOM, LOOM2, VEIL, and
@@ -139,6 +139,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `src/Pictures.cs` | the pictures only this game has: the other half of `../engine/Gfx.cs` (`OwnRegions`, `OwnFace`, `OwnTool`) |
 | `../engine/Game.cs` | the game loop, fades (`Game.Blink`, then `yield return Wait.Fade` in scripts) |
 | `../engine/Checkpoint.cs` | where the party goes on after Continue, a defeat or the bell |
+| `../engine/Stage.cs` | where a battle is fought: the ground, everybody's place, the camera; `../engine/Places.cs` is its test |
 | `../engine/Slots.cs` | the four save slots, and the page that picks one (`SlotMenu`) |
 | `src/Field.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
 | `src/Area.cs` | the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
@@ -283,7 +284,7 @@ pose for the fallen (48x36, in the place of the last two cells of a row) and, mo
 - **Samira is a ghost** (`Hero.Ghost`): high defense, weak blows, strong magic, much MP. Her defense counts only half against
   magic (`Hero.Ward`). At level 16: MP 109 (was 64), attack about 14 (was 53), defense 72 (was 40), a little less HP. Saves made
   before get the new stats when they load (`Hero.Restat`).
-- **Battles** place everyone only on ground that joins on to where the party stands (`Battle.Spread`). Before, a hero could
+- **Battles** place everyone only on ground that joins on to where the party stands (`Stage.Survey` since 2026-12-30). Before, a hero could
   end up in a walled-off pocket, or past a shut gate. The test player found it in the Whisperwood.
 
 - **Second round, the same day.** Bashir heats the star iron in the hearth, then walks round and hammers it on the **anvil**.
@@ -387,7 +388,7 @@ Tik stays in **a new town**; and **the Lamp is lit**, with a new finale.
 
 - **The author was caught on the stairs** between Halim's room and the Loose Ends: a pack stood within its own reach of the arrival (78 pixels, `Field.StepFoes`), the
   battle put the party on the stairs, winning took them up again, and on the way down the pack was back. Six floors had a pack too near a door (three in the mine,
-  the Loose Ends, the Whisperwood's way out to the marsh, the Black Water): all moved. Besides, `Battle.Place` puts nobody on a way out (`Area.WayOut`), a way out that a
+  the Loose Ends, the Whisperwood's way out to the marsh, the Black Water): all moved. Besides, a battle puts nobody on a way out (`Stage.Survey`), a way out that a
   battle ended on waits until the player has stepped off it (`Field.stay`), and nobody attacks in the first second after a door (`safe` in `Enter`).
   The `world` test now fails on a pack that is too near an arrival, and `stairs` plays his case.
 - **Tik and Yunus** (the author): nobody ever told Tik. See `docs/PREQUEL.md`, "Decided". One sentence for it in Marsa.
@@ -462,6 +463,21 @@ lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gat
 - The `waits` test goes through every door of the game, and saves, loads and goes on behind each; it names the place where a WAIT is missed. `slotpage` counts them on the page.
 
 **The author's pictures of 2026-12-26** (Embers): four guardians redrawn, in `actors.png` (the Shade) and `actors2.png` (the Orrery, the Moon Serpent, the Sun King). Same places, same sizes.
+
+## Where a battle is fought (2026-12-30)
+
+The author's play tester, with a picture: a wall between the party, foes in a doorway, the boss's room cut off, damage numbers off the top. Before, each one took the first free spot
+near a fixed place, and the camera looked at the middle, wherever that was. Measured over 11530 battles of Embers (every pack of every map, from every spot where it can begin), 2220
+had a wall between two of them, 3528 had numbers under the banner, and 752 had somebody under the windows. Now 555, 0 and 0. Both games, `../engine/Stage.cs`:
+
+- **`Stage.Set` looks for the ground first**: the nearest piece where both sides fit, with nothing between them. In a narrow place they stand closer; if need be the sides change over.
+  Everybody has a tile of their own: never a way out, water, a tile past a wall, or one past a gate that a foot on a plate holds up; a doorway, or a tile under a treetop, only if there is no other.
+  Big foes stand behind the small ones.
+- **`Stage.Frame` places the camera** by where they stand: heads and numbers under the banner, feet over the windows. It goes past the edge of a map only if it has to.
+- **The Weeper** stays where it lies. The party stood inside the wall below it; now it stands on the floor.
+- It is all done in the frame that begins the battle: 150000 cycles at the most (before: over 500000 without v32opt, and a missed WAIT as some battles began, in the optimized cartridge too). Keep it cheap.
+- The `places` test (`../engine/Places.cs`), both games, begins every one of those battles and fails if anybody is in a wall, off the screen or behind a window. After a change to a map, run it.
+  In the woods and the narrowest corridors a corner may still stand between two of them.
 
 ## Micro freezes in battles (2026-12-30)
 

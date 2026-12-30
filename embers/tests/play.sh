@@ -66,6 +66,8 @@ scene levelup 100 "" "missing hp/mp: Easy 0/0 Normal 10/2 Hard 10/2" -DT_LEVELUP
 scene getup 100 "" "fallen, hp after a battle won: Easy 20,14 Normal 1,0 Hard 1,0" -DT_GETUP
 # who was down when the last battle ended is lying down in the next one
 scene ko 3000 "" "the fallen lie" -DT_KO -DT_AUTO
+# every battle, from every spot it can begin on: open ground for all, nobody off the screen, and found within a frame (../engine/Places.cs, Stage.cs)
+scene places 60000 "" "everybody has a place" -DT_PLACES
 # help goes before the blows that the foes have waiting (Battle.Line), but not on Hard
 scene line 300 "" "help first: Easy yes, Normal yes, Hard no" -DT_LINE
 # a lost battle ends at the inn, rested, a quarter of the gold poorer

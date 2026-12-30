@@ -156,14 +156,19 @@ namespace Qasira
             }
         }
 
+#if T_PLACES
+        public void Behold(Battle b) { Fight = b; Aim(true); }
+#endif
         void Aim(bool now)
         {
             int cx, cy;
-            if (Fight != null) { cx = Fight.CenterX - 320; cy = Fight.CenterY - 150; }
-            else { cx = (int)Player.X - 320; cy = (int)Player.Y - 190 - LookUp; }
-            int mw = Map.W * 32 - 640, mh = Map.H * 32 - 360;
-            cx = mw < 0 ? mw / 2 : Math.Clamp(cx, 0, mw);
-            cy = mh < 0 ? mh / 2 : Math.Clamp(cy, 0, mh);
+            if (Fight != null) { cx = Fight.CamX; cy = Fight.CamY; }
+            else {
+                cx = (int)Player.X - 320; cy = (int)Player.Y - 190 - LookUp;
+                int mw = Map.W * 32 - 640, mh = Map.H * 32 - 360;
+                cx = mw < 0 ? mw / 2 : Math.Clamp(cx, 0, mw);
+                cy = mh < 0 ? mh / 2 : Math.Clamp(cy, 0, mh);
+            }
             if (now) { CamX = cx; CamY = cy; return; }
             int dx = cx - CamX, dy = cy - CamY;
             int top = Fight != null || script != null ? 6 : 12;

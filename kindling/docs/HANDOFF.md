@@ -14,17 +14,18 @@ is that game). The engine is being shared, in steps: see "Sharing the engine" in
 
 ## What is QASIRA's and what is new
 
-The engine is QASIRA's, in the same namespace. **Shared**, in `../engine` (a change there is a change to both games: run both games' tests): Game (the loop), Dialog, Gfx, Keys, Lang, TileIndex, SpriteIndex, SpriteIndex2.
+The engine is QASIRA's, in the same namespace. **Shared**, in `../engine` (a change there is a change to both games: run both games' tests): Game (the loop), Stage (places in a battle), Dialog, Gfx, Keys, Lang, TileIndex, SpriteIndex, SpriteIndex2.
 **Still a copy**, as of the morning of 2026-12-24, before QASIRA's oil chapter (a fix has to be carried across): Area, Field, Battle, Floors, People, Party, Scenes, Vignette.
 Gone: classes, the painted map of the land (the map page draws the open places from the map itself), the cast. Kept for later but unused: knots,
 spools, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks and the good head (`Ram`), thorns, crystals and the lens (`Lens`). Since chapter three: heartwood and the axe.
-**Carried over from QASIRA**: the stairs fix (`Battle.Place` and `Area.WayOut`, `Field.stay`, a second's peace after a door). `world` fails on a pack too near an arrival; `stairs` plays the case.
+**Carried over from QASIRA**: the stairs fix (`Area.WayOut`, `Field.stay`, a second's peace after a door). `world` fails on a pack too near an arrival; `stairs` plays the case.
 The fallen lie down in the next battle too (`ko`), and the arrows are green (whose turn), yellow (the target), red (whom else it reaches): 2026-12-25, both games.
 Time played (Start, Options) is the real time on every screen of the adventure since the same evening (`Game.Clock`, `Scene.Played`; the `clock` test).
 Saves keep the very tile the party rested on (`../engine/Checkpoint.cs`, `Party.Rest`; 2026-12-26; the `rest` test); whoever rested in the mine wakes in the hills once its door is shut (`Story3.ShutMine`).
 Four save slots (`../engine/Slots.cs`; 2026-12-26, both games): see "Four save slots" in `../../embers/docs/HANDOFF.md`. A chapter's end asks for the slot too (`Story.ChapterEnds`).
 The flicker on the King's Road is gone (`Floors.Watch`; 2026-12-26, both games; the `look` test): see "The flicker" in `../../embers/docs/HANDOFF.md`.
 No WAIT is missed in saving or at doors (`Game.Breathe`, `Area.TitleOf`; 2026-12-27, both games; the `waits` test): see "No missed WAITs" in `../../embers/docs/HANDOFF.md`.
+Where a battle is fought, and the camera (`../engine/Stage.cs`; 2026-12-30, both games; the `places` test): see "Where a battle is fought" in `../../embers/docs/HANDOFF.md`.
 Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guard goes before the blows the foes have waiting; 2026-12-25, both games.
 
 | file | what it holds |

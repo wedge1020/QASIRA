@@ -466,6 +466,12 @@ namespace Qasira
             for (int i = 0; i < 90; i++) { Game.Frame++; kf.Update(); }
             Stop(kf.Fight != null && kf.Fight.FallenLie() ? "the fallen lie" : "somebody stands who should lie, or lies who should stand");
 #endif
+#elif T_PLACES
+            // every battle from every spot it can begin on: has everybody a place? (../engine/Places.cs)
+            Party.Join(2);
+            Places.Look("new", Area.Names);
+            for (int c = 1; c < Chapters.Count; c++) { Party.NewGame(); Chapters.Start(c); Places.Look($"start {c}", Area.Names); }
+            Stop(Places.Result());
 #elif T_REST
             Chapters.Start(0); Checkpoint.Everywhere("chapter one", false);
             for (int c = 1; c < Chapters.Count; c++) {

@@ -1,4 +1,4 @@
-// Battle.cs -- a battle, fought where the party stands: gauges that fill in real time, commands,
+// Battle.cs -- a battle, fought where the party stands (Stage.cs finds the ground): gauges that fill in real time, commands,
 // techs that hit by position, dual techs. Every action is a script (an iterator): it moves the
 // sprites, waits some frames, and deals the harm at the right moment.
 using System;
@@ -40,6 +40,11 @@ namespace Qasira
 
     public class Battle
     {
+#if T_PLACES
+        public List<Unit> PartyUnits => party;
+        public List<Unit> FoeUnits => foes;
+        public static bool NoNumbers(Unit u) => false;
+#endif
         enum Menu { None, Command, Techs, Items, Target }
 
         readonly Field field;
@@ -49,7 +54,7 @@ namespace Qasira
         int actWait;
         public readonly int Pack;
         public readonly int StartFrame;
-        public int CenterX, CenterY;
+        public readonly int CamX, CamY;         // what the camera shows, from the first frame to the last (../engine/Stage.cs)
         public bool Over, Lost, Fled;
         bool hasBoss;
         bool ending;
@@ -74,29 +79,18 @@ namespace Qasira
             field = f;
             Pack = packId;
             StartFrame = Game.Frame;
-            float px = f.Player.X, py = f.Player.Y, ex = 0, ey = 0;
             bool boss = false;
-            foreach (Foe e in pack) { ex += e.X; ey += e.Y; if (e.IsBoss) boss = true; }
-            ex /= pack.Count; ey /= pack.Count;
-            int side = px <= ex ? 1 : -1;       // where the foes stand
-            float cx = (px + ex) / 2, cy = (py + ey) / 2;
-            CenterX = (int)cx; CenterY = (int)cy;
-            Spread((int)px / 32, (int)(py - 4) / 32);
+            float ex = 0;
+            foreach (Foe e in pack) { ex += e.X; if (e.IsBoss) boss = true; }
+            Stage.Set(f.Map, f.Player, f.Walkers.Count, pack, boss, f.Player.X * pack.Count <= ex);
+            CamX = Stage.CamX; CamY = Stage.CamY;
             int i = 0;
             foreach (Actor a in f.Walkers) {
-                var u = new Unit { A = a, H = Party.Members[i] };
-                Place(u, cx - side * (100 + i % 2 * 34), cy - 34 + i * 42);
-                u.Gauge = first ? 100 : 30 + Game.Roll(40);
-                party.Add(u);
+                party.Add(new Unit { A = a, H = Party.Members[i], HomeX = Stage.X[i], HomeY = Stage.Y[i], Gauge = first ? 100 : 30 + Game.Roll(40) });
                 i++;
             }
-            i = 0;
             foreach (Foe e in pack) {
-                var u = new Unit { A = e, F = e };
-                bool lead = boss || pack.Count == 1;
-                Place(u, cx + side * (lead ? 100 : 74 + i % 2 * 62), cy + (boss ? 36 : lead ? 10 : -52 + i * 40));
-                u.Gauge = first ? 0 : Game.Roll(50);
-                foes.Add(u);
+                foes.Add(new Unit { A = e, F = e, HomeX = Stage.X[i], HomeY = Stage.Y[i], Gauge = first ? 0 : Game.Roll(50) });
                 i++;
             }
             foreach (Unit u in party) { u.A.WalkTo(u.HomeX, u.HomeY, 5); u.A.Pose = -1; }
@@ -104,49 +98,6 @@ namespace Qasira
             hasBoss = boss || packId == 9;     // a guardian in a Big picture (the Iron Warden) is one too
             Synth.Play(!hasBoss ? (f.Map.Dungeon >= 0 || f.Map.Indoors ? Music.scuffle : Music.skirmish) : pack[0].Kind == FoeKind.Orrery ? Music.nonight : Music.zero);
             if (first) Say(Tr("First strike!", "¡Primer golpe!", "Premier coup !"));
-        }
-
-        // the ground that joins on to where the party is: nobody may be put behind a wall, a lock or a tree, where
-        // they could not walk out again after the battle (or would be past a gate that is still shut)
-        bool[] near;
-        void Spread(int sx, int sy)
-        {
-            Area m = field.Map;
-            near = new bool[m.W * m.H];
-            var q = new Queue<int>();
-            near[sy * m.W + sx] = true;
-            q.Enqueue(sy * m.W + sx);
-            while (q.Count > 0) {
-                int c = q.Dequeue(), x = c % m.W, y = c / m.W;
-                for (int d = 0; d < 4; d++) {
-                    int nx = x + Dir.DX[d], ny = y + Dir.DY[d], n = ny * m.W + nx;
-                    if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H || Math.Abs(nx - sx) > 14 || Math.Abs(ny - sy) > 10) continue;
-                    if (near[n] || (m.Solid[n] && !m.Water[n])) continue;
-                    near[n] = true;
-                    q.Enqueue(n);
-                }
-            }
-        }
-
-        // a place to stand near x, y
-        void Place(Unit u, float x, float y)
-        {
-            u.HomeX = u.A.X; u.HomeY = u.A.Y;
-            for (int r = 0; r <= 6; r++)
-                for (int k = 0; k < 8; k++) {
-                    float tx = x + ring[k * 2] * r * 14, ty = y + ring[k * 2 + 1] * r * 14;
-                    if (!field.Map.Free(tx, ty) || field.Map.WayOut((int)tx / 32, (int)(ty - 5) / 32) || !near[(int)(ty - 4) / 32 * field.Map.W + (int)tx / 32] || Taken(party, tx, ty) || Taken(foes, tx, ty)) continue;
-                    u.HomeX = tx; u.HomeY = ty;
-                    return;
-                }
-        }
-        static readonly int[] ring = { 0, 1, 1, 0, 0, -1, -1, 0, 1, 1, -1, 1, 1, -1, -1, -1 };
-
-        static bool Taken(List<Unit> l, float x, float y)
-        {
-            foreach (Unit u in l)
-                if (Math.Abs(u.HomeX - x) < 26 && Math.Abs(u.HomeY - y) < 22) return true;
-            return false;
         }
 
         void Say(string s) { banner = s; bannerTime = 80; }
@@ -854,7 +805,7 @@ namespace Qasira
                     Say(u.F.Info.TrickName + "!");
                     Synth.Sfx(Music.roar);
                     for (int i = 0; i < 18; i++) {
-                        Fx f = field.Burst(fx, 4, CenterX + Game.Roll(380) - 190, CenterY + Game.Roll(140) - 50, 5);
+                        Fx f = field.Burst(fx, 4, CamX + 320 + Game.Roll(380) - 190, CamY + 150 + Game.Roll(140) - 50, 5);
                         f.Scale = 1.4f; f.Tint = ink;
                         field.Shake = 9;
                         yield return 2;

@@ -17,6 +17,27 @@ namespace Qasira
             while (true) Time.EndFrame();
         }
 
+#if T_BOSS_SWORD
+        class BossSwordField : Field
+        {
+            bool swung, dialogue;
+
+            public BossSwordField(string area, int x, int y) : base(area, x, y, Dir.Up) { }
+
+            public override void Update()
+            {
+                // Allow a real A press to hit before the first proximity check.
+                if (!swung) {
+                    if (!Pad.Ok) return;
+                    swung = true;
+                }
+                base.Update();
+                if (Dialog.Open) dialogue = true;
+                if (Fight != null) Stop(dialogue ? "dialogue before combat" : "the sword skipped the dialogue");
+            }
+        }
+#endif
+
 #if T_LOOK
         // what the map page's look round costs while one walks: the dearest frame, on every floor, from every third tile
         static void LookRound()
@@ -344,6 +365,61 @@ namespace Qasira
             Tools(1);
             Grow(9);
             Game.Current = new Field("tower", 17, 26, Dir.Up);
+#elif T_BOSS_SWORD
+            Party.Join(2);
+#if T_SWORD_WARDEN
+            Party.Join(3);
+            var sword = new BossSwordField("mine2", 17, 7);
+            sword.Map.Remove(sword.Map.PropAt(17, 10));
+#elif T_SWORD_GOAD
+            Party.Leave(2);
+            Party.Join(3);
+            Party.Join(4);
+            Party.Set(Flag.SeenSeabed);
+            var sword = new BossSwordField("seabed", 12, 11);
+            sword.Player.Y -= 10;
+            sword.FillTrail();
+#else
+            var sword = new BossSwordField("deep", 18, 6);
+#endif
+            Game.Current = sword;
+#elif T_BOSS_GATES
+            Party.Join(2);
+            Tools(1);
+            Party.Set(Flag.MetSamira);
+            foreach (string area in new[] { "orrery", "pool", "throne", "mine2" }) {
+                var hall = new Field(area, area == "mine2" ? 16 : 17, 12, Dir.Up);
+                hall.Player.Y -= 13;
+                hall.FillTrail();
+                Prop gate = hall.Map.PropAt(17, 10);
+                hall.Update();
+                if (hall.Busy || hall.Fight != null || hall.StartFight(9, true)) Stop(area + " woke through the closed gate");
+
+                hall.Map.Remove(gate);
+                hall.Player.X = 17 * 32 + 16;
+                hall.Player.Y = 10 * 32 + 15;
+                hall.FillTrail();
+                hall.Update();
+                if (hall.Busy || hall.Fight != null || hall.StartFight(9, true)) Stop(area + " woke under the gate");
+
+                hall.Player.Y = 9 * 32 + 28;
+                hall.FillTrail();
+                if (hall.StartFight(9, true, fromRod: true)) Stop(area + " woke from a rod shot");
+                hall.Update();
+                if (!hall.Busy) Stop(area + " did not wake inside its hall");
+            }
+            Stop("all four bosses wake inside their halls");
+#elif T_BOSS_ROD
+            Party.Join(2);
+            var shade = new Field("deep", 18, 13, Dir.Up);
+            shade.Player.Y -= 13;
+            shade.FillTrail();
+            Game.Current = shade;
+#elif T_BOSS_ROD_PACKS
+            var dunes = new Field("dunes", 51, 21, Dir.Up);
+            if (dunes.StartFight(5, true, fromRod: true)) Stop("a rod shot started Zahir's fight");
+            if (!dunes.StartFight(1, true, fromRod: true)) Stop("a rod shot failed to engage an ordinary pack");
+            Stop("the rod engages ordinary packs");
 #elif T_ORRERY
             Party.Join(2);
             Tools(2);

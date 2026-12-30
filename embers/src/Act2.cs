@@ -1064,14 +1064,21 @@ namespace Qasira
                "« Un forgeron allume son four de la main gauche, puis de la droite, et le coeur seulement après. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "mine3", 7, 18, Dir.Left); }
 
+        public override bool CanFightBoss(Actor player) => BeyondBossGate(player, 17, 10);
+
         // the Warden is in a Big picture, not a boss's: it speaks when the party comes into its hall
         public override IEnumerator<int> Step(Field f)
         {
-            if (woke || Party.Is(Flag.WardenBeaten)) return null;
+            if (woke || Party.Is(Flag.WardenBeaten) || !CanFightBoss(f.Player)) return null;
             foreach (Foe e in Foes)
-                // only in its hall: from the fires below, the wall is between them
-                if (e.Kind == FoeKind.IronWarden && !e.Dead && (int)(f.Player.Y - 4) / 32 <= 10 && e.Distance(f.Player) < 170) { woke = true; return Act2.WardenWakes(f, e); }
+                if (e.Kind == FoeKind.IronWarden && !e.Dead && e.Distance(f.Player) < 170) return BossSpeaks(e);
             return null;
+        }
+        public override IEnumerator<int> BossSpeaks(Foe boss)
+        {
+            if (woke) return null;
+            woke = true;
+            return Act2.WardenWakes(Field.Now, boss);
         }
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Act2.WardenFalls(Field.Now) : base.PackDone(pack);
     }

@@ -228,6 +228,10 @@ namespace Qasira
 #if T_TALK
             if (Game.Frame == 240) Debug.Stop($"talks {Runs}, {(Busy ? "still talking" : "over")}");
 #endif
+#if T_BOSS_ROD
+            if (Fight != null || Busy) Debug.Stop("the rod woke the Shade from the corridor");
+            if (Game.Frame == 100) Debug.Stop("the rod did not wake the Shade");
+#endif
             if (safe > 0) safe--;
             // the map's name waits until nothing hides it
             if (banner > 0 && !Busy && !Game.Fading && Fight == null) banner--;
@@ -493,10 +497,25 @@ namespace Qasira
             f.Scale = 1.1f;
             foreach (Foe e in Map.Foes) {
                 if (e.Dead || Math.Abs(e.X - fx) > 34 || Math.Abs(e.Y - fy) > 32) continue;
-                if (e.Pack != 0) { StartFight(e.Pack, true); return true; }
+                if (e.Pack != 0) {
+                    if (CutPack(e.Pack)) return true;
+                    continue;
+                }
                 Strike(e, (Party.All[0].Attack + 4) / (e.Info.Woven ? 3 : 1), Dir.DX[p.Dir] * 6, Dir.DY[p.Dir] * 6);
             }
             return false;
+        }
+
+        bool CutPack(int pack)
+        {
+            foreach (Foe foe in Map.Foes) {
+                if (foe.Pack != pack || foe.Dead || (!foe.IsBoss && foe.Kind != FoeKind.IronWarden)) continue;
+                if (!StartBossDialogue(foe)) break;
+                swing = 0;
+                Player.Pose = -1;
+                return true;
+            }
+            return StartFight(pack, true);
         }
 
         int shots;                              // since the rod last took a point of MP
@@ -532,7 +551,10 @@ namespace Qasira
                 foreach (Foe e in Map.Foes) {
                     if (gone || e.Dead || Math.Abs(e.X - s.X) > (e.IsBig ? 34 : 20) || Math.Abs(e.Y - 12 - s.Y) > 24) continue;
                     gone = true;
-                    if (e.Pack != 0) { StartFight(e.Pack, true); return; }
+                    if (e.Pack != 0) {
+                        if (StartFight(e.Pack, true, fromRod: true)) return;
+                        break;
+                    }
                     int power = Party.All[0].Magic;
                     Strike(e, e.Info.Weak == Element.Fire ? power * 2 : power, s.DX * 0.7f, s.DY * 0.7f);
                 }
@@ -633,11 +655,12 @@ namespace Qasira
                 if (d > 700) continue;
                 e.Think(Map, p);
                 if (e.IsBoss) {
-                    if (e.Distance(p) < 190 && Sees(e, p)) { p.Steps = 0; Run(Map.BossSpeaks(e)); return; }
+                    if (e.Distance(p) < 190 && Sees(e, p) && StartBossDialogue(e)) return;
                     continue;
                 }
                 if (e.Pack != 0) {
-                    if (e.Distance(p) < 78 && Sees(e, p) && !Afloat && safe <= 0 && slide == 0) { StartFight(e.Pack, false); return; }
+                    if (e.Distance(p) < 78 && Sees(e, p) && !Afloat && safe <= 0 && slide == 0 &&
+                        StartFight(e.Pack, false)) return;
                     continue;
                 }
                 if (safe > 0 || Math.Abs(e.X - p.X) > 24 || Afloat || Math.Abs(e.Y - p.Y) > 20) continue;
@@ -692,17 +715,33 @@ namespace Qasira
         }
 
         // ---- battle
-        public void StartFight(int pack, bool first)
+        bool StartBossDialogue(Foe boss)
+        {
+            if (!Map.CanFightBoss(Player)) return false;
+            IEnumerator<int> intro = Map.BossSpeaks(boss);
+            if (intro == null) return false;
+            Player.Steps = 0;
+            Run(intro);
+            return true;
+        }
+
+        public bool StartFight(int pack, bool first, bool fromRod = false)
         {
             var foes = new List<Foe>();
-            foreach (Foe f in Map.Foes)
-                if (f.Pack == pack && !f.Dead) foes.Add(f);
-            if (foes.Count == 0) return;
+            foreach (Foe f in Map.Foes) {
+                if (f.Pack != pack || f.Dead) continue;
+                if (f.IsGuardian && !Map.CanFightBoss(Player)) return false;
+                // Check the whole pack: a shot at a boss's escort must not skip the encounter.
+                if (fromRod && (f.IsGuardian || f.Kind == FoeKind.Bandit)) return false;
+                foes.Add(f);
+            }
+            if (foes.Count == 0) return false;
             sparks.Clear();
             swing = rod = 0;
             hurtX = hurtY = 0;
             foreach (Actor a in Walkers) { a.Pose = -1; a.Flash = 0; }
             Fight = new Battle(this, foes, pack, first);
+            return true;
         }
 
         void EndFight()

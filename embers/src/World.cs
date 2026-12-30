@@ -218,6 +218,7 @@ namespace Qasira
             Tr("\"As the sun goes, so go the fires: first the east, then the noon, then the west.\"", "\"Como va el sol, van los fuegos: primero el este, luego el mediodía, luego el oeste.\"",
                "« Ainsi va le soleil, ainsi vont les feux : d'abord l'est, puis midi, puis l'ouest. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "tower", 17, 4, Dir.Up); }
+        public override bool CanFightBoss(Actor player) => BeyondBossGate(player, 17, 10);
         public override IEnumerator<int> BossSpeaks(Foe boss) => Quest.OrreryWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Quest.SealWon(Field.Now, Flag.SealStar) : base.PackDone(pack);
     }
@@ -414,6 +415,7 @@ namespace Qasira
             Tr("\"The moon is born in the north-west, crosses to the east, sinks to the south, and comes home to the west.\"", "\"La luna nace en el noroeste, cruza hacia el este, se hunde en el sur y vuelve a casa por el oeste.\"",
                "« La lune naît au nord-ouest, passe à l'est, descend au sud, et rentre chez elle à l'ouest. »") };
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "shrine", 17, 5, Dir.Down); }
+        public override bool CanFightBoss(Actor player) => BeyondBossGate(player, 17, 10);
         public override IEnumerator<int> BossSpeaks(Foe boss) => Quest.SerpentWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Quest.SealWon(Field.Now, Flag.SealMoon) : base.PackDone(pack);
     }
@@ -527,6 +529,7 @@ namespace Qasira
         // she has waited long enough: she comes to them
         public override IEnumerator<int> Arrive() => Party.Is(Flag.MetSamira) ? null : Quest.Samira(Field.Now);
         public override IEnumerator<int> Talk(Npc n) => Quest.Samira(Field.Now);
+        public override bool CanFightBoss(Actor player) => BeyondBossGate(player, 17, 10);
         public override IEnumerator<int> BossSpeaks(Foe boss) => Quest.KingWakes(Field.Now, boss);
         public override IEnumerator<int> PackDone(int pack) => pack == 9 ? Quest.SealWon(Field.Now, Flag.SealSun) : base.PackDone(pack);
     }

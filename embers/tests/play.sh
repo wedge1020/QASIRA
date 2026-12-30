@@ -74,6 +74,13 @@ scene clock 1000 "START@200-202,LEFT@230-232" "played 0:00:15" -DT_TOWN -DT_CLOC
 scene fall 3000 "UP@5-60,$(mash a 2500 1)" "inn gold 75 hp 62" -DT_FALL
 # every map, chest, foe and door can be reached, with the tools in the order the game gives them
 scene world 60000 "" "the world is whole" -DT_WORLD
+# the four hall bosses wait for the party to cross their open gate
+scene boss_gates 240 "" "all four bosses wake inside their halls" -DT_BOSS_GATES
+scene boss_rod 240 "X@25-26" "the rod did not wake the Shade" -DT_BOSS_ROD
+scene boss_rod_packs 240 "" "the rod engages ordinary packs" -DT_BOSS_ROD_PACKS
+scene boss_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD
+scene warden_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD -DT_SWORD_WARDEN
+scene goad_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD -DT_SWORD_GOAD
 # the map page's look round (Floors.Watch) is spread over the frames: no frame pays for much of it, on any floor
 scene look 200000 "" "looking round costs little" -DT_LOOK
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,

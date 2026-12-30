@@ -224,6 +224,9 @@ namespace Qasira
         /// Too deep for light: the rod gives none.
         public bool NoLight;
         /// The boss lets the party come near.
+        public virtual bool CanFightBoss(Actor player) => true;
+        protected bool BeyondBossGate(Actor player, int x, int y) =>
+            player.Y < y * 32 && !Solid[y * W + x];
         public virtual IEnumerator<int> BossSpeaks(Foe boss) => null;
 
         // ---- building

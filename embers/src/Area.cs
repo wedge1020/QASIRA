@@ -59,7 +59,7 @@ namespace Qasira
         public Light(int x, int y, float size, int color) { X = x; Y = y; Size = size; Color = color; }
     }
 
-    public abstract class Area
+    public abstract partial class Area
     {
         public static readonly string[] Names = { "town", "inn", "shop", "guild", "dunes", "cistern", "deep",
             "canyon", "tower", "orrery", "marsh", "inn2", "shop2", "shrine", "pool", "palace", "throne",
@@ -680,7 +680,8 @@ namespace Qasira
             case PropKind.Block: p.Under = Deco[i]; Put(T.BLOCK, x, y); break;
             case PropKind.Plate: Deco[i] = T.PLATE; break;
             case PropKind.Lock: case PropKind.Gate:
-                Put(p.Gone ? T.GATEO : k == PropKind.Lock ? T.LOCK : T.GATE, x, y, 1, 2, 0, p.Gone ? 0 : 2);
+                if (p.Gone) RaiseGate(x, y);
+                else Put(k == PropKind.Lock ? T.LOCK : T.GATE, x, y, 1, 2, 0, 2);
                 break;
             case PropKind.Tablet: Put(T.TABLET, x, y); break;
             case PropKind.Post: Put(T.SIGNP, x, y); break;
@@ -705,9 +706,7 @@ namespace Qasira
             Debug.Stop($"plate: {feetSeen}and a stone keeps it open");
 #endif
             if (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate) {
-                Flat(T.GATEO, p.X, p.Y, 1, 2);
-                Open(p.X, p.Y);
-                Open(p.X, p.Y + 1);
+                RaiseGate(p.X, p.Y);
             } else {
                 Deco[p.Y * W + p.X] = p.Kind == PropKind.Tree ? T.STUMP : p.Kind == PropKind.Rock && !Wild ? T.RUBBLE : -1;
                 Open(p.X, p.Y);
@@ -736,8 +735,8 @@ namespace Qasira
 #endif
             foreach (Prop p in Props) {
                 if (p.Kind != PropKind.Gate || p.When != 'o' || p.Gone) continue;
-                if (up) { Flat(T.GATEO, p.X, p.Y, 1, 2); Open(p.X, p.Y); Open(p.X, p.Y + 1); }
-                else Put(T.GATE, p.X, p.Y, 1, 2, 0, 2);
+                if (up) RaiseGate(p.X, p.Y);
+                else LowerGate(p.X, p.Y);
                 f.Shake = 6;
                 Synth.Sfx(up ? Music.switchon : Music.door);
                 if (!up) f.Burst(Gfx.Smoke, 4, p.X * 32 + 16, p.Y * 32 + 60, 5);

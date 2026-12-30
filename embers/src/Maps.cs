@@ -320,28 +320,6 @@ namespace Qasira
     {
         const int GateX = 22, GateY = 11;
 
-        public sealed class GatePicture : Actor
-        {
-            public int Tint;
-
-            public GatePicture()
-            {
-                X = GateX * 32;
-                Y = GateY * 32 + 62;  // the base of the posts, just above the threshold
-            }
-
-            public override void Draw(int camX, int camY)
-            {
-                Video.SelectTexture(TilesTex);
-                Video.SelectRegion(Gfx.CisternGate);
-                Video.SetMultiplyColor(Tint);
-                Video.DrawRegionAt((int)X - camX, (int)Y - camY);
-                Video.SetMultiplyColor(Color.White);
-            }
-        }
-
-        public GatePicture RaisedGate { get; private set; }
-
         protected override void Build()
         {
             Song = Music.cistern;
@@ -401,13 +379,7 @@ namespace Qasira
             AddChest(8, 18, 4, (int)Item.Leaf, 2);
         }
 
-        public void OpenGate()
-        {
-            Deco[GateY * W + GateX] = Deco[(GateY + 1) * W + GateX] = -1;
-            RaisedGate = new GatePicture();
-            Open(GateX, GateY);
-            Open(GateX, GateY + 1);
-        }
+        public void OpenGate() => RaiseGate(GateX, GateY);
 
         public void OpenDoor()
         {

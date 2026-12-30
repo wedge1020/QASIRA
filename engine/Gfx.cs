@@ -8,6 +8,9 @@ namespace Qasira
 {
     public static partial class Gfx
     {
+        // TilesTex: a raised gate spans its two existing tiles.
+        public const int OpenGate = 512;
+
         // ActorsTex: region numbers
         public const int People = 0, Small = 240, Big = 300, Boss = 320;
         public const int People3 = 330;         // six rows more, up to 449; a game's own begin at 450
@@ -31,6 +34,7 @@ namespace Qasira
         {
             Video.SelectTexture(TilesTex);
             Video.DefineRegionMatrix(0, 0, 0, 31, 31, 0, 0, 32, 16, 0);
+            Matrix(OpenGate, T.GATEO % 32 * 32, T.GATEO / 32 * 32, 32, 64, 0, 62, 1, 1);
 
             Video.SelectTexture(ActorsTex);
             Matrix(People, S.PEOPLE_X, S.PEOPLE_Y, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 20, 11);

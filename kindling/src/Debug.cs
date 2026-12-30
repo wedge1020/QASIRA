@@ -441,6 +441,16 @@ namespace Qasira
 #elif T_AT_TOWN
             Party.All[0].Joined = true;
             Game.Current = new Field("town", 20, 10, Dir.Down);
+#elif T_PAUSE
+            // a battle, with the menu open: does the collector ever hold a frame up?
+            Chapters.Start(4);
+            var pf = new Field("dunes", 24, 6, Dir.Down);
+            pf.Run(null);
+            Game.Current = pf;
+            pf.Map.Foes.Clear();
+            for (int i = 0; i < 3; i++) pf.Map.Foes.Add(new Foe(FoeKind.Vulture, pf.Player.X + 90 + i % 2 * 40, pf.Player.Y - 40 + i * 40, 7));
+            pf.StartFight(7, true);
+            Waits.Watch(9000);
 #elif T_KO || T_ARROWS
             // T_KO: a battle that two of the party come to on their backs. T_ARROWS: one to look at the arrows in
             Chapters.Start(4);

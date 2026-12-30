@@ -35,6 +35,11 @@ namespace Qasira
             return f;
         }
 
+        // for so many frames of whatever goes on (-DT_PAUSE: a battle)
+        static int left;
+        public static void Watch(int frames) { left = frames; v32.GCCollect(); collections = v32.GCCount(); Time.EndFrame(); Begin(); before = Missed; }
+        static int collections;
+
         static void Tell(string did, Warp w)
         {
             if (Missed == before) return;
@@ -44,6 +49,7 @@ namespace Qasira
 
         public static void Step()
         {
+            if (left > 0 && --left == 0) Debug.Stop($"{Missed - before} WAITs missed, {(v32.GCCount() > collections ? "garbage collected" : "nothing collected")}");
             if (doors == null || Game.Fading) return;
             turn++;
             if (door == doors.Count) Debug.Stop(what + (bad == 0 ? $"no WAIT is missed ({door} doors)" : $"WAITs are missed {bad} times"));

@@ -420,6 +420,17 @@ namespace Qasira
             if (dunes.StartFight(5, true, fromRod: true)) Stop("a rod shot started Zahir's fight");
             if (!dunes.StartFight(1, true, fromRod: true)) Stop("a rod shot failed to engage an ordinary pack");
             Stop("the rod engages ordinary packs");
+#elif T_PAUSE
+            // the battle with the Orrery, with the list of techs open and time standing still: does the collector ever hold a frame up?
+            Party.Join(2);
+            Grow(10);
+            Party.Mode = Difficulty.Normal;
+            var pf = new Field("orrery", 17, 7, Dir.Up);
+            pf.Map.Remove(pf.Map.PropAt(17, 10));
+            pf.Run(null);
+            Game.Current = pf;
+            if (!pf.StartFight(9, true)) Stop("the Orrery does not fight");
+            Waits.Watch(9000);
 #elif T_ORRERY
             Party.Join(2);
             Tools(2);

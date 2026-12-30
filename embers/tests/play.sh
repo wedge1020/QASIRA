@@ -152,6 +152,8 @@ scene slotpage 900 "A@200-201,A@270-271,A@300-301,DOWN@320-321,A@340-341,RIGHT@3
 scene slottitle 600 "A@260-261,UP@300-301,A@330-331" "slot 2 goes on: 555 in inn" -DT_SLOTTITLE
 # through every door, and behind each the story is saved, loaded and goes on: no frame's work runs past its end (../engine/Waits.cs)
 scene waits 16000 "" "no WAIT is missed" -DT_WAITS
+# a long battle, with the list of techs open: the garbage collector comes, and holds no frame up (v32csharp 20261230-dev or later)
+scene pause 9500 "A@200-201,A@240-241,DOWN@300-301,A@320-321,$($PY -c "print(','.join('DOWN@%d-%d' % (t, t + 1) for t in range(400, 9400, 25)))")" "^0 WAITs missed, garbage collected" -DT_PAUSE -DT_WAITS
 SIMARGS=""
 # the branch, cut with the axe; and the labyrinths' own maps
 scene branch 4000 "$(mash a 3800 1)" "the branch is cut: True, in the marsh" -DT_BRANCH

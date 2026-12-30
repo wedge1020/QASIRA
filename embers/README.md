@@ -94,7 +94,7 @@ What comes next, and how the code is laid out for it: [docs/HANDOFF.md](docs/HAN
 
 ## Building
 
-`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32csharp (20261227-dev or later; before that it was called v32cs), v32cc (20261227-dev or later), v32opt (20261219-dev or later), v32as
+`make` builds the cartridge, `bin/EMBERSofQASIRA.v32`. It needs v32csharp (20261230-dev or later: with an older one battles freeze for a quarter of a second now and then), v32cc (20261227-dev or later), v32opt (20261219-dev or later), v32as
 and python3, in `PATH` or in folders beside the repository (`../../v32csharp/bin/v32csharp` from here).
 
 The build is optimized (`-O3`) unless you say otherwise, and says so:
@@ -215,7 +215,8 @@ entering it included.
 | town, dunes | 7 to 8% of a frame |
 | the canyon, the reed village | 12 to 15% |
 | a battle with a guardian | 10% |
-| a garbage collection, dunes loaded | 39800 cycles (16% of a frame, under 3 ms) |
+| a garbage collection at a fade, by map | 87000 to 104000 cycles (35 to 42% of a frame) |
+| one that comes by itself, in a battle | 60% of one frame at most, the battle included |
 | program | 1963 KB |
 | music and effects | 25 KB of waves; the notes are in the program |
 | textures | 12.2 MB |
@@ -223,7 +224,8 @@ entering it included.
 v32opt saves about a sixth of the cycles in town and more than a fifth in the last battle.
 
 - **Long work** (making a map, saving) is spread over frames with `Game.Breathe`, so that no WAIT is missed; the `waits` test checks it.
-- **Garbage collection**: the game allocates freely and collects at each fade (`v32.GCIdle` in `../engine/Game.cs`).
+- **Garbage collection**: the game allocates freely and collects at each fade (`v32.GCIdle` in `../engine/Game.cs`). In a long battle one comes by itself; v32csharp
+  20261230-dev spreads it over the frames, and the `pause` test checks that no WAIT is missed.
 - **Exceptions** are for saved games (`SaveException`: no card, a full or damaged one), which become a message. Any
   other exception stops the game and names itself.
 

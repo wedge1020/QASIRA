@@ -9,7 +9,7 @@ wants next, and where each change goes in the code.
 - **Where this is**: since the evening of 2026-12-24 the game lives in `embers/` of a repository it shares with its prequel, `kindling/`. Paths
   in this file are from `embers/`. `../engine` and `../shared` belong to both games: after a change there, run both games'
   tests (`make check` at the top). What is still to be shared is in the repository's `README.md`, "Sharing the engine".
-- **Attach** the newest archive of the game and of the tools: QASIRA, v32csharp (2026-12-27 or later), v32cc (2026-12-27 or later), v32as, v32opt, v32sim. Unpack
+- **Attach** the newest archive of the game and of the tools: QASIRA, v32csharp (2026-12-30 or later), v32cc (2026-12-27 or later), v32as, v32opt, v32sim. Unpack
   them side by side (`v32csharp`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
 - **v32csharp was called v32cs** until 2026-12-27, when the author renamed it. The Makefiles and test scripts look for `v32csharp` only (in `PATH`, or
@@ -75,7 +75,7 @@ Battles never pause for menus on Hard. Saves from older versions load as Easy.
 
 ## Building and testing
 
-You need the author's v32 tools: v32csharp (`20261227-dev` or newer), v32cc (`20261227-dev` or newer; `20261224-dev` works, but saving may miss a WAIT), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
+You need the author's v32 tools: v32csharp (`20261230-dev` or newer; see "Micro freezes in battles"), v32cc (`20261227-dev` or newer; `20261224-dev` works, but saving may miss a WAIT), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
 
 ```
 make                 # C# -> v32csharp -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
@@ -462,6 +462,15 @@ lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gat
 - The `waits` test goes through every door of the game, and saves, loads and goes on behind each; it names the place where a WAIT is missed. `slotpage` counts them on the page.
 
 **The author's pictures of 2026-12-26** (Embers): four guardians redrawn, in `actors.png` (the Shade) and `actors2.png` (the Orrery, the Moon Serpent, the Sun King). Same places, same sizes.
+
+## Micro freezes in battles (2026-12-30)
+
+A play tester caught it on video in the Orrery's battle: the menus vanish for some frames, and the music stalls. It was the garbage collector, as the
+author guessed. The game collects at each fade, but a long battle has none: with a list open some 120 words of text a frame become garbage, and after
+about 7500 frames (two minutes) a quarter of the heap is full of it. The collector then swept all of it at once, some 17 frames, in the middle of drawing (at the
+text of the HP: that is why half the window was there). Fixed in the tool, v32csharp `20261230-dev`: it marks at once (30% of a frame) and sweeps little by little.
+The code of the games is the same; **build them with that version**. The `pause` scene of both games stays in a battle with the menu open until the collector
+has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32csharp it fails.
 
 ## The expansion the author wanted (all done)
 

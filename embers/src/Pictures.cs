@@ -53,6 +53,15 @@ namespace Qasira
             Video.DrawRegionZoomedAt(x, y);
         }
 
+        public static void Actor2Mirrored(int region, int x, int y)
+        {
+            Video.SelectTexture(Actors2Tex);
+            Video.SelectRegion(region);
+            Video.SetDrawingScale(-Size, Size);
+            // Negative X scale adds one screen pixel to the draw point.
+            Video.DrawRegionZoomedAt(x - 1, y);
+        }
+
         /// Portrait 8: Number One.
         static void OwnFace(int p)
         {

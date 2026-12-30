@@ -317,7 +317,11 @@ namespace Qasira
             case Sheet.Big: Gfx.Actor(Gfx.Big + Info.Row * 4 + c, x, y); break;
             case Sheet.Boss: Gfx.Actor(Gfx.Boss + c, x, y); break;
             case Sheet.Small2: Gfx.Actor2(Gfx.Small2 + Info.Row * 6 + c, x, y); break;
-            case Sheet.Big2: Gfx.Actor2(Gfx.Big2 + Info.Row * 4 + c, x, y); break;
+            case Sheet.Big2:
+                int region = Gfx.Big2 + Info.Row * 4 + c;
+                if (Kind == FoeKind.Croc && Dir == Qasira.Dir.Right) Gfx.Actor2Mirrored(region, x, y);
+                else Gfx.Actor2(region, x, y);
+                break;
             case Sheet.Boss2: Gfx.Actor2(Gfx.Boss2 + Info.Row * 4 + c, x, y); break;
             case Sheet.Small3: Gfx.Actor2(Gfx.Small3 + c, x, y); break;
             case Sheet.Boss3: Gfx.Actor2(Gfx.Boss3 + c, x, y); break;

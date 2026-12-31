@@ -134,7 +134,7 @@ namespace Qasira
             f.Shake = 8;
             yield return 20;
             yield return Dialog.Say(Tr("A VOICE", "UNA VOZ", "UNE VOIX"), -1, Tr("Whoever you are, you're on the right side of the teeth! Get in, quick, before the rest of them smell you!",
-                "¡Seáis quienes seáis, estáis en el lado bueno de los dientes! ¡Adentro, deprisa, antes de que los demás os huelan!",
+                "¡Seáis quienes seáis, mejor delante de los dientes que entre ellos! ¡Dentro, deprisa, antes de que los demás os huelan!",
                 "Qui que vous soyez, vous êtes du bon côté des dents ! Entrez, vite, avant que les autres ne vous sentent !"));
         }
 

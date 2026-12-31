@@ -24,24 +24,28 @@ namespace Qasira
         public static Random Rnd = new Random(Time.Seed());
 
         static Scene next;
-        static int fade;                        // 0 clear ... 16 black
-        static int fadeDir;
+        const int Dark = 64;
+        static int fade;                        // 0 clear ... Dark black
+        static int fadeDir, step;               // what a frame adds to it, and the same without its sign
         static Action onBlack;                  // run when the screen is black, instead of a new scene
 
         public static bool Fading => fadeDir != 0;
 
+        /// How fast a fade is: a door's takes a quarter of a second each way, a slow one (between the scenes of an ending) a second.
+        public const int Quick = 4, Slow = 1;
+
         /// Fades out, changes scene, fades in.
-        public static void Go(Scene s) { next = s; onBlack = null; fadeDir = 1; }
+        public static void Go(Scene s, int pace = Quick) { next = s; onBlack = null; fadeDir = step = pace; }
         /// Fades out, does something unseen (moves to another map, sleeps), fades in.
-        public static void Blink(Action middle) { onBlack = middle; next = null; fadeDir = 1; }
+        public static void Blink(Action middle, int pace = Quick) { onBlack = middle; next = null; fadeDir = step = pace; }
 
         static void StepFade()
         {
             if (fadeDir == 0) return;
             fade += fadeDir;
-            if (fade >= 16) {
-                fade = 16;
-                fadeDir = -1;
+            if (fade >= Dark) {
+                fade = Dark;
+                fadeDir = -step;
                 Video.FillRect(0, 0, 640, 360, Black);          // what stays on the screen while the next map is made
                 if (onBlack != null) { Action a = onBlack; onBlack = null; a(); }
                 else if (next != null) { Current = next; next = null; Current.Enter(); }
@@ -137,7 +141,7 @@ namespace Qasira
 #endif
                 Current.Draw();
                 if (fade > 0)
-                    Video.FillRect(0, 0, 640, 360, Color.RGBA(8, 5, 18, Math.Min(255, fade * 16)));
+                    Video.FillRect(0, 0, 640, 360, Color.RGBA(8, 5, 18, Math.Min(255, fade * 4)));
 #if PERF
                 Perf.Draw();
 #endif

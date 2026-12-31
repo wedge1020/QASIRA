@@ -8,7 +8,7 @@ namespace Qasira
         // ActorsTex: people of Marsa (12 cells each), foes of the deep (art/sea_art.py)
         public const int People4 = 450, Small4 = 486;
         // Actors2Tex: the Weeper, and the oil's tools (art/sea_art.py)
-        public const int Boss4 = 176, Tool3 = 180, MenuPort = 184;
+        public const int Boss4 = 176, Tool3 = 180, MenuPort = 184, CrocFill = 189;     // CrocFill: art/croc_fill.py
         // UiTex: Number One and the innkeepers of Qamar and Marsa
         public const int PortOne = 80, PortQamarKeeper = 81, PortMarsaKeeper = 82;
         public const int QamarKeeperPortrait = 9, MarsaKeeperPortrait = 10;
@@ -28,6 +28,7 @@ namespace Qasira
             PronePoses(People2, 0, 0, S2.PEOPLE_ROWS);
             Matrix(Boss4, 640, 608, 192, 112, 96, 104, 2, 2);
             Matrix(Tool3, 768, 576, 32, 32, 16, 16, 4, 1);
+            Matrix(CrocFill, 320, 272, 80, 80, 40, 76, 4, 1);
             Matrix(MenuPort, 640, 480, 39, 39, 0, 0, 5, 1);
             Video.SelectTexture(UiTex);
             Matrix(PortOne, 400, 288, 96, 96, 0, 0, 1, 1);

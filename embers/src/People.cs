@@ -319,8 +319,12 @@ namespace Qasira
             case Sheet.Small2: Gfx.Actor2(Gfx.Small2 + Info.Row * 6 + c, x, y); break;
             case Sheet.Big2:
                 int region = Gfx.Big2 + Info.Row * 4 + c;
-                if (Kind == FoeKind.Croc && Dir == Qasira.Dir.Right) Gfx.Actor2Mirrored(region, x, y);
-                else Gfx.Actor2(region, x, y);
+                if (Kind == FoeKind.Croc) {
+                    // his picture is clear where the green should be: that goes behind it
+                    bool right = Dir == Qasira.Dir.Right;
+                    if (right) { Gfx.Actor2Mirrored(Gfx.CrocFill + c, x, y); Gfx.Actor2Mirrored(region, x, y); }
+                    else { Gfx.Actor2(Gfx.CrocFill + c, x, y); Gfx.Actor2(region, x, y); }
+                } else Gfx.Actor2(region, x, y);
                 break;
             case Sheet.Boss2: Gfx.Actor2(Gfx.Boss2 + Info.Row * 4 + c, x, y); break;
             case Sheet.Small3: Gfx.Actor2(Gfx.Small3 + c, x, y); break;

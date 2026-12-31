@@ -176,9 +176,12 @@ namespace Qasira
         };
 
         // ---- the show: act by act, a few at a time
-        const int Acts = 4, Feet = 222, Walk = 48;      // Walk: frames to come on, and to go off
+        const int Acts = 4, Feet = 222, Walk = 56;      // Walk: frames to come on, and to go off
         static readonly int[] across = { 1, 3, 3, 2 };  // how many stand together
-        static readonly int[] stay = { 400, 290, 210, 300 };
+        // how long they stand there if nobody presses anything: the time to find each of them, and to read what is under them
+        // (20 letters a second); so it is as long as the language needs
+        const int Settle = 100, Look = 40, Letter = 3;
+        int stay;
         static readonly int[] backdrop = { 4, 2, 0, 0 };        // the opening's pictures (Vignette.cs)
         static CastRole[] Act(int a) => a == 0 ? Heroes : a == 1 ? Friends : a == 2 ? Foes : Guardians;
 
@@ -199,7 +202,7 @@ namespace Qasira
         public override void Enter()
         {
             VignetteScene.Pictures();
-            Synth.Play(Music.finale);
+            if (!Synth.IsPlaying(Music.finale)) Synth.Play(Music.finale);
             Call();
         }
 
@@ -214,6 +217,7 @@ namespace Qasira
             stage.Clear(); names.Clear(); words.Clear();
             t = 0;
             leaving = -1;
+            stay = Settle;
             for (int i = 0; i < Here; i++) {
                 CastRole r = Act(act)[first + i];
                 Actor a;
@@ -223,6 +227,7 @@ namespace Qasira
                 stage.Add(a);
                 names.Add(r.Name);
                 words.Add(Break(r.Word, Letters(act)));
+                stay += Look + (r.Name.Length + r.Word.Length) * Letter;
                 shown++;
             }
         }
@@ -245,15 +250,18 @@ namespace Qasira
             return to.ToArray();
         }
 
+#if T_CAST
+        public static string Bowed;
+#endif
         void Close()
         {
             if (over) return;
             over = true;
 #if T_CAST
-            Console.WriteLine($"the cast has bowed: {shown} of {Heroes.Length + Friends.Length + Foes.Length + Guardians.Length}");
-            while (true) Time.EndFrame();
+            // (the test goes on into the credits, which say it)
+            Bowed = $"the cast has bowed: {shown} of {Heroes.Length + Friends.Length + Foes.Length + Guardians.Length}";
 #endif
-            Game.Go(new EndScene());
+            Game.Go(new EndScene(), Game.Slow);
         }
 
         public override void Update()
@@ -266,17 +274,13 @@ namespace Qasira
 #endif
             if (In.IsPressed(Button.Start)) { Synth.Sfx(Music.cancel); Close(); return; }
             if (leaving < 0) {
-                if (t > Walk + stay[act] || (Pad.Ok && !Game.Fading)) leaving = t;
+                if (t > Walk + stay || (Pad.Ok && !Game.Fading)) leaving = t;
                 return;
             }
             if (t - leaving < Walk) return;
-            first += across[act];
-            if (first >= Act(act).Length) {
-                if (act + 1 >= Acts) { Close(); return; }
-                act++;
-                first = 0;
-            }
-            Call();
+            if (first + across[act] < Act(act).Length) { first += across[act]; Call(); }
+            else if (act + 1 < Acts) Game.Blink(() => { act++; first = 0; Call(); });     // another backdrop
+            else Close();                       // (`first` stays: the last ones are still drawn while the screen goes dark)
         }
 
         public override void Draw()
@@ -291,8 +295,18 @@ namespace Qasira
             Gfx.Centered(320, 16, head, Gfx.GoldInk);
             Video.FillRect(0, Feet + 14, 640, 360 - Feet - 14, 0xC0180A10);
 
-            // they come on from the right, and go off to the left
             int slide = leaving >= 0 ? -(t - leaving) * 680 / Walk : t < Walk ? (Walk - t) * 680 / Walk : 0;
+
+            // a pool of light where each of them stands: dark hair and dark cloaks need it, against the night
+            {
+                float glow = leaving >= 0 ? 1 - Math.Min(1f, (t - leaving) * 3f / Walk) : Math.Clamp((t - Walk + 20) / 40f, 0, 1);
+                int ink = (int)(glow * 255);
+                if (ink > 0 && !over)
+                    for (int i = 0; i < stage.Count; i++)
+                        Gfx.Glow(Spot(i), Feet - (act == 0 || act == 3 ? 66 : 48), act == 0 || act == 3 ? 2.2f : 1.7f, Color.RGB(ink * 120 / 255, ink * 96 / 255, ink * 84 / 255));
+            }
+
+            // they come on from the right, and go off to the left
             for (int i = 0; i < stage.Count; i++) {
                 int x = Spot(i) + slide;
                 if (x > -110 && x < 750) Player(stage[i], Act(act)[first + i], x, slide != 0, i);

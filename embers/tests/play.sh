@@ -79,7 +79,8 @@ scene world 60000 "" "the world is whole" -DT_WORLD
 # the four hall bosses wait for the party to cross their open gate
 scene boss_gates 240 "" "all four bosses wake inside their halls" -DT_BOSS_GATES
 scene boss_rod 240 "X@25-26" "the rod did not wake the Shade" -DT_BOSS_ROD
-scene boss_rod_packs 240 "" "the rod engages ordinary packs" -DT_BOSS_ROD_PACKS
+# (and only on Easy does it begin a battle with a pack)
+scene boss_rod_packs 240 "" "by difficulty: 2 no 1 no 0 yes" -DT_BOSS_ROD_PACKS
 scene boss_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD
 scene warden_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD -DT_SWORD_WARDEN
 scene goad_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD -DT_SWORD_GOAD
@@ -123,8 +124,8 @@ done
 for s in TOWN DUNES SHOP VILLAGE; do
     scene "french_$s" 12000 "$(mash monkey 12000 5)" "" -DT_$s -DT_FRENCH
 done
-# the cast bows, all of them, by itself; in French, whose names are the longest
-scene cast 14000 "" "the cast has bowed: 87 of 87" -DT_CAST -DT_FRENCH
+# the cast bows, all of them, by itself, and the credits begin; in French, whose names are the longest
+scene cast 30000 "" "the cast has bowed: 87 of 87" -DT_CAST -DT_FRENCH
 scene spanish_boss 16000 "UP@5-60,$(mash a 15500 2)" "homecoming: Rafi Tik, Noor stays" -DT_BOSS -DT_AUTO -DT_HOMEACT2 -DT_SPANISH
 
 # ---- the second act (src/Act2.cs)

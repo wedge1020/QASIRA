@@ -400,7 +400,8 @@ namespace Qasira
         protected override void Build()
         {
             Song = Music.canyon;
-            Tint = 0xFFFFD0B8;
+            Tint = 0xFFFFF8F0;                  // so bright that it hurts, and brighter towards the white in the east
+            Glare = 6; GlareEast = 34;
             Size(56, 25, '^');
             Flats(44, 0, 8, 9);                 // down from the wilds
             Flats(30, 4, 22, 8);

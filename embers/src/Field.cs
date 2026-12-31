@@ -59,6 +59,9 @@ namespace Qasira
         float hurtX, hurtY;
         public int Shake;
         public bool Rain;                       // a scene's: it rains
+        public int White;                       // a scene's: how far the ground is lost in white (0 to 255)
+        public bool OneSong;                    // a scene's: the song goes on through every map it shows
+        public Interlude Curtain;               // a scene's: a picture and a text in front of everything
         public int Held = -1;                   // a tool the hero holds up: its picture
         public float ZahirX, ZahirY;            // where he sat down
         int tintNow = Color.White;
@@ -139,7 +142,7 @@ namespace Qasira
 #endif
         public void PlayMusic()
         {
-            if (!Synth.IsPlaying(Map.Song)) Synth.Play(Map.Song);
+            if (!OneSong && !Synth.IsPlaying(Map.Song)) Synth.Play(Map.Song);
         }
 
         public void FillTrail()
@@ -244,6 +247,7 @@ namespace Qasira
             // the A that ends a talk is spent: it must not begin the talk again in the same frame
             bool busy = Busy;
             if (Dialog.Open) Dialog.Update();
+            if (Curtain != null) Curtain.Update();
             if (script != null) {
                 foreach (Actor a in Walkers) a.StepWalk();
                 foreach (Npc n in Map.Npcs) n.StepWalk();
@@ -558,6 +562,7 @@ namespace Qasira
                     gone = true;
                     if (e.Pack != 0) {
                         if (StartFight(e.Pack, true, fromRod: true)) return;
+                        Burst(Gfx.Smoke, 4, s.X, s.Y, 4);           // it goes out, and nobody has minded
                         break;
                     }
                     int power = Party.All[0].Magic;
@@ -737,7 +742,8 @@ namespace Qasira
                 if (f.Pack != pack || f.Dead) continue;
                 if (f.IsGuardian && !Map.CanFightBoss(Player)) return false;
                 // Check the whole pack: a shot at a boss's escort must not skip the encounter.
-                if (fromRod && (f.IsGuardian || f.Kind == FoeKind.Bandit)) return false;
+                // And only on Easy does a shot begin a battle at all: on Normal and Hard one has to walk up to them.
+                if (fromRod && (Party.Mode != Difficulty.Easy || f.IsGuardian || f.Kind == FoeKind.Bandit)) return false;
                 foes.Add(f);
             }
             if (foes.Count == 0) return false;
@@ -792,8 +798,28 @@ namespace Qasira
             }
         }
 
+        /// Light thrown back by the ground (Area.Glare, the Salt): added to the ground, before anybody stands on it, so that
+        /// people and foes keep their colors. It grows from the map's west end to its east end.
+        void Shine(int cx, int cy)
+        {
+            int glare = Map.Glare + (int)((Map.GlareEast - Map.Glare) * Math.Clamp((cx + 320f) / (Map.W * 32), 0, 1));
+            if (Fight != null) glare = glare * 3 / 4;
+            glare = Math.Min(255, glare + White);
+            if (glare <= 0) return;
+            Video.SetBlendingMode(Blending.Add);
+            Video.FillRect(0, 0, 640, 360, Color.RGB(glare, glare, glare));
+            Video.SetBlendingMode(Blending.Alpha);
+            if (Fight != null || White > 0) return;
+            // grains of salt that catch the light, each in its place on the ground
+            for (int i = 0; i < 16; i++) {
+                int x = ((i * 197 + 41 - cx) % 700 + 700) % 700 - 30, y = ((i * 131 + 17 - cy) % 420 + 420) % 420 - 30, beat = (Game.Frame / 3 + i * 23) % 90;
+                if (beat < 12) Gfx.Glow(x, y, 0.03f * (beat < 6 ? beat + 1 : 12 - beat), Color.White);
+            }
+        }
+
         public override void Draw()
         {
+            if (Curtain != null) { Curtain.Draw(); return; }
             int cx = CamX, cy = CamY;
             if (Shake > 0) { cx += Game.Roll(7) - 3; cy += Game.Roll(7) - 3; }
             Video.ClearScreen(0xFF1C0A0E);
@@ -804,6 +830,7 @@ namespace Qasira
             Pieces(Map.Under, cx, cy);
             Video.DrawTiles(Map.Deco, Map.W, cx, cy, 32, 32);
             Video.SetMultiplyColor(Color.White);
+            Shine(cx, cy);
 
             // everyone, the farthest first
             int n = 0;
@@ -816,8 +843,10 @@ namespace Qasira
                 heart.ElderTree.Tint = tint;
                 n = Sort(heart.ElderTree, n);
             }
-            foreach (Npc a in Map.Npcs) n = Sort(a, n);
-            foreach (Foe f in Map.Foes) if (!f.Hidden) n = Sort(f, n);
+            if (White < 128) {
+                foreach (Npc a in Map.Npcs) n = Sort(a, n);
+                foreach (Foe f in Map.Foes) if (!f.Hidden) n = Sort(f, n);
+            }
             for (int i = Afloat && Fight == null ? 0 : Walkers.Count - 1; i >= 0; i--) n = Sort(Walkers[i], n);
             if (slide > 0) {
                 Video.SetMultiplyColor(tint);
@@ -831,7 +860,7 @@ namespace Qasira
                 else order[i].Draw(cx, cy);
             }
 
-            Video.SetMultiplyColor(tint);
+            Video.SetMultiplyColor(White > 0 ? (tint & 0xFFFFFF) | (255 - White) << 24 : tint);
             Video.SelectTexture(TilesTex);
             Video.DrawTiles(Map.Over, Map.W, cx, cy, 32, 32);
             Pieces(Map.Tops, cx, cy);

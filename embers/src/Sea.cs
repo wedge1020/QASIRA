@@ -113,6 +113,7 @@ namespace Qasira
         {
             Party.Set(Flag.SeenWhite);
             Party.Set(Flag.SeenShore);
+            f.White = 255;                      // no ground, no sky, until somebody sees a wall
             yield return Wait.Fade;
             yield return Tell("Past the last stone the Salt goes white, and then whiter, until there's no ground and no sky, and nothing to walk towards.",
                               "Pasada la última piedra, la Sal se vuelve blanca, y luego más blanca, hasta que no hay suelo ni cielo, ni nada hacia lo que andar.",
@@ -120,7 +121,9 @@ namespace Qasira
             yield return Shade("Shut your eyes. Light's no use out here, there's too much of it. Follow the dark bit. That's me.", "Cerrad los ojos. Aquí la luz no sirve, hay demasiada. Seguid lo oscuro. Soy yo.",
                                "Fermez les yeux. Ici, la lumière ne sert à rien, il y en a trop. Suivez le point noir. C'est moi.");
             yield return Tik("Tik can't shut his eyes. Tik will look at his feet.", "Tik no puede cerrar los ojos. Tik se mirará los pies.", "Tik ne peut pas fermer les yeux. Tik regardera ses pieds.");
-            yield return 40;
+            for (; f.White > 0; f.White -= 3) yield return 0;
+            f.White = 0;
+            yield return 20;
             yield return Rafi("There's a wall! With people behind it! It isn't on any map.", "¡Hay una muralla! ¡Con gente detrás! No sale en ningún mapa.", "Il y a un mur ! Et des gens derrière ! Il n'est sur aucune carte.");
             yield return Samira("Marsa. It was a harbour, before the sea left. I'm afraid we stopped drawing it.", "Marsa. Era un puerto, antes de que se fuera el mar. Me temo que dejamos de dibujarlo.",
                                 "Marsa. C'était un port, avant que la mer ne s'en aille. Nous avons cessé de le dessiner, j'en ai peur.");
@@ -572,14 +575,29 @@ namespace Qasira
                 yield return 5;
             }
             Party.Set(Flag.LampLit);
-            Game.Blink(() => f.Enter("town", 21, 10, Dir.Up));
+            for (int i = 0; i < 16; i++) { f.Burst(Gfx.Fire, 4, lx + Game.Roll(20) - 10, ly - 4 - Game.Roll(20), 5).Scale = 2.4f; yield return 6; }
+            Game.Blink(() => { Synth.Play(Music.finale); f.OneSong = true; f.Enter("town", 21, 10, Dir.Up); }, Game.Slow);
             yield return 600;
         }
 
-        /// The ending: the square, Marsa, the spring, and the square once more. Then the cast and the credits.
+        /// From one scene of the ending to the next: a slow fade to a picture of the opening's, which says what happened in the
+        /// meantime, and from there to the next scene (what `then` does, in the dark).
+        static IEnumerator<int> Between(Field f, int picture, string text, Action then)
+        {
+            Game.Blink(() => f.Curtain = new Interlude(picture, text), Game.Slow);
+            yield return Wait.Fade;
+            while (!f.Curtain.Over) yield return 0;
+            Game.Blink(() => { f.Curtain = null; then(); }, Game.Slow);
+            yield return Wait.Fade;
+        }
+
+        /// The ending: the square, Marsa, the spring, Qamar, and the square once more, with a page between them that takes the
+        /// story from one to the next. Then the cast and the credits.
         public static IEnumerator<int> Finale(Field f)
         {
-            Synth.Play(Music.finale);
+            if (!Synth.IsPlaying(Music.finale)) Synth.Play(Music.finale);
+            f.OneSong = true;                   // through all of it
+            f.LookUp = 160;                     // the Lamp first, and then who stands under it
             yield return Wait.Fade;
             Actor shade = Walker(f, Actor.ShadeRow), samira = Walker(f, Act2.SamiraRow);
             shade.X = 21 * 32 + 16; shade.Y = 6 * 32 + 28; shade.Dir = Dir.Down;
@@ -591,6 +609,8 @@ namespace Qasira
             yield return Tell("The Great Lamp was burning again. Not like a sun. Like a lamp. And all over Qasira, one after another, small lights came on, each in its own window, each a little different.",
                               "La Gran Lámpara volvía a arder. No como un sol. Como una lámpara. Y por toda Qasira, una tras otra, se fueron encendiendo luces pequeñas, cada una en su ventana, cada una un poco distinta.",
                               "La Grande Lampe brûlait à nouveau. Pas comme un soleil. Comme une lampe. Et partout en Qasira, l'une après l'autre, de petites lumières s'allumaient, chacune à sa fenêtre, chacune un peu différente.");
+            f.LookUp = 0;
+            yield return 50;
             yield return Shade("It's dark here. And it's warm. It's BOTH.", "Aquí está oscuro. Y hace calor. Las DOS cosas.", "Il fait noir, ici. Et il fait chaud. Les DEUX.");
             yield return Noor("Best seat in the house.", "El mejor sitio de la casa.", "La meilleure place de la maison.");
             elder.Face(f.Player);
@@ -600,8 +620,11 @@ namespace Qasira
             yield return 40;
 
             // Marsa: the light on the edge of the world
-            Game.Blink(() => { f.Enter("marsa", 13, 17, Dir.Down); foreach (Actor a in f.Walkers) a.Hidden = true; f.Map.Tint = 0xFFD8B8C0; Synth.Play(Music.finale); });
-            yield return Wait.Fade;
+            IEnumerator<int> page = Between(f, 2, Tr("The light travelled over the dunes and the reeds, and over the whole white width of the Salt. At the far edge of it, in a town that had fallen off every map, two brothers still had their shoulders to a door.",
+                                                     "La luz viajó por encima de las dunas y los juncos, y de toda la blanca anchura de la Sal. En la otra orilla, en un pueblo que se había caído de todos los mapas, dos hermanos seguían con el hombro contra una puerta.",
+                                                     "La lumière passa les dunes et les roseaux, et toute la blanche étendue du Sel. À l'autre bout, dans une ville tombée de toutes les cartes, deux frères avaient encore l'épaule contre une porte."),
+                () => { f.Enter("marsa", 13, 17, Dir.Down); foreach (Actor a in f.Walkers) a.Hidden = true; f.Map.Tint = 0xFFD8B8C0; });
+            while (page.MoveNext()) yield return page.Current;
             Npc tik = Find(f, "tik"), one = Find(f, "one"), hafsa = Find(f, "hafsa");
             hafsa.X = 13 * 32 + 16; hafsa.Y = 16 * 32 + 28; hafsa.Dir = Dir.Down;
             tik.Dir = one.Dir = Dir.Down;
@@ -625,23 +648,34 @@ namespace Qasira
 
             // the spring
             Party.Set(Flag.Spring);
-            Game.Blink(() => { f.Enter("marsa", 13, 13, Dir.Down); foreach (Actor a in f.Walkers) a.Hidden = true; f.Rain = true; });
-            yield return Wait.Fade;
+            page = Between(f, 3, Tr("Nobody asked it to be a sun again. Every evening Noor trimmed the wick, and the Shade poured, a few drops at a time. In between there were nights, and people slept through them. The winter went by like that.",
+                                    "Nadie volvió a pedirle que fuera un sol. Cada tarde Noor recortaba la mecha, y la Sombra echaba el aceite, unas gotas cada vez. En medio había noches, y la gente las dormía enteras. Así pasó el invierno.",
+                                    "Personne ne lui demanda plus d'être un soleil. Chaque soir, Noor taillait la mèche et l'Ombre versait, quelques gouttes à la fois. Entre les deux il y avait des nuits, et les gens les dormaient. L'hiver passa comme ça."),
+                () => { f.Enter("marsa", 13, 13, Dir.Down); foreach (Actor a in f.Walkers) a.Hidden = true; f.Rain = true; });
+            while (page.MoveNext()) yield return page.Current;
             yield return Tell("And in the spring it rained on the Salt. It rained for nine days.", "Y en primavera llovió sobre la Sal. Llovió nueve días.", "Et au printemps, il plut sur le Sel. Il plut neuf jours.");
             yield return Tell("On the tenth, the jetties of Marsa had something to stand in, and a ship called the PATIENCE sailed with the tide.", "Al décimo, los muelles de Marsa tenían dónde meter los pies, y un barco llamado LA PACIENCIA zarpó con la marea.",
                               "Le dixième, les jetées de Marsa avaient de quoi se mouiller les pieds, et un navire appelé LA PATIENCE partit avec la marée.");
             yield return Tell("Far out, something very large came up, and breathed, and went down again. It wasn't weeping. It was just looking.", "Mar adentro, algo muy grande subió, respiró y volvió a bajar. No lloraba. Solo miraba.",
                               "Au large, quelque chose de très grand remonta, respira, et redescendit. Elle ne pleurait pas. Elle regardait, c'est tout.");
-            f.Rain = false;
-
             // Qamar: somebody said she would be back
-            Game.Blink(() => { f.Enter("qamar", 31, 18, Dir.Down); foreach (Actor a in f.Walkers) a.Hidden = a.Row != Act2.SamiraRow; Synth.Play(Music.finale); });
-            yield return Wait.Fade;
+            page = Between(f, 0, Tr("That same spring, somebody took the road west. She stopped at every fire on the way, though she had no need to be warm, and asked how far it was to Qamar, though she knew. She had put it off for nine hundred years.",
+                                    "Aquella misma primavera, alguien tomó el camino del oeste. Se paró en cada hoguera, aunque no necesitaba calor, y preguntó cuánto faltaba para Qamar, aunque lo sabía. Llevaba novecientos años dejándolo para luego.",
+                                    "Ce même printemps, quelqu'un prit la route de l'ouest. Elle s'arrêta à chaque feu, sans avoir besoin de chaleur, et demanda si Qamar était loin, tout en le sachant. Elle remettait cela depuis neuf cents ans."),
+                () => {
+                    f.Rain = false;
+                    f.Enter("qamar", 31, 18, Dir.Down);
+                    foreach (Actor a in f.Walkers) a.Hidden = a.Row != Act2.SamiraRow;
+                    Actor s = Walker(f, Act2.SamiraRow);
+                    s.X = 38 * 32; s.Y = 18 * 32 + 20;
+                    s.WalkTo(31 * 32 + 20, 18 * 32 + 20, 1.2f);     // she comes in from the road
+                });
+            while (page.MoveNext()) yield return page.Current;
             samira = Walker(f, Act2.SamiraRow);
-            samira.X = 31 * 32 + 20; samira.Y = 18 * 32 + 20; samira.Dir = Dir.Left;
             Npc zaynab = Find(f, "zaynab");
             zaynab.Face(samira);
-            yield return 50;
+            while (samira.Walking) yield return 2;
+            yield return 40;
             yield return Dialog.Say("ZAYNAB", -1, Tr("You're late.", "Llegas tarde.", "Vous êtes en retard."));
             yield return Samira("I said I'd be back in the spring. I didn't say which.", "Dije que volvería en primavera. No dije en cuál.", "J'avais dit que je reviendrais au printemps. Je n'avais pas dit lequel.");
             samira.WalkTo(31 * 32 + 20, 19 * 32 + 26, 1);
@@ -653,16 +687,20 @@ namespace Qasira
             yield return 80;
 
             // and home
-            Game.Blink(() => { f.Enter("town", 21, 10, Dir.Down); foreach (Actor a in f.Walkers) a.Hidden = a.Row != 0; Synth.Play(Music.finale); });
-            yield return Wait.Fade;
-            noor = Stand(f, "noor", 1, 20, 10, Dir.Down);
-            shade = Stand(f, "shade", Actor.ShadeRow, 21, 6, Dir.Down);
-            tik = Stand(f, "tik", 2, 21, 17, Dir.Up); one = Stand(f, "one", Actor.OneRow, 22, 18, Dir.Up);
+            page = Between(f, 4, Tr("And word went down every road: come to Nurabad, there's going to be a feast. In Marsa the last of the boards were down, and nobody needed a door held any more. So two travellers set out for home.",
+                                    "Y corrió la voz por todos los caminos: venid a Nurabad, que habrá banquete. En Marsa ya no quedaban tablones, y a nadie le hacía falta que le sujetaran una puerta. Así que dos viajeros se pusieron en camino a casa.",
+                                    "Et la nouvelle courut sur toutes les routes : venez à Nurabad, il y aura un banquet. À Marsa, on avait enlevé la dernière planche, et plus personne n'avait de porte à tenir. Alors deux voyageurs rentrèrent chez eux."),
+                () => {
+                    f.Enter("town", 21, 10, Dir.Down);
+                    foreach (Actor a in f.Walkers) a.Hidden = a.Row != 0;
+                    noor = Stand(f, "noor", 1, 20, 10, Dir.Down);
+                    shade = Stand(f, "shade", Actor.ShadeRow, 21, 6, Dir.Down);
+                    tik = Stand(f, "tik", 2, 18, 17, Dir.Up); one = Stand(f, "one", Actor.OneRow, 19, 18, Dir.Up);
+                });
+            while (page.MoveNext()) yield return page.Current;
             elder = Find(f, "elder");
             f.Player.Show(0);
-            tik.WalkTo(21 * 32 + 16, 11 * 32 + 28, 1.6f); one.WalkTo(22 * 32 + 26, 11 * 32 + 28, 1.6f);
             // round the fountain
-            tik.X = 18 * 32 + 16; one.X = 19 * 32 + 16; tik.Y = 17 * 32; one.Y = 18 * 32;
             tik.WalkTo(18 * 32 + 16, 12 * 32 + 4, 1.8f); one.WalkTo(19 * 32 + 16, 13 * 32 + 4, 1.8f);
             while (tik.Walking || one.Walking) yield return 2;
             tik.WalkTo(20 * 32 + 8, 11 * 32 + 28, 1.8f); one.WalkTo(21 * 32 + 24, 11 * 32 + 28, 1.8f);
@@ -681,9 +719,13 @@ namespace Qasira
             yield return Shade("Save me the seat by the wall. ...I'll be right there.", "Guardadme el sitio junto a la pared. ...Voy enseguida.", "Gardez-moi la place près du mur. ...J'arrive.");
             f.Player.Pose = noor.Pose = tik.Pose = one.Pose = shade.Pose = Actor.Cheer;
             foreach (Actor n in new Actor[] { noor, tik, one, shade }) n.Dir = Dir.Down;
-            yield return 150;
+            yield return 120;
+            yield return Tell("There was a feast, and there was dancing, and there was soup. And when it got dark, it got dark, and nobody minded at all.",
+                              "Hubo banquete, y hubo baile, y hubo sopa. Y cuando se hizo de noche, se hizo de noche, y a nadie le importó lo más mínimo.",
+                              "Il y eut un banquet, et on dansa, et il y eut de la soupe. Et quand la nuit tomba, elle tomba, et cela ne dérangea personne.");
+            yield return 60;
             Party.Set(Flag.Ended);
-            Game.Go(new CastScene());
+            Game.Go(new CastScene(), Game.Slow);
             yield return 600;
         }
     }
@@ -696,7 +738,8 @@ namespace Qasira
         protected override void Build()
         {
             Song = Music.canyon;
-            Tint = 0xFFFFE0D0;
+            Tint = 0xFFFFF4EC;
+            Glare = 28; GlareEast = 0;          // less and less, towards the harbour
             Size(26, 30, '^');
             Flats(0, 14, 9, 7);
             Flats(6, 9, 9, 16);

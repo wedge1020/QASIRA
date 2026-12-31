@@ -69,6 +69,7 @@ Difficulty (chosen after New Game; can be changed under Start, Options):
 | a friend who fell, after a battle won | gets up with 1/3 HP | stays down until Phoenix Ash (battle or bag) or a rest; Rafi gets up with 1 HP | as Normal |
 | gold lost when the party falls | 1/4 | 1/3 | 1/2 |
 | the rod's orbs (X) | 1 MP per 100 shots | 1 MP per 10 | 1 MP per shot |
+| a spark from the rod at a pack | begins the battle, with the first move | goes out: walk up to them, or cut first | as Normal |
 | save lanterns | everywhere they were placed | one at the start of each labyrinth (and of each floor of the House of Looms), on the Salt, and before the Iron Warden and the Old Root | none: inns only |
 
 Battles never pause for menus on Hard. Saves from older versions load as Easy.
@@ -308,7 +309,7 @@ pose for the fallen (48x36, in the place of the last two cells of a row) and, mo
     *lampistes*, the Whisperwood is *le Bois aux Murmures*, Ironroot *Racine-de-Fer*, the House of Looms *la Maison des Métiers*, Reedhaven
     *Roselière*, a Fighter a *Guerrier*. Older saves load, in English or Spanish as they were.
   - **The cast** (`src/Cast.cs`), as at the end of Super Mario Bros. 2 (the author's idea): all of them (87 with the oil) walk on, stand with a name and a word,
-    and walk off. A goes to the next, START to the credits. About three minutes if nobody presses anything.
+    and walk off. A goes to the next, START to the credits. How long they stand depends on their words (2026-12-31, below).
   - **Credits**, as the author gave them: Matthew Haas, Creative Director, Story Editor, Play Tester; Carra, Graphics Enhancement, Gameplay
     Consultant, Play Tester, Creator of the Vircon32; and "Written in C# for v32csharp".
   - **Chapters** in every cartridge, and **the pictures are safe** (see "Pictures").
@@ -488,6 +489,24 @@ text of the HP: that is why half the window was there). Fixed in the tool, v32cs
 The code of the games is the same; **build them with that version**. The `pause` scene of both games stays in a battle with the menu open until the collector
 has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32csharp it fails.
 
+## The ending, after the author played it to the end (2026-12-31)
+
+- **The crash after the cast** (DivideByZeroException): when the last two guardians had walked off, `CastScene.Update` moved `first` past the end of the act, and `Draw`,
+  which goes on while the screen gets dark, divided by the number of those left on stage: 0. Only START, which leaves in the middle, got past it. The `cast` test
+  stopped one step before; now it goes on until the credits are on the screen.
+- **The spark and packs**: X at a pack begins a battle on Easy only (`Field.StartFight`, `fromRod`). On Normal and Hard the spark goes out in a puff of smoke. Lone beasts take
+  its harm as before, on every difficulty. Test: `boss_rod_packs`. (Kindling's rod never begins one.)
+- **The ending's scenes** (`Sea.Finale`) were joined by a door's quick fade. Between two of them there is now a page (`Sea.Between`, `Interlude` in `Vignette.cs`; `Field.Curtain`): one of the
+  opening's pictures, with what happened in the meantime, between slow fades (`Game.Slow`; every other fade is as fast as it was). One song goes on
+  through all of it (`Field.OneSong`). The scene in the square begins at the Lamp, Samira comes into Qamar on foot, and the feast has a last line. The words are Claude's draft.
+- **The cast** stands for as long as its words take to read (20 letters a second, and some time to look at each: `CastScene.Settle`, `Look`, `Letter`): 4 minutes 40 in English if nobody presses anything. The
+  screen goes dark between two groups. A pool of light stands behind everybody: dark hair and dark cloaks were lost against the night.
+- **The Crocodile's face**: the author's picture is clear where the green of the snout, arms and legs should be, which the marsh hides. The picture is as it was; the green is in four
+  cells of its own, (320, 272) in `actors2.png`, drawn under him everywhere (`Gfx.CrocFill`, `art/croc_fill.py`). If the author paints the holes, those cells can go.
+- **The Salt** is bright: no more blue tint, and light added to the ground before anybody is drawn on it (`Area.Glare`, `GlareEast`: more towards the east; `Field.Shine`), with grains that glint. On the way over the
+  white there is no ground and no sky at all (`Field.White`) until Rafi sees the wall. `-DT_SEA -DT_SHORE` starts there.
+- From the author, the same day: a portrait for Marsa's innkeeper (`Gfx.MarsaKeeperPortrait`, (400, 192) in `ui.png`).
+
 ## The expansion the author wanted (all done)
 
 Story (the author's idea, to be shaped further with them):
@@ -517,7 +536,7 @@ All of it is in the game now, items 1 to 7; item 8 is kept to in every line.
 
 ## Where to start next
 
-1. The author's notes on the wick, and then on the oil and the ending.
+1. "Sharing the engine", step 4, in the repository's `README.md`: it waited for the author to play the ending, and he has (2026-12-31).
 2. Kindling could take his new pictures of 2026-12-25 over (the fallen pose, for Tik and the townspeople): ask him.
 3. His own pictures for the stand-ins, if he wants them.
 4. Perhaps darker maps as the second act goes on: only Marsa has barricades, and no map gets darker yet.

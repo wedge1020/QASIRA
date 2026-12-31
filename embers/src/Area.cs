@@ -186,6 +186,7 @@ namespace Qasira
         public bool[] Water;                    // solid, but Tik can carry the party over it
         public Tone Song = Music.town;
         public int Tint = Color.White;
+        public int Glare, GlareEast;            // light that the ground throws back (Field.Shine), at the map's west end and its east end
         public bool Wild;                       // foes about: the sabre and the rod may be used
         public bool Dark;                       // light pools show
         public List<Npc> Npcs = new List<Npc>();

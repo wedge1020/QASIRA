@@ -1,7 +1,7 @@
 // Vignette.cs -- the opening vignette: the story of the lamps of Qasira, in five pictures, between
 // the title's New Game and the first scene. A shows all of a page's text, then turns the page;
 // a page also turns by itself 16 seconds after its text is shown (Wait), the last one too.
-// START skips to the game.
+// START skips to the game. The ending shows some of the pictures again, between its scenes (Interlude, below).
 // The pictures are art/vignette.py's gfx/story.png: 320x180 each, drawn at 2x.
 using System;
 using Vircon32;
@@ -62,9 +62,14 @@ namespace Qasira
         {
             page = p;
             t = shown = 0;
-            string text = Tr(en[p], es[p], fr[p]);
-            lineCount = letters = 0;
-            int from = 0;
+            letters = Lines(Tr(en[p], es[p], fr[p]), lines, out lineCount);
+        }
+
+        /// A text cut into the lines of the dark band; the letters in them.
+        public static int Lines(string text, string[] lines, out int lineCount)
+        {
+            int letters = 0, from = 0;
+            lineCount = 0;
             while (from < text.Length && lineCount < lines.Length) {
                 int cut = text.Length;
                 if (cut - from > Width) {
@@ -77,6 +82,7 @@ namespace Qasira
                 from = cut;
                 while (from < text.Length && text[from] == ' ') from++;
             }
+            return letters;
         }
 
         void Finish()
@@ -109,11 +115,20 @@ namespace Qasira
 
         public override void Draw()
         {
+            Page(page, lines, lineCount, shown);
+            bool low = page == 3;
+            string hint = Tr("START: skip", "START: saltar", "START : passer");
+            Gfx.Text(630 - hint.Length * 10, low ? 8 : 338, hint, Gfx.Dim);
+        }
+
+        /// A picture, and the letters of its text that are shown so far.
+        public static void Page(int page, string[] lines, int lineCount, int shown)
+        {
             Video.SelectTexture(StoryTex);
             Video.SelectRegion(page);
             Video.SetDrawingScale(2, 2);
             Video.DrawRegionZoomedAt(0, 0);
-            Lights();
+            Lights(page);
             // the text: in a dark band over the sky, or under the ledge for the keepers' room
             bool low = page == 3;
             int h = 20 + lineCount * Line, top = low ? 360 - h : 0;
@@ -126,12 +141,10 @@ namespace Qasira
                 Gfx.Text(x, top + 12 + i * Line, left >= s.Length ? s : s.Substring(0, left), Gfx.Ink);
                 left -= s.Length;
             }
-            string hint = Tr("START: skip", "START: saltar", "START : passer");
-            Gfx.Text(630 - hint.Length * 10, low ? 8 : 338, hint, Gfx.Dim);
         }
 
         // what moves over the pictures: stars, flames, and the embers going home
-        void Lights()
+        static void Lights(int page)
         {
             int f = Game.Frame;
             float flick = (f / 4 % 3) * 0.04f;
@@ -158,6 +171,41 @@ namespace Qasira
             } else {
                 Gfx.Glow(320, 148, 1.2f + flick, 0xFF3070A0);
             }
+        }
+    }
+
+    /// A page between two scenes of the ending (Sea.Between): one of the opening's pictures, and what happened in the meantime.
+    /// It is a curtain in front of the field (Field.Curtain). A shows all of the text, then goes on; it goes on by itself too.
+    public class Interlude
+    {
+        readonly int picture, lineCount, letters;
+        readonly string[] lines = new string[6];
+        int t, shown, read;                     // read: frames since the text is all there
+        public bool Over { get; private set; }
+
+        public Interlude(int picture, string text)
+        {
+            VignetteScene.Pictures();
+            this.picture = picture;
+            letters = VignetteScene.Lines(text, lines, out lineCount);
+        }
+
+        public void Update()
+        {
+            if (Game.Fading || Over) return;
+            if (++t < 20) return;
+            if (shown < letters) {
+                shown = Pad.Ok ? letters : Math.Min(letters, shown + 2);
+                return;
+            }
+            read++;
+            if (Pad.Ok || read > 180 + letters * 5) Over = true;
+        }
+
+        public void Draw()
+        {
+            VignetteScene.Page(picture, lines, lineCount, shown);
+            if (shown >= letters && !Over) Gfx.Ui(Gfx.Arrow, 616, (picture == 3 ? 30 : 352) + (Game.Frame / 16 & 1) * 2);
         }
     }
 }

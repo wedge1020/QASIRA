@@ -513,6 +513,9 @@ namespace Qasira
         public override void Update()
         {
             t++;
+#if T_CAST
+            if (t == 60) { Console.WriteLine(CastScene.Bowed); while (true) Time.EndFrame(); }
+#endif
 #if T_AUTO
             Console.WriteLine("the ending was reached");
 #if T_BOT

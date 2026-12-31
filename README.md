@@ -40,7 +40,7 @@ that game: its cartridge lines are in `src/Main.cs`, the pictures only it has in
 | 1 | one repository, a folder for each game | done, 2026-12-24 |
 | 2 | what was the same in both: `Keys`, `Lang`, `SpriteIndex`, `SpriteIndex2`, the three tools | done, 2026-12-24 |
 | 3 | what differed by a line or a few: `Dialog`, `TileIndex`, `Gfx`, the frame loop (`Game.cs`, out of `Main.cs`) | done, 2026-12-24 |
-| 4 | what has grown apart: `Scenes`, `Floors`, `Field`, `Area`, `Battle`, `People`, `Vignette`, `Party`. What belongs to one game (its heroes, foes and techs) is parted from the engine first | after Embers' ending has been played |
+| 4 | what has grown apart: `Scenes`, `Floors`, `Field`, `Area`, `Battle`, `People`, `Vignette`, `Party`. What belongs to one game (its heroes, foes and techs) is parted from the engine first | next: Embers' ending has been played (2026-12-31) |
 
 Until step 4, **a fix in one of those eight files has to be made in the other game's too**. Always each game's own: `Story`, `Maps`,
 `Quest`, `Chapters`, `Credits`, `Debug`, `Bot`, the pictures and the songs.

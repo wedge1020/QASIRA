@@ -418,8 +418,12 @@ namespace Qasira
 #elif T_BOSS_ROD_PACKS
             var dunes = new Field("dunes", 51, 21, Dir.Up);
             if (dunes.StartFight(5, true, fromRod: true)) Stop("a rod shot started Zahir's fight");
-            if (!dunes.StartFight(1, true, fromRod: true)) Stop("a rod shot failed to engage an ordinary pack");
-            Stop("the rod engages ordinary packs");
+            string began = "";
+            for (int m = 2; m >= 0; m--) {
+                Party.Mode = (Difficulty)m;
+                began += $" {m} {(dunes.StartFight(1, true, fromRod: true) ? "yes" : "no")}";
+            }
+            Stop("a rod shot begins a battle with a pack, by difficulty:" + began);
 #elif T_PAUSE
             // the battle with the Orrery, with the list of techs open and time standing still: does the collector ever hold a frame up?
             Party.Join(2);
@@ -598,6 +602,9 @@ namespace Qasira
 #elif T_WHITE
             Chapters.Apply(18, Difficulty.Normal);
             Game.Current = new Field("salt", 52, 15, Dir.Right);
+#elif T_SHORE
+            Chapters.Apply(18, Difficulty.Normal);
+            Game.Current = new Field("shore", 2, 15, Dir.Right);
 #elif T_SIEGE
             Chapters.Apply(18, Difficulty.Normal);
             Party.Set(Flag.SeenShore);

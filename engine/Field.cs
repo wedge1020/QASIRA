@@ -28,7 +28,7 @@ namespace Qasira
         public int Life;
     }
 
-    public class Field : Scene
+    public partial class Field : Scene
     {
         public static Field Now;
 
@@ -63,7 +63,7 @@ namespace Qasira
         public bool OneSong;                    // a scene's: the song goes on through every map it shows
         public Interlude Curtain;               // a scene's: a picture and a text in front of everything
         public int Held = -1;                   // a tool the hero holds up: its picture
-        public float ZahirX, ZahirY;            // where he sat down
+        public float StoodX, StoodY;            // where one who only stops was beaten (FoeInfo.Stays)
         int tintNow = Color.White;
 
         public Field(string area, int x, int y, int dir)
@@ -76,12 +76,9 @@ namespace Qasira
         /// Where the party goes on: on the very spot where it last rested (Checkpoint.cs).
         public static Field Wake(string area, int spot)
         {
-            // the inns, for saves that do not know the spot: before the counter
-            if (area == "marsa") area = "inn4";
-            if (area == "inn2" || area == "inn3" || area == "inn4") { if (spot < 0) spot = Checkpoint.Pack(8, 6); }
-            if (area == "inn" && spot < 0) spot = Checkpoint.Pack(8, 6);
+            OldSpot(ref area, ref spot);
             int at = Checkpoint.Resolve(area, spot);
-            return at < 0 ? new Field("inn", 8, 6, Dir.Down) : Checkpoint.Quiet(new Field(area, at % 1024, at / 1024, Dir.Down));
+            return at < 0 ? new Field(Party.Home, HomeX, HomeY, Dir.Down) : Checkpoint.Quiet(new Field(area, at % 1024, at / 1024, Dir.Down));
         }
 
         public bool Busy => script != null || Dialog.Open;
@@ -126,11 +123,11 @@ namespace Qasira
             PlayMusic();
             Aim(true);
 #if T_FALL
-            if (area == "inn") Debug.Stop($"{area} gold {Party.Gold} hp {Party.All[0].Hp}");
+            if (area == Party.Home) Debug.Stop($"{area} gold {Party.Gold} hp {Party.All[0].Hp}");
 #endif
 #if T_SAVES
             // the test player keeps its story at every door: does it ever fail? (tests/play.sh, bot_saves)
-            try { Party.Save("inn", saves % Slots.Count); saves++; }
+            try { Party.Save(Party.Home, saves % Slots.Count); saves++; }
             catch (SaveException e) { Debug.Stop($"save {saves + 1} failed in {area}: {e.Message}"); }
 #endif
             IEnumerator<int> s = Map.Arrive();
@@ -304,8 +301,8 @@ namespace Qasira
             if (wet != Afloat) {
                 Afloat = wet;
                 Synth.Sfx(Music.splash);
-                if (wet && !Party.Is(Flag.Swam)) { Party.Set(Flag.Swam); Run(Quest.FirstSwim()); return; }
-                if (wet && Party.Is(Flag.TikStays) && !Party.Is(Flag.ShadeSwam)) { Party.Set(Flag.ShadeSwam); Run(Sea.FirstSwim()); return; }
+                IEnumerator<int> first = wet ? FirstSwim() : null;
+                if (first != null) { Run(first); return; }
             }
             StepSparks();
             if (script != null) return;
@@ -487,7 +484,7 @@ namespace Qasira
                 if (s != null) { p.Steps = 0; Run(s); return true; }
             }
             foreach (Lamp l in Map.Lamps)
-                if (l.Shadow && l.Lit && l.X == tx && l.Y == ty) { p.Steps = 0; Run(Sea.Snuff(this, l)); return true; }
+                if (l.Shadow && l.Lit && l.X == tx && l.Y == ty) { p.Steps = 0; Run(PutOut(l)); return true; }
             if (Afloat) return false;
             foreach (Chest c in Map.Chests)
                 if (c.X == tx && c.Y == ty && !Party.IsChest(c.Id)) { Run(Story.OpenChest(this, c)); return true; }
@@ -518,7 +515,7 @@ namespace Qasira
         bool CutPack(int pack)
         {
             foreach (Foe foe in Map.Foes) {
-                if (foe.Pack != pack || foe.Dead || (!foe.IsBoss && foe.Kind != FoeKind.IronWarden)) continue;
+                if (foe.Pack != pack || foe.Dead || !foe.IsGuardian || foe.Info.Still) continue;
                 if (!StartBossDialogue(foe)) break;
                 swing = 0;
                 Player.Pose = -1;
@@ -531,9 +528,9 @@ namespace Qasira
 
         void CastRod(Actor p)
         {
-            // a point of Rafi's MP every 100 shots on Easy, every 10 on Normal, every shot on Hard
+            // a point of the leader's MP every 100 shots on Easy, every 10 on Normal, every shot on Hard
             int every = Party.Mode == Difficulty.Easy ? 100 : Party.Mode == Difficulty.Normal ? 10 : 1;
-            Hero rafi = Party.All[0];
+            Hero lead = Party.All[0];
             if (Map.NoLight) {
                 rod = 26;
                 p.Pose = Actor.Attack + (p.Dir == Dir.Down ? 0 : p.Dir == Dir.Up ? 1 : p.Dir);
@@ -542,8 +539,8 @@ namespace Qasira
                 Float(Tr("No light down here", "Aquí no hay luz", "Pas de lumière ici"), p.X, p.Y - 56, Gfx.Dim);
                 return;
             }
-            if (shots + 1 >= every && rafi.Mp < 1) { Synth.Sfx(Music.buzz); rod = 12; return; }
-            if (++shots >= every) { shots = 0; rafi.Mp--; }
+            if (shots + 1 >= every && lead.Mp < 1) { Synth.Sfx(Music.buzz); rod = 12; return; }
+            if (++shots >= every) { shots = 0; lead.Mp--; }
             rod = 26;
             p.Pose = Actor.Attack + (p.Dir == Dir.Down ? 0 : p.Dir == Dir.Up ? 1 : p.Dir);
             Synth.Sfx(Music.bolt);
@@ -581,7 +578,7 @@ namespace Qasira
                     if (gone || Math.Abs(l.X * 32 + 16 - s.X) > 20 || Math.Abs(l.Y * 32 + 12 - s.Y) > 24) continue;
                     gone = true;
                     if (l.Lit || l.Shadow) continue;
-                    if (l.Spool && Party.Class != Role.Magician) { Synth.Sfx(Music.fail); Float(Tr("It wants a magician's light", "Pide la luz de un mago", "Il faut la lumière d'un mage"), s.X, s.Y - 20, Gfx.Ink); continue; }
+                    if (l.Spool && !Party.Weaves) { Synth.Sfx(Music.fail); Float(Tr("It wants a magician's light", "Pide la luz de un mago", "Il faut la lumière d'un mage"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     if (l.Spool && !Map.SpoolsTurn) { Float(Tr("It doesn't turn yet", "Aún no gira", "Elle ne tourne pas encore"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     if (l.Crystal && !Party.Is(Flag.Lens)) { Float(Tr("It only glimmers", "Solo titila", "Ça luit à peine"), s.X, s.Y - 20, Gfx.Ink); continue; }
                     int burning = 0;
@@ -742,8 +739,7 @@ namespace Qasira
                 if (f.Pack != pack || f.Dead) continue;
                 if (f.IsGuardian && !Map.CanFightBoss(Player)) return false;
                 // Check the whole pack: a shot at a boss's escort must not skip the encounter.
-                // And only on Easy does a shot begin a battle at all: on Normal and Hard one has to walk up to them.
-                if (fromRod && (Party.Mode != Difficulty.Easy || f.IsGuardian || f.Kind == FoeKind.Bandit)) return false;
+                if (fromRod && !SparkBegins(f)) return false;
                 foes.Add(f);
             }
             if (foes.Count == 0) return false;
@@ -762,7 +758,7 @@ namespace Qasira
             stay = true;
             if (b.Lost) { Run(Story.Fallen(this)); return; }
             foreach (Actor a in Walkers) { a.Pose = -1; a.Steps = 0; }
-            foreach (Foe f in Map.Foes) if (f.Dead && f.Kind == FoeKind.Bandit) { ZahirX = f.X; ZahirY = f.Y; }
+            foreach (Foe f in Map.Foes) if (f.Dead && f.Info.Stays) { StoodX = f.X; StoodY = f.Y; }
             Map.Foes.RemoveAll(f => f.Dead);
             if (b.Fled) {
                 // they go back to their places, and look the other way for a while
@@ -779,6 +775,10 @@ namespace Qasira
             if (s != null) Run(s);
             else PlayMusic();
         }
+
+#if T_STAIRS
+        public void WonOnStair() { stay = true; }
+#endif
 
         // ---- drawing
         static int Mix(int a, int b)
@@ -839,10 +839,8 @@ namespace Qasira
                 gate.Tint = tint;
                 n = Sort(gate, n);
             }
-            if (Map is Heart heart) {
-                heart.ElderTree.Tint = tint;
-                n = Sort(heart.ElderTree, n);
-            }
+            Actor tall = Map.Tall(tint);
+            if (tall != null) n = Sort(tall, n);
             if (White < 128) {
                 foreach (Npc a in Map.Npcs) n = Sort(a, n);
                 foreach (Foe f in Map.Foes) if (!f.Hidden) n = Sort(f, n);
@@ -891,8 +889,12 @@ namespace Qasira
                 else Gfx.Ui(cell, f.X - cx, f.Y - cy);
                 Video.SetMultiplyColor(Color.White);
             }
-            foreach (Floater f in floats)
-                Gfx.Centered(f.X - cx, f.Y - cy - Math.Min(f.Age, 18), f.Text, f.Ink);
+            foreach (Floater f in floats) {
+                // (a long whisper keeps clear of the edges: letters are 10 wide)
+                int half = f.Text.Length * 5 + 6, x = f.X - cx;
+                if (f.Slow > 1) x = Math.Clamp(x, half, Math.Max(half, 640 - half));
+                Gfx.Centered(x, f.Y - cy - Math.Min(f.Age, 18), f.Text, f.Ink);
+            }
 
             if (Held >= 0) {
                 Gfx.Glow((int)Player.X - cx, (int)Player.Y - cy - 64, 0.9f, 0xFF3070A0);
@@ -909,30 +911,22 @@ namespace Qasira
             if (Dialog.Open) Dialog.Draw();
         }
 
-        // Tik on his back in the water, the others on him
+        // Tik on his back in the water (or whoever carries them in his place: OwnRaft), the others on him
         void DrawRaft(int cx, int cy)
         {
             int x = (int)Player.X - cx, y = (int)Player.Y - cy + (Game.Frame / 20 & 1);
             Gfx.Glow(x, y, 0.5f, 0xFF403020);
             int legs = Player.Steps / 10 & 1;
-            bool tik = Party.All[2].Joined;
-            if (tik) Actor.Cell(2, Actor.Down, x, y + 12);
-            else {
-                // the Shade spreads out on the water, and keeps an eye on them
-                Video.SetMultiplyColor(0xFF603040);
-                Gfx.UiZoom(Gfx.BigShadow, x, y + 4, 1.1f, 1.2f);
-                Gfx.UiZoom(Gfx.BigShadow, x, y + 4, 0.9f, 1f);
-                Video.SetMultiplyColor(Color.White);
-                Gfx.Glow(x - 24, y + 6, 0.07f, 0xFF60C0FF); Gfx.Glow(x - 14, y + 7, 0.07f, 0xFF60C0FF);
-            }
-            // the second rider: Noor, and in the second act Samira, when there is one
+            if (Party.All[2].Joined) Actor.Cell(2, Actor.Down, x, y + 12);
+            else OwnRaft(x, y);
+            // the second rider, when there is one
             foreach (Actor a in Walkers) {
-                if (a == Player || a.Row == 2 || a.Row == Actor.ShadeRow) continue;
+                if (a == Player || a.Row == 2 || !Rides(a)) continue;
                 int rx = x + (Player.Dir == Dir.Left ? 10 : Player.Dir == Dir.Right ? -10 : 8), ry = y - 9 - legs;
                 Actor.Cell(a.Row, Player.Dir * 3, rx, ry);
             }
             if (Player.Flash <= 0 || --Player.Flash / 3 % 2 == 0)
-                Gfx.Actor(Gfx.People + Player.Dir * 3, x + (Player.Dir == Dir.Left ? -8 : Player.Dir == Dir.Right ? 8 : -6), y - 6 - legs);
+                Actor.Cell(Player.Row, Player.Dir * 3, x + (Player.Dir == Dir.Left ? -8 : Player.Dir == Dir.Right ? 8 : -6), y - 6 - legs);
         }
 
         void Status()

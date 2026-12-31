@@ -431,7 +431,7 @@ namespace Qasira
         public override IEnumerator<int> PackDone(int pack)
         {
             if (pack != 9) return base.PackDone(pack);
-            AddZero(Field.Now.LastX, Field.Now.LastY);
+            AddZero(Field.Now.StoodX, Field.Now.StoodY);
             return Story.ZeroFalls(Field.Now, this);
         }
         public override IEnumerator<int> Talk(Npc n) => n.Id == "tik" ? Story.TikWakes(Field.Now, this, n) : n.Id == "zero" ? ZeroRests() : null;

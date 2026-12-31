@@ -613,6 +613,22 @@ namespace Qasira
             Chapters.Apply(18, Difficulty.Normal);
             Party.Set(Flag.SeenShore); Party.Set(Flag.SiegeLifted);
             Game.Current = new Field("marsa", 2, 12, Dir.Right);
+#elif T_BEHINDSTAIR
+            // Tik's choice begins before One, and from no tile past the walls of the stair
+            {
+                Chapters.Apply(18, Difficulty.Normal);
+                Party.Set(Flag.SeenShore); Party.Set(Flag.SiegeLifted); Party.Set(Flag.SeenMarsa);
+                var f = new Field("marsa", 13, 17, Dir.Down);
+                int before = 0, behind = 0;
+                for (int y = 16; y < 30; y++)
+                    for (int x = 0; x < 26; x++) {
+                        if (f.Map.Solid[y * f.Map.W + x]) continue;
+                        f.Player.X = x * 32 + 16; f.Player.Y = y * 32 + 28;
+                        if (f.Map.Step(f) == null) continue;
+                        if (y < 21 && x >= 10 && x <= 16) before++; else behind++;
+                    }
+                Debug.Stop($"Tik's choice: from {(before > 0 ? "before One" : "nowhere")}, {behind} tiles elsewhere");
+            }
 #elif T_TIKSTAYS
             Chapters.Apply(18, Difficulty.Normal);
             Party.Set(Flag.SeenShore); Party.Set(Flag.SiegeLifted); Party.Set(Flag.SeenMarsa);

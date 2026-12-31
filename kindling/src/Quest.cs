@@ -40,6 +40,9 @@ namespace Qasira
             return !(t == Flag.NightBall && Party.Is(Flag.NightBack)) && !(t == Flag.StarIron && Party.Is(Flag.Axe));
         }
 
+        /// A tool picked on the Tools page (../engine/Scenes.cs): what using it does; null: nothing. None of these is used from there.
+        public static IEnumerator<int> UseTool(Field f, int i) => null;
+
         /// The Tools page's "what next".
         public static string Hint()
         {

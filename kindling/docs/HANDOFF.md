@@ -10,12 +10,12 @@ v32cc, v32as, v32opt, v32sim. v32as needs flex: `scripts/v32t-flex.sh` in v32too
 
 The author named it on 2026-12-24: **Kindling of Qasira: Before the Lamp** ("Before the Lamp" was the working title). The cartridge is `bin/KINDLINGofQASIRA.v32` (compressed for v32emu: `.v32z`, see "The `.v32z` cartridges" in `../../embers/docs/HANDOFF.md`), and saves go by
 `Kindling of Qasira`, so those of `BEFORELAMP.v32` are not seen. It lives in `kindling/` of the repository it shares with *Embers of Qasira* (`embers/`; "QASIRA" below
-is that game). The engine is being shared, in steps: see "Sharing the engine" in the repository's `README.md`.
+is that game). The engine is shared: see "Sharing the engine" in the repository's `README.md`.
 
 ## What is QASIRA's and what is new
 
-The engine is QASIRA's, in the same namespace. **Shared**, in `../engine` (a change there is a change to both games: run both games' tests): Game (the loop), Stage (places in a battle), Dialog, Gfx, Keys, Lang, TileIndex, SpriteIndex, SpriteIndex2.
-**Still a copy**, as of the morning of 2026-12-24, before QASIRA's oil chapter (a fix has to be carried across): Area, Field, Battle, Floors, People, Party, Scenes, Vignette.
+The engine is QASIRA's, in the same namespace. Since 2026-12-31 all of it is **shared**, in `../engine` (a change there is a change to both games: run both games' tests). Eight classes have a half here, in `src/`,
+with what is this game's own: see the table in "Sharing the engine" in the repository's `README.md`. There is no copy to carry fixes across to any more.
 Gone: classes, the painted map of the land (the map page draws the open places from the map itself), the cast. Kept for later but unused: knots,
 spools, and Tik's keel (`Flag.Keel`). In use since chapter two: rocks and the good head (`Ram`), thorns, crystals and the lens (`Lens`). Since chapter three: heartwood and the axe.
 **Carried over from QASIRA**: the stairs fix (`Area.WayOut`, `Field.stay`, a second's peace after a door). `world` fails on a pack too near an arrival; `stairs` plays the case.
@@ -30,6 +30,10 @@ Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guar
 
 | file | what it holds |
 |---|---|
+| `src/Heroes.cs` | Samira, Yunus and Tik, their techs and gear, the flags (`Flag`), the layout of the saves (the other half of `../engine/Party.cs`) |
+| `src/Fights.cs`, `src/Walks.cs` | what is this game's own in a battle, and while one walks about (`Battle`, `Field`) |
+| `src/Folk.cs`, `src/Lands.cs` | the townspeople and foes; the list of maps and their titles (`People`, `Area`, `Floors`) |
+| `src/Opening.cs`, `src/Atlas.cs` | the opening's texts; the painted map this game has not got, saying so |
 | `src/Story.cs` | chapter one's scenes in the order they are played, the townspeople, chests, beds, defeat |
 | `src/Maps.cs` | the workshop, Nurabad, Hadi's shop, the near dunes, two cellar floors |
 | `src/Story2.cs`, `src/Road.cs` | chapter two: its scenes; the road, the court, the hall, the three floors of the tower |
@@ -44,7 +48,7 @@ Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guar
 
 - **Hours**: `Story.Hour` (0 before breakfast, 1 noon, 2 evening, 3 night) follows the flags, and tints every map.
 - **Looking at things**: `PropKind.Note` is an unseen prop on something that has its picture; `Area.Look` answers for one with an `Id`.
-- **Saves**: version 0x4C02 (the resting spot); 0x4C01 still loads. Flags are kept by number: append only. A new map: append to `Area.Names`, name it in `Area.TitleOf`, give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
+- **Saves**: version 0x4C02 (the resting spot); 0x4C01 still loads. Flags are kept by number: append only. A new map: append to `Area.Names`, name it in `Area.TitleOf` and build it in `Area.Of` (all in `src/Lands.cs`), give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
 - **People** are `gfx/cast.png`: rows Samira, Yunus, Dalila, Omar, the King's man, Number One, Zara, the King, Sahar (one more is free), faces at (640, 0), numbers 40 and up (one free).
   Things that stand still (`Npc.Pic`): Samira asleep in her bed, the glass on Dalila's bench. `Npc.Statue` is a guardian's picture in stone.
 - **The end of a chapter**: `Story.ChapterEnds` offers to save; then `Enter("workshop")`, whose `Arrive` begins the next one. So a save made there goes on with it.

@@ -176,6 +176,7 @@ scene wickhome 5000 "$(mash a 4800 1)" "the wick is home, next The oil. Ask the 
 # the oil (src/Sea.cs): the Shade in his lamp; Tik stays and the Shade takes his place; the goads are put out; and the ending
 scene sea_lamp 6000 "UP@20-60,$(mash a 5800 70)" "in his lamp, next East over the Salt" -DT_SEA -DT_SHADELAMP
 scene sea_tik 6000 "DOWN@20-60,$(mash a 5800 70)" "Tik stays: Rafi Samira Shade level 22" -DT_SEA -DT_TIKSTAYS
+scene sea_behind 600 "" "from before One, 0 tiles elsewhere" -DT_SEA -DT_BEHINDSTAIR
 scene sea_calm 9000 "$(mash a 8800 1)" "up again, the oil True, next Take the tear home" -DT_SEA -DT_SEABED -DT_CALM -DT_AUTO
 for l in ENGLISH SPANISH FRENCH; do
     scene "sea_end_$l" 9000 "UP@20-70,$(mash a 8800 80)" "the ending was reached" -DT_SEA -DT_OILHOME -DT_AUTO -DT_$l

@@ -67,6 +67,9 @@ namespace Qasira
                    !((t == Flag.Ram || t == Flag.Keel) && Party.Is(Flag.TikStays)) && !(t >= Flag.SealStar && t <= Flag.SealSun && Party.Is(Flag.SealsSet));
         }
 
+        /// A tool picked on the Tools page (../engine/Scenes.cs): what using it does; null: nothing.
+        public static IEnumerator<int> UseTool(Field f, int i) => Tools[i] == Flag.Whistle ? Whistle(f) : null;
+
         /// What to do next, for the Tools page.
         public static string Hint()
         {

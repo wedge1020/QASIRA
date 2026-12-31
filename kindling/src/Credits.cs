@@ -93,6 +93,9 @@ namespace Qasira
             "Fin du chapitre trois. Merci d'avoir joué.",
         };
 
+        /// What burns in the title picture behind the roll: nothing, before the Lamp.
+        public static void Lights() { }
+
         /// The lines in the language being played.
         public static string[] Lines => Now == 0 ? en : Now == 1 ? es : fr;
     }

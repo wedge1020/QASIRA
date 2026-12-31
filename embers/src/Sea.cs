@@ -830,7 +830,8 @@ namespace Qasira
         }
 
         public override IEnumerator<int> Arrive() => !Party.Is(Flag.SeenMarsa) ? Sea.MarsaSeen(Field.Now) : Party.Is(Flag.Oil) && !Party.Is(Flag.OneRests) ? Sea.UpAgain(Field.Now) : null;
-        public override IEnumerator<int> Step(Field f) => !Party.Is(Flag.TikStays) && f.Player.Y > 18 * 32 + 20 && Math.Abs(f.Player.X - 13 * 32 - 16) < 50 ? Sea.TikDecides(f, this) : null;
+        // before One, on the way to the stair; not behind its walls, on the harbour's floor
+        public override IEnumerator<int> Step(Field f) => !Party.Is(Flag.TikStays) && f.Player.Y > 18 * 32 + 20 && f.Player.Y < 21 * 32 && Math.Abs(f.Player.X - 13 * 32 - 16) < 50 ? Sea.TikDecides(f, this) : null;
         public override IEnumerator<int> Talk(Npc n) => Sea.Town(Field.Now, n);
     }
 

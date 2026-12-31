@@ -1,66 +1,33 @@
-// Party.cs -- the heroes, their classes and techs, items, gear, and the save file.
-using System;
+// Heroes.cs -- who walks through Embers of Qasira, what they carry and what they can do, what can happen (Flag), and how its saved games
+// are laid out: the other half of ../engine/Party.cs, which calls all of this.
 using System.Collections.Generic;
 using Vircon32;
 using static Qasira.Lang;
 
 namespace Qasira
 {
-    public enum Element { None, Fire, Ice, Spark, Light, Dark }
-    public enum Aim { Foe, Circle, Line, AllFoes, Ally, Party, Self }
     public enum Role { Fighter, Magician, Saint }
-    public enum Anim { Slash, Leap, Spin, Fire, Ice, Spark, Heal, Shield, Quake, Ember, Toss, Steam, Dark, Drain, Hush }
 
-    public class Tech
+    public partial class Hero
     {
-        public string En, Es, Fr, HelpEn, HelpEs, HelpFr;   // its name and what it does
-        public string Name => Tr(En, Es, Fr);
-        public string Help => Tr(HelpEn, HelpEs, HelpFr);
-        public int Mp, Power, Level;
-        public Element El;
-        public Aim Aim;
-        public Anim Anim;
-        public bool Magic;                      // Mag against half the target's Def; else Str
-        public int User, Partner = -1;          // heroes; a dual tech needs both
-        public int Role = -1;                   // Rafi's techs of one class
-    }
-
-    public class Hero
-    {
-        readonly string name;
-        public string Name => Id == 4 ? Tr("Shade", "Sombra", "Ombre") : name;
-        public int Id;
-        public int Level = 1, Xp;
-        public int Hp, MaxHp, Mp, MaxMp, Str, Mag, Def, Spd;
-        public int Weapon, Armor;               // tiers: Gear names them
-        public bool Joined;
-
-        // growth a level, in tenths
-        readonly int gHp, gMp, gStr, gMag, gDef;
-        readonly int hp0, mp0, str0, mag0, def0, spd0;     // at level 1
-
-        public Hero(int id, string name, int hp, int mp, int str, int mag, int def, int spd,
-                    int gHp, int gMp, int gStr, int gMag, int gDef)
-        {
-            Id = id; this.name = name;
-            Hp = MaxHp = hp; Mp = MaxMp = mp; Str = str; Mag = mag; Def = def; Spd = spd;
-            hp0 = hp; mp0 = mp; str0 = str; mag0 = mag; def0 = def; spd0 = spd;
-            this.gHp = gHp; this.gMp = gMp; this.gStr = gStr; this.gMag = gMag; this.gDef = gDef;
-        }
-
-        public static int XpFor(int level) =>
-            14 * level * level + 6 * level + (level > 6 ? 22 * (level - 6) * (level - 6) * (level - 6) : 0);
-        public bool Alive => Hp > 0;
+        string NameNow => Id == 4 ? Tr("Shade", "Sombra", "Ombre") : name;
         /// Its People row (Actor.Row) and its portrait (Gfx.Portrait): Samira's are in Actors2Tex.
         public int Row => Id == 3 ? Actor.NewRows + 2 : Id == 4 ? Actor.ShadeRow : Id;
         public int Portrait => Id == 3 ? 22 : Id == 4 ? 7 : Id;
         /// Rods for the magicians, sabres and fists for the others.
         public bool Mage => Id == 1 || Id == 3;
+        public string Trade => Id == 0 ? Party.ClassName : Id == 1 ? Tr("Lamp-mage", "Maga", "Gardienne") : Id == 3 ? Tr("Lampwright", "Lamparera", "Lampiste") : Id == 4 ? Tr("Smoke", "Humo", "Fumée") : Tr("Knight", "Caballero", "Chevalier");
+
+        // Rafi's class, in a battle
+        public bool Sparks => Is(Role.Magician);    // throws a spark for a plain blow, and gets some MP back after every action
+        public bool Fierce => Is(Role.Fighter);     // strikes true twice as often
+        public bool Kind => Is(Role.Saint);         // heals a quarter more
+        bool Is(Role r) => Id == 0 && Party.Class == r;
 
         /// Samira: blows mostly pass through her, and hers through them; her strength is in her magic.
         public bool Ghost => Id == 3;
 
-        int RoleBonus(Role r, int stat) => Id == 0 && Party.Class == r ? stat / 4 + 2 : 0;
+        int RoleBonus(Role r, int stat) => Is(r) ? stat / 4 + 2 : 0;
         public int WeaponAttack => Weapon * (Ghost ? 1 : 6);
         public int WeaponMagic => Weapon * (Ghost ? 5 : 4);
         public int Attack => Str + WeaponAttack + RoleBonus(Role.Fighter, Str);
@@ -69,77 +36,10 @@ namespace Qasira
 
         /// Against magic, which a ghost feels like anyone else.
         public int Ward => Ghost ? Defense / 2 : Defense;
-
-        /// Adds experience; the number of levels gained.
-        public int Gain(int xp)
-        {
-            int ups = 0;
-            Xp += xp;
-            while (Level < 30 && Xp >= XpFor(Level)) {
-                Level++;
-                ups++;
-                int L = Level, hp = MaxHp, mp = MaxMp;
-                MaxHp += gHp / 10 + (L * gHp % 10 < gHp % 10 ? 1 : 0);
-                MaxMp += gMp / 10 + (L * gMp % 10 < gMp % 10 ? 1 : 0);
-                Str += (L * gStr) / 10 - ((L - 1) * gStr) / 10;
-                Mag += (L * gMag) / 10 - ((L - 1) * gMag) / 10;
-                Def += (L * gDef) / 10 - ((L - 1) * gDef) / 10;
-                if (L % 3 == 0) Spd++;
-                // Easy: a new level heals. Normal and Hard: the damage and the spent MP stay, and only
-                // what the level adds comes on top
-                if (Party.Mode == Difficulty.Easy) { Hp = MaxHp; Mp = MaxMp; }
-                else { Hp += MaxHp - hp; Mp += MaxMp - mp; }
-            }
-            return ups;
-        }
-
-        /// For a hero whose stats were changed after a save was made: those of the level, with the same share of HP and MP.
-        public void Restat()
-        {
-            Hero h = new Hero(Id, name, hp0, mp0, str0, mag0, def0, spd0, gHp, gMp, gStr, gMag, gDef);
-            while (h.Level < Level) h.Gain(XpFor(h.Level) - h.Xp);
-            Hp = Hp <= 0 ? 0 : Math.Max(1, Hp * h.MaxHp / Math.Max(1, MaxHp));
-            Mp = Mp * h.MaxMp / Math.Max(1, MaxMp);
-            MaxHp = h.MaxHp; MaxMp = h.MaxMp; Str = h.Str; Mag = h.Mag; Def = h.Def; Spd = h.Spd;
-        }
-
-        public void Heal(int hp, int mp)
-        {
-            Hp = Math.Min(MaxHp, Hp + hp);
-            Mp = Math.Min(MaxMp, Mp + mp);
-        }
     }
 
-    public enum Item { Potion, Honey, Leaf, Ash, Flask, Soup, Bell }
-    public enum Difficulty { Easy, Normal, Hard }
-
-    public static class Items
+    public static partial class Items
     {
-        public const int Count = 7;
-        static readonly string[,] names = {
-            { "Dew Vial", "Royal Honey", "Moon Leaf", "Phoenix Ash", "Fire Flask", "Lentil Soup", "Homeward Bell" },
-            { "Rocío", "Jalea Real", "Hoja Lunar", "Ceniza Fénix", "Frasco Ígneo", "Sopa Lentejas", "Campanilla" },
-            { "Rosée", "Miel Royal", "Feuille Lunaire", "Cendre Phénix", "Fiole de Feu", "Soupe Lentilles", "Clochette" },
-        };
-        static readonly string[,] help = {
-            { "Restores 60 HP to one friend.", "Restores 200 HP to one friend.", "Restores 25 MP to one friend.",
-              "A fallen friend gets up with half their HP: in battle, or from the bag.",
-              "Throw it in battle: fire for every foe.", "Restores 120 HP to the whole party. Tik recommends it.",
-              "Ring it to be back where you last rested. In battle: run away." },
-            { "Un amigo recupera 60 PV.", "Un amigo recupera 200 PV.", "Un amigo recupera 25 PM.",
-              "Un amigo caído se levanta con la mitad de sus PV: en combate o desde la bolsa.",
-              "Lánzalo en combate: fuego para todos los enemigos.", "Todo el grupo recupera 120 PV. Tik la recomienda.",
-              "Tócala para volver a donde descansaste por última vez. En combate: huir." },
-            { "Rend 60 PV à un ami.", "Rend 200 PV à un ami.", "Rend 25 PM à un ami.",
-              "Un ami tombé se relève avec la moitié de ses PV : au combat, ou depuis le sac.",
-              "À lancer au combat : du feu pour tous les ennemis.", "Rend 120 PV à tout le groupe. Tik la recommande.",
-              "Sonnez-la pour revenir où vous avez dormi en dernier. Au combat : fuir." },
-        };
-        public static string Name(int i) => names[Now, i];
-        public static string Help(int i) => help[Now, i];
-        public static readonly int[] Price = { 10, 40, 35, 50, 45, 70, 25 };
-        public static readonly int[] Icon = { 4, 4, 5, 7, 8, 9, 10 };     // 8 and up: in actors2
-
         // gear by hero and tier: a name and a word about it, in all three languages
         static readonly string[,] weapons = {
             { "Worn Sabre", "Bronze Sabre", "Falcon Sabre", "Sunsteel Sabre", "Comet Sabre", "Dawnbringer", "Crescent", "Tidebreaker" },
@@ -193,11 +93,11 @@ namespace Qasira
             { "Suie", "Suie Épaisse", "Fumée", "Fumée Épaisse", "Manteau du Soir", "Manteau de Minuit", "Manteau sans Lune", "Manteau d'Eau Noire" },
         };
         const int Heroes = 5;                   // the rows of each language in the tables above
-        public static string Weapon(Hero h, int tier) => weapons[h.Id + Now * Heroes, tier];
-        public static string WeaponWord(Hero h, int tier) => weaponWords[h.Id + Now * Heroes, tier];
-        public static string Armor(Hero h, int tier) => armors[h.Id + Now * Heroes, tier];
         public const int BestTier = 7, QamarTier = 6, SamirasRod = 5;
         public static readonly int[] GearPrice = { 0, 70, 220, 480, 900, 1500, 1900, 2600 };
+
+        // whose dish the soup is: the end of its help
+        static readonly string[] soup = { "Tik recommends it.", "Tik la recomienda.", "Tik la recommande." };
     }
 
     /// Things that have happened. The numbers are in the save file: add at the end.
@@ -226,42 +126,21 @@ namespace Qasira
         BeastCalm, Oil, OilHome, Spring, ShadeSwam, OneRests
     }
 
-    public class SaveException : Exception
+    public static partial class Party
     {
-        public SaveException(string message) : base(message) { }
-    }
+        /// Where the party wakes when there is nowhere else (an area), and where the story begins.
+        public const string Home = "inn", First = "town";
 
-    public static class Party
-    {
-        public static Hero[] All;
-        public static List<Hero> Members = new List<Hero>();
         public static Role Class;
         static readonly string[,] classes = { { "Fighter", "Magician", "Saint" }, { "Luchador", "Mago", "Santo" }, { "Guerrier", "Mage", "Saint" } };
         public static string ClassName => classes[Now, (int)Class];
-        /// Where the party last slept or sat by a lantern: where it wakes after a defeat (an area).
-        public static string Rested = "inn";
-        public static int RestSpot = -1;        // the tile there (Checkpoint.cs)
-        /// The party rested here: this is where a defeat, the bell and Continue take it. No spot: wherever one stands in that room.
-        public static void Rest(string area, int spot) { Rested = area; RestSpot = spot; }
-        public static int Gold;
-        public static int[] Bag;
-        public static Difficulty Mode;
-        public static string ModeName => ModeNames(Mode);
-        public static string ModeNames(Difficulty l) => l == Difficulty.Easy ? Tr("Easy", "Fácil", "Facile") : l == Difficulty.Normal ? Tr("Normal", "Normal", "Normal") : Tr("Hard", "Difícil", "Difficile");
-        // what the difficulty changes: the foes' strength and hit points, and what a defeat costs
-        // (a boss is strong enough already: for it they change less)
-        public static float FoeForce(bool boss) => Mode == Difficulty.Easy ? 1 : Mode == Difficulty.Normal ? (boss ? 1.12f : 1.3f) : boss ? 1.27f : 1.6f;
-        public static float FoeHealth(bool boss) => Mode == Difficulty.Easy ? 1 : Mode == Difficulty.Normal ? (boss ? 1.1f : 1.25f) : boss ? 1.2f : 1.5f;
-        public static int DefeatCost => Mode == Difficulty.Easy ? 4 : Mode == Difficulty.Normal ? 3 : 2;
+        // the class, as a number: the save has a word for it
+        static int OwnWord { get => (int)Class; set { Class = (Role)value; } }
+        /// Is this tech one of a class that Rafi has not?
+        static bool OfOther(Tech t) => t.Role >= 0 && t.Role != (int)Class;
+        /// Can the one in front light a spool (Lamp.Spool)?
+        public static bool Weaves => Class == Role.Magician;
 
-        // doors opened, rocks broken, chests emptied on the maps that are drawn (World.cs): PerMap a map
-        public const int PerMap = 32, Maps = 40;
-        static bool[] done;
-        public static bool IsDone(int id) => done[id];
-        public static void SetDone(int id) { done[id] = true; }
-        public static int[] Keys;               // small keys, by dungeon
-        static bool[] flags;
-        public static string AreaName;          // where the game was saved
         public static List<Tech> Techs = new List<Tech> {
             new Tech { En = "Sun Cutter", Es = "Filo Solar", Fr = "Lame Solaire", HelpEn = "A wave of light along a line.", HelpEs = "Una onda de luz en línea recta.",
                        HelpFr = "Une onde de lumière en ligne droite.",
@@ -433,272 +312,55 @@ namespace Qasira
                        User = 3, Partner = 4, Level = 20, Mp = 16, Power = 84, Magic = true, El = Element.Light, Aim = Aim.AllFoes, Anim = Anim.Steam },
         };
 
-        public static void NewGame()
-        {
-            All = new Hero[] {
-                new Hero(0, "Rafi", 62, 12, 11, 7, 6, 10, 112, 16, 22, 14, 13),
-                new Hero(1, "Noor", 44, 24, 6, 13, 4, 11, 82, 30, 9, 27, 9),
-                new Hero(2, "Tik", 80, 10, 13, 5, 10, 7, 140, 11, 24, 9, 19),
-                new Hero(3, "Samira", 44, 40, 3, 15, 16, 12, 74, 46, 4, 31, 24),   // she joins in the second act
-                new Hero(4, "Shade", 54, 20, 12, 13, 5, 14, 100, 26, 23, 25, 11),   // and he when Tik stays in Marsa
-            };
-            Members.Clear();
-            flags = new bool[FlagCount];
-            done = new bool[PerMap * Maps];
-            Keys = new int[5];
-            Bag = new int[Items.Count];
-            Bag[0] = 5;
-            Bag[2] = 1;
-            Gold = 40;
-            Class = Role.Fighter;
-            AreaName = "town";
-            Rest("inn", -1);
-            Atlas.Clear();
-            Floors.Clear();
-            Game.PlayFrames = 0;
-            Slots.Now = -1;
-            Join(0);
-        }
+        static Hero[] Cast() => new Hero[] {
+            new Hero(0, "Rafi", 62, 12, 11, 7, 6, 10, 112, 16, 22, 14, 13),
+            new Hero(1, "Noor", 44, 24, 6, 13, 4, 11, 82, 30, 9, 27, 9),
+            new Hero(2, "Tik", 80, 10, 13, 5, 10, 7, 140, 11, 24, 9, 19),
+            new Hero(3, "Samira", 44, 40, 3, 15, 16, 12, 74, 46, 4, 31, 24),   // she joins in the second act
+            new Hero(4, "Shade", 54, 20, 12, 13, 5, 14, 100, 26, 23, 25, 11),   // and he when Tik stays in Marsa
+        };
 
-        /// The two flags that say the language, not the story.
-        public static bool IsLanguage(int flag) => flag == (int)Flag.Spanish || flag == (int)Flag.French;
-
-        /// The flags kept: Spanish (95) is not the last any more, since the second act's start at 96.
-        public const int FlagCount = 160;
-        static int FlagsIn(int version) => version >= Version6 ? FlagCount : version >= Version3 ? 128 : 96;
-
-        /// Someone stays behind: they keep their level and gear, and can join again.
-        public static void Leave(int id)
-        {
-            Hero h = All[id];
-            if (!h.Joined) return;
-            h.Joined = false;
-            Members.Remove(h);
-        }
-
-        public static void Join(int id)
-        {
-            Hero h = All[id];
-            if (h.Joined) return;
-            h.Joined = true;
-            // a newcomer keeps up with the others
-            while (id != 0 && h.Level < All[0].Level) h.Gain(Hero.XpFor(h.Level) - h.Xp);
-            Members.Add(h);
-        }
-
-        public static bool Is(Flag f) => flags[(int)f];
-        public static void Set(Flag f) { flags[(int)f] = true; }
         /// Chests from Drawn up are the ones of the drawn maps.
         public const int Drawn = 1000;
         public static bool IsChest(int n) => n >= Drawn ? done[n - Drawn] : flags[(int)Flag.Chest0 + n];
         public static void SetChest(int n) { if (n >= Drawn) done[n - Drawn] = true; else flags[(int)Flag.Chest0 + n] = true; }
         public static int Seals => (Is(Flag.SealStar) ? 1 : 0) + (Is(Flag.SealMoon) ? 1 : 0) + (Is(Flag.SealSun) ? 1 : 0);
 
-        /// After a battle won. Easy: whoever fell gets up with a third of their HP. Normal and Hard: they
-        /// stay down until Phoenix Ash or a rest, but Rafi, who walks in front, gets up with 1.
-        public static void GetUp()
-        {
-            foreach (Hero h in Members)
-                if (h.Hp <= 0) h.Hp = Mode == Difficulty.Easy ? h.MaxHp / 3 : h.Id == 0 ? 1 : 0;
-        }
-
-        public static void RestAll()
-        {
-            foreach (Hero h in Members) { h.Hp = h.MaxHp; h.Mp = h.MaxMp; }
-        }
-
-        public static void EatSoup()
-        {
-            foreach (Hero h in Members) if (h.Hp > 0) h.Heal(120, 0);
-        }
-
-        /// A tech the hero knows now (level, class, and for a dual tech a partner who is here and
-        /// far enough too).
-        public static bool Knows(Hero h, Tech t)
-        {
-            if (t.User != h.Id && t.Partner != h.Id) return false;
-            if (t.Role >= 0 && t.Role != (int)Class) return false;
-            if (All[t.User].Level < t.Level || !All[t.User].Joined) return false;
-            return t.Partner < 0 || (All[t.Partner].Joined && All[t.Partner].Level >= t.Level);
-        }
-
-        public static List<Tech> Known(Hero h)
-        {
-            var l = new List<Tech>();
-            foreach (Tech t in Techs)
-                if (Knows(h, t)) l.Add(t);
-            return l;
-        }
-
-        // ---- the save file: one int[], its first word a version and its last a checksum
-        // 0x5146: five heroes, 40 maps, 160 flags. 0x5145: what was seen of the labyrinths (Floors). 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
+        // ---- how the saved games are laid out
+        // 0x5147: RestSpot. 0x5146: five heroes, 40 maps, 160 flags. 0x5145: what was seen of the labyrinths (Floors). 0x5144: 24 maps, and what the map page shows (Atlas). 0x5143: four heroes, 128 flags, 16 maps. 0x5142: three
         // heroes, 96 flags, 12 maps. 0x5141: as 0x5142, but four items, and no regions past the cistern
         const int Version = 0x5147, Version6 = 0x5146, Version5 = 0x5145, Version4 = 0x5144, Version3 = 0x5143, Version2 = 0x5142, OldVersion = 0x5141;
-        static bool KnownVersion(int v) => v >= OldVersion && v <= Version;
+        const int SaveRoom = 4096;              // more words than a save has
+        public const int Maps = 40, Dungeons = 5, FlagCount = 160;
 
-        static int Sum(int[] d, int n)
+        static Layout LayoutOf(int v) => new Layout {
+            Items = v == OldVersion ? 4 : Items.Count,
+            Heroes = v < Version3 ? 3 : v < Version6 ? 4 : 5,       // Samira came with 0x5143, the Shade with 0x5146
+            Places = v != OldVersion,
+            Keys = v >= Version6 ? 5 : 4,
+            Maps = v >= Version6 ? Maps : v >= Version4 ? 24 : v == Version3 ? 16 : 12,
+            Atlas = v >= Version4,
+            Floors = v >= Version5,
+            Order = v >= Version3,
+            Spot = v >= Version,
+            Flags = v >= Version6 ? FlagCount : v >= Version3 ? 128 : 96,
+            French = v >= Version3
+        };
+
+        /// A hero was read from a save. Samira's stats were changed after some saves had been made.
+        static void Read(Hero h) { if (h.Id == 3) h.Restat(); }
+
+        /// A save was read: what an older one does not say.
+        static void CatchUp(int version)
         {
-            int s = 17;
-            for (int i = 0; i < n; i++) {
-                s = s * 31 + d[i];
-                if ((i & 511) == 511) Game.Breathe();
-            }
-            return s;
-        }
-
-        /// In one of the four slots, from 0 (Slots, SlotMenu).
-        public static void Save(string area, int slot)
-        {
-            flags[(int)Flag.Spanish] = Es;
-            flags[(int)Flag.French] = Fr;
-            var d = new List<int>(4096);         // room for all of it: growing would copy it again and again
-            d.Add(Version);
-            d.Add(Area.IndexOf(area));
-            d.Add(Gold);
-            d.Add((int)Class);
-            d.Add(Game.PlayFrames);
-            Game.Breathe();
-            foreach (int n in Bag) d.Add(n);
-            foreach (Hero h in All) {
-                d.Add(h.Joined ? 1 : 0);
-                d.Add(h.Level); d.Add(h.Xp); d.Add(h.Hp); d.Add(h.MaxHp); d.Add(h.Mp); d.Add(h.MaxMp);
-                d.Add(h.Str); d.Add(h.Mag); d.Add(h.Def); d.Add(h.Spd); d.Add(h.Weapon); d.Add(h.Armor);
-            }
-            d.Add((int)Mode);
-            d.Add(Area.IndexOf(Rested));
-            foreach (int n in Keys) d.Add(n);
-            Game.Breathe();
-            for (int i = 0; i < done.Length; i += 32) {
-                int bits = 0;
-                for (int j = 0; j < 32; j++) if (done[i + j]) bits |= 1 << j;
-                d.Add(bits);
-            }
-            Game.Breathe();
-            Atlas.Save(d);
-            Floors.Save(d);
-            // who walks where: the order they joined in (0x5143)
-            d.Add(Members.Count);
-            foreach (Hero h in Members) d.Add(h.Id);
-            d.Add(RestSpot);
-            Game.Breathe();
-            foreach (bool b in flags) d.Add(b ? 1 : 0);      // last: PeekLanguage counts from the end
-            d.Add(0);                           // the checksum's place
-            Game.Breathe();
-            int[] all = d.ToArray();
-            Game.Breathe();
-            all[all.Length - 1] = Sum(all, all.Length - 1);
-            Game.Breathe();
-            if (!Slots.Write(slot, all)) throw new SaveException(Tr("The game was not saved.", "La partida no se ha guardado.", "La partie n'a pas été sauvegardée.") + "\n" + CardTrouble(MemoryCard.Error()));
-            AreaName = area;
-        }
-
-        /// Why the card would not do it, and what the player can do about it.
-        public static string CardTrouble(CardError why) =>
-            why == CardError.NoCard ? Tr("There is no memory card in the console. In an emulator, make or load one in its menu.", "No hay tarjeta de memoria en la consola. En un emulador, crea o carga una en su menú.",
-                                         "Il n'y a pas de carte mémoire dans la console. Dans un émulateur, créez-en ou chargez-en une depuis son menu.") :
-            why == CardError.Foreign ? Tr("This memory card belongs to another game. Please use another one.", "Esta tarjeta de memoria es de otro juego. Usa otra, por favor.",
-                                          "Cette carte mémoire appartient à un autre jeu. Utilisez-en une autre, s'il vous plaît.") :
-            why == CardError.Full ? Tr("The memory card is full.", "La tarjeta de memoria está llena.", "La carte mémoire est pleine.") :
-            why == CardError.NoMemory ? Tr("The console ran out of working memory. The card is fine. Please try again.", "La consola se ha quedado sin memoria de trabajo. La tarjeta está bien. Inténtalo otra vez.",
-                                           "La console n'a plus de mémoire de travail. La carte n'a rien. Réessayez, s'il vous plaît.") :
-            why == CardError.NotKept ? Tr("The memory card did not keep what was written to it. It may be missing, or read-only.", "La tarjeta de memoria no ha guardado lo escrito. Puede que falte o que sea de solo lectura.",
-                                          "La carte mémoire n'a pas gardé ce qu'on y a écrit. Elle est peut-être absente, ou en lecture seule.") :
-            (Fr ? $"Problème de carte mémoire, numéro {(int)why}." : Es ? $"Fallo de la tarjeta de memoria, número {(int)why}." : $"Memory card trouble, number {(int)why}.");
-
-        /// Is this a saved game that this version can read?
-        static bool Whole(int[] d) => d != null && d.Length > 40 && KnownVersion(d[0]) && Sum(d, d.Length - 1) == d[d.Length - 1];
-
-        /// The language the game saved last was played in (the title starts in it); no save: as it is.
-        public static void PeekLanguage()
-        {
-            int[] d = Slots.Any() ? Slots.Read(Slots.Last()) : null;
-            if (Whole(d)) {
-                int first = d.Length - 1 - FlagsIn(d[0]);     // the flags come last
-                Now = d[first + (int)Flag.Spanish] != 0 ? 1 : d[0] >= Version3 && d[first + (int)Flag.French] != 0 ? 2 : 0;
-            }
-        }
-
-        /// What the page of the slots shows of a saved game (../engine/Slots.cs); no Area: it cannot be loaded.
-        public static SlotInfo Info(int slot)
-        {
-            var s = new SlotInfo();
-            int[] d = Slots.Read(slot);
-            if (!Whole(d)) return s;
-            // as Save writes them: the heroes come after five numbers and the bag, 13 numbers each, and then the difficulty
-            int hero = 5 + (d[0] == OldVersion ? 4 : Bag.Length), at = hero + 13 * (d[0] < Version3 ? 3 : d[0] < Version6 ? 4 : 5);
-            if (at >= d.Length || d[1] < 0 || d[1] >= Area.Names.Length) return s;
-            s.Level = d[hero + 1];
-            s.Frames = d[4];
-            s.Mode = d[0] == OldVersion ? Difficulty.Easy : (Difficulty)d[at];
-            s.Area = Area.Names[d[1]];
-            return s;
-        }
-
-        /// Reads the save; throws SaveException when it is missing or damaged, with nothing changed
-        /// that NewGame does not set again.
-        public static void Load(int slot)
-        {
-            int[] d = Slots.Read(slot);
-            if (d == null) throw new SaveException(MemoryCard.Error() == CardError.NoCard ? Tr("There is no memory card.", "No hay tarjeta de memoria.", "Il n'y a pas de carte mémoire.") :
-                MemoryCard.Error() == CardError.Foreign ? Tr("This card is another game's.", "La tarjeta es de otro juego.", "Cette carte est celle d'un autre jeu.") :
-                Tr("There is no saved game.", "No hay ninguna partida guardada.", "Il n'y a pas de partie sauvegardée."));
-            if (!Whole(d))
-                throw new SaveException(Tr("The saved game is damaged.",
-                    "La partida guardada está dañada.",
-                    "La sauvegarde est abîmée."));
-            Game.Breathe();
-            NewGame();
-            Game.Breathe();
-            int at = 1;
-            try {
-                AreaName = Rested = Area.Names[d[at++]];
-                Gold = d[at++];
-                Class = (Role)d[at++];
-                Game.PlayFrames = d[at++];
-                for (int i = 0; i < (d[0] == OldVersion ? 4 : Bag.Length); i++) Bag[i] = d[at++];
-                Members.Clear();
-                var order = new List<Hero>();
-                foreach (Hero h in All) {
-                    if (h.Id == 3 && d[0] < Version3 || h.Id == 4 && d[0] < Version6) break;       // Samira came with 0x5143, the Shade with 0x5146
-                    h.Joined = d[at++] != 0;
-                    h.Level = d[at++]; h.Xp = d[at++]; h.Hp = d[at++]; h.MaxHp = d[at++]; h.Mp = d[at++]; h.MaxMp = d[at++];
-                    h.Str = d[at++]; h.Mag = d[at++]; h.Def = d[at++]; h.Spd = d[at++]; h.Weapon = d[at++]; h.Armor = d[at++];
-                    if (h.Joined) order.Add(h);
-                    if (h.Id == 3) h.Restat();
-                }
-                if (d[0] != OldVersion) {
-                    Mode = (Difficulty)d[at++];
-                    Rested = Area.Names[d[at++]];
-                    for (int i = 0; i < (d[0] >= Version6 ? 5 : 4); i++) Keys[i] = d[at++];
-                    for (int i = 0; i < PerMap * (d[0] >= Version6 ? Maps : d[0] >= Version4 ? 24 : d[0] == Version3 ? 16 : 12); i += 32) {
-                        int bits = d[at++];
-                        for (int j = 0; j < 32; j++) done[i + j] = (bits >> j & 1) != 0;
-                    }
-                } else Mode = Difficulty.Easy;
-                if (d[0] >= Version4) at = Atlas.Load(d, at);
-                if (d[0] >= Version5) at = Floors.Load(d, at);
-                if (d[0] >= Version3) {
-                    int n = d[at++];
-                    for (int i = 0; i < n; i++) Members.Add(All[d[at++]]);
-                    RestSpot = d[0] >= Version ? d[at++] : -1;
-                } else foreach (Hero h in order) Members.Add(h);
-                Game.Breathe();
-                for (int i = 0; i < FlagsIn(d[0]); i++) flags[i] = d[at++] != 0;
-                if (d[0] < Version5) Floors.FromStory();
-                if (d[0] < Version4) {
-                    Atlas.FromStory();
-                    // the wilds and the mine were laid out again after 0x5143: what was opened there is shut again
-                    for (int i = PerMap * 10; i < PerMap * 13; i++) done[i] = false;
-                    Keys[3] = 0;
-                    if (Is(Flag.SamiraJoined)) Set(Flag.SamiraRests);
-                    if (Is(Flag.SeenMine)) Set(Flag.MineOpen);
-                }
-                Slots.Now = slot;
-            } catch (IndexOutOfRangeException) {
-                throw new SaveException(Tr("The saved game is from another version.",
-                    "La partida guardada es de otra versión.",
-                    "La sauvegarde vient d'une autre version."));
-            }
+            if (version < Version5) Floors.FromStory();
+            if (version >= Version4) return;
+            Atlas.FromStory();
+            // the wilds and the mine were laid out again after 0x5143: what was opened there is shut again
+            for (int i = PerMap * 10; i < PerMap * 13; i++) done[i] = false;
+            Keys[3] = 0;
+            if (Is(Flag.SamiraJoined)) Set(Flag.SamiraRests);
+            if (Is(Flag.SeenMine)) Set(Flag.MineOpen);
         }
     }
 }

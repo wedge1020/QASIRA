@@ -217,6 +217,15 @@ namespace Qasira
         }
 
         /// The field at chapter n (Apply first).
+        // what the title asks (../engine/Scenes.cs): how many, their names and levels, and where its list stands
+        public static int Count => All.Length;
+        public static string Name(int n) => All[n].Name;
+        public static int LevelOf(int n) => All[n].Level;
+        public const int ListX = 120, ListW = 400;
+
+        /// A chapter picked on the title: the party and the maps as the story has them by then, and the scene to go on with.
+        public static Scene Begin(int n, Difficulty mode) { Apply(n, mode); return Start(n); }
+
         public static Field Start(int n) => new Field(All[n].Area, All[n].X, All[n].Y, All[n].Dir);
 
 #if T_CHAPTERS

@@ -40,7 +40,7 @@ namespace Qasira
         public bool Special;                    // a foe's own way (FoeAct)
     }
 
-    public class Battle
+    public partial class Battle
     {
 #if T_PLACES
         public List<Unit> PartyUnits => party;
@@ -105,7 +105,7 @@ namespace Qasira
             foreach (Unit u in party) { u.A.WalkTo(u.HomeX, u.HomeY, 5); u.A.Pose = -1; }
             foreach (Unit u in foes) { u.F.PushX = u.F.PushY = 0; u.F.Stun = 0; u.A.WalkTo(u.HomeX, u.HomeY, 4); }
             hasBoss = boss || packId == 9;     // a guardian in a Big picture (the Iron Warden) is one too
-            Synth.Play(!hasBoss ? Music.battle : pack[0].Kind == FoeKind.Shade ? Music.boss : Music.guardian);
+            Synth.Play(SongOf(f, pack[0], hasBoss));
             if (first) Say(Tr("First strike!", "¡Primer golpe!", "Premier coup !"));
         }
 
@@ -435,16 +435,11 @@ namespace Qasira
         void Fall(Unit t)
         {
             t.F.Dead = true;
-            if (t.F.Kind == FoeKind.Shade) return;      // its end is a scene of its own
-            t.F.Hidden = t.F.Kind != FoeKind.Bandit;    // Zahir only sits down
+            if (OwnEnd(t.F)) return;            // its end is a scene of its own
+            t.F.Hidden = !t.F.Info.Stays;       // or it only stops, or sits down
             field.Burst(Gfx.Smoke, 4, t.A.X, t.A.Y, 6).Scale = t.F.IsBig ? 2 : 1;
             Synth.Sfx(Music.poof);
-            if (t.F.Kind != FoeKind.Goad) return;
-            float gx = t.A.X;
-            field.Map.Lights.RemoveAll(l => Math.Abs(l.X - gx) < 20);
-            int n = Goads;
-            Say(n > 1 ? Tr("A goad goes out. The Weeper is quieter.", "Se apaga un aguijón. La Que Llora se calma un poco.", "Un aiguillon s'éteint. La Pleureuse se calme un peu.") :
-                n == 1 ? Tr("One goad left.", "Queda un solo aguijón.", "Il ne reste qu'un aiguillon.") : Tr("It's dark.", "Está oscuro.", "Il fait noir."));
+            Fell(t);
         }
 
         void Mend(Unit t, int hp, int mp)
@@ -464,7 +459,6 @@ namespace Qasira
         static float Phys(Unit by, Unit t, int power) =>
             (power + (by.IsFoe ? by.F.Info.Atk : by.H.Attack * 1.25f) - t.Def * (by.IsFoe ? 1f : 0.6f)) * (t.IsFoe && t.F.Info.Woven ? 0.25f : 1);
 
-        static bool Walks(Unit u, Role r) => !u.IsFoe && u.H.Id == 0 && Party.Class == r;
         static float Magic(Unit by, Unit t, int power) =>
             power + (by.IsFoe ? by.F.Info.Mag : by.H.Magic) - (t.IsFoe ? t.Def : t.H.Ward) * 0.4f;
 
@@ -504,7 +498,7 @@ namespace Qasira
             }
             while (a.MoveNext()) yield return a.Current;
             Unpose(party); Unpose(foes);
-            if (Walks(by, Role.Magician) && by.Alive) by.H.Mp = Math.Min(by.H.MaxMp, by.H.Mp + 2 + by.H.Level / 7);       // he gets his breath back
+            if (!by.IsFoe && by.H.Sparks && by.Alive) by.H.Mp = Math.Min(by.H.MaxMp, by.H.Mp + 2 + by.H.Level / 7);       // a magician gets their breath back
             by.A.WalkTo(by.HomeX, by.HomeY, 6);
             if (o.With != null) o.With.A.WalkTo(o.With.HomeX, o.With.HomeY, 6);
             while (by.A.Walking || (o.With != null && o.With.A.Walking)) yield return 0;
@@ -529,8 +523,8 @@ namespace Qasira
         bool toldWoven;
         IEnumerator<int> Cut(Unit by, Unit t)
         {
-            if (Walks(by, Role.Magician)) {
-                // a magician throws a spark from where he stands
+            if (!by.IsFoe && by.H.Sparks) {
+                // thrown from where one stands
                 by.A.Dir = by.A.X < t.A.X ? Dir.Right : Dir.Left;
                 by.A.Pose = Swing(by);
                 Synth.Sfx(Music.bolt);
@@ -550,7 +544,7 @@ namespace Qasira
             Synth.Sfx(Music.slash);
             if (!by.IsFoe) SlashAt(by, t);
             yield return 8;
-            Harm(by, t, Phys(by, t, 0), Element.None, Game.Roll(by.IsFoe ? 24 : Walks(by, Role.Fighter) ? 6 : 12) == 0);
+            Harm(by, t, Phys(by, t, 0), Element.None, Game.Roll(by.IsFoe ? 24 : by.H.Fierce ? 6 : 12) == 0);
             if (t.IsFoe && t.F.Info.Woven && t.Alive && !toldWoven) {
                 toldWoven = true;
                 Say(Tr("The threads close again. Try magic!", "Los hilos se vuelven a cerrar. ¡Prueba con magia!", "Les fils se referment. Essayez la magie !"));
@@ -684,7 +678,7 @@ namespace Qasira
                 break;
             case Anim.Heal:
                 Synth.Sfx(Music.heal);
-                foreach (Unit u in hit) Mend(u, (k.Power + by.H.Magic * 2) * (Walks(by, Role.Saint) ? 5 : 4) / 4, 0);
+                foreach (Unit u in hit) Mend(u, (k.Power + by.H.Magic * 2) * (!by.IsFoe && by.H.Kind ? 5 : 4) / 4, 0);
                 yield return 34;
                 break;
             case Anim.Shield:
@@ -706,7 +700,7 @@ namespace Qasira
                 yield return 26;
                 break;
             case Anim.Ember: {
-                // Noor's fire flies to the sabre, and the sabre falls
+                // the partner's fire flies to the blade (or the pole), and it falls
                 int trail = k.El == Element.Dark ? Gfx.Smoke : Gfx.Fire, ink = k.El == Element.Dark ? Night : Color.White;
                 field.Burst(trail, 4, by.A.X, by.A.Y - 20, 6).Tint = ink;
                 Synth.Sfx(k.El == Element.Dark ? Music.ice : Music.fire);
@@ -887,7 +881,7 @@ namespace Qasira
                 yield return 24;
                 break;
             case Trick.Guardian: {
-                int look = u.F.Kind == FoeKind.Weeper ? 5 : u.F.Kind == FoeKind.LongVeil ? 4 : u.F.Kind == FoeKind.OldRoot ? 3 : u.F.Info.Row;   // 0 the Orrery, 1 the Serpent, 2 the Sun King, 3 the Old Root, 4 the Long Veil, 5 the Weeper
+                int look = LookOf(u.F);     // 0 the Orrery, 1 the Serpent, 2 the Sun King, 3 the Old Root, 4 the Long Veil, 5 the Weeper
                 bool worse = look == 5 ? Goads <= 2 : u.F.Hp * 2 < u.F.MaxHp;
                 int fx = look == 0 ? Gfx.Spark : look == 1 || look == 5 ? Gfx.Ice : look == 2 ? Gfx.Fire : Gfx.Smoke;
                 int ink = look == 3 ? 0xFF50C070 : look == 4 ? 0xFFFFD0C8 : Color.White;
@@ -986,9 +980,9 @@ namespace Qasira
         IEnumerator<int> Victory()
         {
             int xp = 0, gold = 0;
-            bool boss = false;
-            foreach (Unit u in foes) { xp += u.F.Info.Xp; gold += u.F.Info.Gold; if (u.F.Kind == FoeKind.Shade) boss = true; }
-            if (boss) { Synth.StopMusic(); Over = true; yield break; }
+            bool ownEnd = false;
+            foreach (Unit u in foes) { xp += u.F.Info.Xp; gold += u.F.Info.Gold; if (OwnEnd(u.F)) ownEnd = true; }
+            if (ownEnd) { Synth.StopMusic(); Over = true; yield break; }
             Synth.Play(Music.victory);
             foreach (Unit u in party) if (u.Alive) { u.A.Dance = true; u.A.Dir = Dir.Down; }
             Party.Gold += gold;

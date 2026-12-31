@@ -11,6 +11,17 @@ namespace Qasira
         public static string Name(int i) => i == 0 ? Tr("1  Number Seven", "1  El Número Siete", "1  Le Numéro Sept") : i == 1 ? Tr("2  The King's Road", "2  El Camino del Rey", "2  La Route du Roi") :
             i == 2 ? Tr("   The Star Tower", "   La Torre de Estrellas", "   La Tour des Étoiles") : i == 3 ? Tr("3  Just the One", "3  Solo Uno", "3  Un Seul") : Tr("   The Whisperwood", "   El Bosque Susurrante", "   Le Bois aux Murmures");
 
+        public static int LevelOf(int i) => 0;          // the title does not say it
+        public const int ListX = 178, ListW = 294;      // where the title's list stands (../engine/Scenes.cs)
+
+        /// A chapter picked on the title. The first is a new game, pictures and all.
+        public static Scene Begin(int i, Difficulty mode)
+        {
+            Party.NewGame();
+            Party.Mode = mode;
+            return i == 0 ? new VignetteScene() : Start(i);
+        }
+
         /// The party as the story has it at the start of chapter i (after Party.NewGame).
         public static Field Start(int i)
         {

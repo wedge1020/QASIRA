@@ -1189,7 +1189,8 @@ namespace Qasira
     public class Heart : Drawn
     {
         const int TreeX = 16, TreeY = 1;
-        public readonly TreePicture ElderTree = new TreePicture();
+        readonly TreePicture elderTree = new TreePicture();
+        public override Actor Tall(int tint) { elderTree.Tint = tint; return elderTree; }
 
         public sealed class TreePicture : Actor
         {

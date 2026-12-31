@@ -168,27 +168,29 @@ a chest, a lock or a chapter: the `chapters` test says when it is needed.
 
 ## The files
 
-What is in `../engine` and `../shared` belongs to both games of this repository: a change there is a change to both.
+What is in `../engine` and `../shared` belongs to both games of this repository: a change there is a change to both. Where two files stand
+together below, they are two halves of the same classes: see "Sharing the engine" in [the README above](../README.md).
 
 | | |
 |---|---|
 | `src/Main.cs`, `../engine/Game.cs` | the cartridge lines; the frame loop, fades |
 | `src/Pictures.cs` | the pictures only this game has, for `../engine/Gfx.cs` |
-| `src/Area.cs` | maps: ground, things on it, what can be pushed, broken, burnt and opened; maps drawn with letters |
+| `../engine/Area.cs`, `src/Lands.cs` | maps: ground, things on it, what can be pushed, broken, burnt and opened; maps drawn with letters; the list of this game's maps |
 | `src/Maps.cs`, `src/World.cs` | the places: the town, the dunes and the cistern; the regions past them |
-| `src/Field.cs`, `src/People.cs` | walking, action fights, drawing; heroes, townspeople, foes |
-| `src/Battle.cs` | gauges, commands, techs, the foes' ways |
+| `../engine/Field.cs`, `src/Walks.cs` | walking, action fights, drawing |
+| `../engine/People.cs`, `src/Folk.cs` | heroes, townspeople, foes |
+| `../engine/Battle.cs`, `src/Fights.cs` | gauges, commands, techs, the foes' ways |
 | `src/Story.cs`, `src/Quest.cs` | every scene and conversation; the seals, the tools |
-| `src/Party.cs` | heroes, techs, items, the save file |
+| `../engine/Party.cs`, `src/Heroes.cs` | levels, items, the save file; this game's heroes, techs, gear and flags |
 | `../engine/Lang.cs` | the three languages: `Tr("The gate", "La puerta", "La porte")`, each text beside its translations |
-| `../engine/Dialog.cs`, `src/Scenes.cs`, `../engine/Gfx.cs` | windows; title, menus, shop, ending; drawing |
-| `src/Vignette.cs` | the opening vignette, its text in every language; its pictures are `art/vignette.py` |
+| `../engine/Dialog.cs`, `../engine/Scenes.cs`, `../engine/Gfx.cs` | windows; title, menus, shop, ending; drawing |
+| `../engine/Vignette.cs`, `src/Opening.cs` | the opening vignette, its text in every language; its pictures are `art/vignette.py` |
 | `src/Cast.cs` | the cast, which takes its bow after the ending: who comes on, and a word about each |
 | `src/Credits.cs` | the end credits, a line each in every language |
 | `../engine/Keys.cs` | the v32kbd keyboard on gamepad port 3: its keys as the pad's buttons, and the list of keys for Options |
 | `src/Debug.cs`, `src/Bot.cs` | test scenes, and a player that finishes the game with the pad; not in the normal cartridge |
 | `src/Chapters.cs` | the chapters on the title, and the solver that walks the maps (the world test uses it too) |
-| `src/Atlas.cs`, `src/Floors.cs` | the map page: the land, and the floors of the labyrinths |
+| `src/Atlas.cs`, `../engine/Floors.cs` | the map page: the land, and the floors of the labyrinths |
 | `src/Sea.cs` | the oil: the far side of the Salt, Marsa, what is under it, and the ending |
 | `src/Qamar.cs` | the wick: the Salt, Qamar and the House of Looms |
 | `src/Act2.cs` | the second act: the graveyard, the wilds and Bashir, the Ironroot Hills and Mine, the Whisperwood |

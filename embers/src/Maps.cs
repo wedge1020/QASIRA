@@ -311,7 +311,7 @@ namespace Qasira
         public override IEnumerator<int> PackDone(int pack)
         {
             if (pack != 5) return null;
-            SitZahir(Field.Now.ZahirX, Field.Now.ZahirY);
+            SitZahir(Field.Now.StoodX, Field.Now.StoodY);
             return Story.BanditBeaten(Field.Now, this);
         }
     }

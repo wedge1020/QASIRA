@@ -89,9 +89,9 @@ def pages(text, width):
     return out, broken
 
 
-def source(name):
-    d = here if os.path.exists(os.path.join(here, name)) else engine
-    return open(os.path.join(d, name), encoding="utf-8").read()
+def source(*names):
+    """The text of a class: where its shared half is in ../engine, name both files."""
+    return "\n".join(open(os.path.join(here if os.path.exists(os.path.join(here, n)) else engine, n), encoding="utf-8").read() for n in names)
 
 
 def rows(name, text):
@@ -130,7 +130,7 @@ def places():
         for t in re.findall(STR, open(path, encoding="utf-8").read()):
             if any(ord(c) > 255 or 127 <= ord(c) < 161 for c in t):
                 bad.append("%s: a letter that the font has not got: %s" % (os.path.basename(path), t))
-    party, quest = source("Party.cs"), source("Quest.cs")
+    party, quest = source("Party.cs", "Heroes.cs"), source("Quest.cs")
     for lang in ("En", "Es", "Fr"):
         techs = re.findall(r"[{ ]%s = %s" % (lang, STR), party)
         helps = re.findall(r"Help%s = %s" % (lang, STR), party)
@@ -147,9 +147,10 @@ def places():
         for r in got:
             for t in r:
                 fit(table, t, most)
-    for r in rows("help", party):
-        for t in r:
-            fill("item help", t, 24, 4)
+    soup = re.findall(STR, re.search(r"soup = \{(.*?)\};", party).group(1))
+    for r, end in zip(rows("help", party), soup):
+        for i, t in enumerate(r):
+            fill("item help", t + " " + end if i == 5 else t, 24, 4)        # Item.Soup: Items.Help puts the two together
     for r in rows("toolNames", quest):
         for t in r:
             fit("tool", t, 21)
@@ -160,7 +161,7 @@ def places():
     hint = hint[:hint.index("\n        }\n")]
     for t in re.findall(STR, hint):
         fill("hint", t, 57, 2)
-    for m in re.finditer(r"new FoeInfo\(%s, %s, %s," % (STR, STR, STR), source("People.cs")):
+    for m in re.finditer(r"new FoeInfo\(%s, %s, %s," % (STR, STR, STR), source("People.cs", "Folk.cs")):
         for t in m.groups():
             fit("foe", t, 24)
     cast, width = source("Cast.cs"), 0

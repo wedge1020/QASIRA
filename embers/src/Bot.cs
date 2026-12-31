@@ -22,6 +22,10 @@ namespace Qasira
 #if T_BOT
     public static class Bot
     {
+        /// Asked at the ending: whoever gets there has beaten them all.
+        public static bool MetEveryGuardian() =>
+            Party.Is(Flag.ShadeBeaten) && Party.Is(Flag.WardenBeaten) && Party.Is(Flag.RootYielded) && Party.Is(Flag.VeilBeaten) && Party.Is(Flag.BeastCalm);
+
         public static bool[] Held = new bool[16], Was = new bool[16];
         static int frame, idle, lastMark = -1, tries;
         static readonly Dictionary<string, int> doneAt = new Dictionary<string, int>();   // a map: the progress when nothing was left there

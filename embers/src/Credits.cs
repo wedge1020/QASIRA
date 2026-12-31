@@ -117,6 +117,13 @@ namespace Qasira
             "Merci d'avoir joué.",
         };
 
+        /// What burns in the title picture behind the roll: the Lamp's tower over the gate.
+        public static void Lights()
+        {
+            Gfx.Glow(320, 148, 1.3f + (Game.Frame / 5 % 3) * 0.05f, 0xFF40A0F0);
+            Gfx.Glow(320, 148, 4f, 0xFF204060);
+        }
+
         /// The lines in the language being played.
         public static string[] Lines => Now == 0 ? en : Now == 1 ? es : fr;
     }

@@ -40,6 +40,9 @@ namespace Qasira
             Video.SelectRegion(CastPort + p - 40);
         }
 
+        /// The face on a page of the menu: the ordinary portrait, a little smaller.
+        public static void MenuPortrait(Hero h, int x, int y) { PortraitZoom(h.Portrait, x, y, 0.81f); }
+
         /// Tool 16: a flame, carried.
         static void OwnTool(int i, int x, int y) => Ui(Ember + (Game.Frame / 8 & 1), x, y);
     }

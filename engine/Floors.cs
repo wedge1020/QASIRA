@@ -1,8 +1,7 @@
 // Floors.cs -- the map page inside a labyrinth: the floor one stands on, as far as it has been seen, with its stairs and
-// ways out, shut doors, chests and lanterns. The town and the dunes have a page too, drawn from the map itself: this
-// story has no painted map of the land yet (QASIRA's Atlas.cs).
-//   What was seen is kept tile by tile, for each floor of All, and in the save (0x5145). A new labyrinth goes at the end of
-// All, its floors from the way in to the deepest, and its floors must fit in 64 by 48 tiles.
+// ways out, shut doors, chests and lanterns. A game's own src/Atlas.cs opens it.
+//   What was seen is kept tile by tile, for each floor of All (a game's own src/Lands.cs), and in the save. A new labyrinth goes at
+// the end of All, its floors from the way in to the deepest, and its floors must fit in 64 by 48 tiles.
 using System;
 using System.Collections.Generic;
 using Vircon32;
@@ -10,11 +9,9 @@ using static Qasira.Lang;
 
 namespace Qasira
 {
-    public static class Floors
+    public static partial class Floors
     {
         /// Saves keep a floor by its place here: only ever append.
-        public static readonly string[] All = { "town", "dunes", "cellar", "cellar2", "road", "court", "star1", "star2", "startop",
-            "hills", "mine", "galleries", "vein", "wood", "heart" };
         const int Wide = 64, High = 48, Words = Wide * High / 32;
         static int[] seen = new int[0];
 
@@ -144,13 +141,14 @@ namespace Qasira
             return false;
         }
 
+        // a roof or a house wall: a stamp of tiles three wide, two rows of the sheet high
         static bool House(int t, int first) => (t / 32 == first / 32 || t / 32 == first / 32 + 1) && t % 32 >= first % 32 && t % 32 < first % 32 + 3;
 
         static int Tone(Area a, int i)
         {
-            bool wood = a.Dungeon < 0 && a.Ground[i] >= T.GRASS_A && a.Ground[i] < T.GRASS_A + 16;
             int d = a.Deco[i];
             if (a.Dungeon < 0 && a.Solid[i] && d >= 0 && (House(d, T.ROOF) || House(d, T.ROOF2) || House(d, T.WALL))) return Color.RGB(168, 92, 70);
+            bool wood = a.Dungeon < 0 && a.Ground[i] >= T.GRASS_A && a.Ground[i] < T.GRASS_A + 16;
             if (a.Wall[i]) return wood ? Color.RGB(38, 74, 52) : Color.RGB(98, 70, 62);
             if (a.Water[i]) return Color.RGB(62, 104, 150);
             if (a.Deco[i] == T.LIGHTB) return Color.RGB(110, 220, 240);
@@ -169,8 +167,6 @@ namespace Qasira
             left = 266 - map.W * size / 2;
             top = 176 - map.H * size / 2;
             hereX = (int)f.Player.X / 32; hereY = (int)(f.Player.Y - 4) / 32;
-            at = 0;
-            strips.Clear(); marks.Clear(); ways.Clear();
             for (int y = 0; y < map.H; y++) {
                 int from = 0, tone = 0;
                 for (int x = 0; x <= map.W; x++) {
@@ -196,7 +192,7 @@ namespace Qasira
         static void Mark(int x, int y, int what) { marks.Add(x); marks.Add(y); marks.Add(what); }
 
         /// Does it lead back towards the open air? (All has the floors from the way in to the deepest)
-        static bool Back(Warp w) => map.Dungeon >= 0 && Array.IndexOf(All, w.To) < floorNo;
+        static bool Back(Warp w) => Graded(map) && Array.IndexOf(All, w.To) < floorNo;
 
         public static void Update() { at = Pad.Move(at, ways.Count + 1, 1); }
 
@@ -206,13 +202,6 @@ namespace Qasira
                     what == Goods ? Color.RGB(240, 150, 40) : Color.RGB(110, 220, 240);
             Video.FillRect(x - r - 1, y - r - 1, r * 2 + 3, r * 2 + 3, Color.RGB(30, 16, 20));
             Video.FillRect(x - r, y - r, r * 2 + 1, r * 2 + 1, c);
-        }
-
-        static void You(int x, int y)
-        {
-            int r = 3 + (Game.Frame / 16 & 1);
-            Video.FillRect(x - r - 1, y - r - 1, r * 2 + 3, r * 2 + 3, Color.RGB(30, 16, 20));
-            Video.FillRect(x - r, y - r, r * 2 + 1, r * 2 + 1, Color.White);
         }
 
         static int MidX(int x) => left + x * size + size / 2;
@@ -230,14 +219,14 @@ namespace Qasira
                 Warp w = ways[at - 1];
                 Gfx.UiZoom(Gfx.Arrow, MidX(w.X + w.W / 2), MidY(w.Y + w.H / 2) - 6, 0.6f, 0.6f);
             }
-            if (hereY >= 0) You(MidX(hereX), MidY(hereY));
-            You(538, 84);
-            Gfx.Text(550, 74, Tr("you", "tú", "vous"), Gfx.Dim);
+            if (hereY >= 0) Atlas.Here(MidX(hereX), MidY(hereY));
+            Atlas.Legend(74, Tr("you", "tú", "vous"));
             Key(WayOut, 100, Tr("out", "salida", "sortie"));
             Key(Way, 124, Tr("on", "sigue", "suite"));
             Key(Bars, 148, Tr("shut", "reja", "fermé"));
             Key(Goods, 172, Tr("chest", "cofre", "coffre"));
             Key(Lantern, 196, Tr("lamp", "farol", "lampe"));
+            if (Atlas.Land) Gfx.Text(532, 240, Tr("A: land", "A: mapa", "A: carte"), Gfx.GoldInk);
             if (at > 0 && at <= ways.Count) {
                 Warp w = ways[at - 1];
                 Gfx.Text(34, 308, (Back(w) ? Tr("Way out, to: ", "Salida, hacia: ", "Sortie, vers ") : Tr("Way on, to: ", "Sigue hacia: ", "Suite, vers ")) + PlaceName(w.To), Gfx.GoldInk);
@@ -251,28 +240,26 @@ namespace Qasira
             Dot(538, y + 10, what, what == Way || what == WayOut ? 4 : 2);
             Gfx.Text(550, y, s, Gfx.Dim);
         }
-
-        static string PlaceName(string a) => a switch {
-            "workshop" => Tr("the workshop", "el taller", "l'atelier"),
-            "town" => "Nurabad",
-            "shop" => Tr("the shop", "la tienda", "la boutique"),
-            "dunes" => Tr("the dunes", "las dunas", "les dunes"),
-            "cellar" => Tr("the cellar", "el sótano", "la cave"),
-            "cellar2" => Tr("the deep cellar", "el sótano hondo", "la cave du fond"),
-            "road" => Tr("the King's road", "el camino del Rey", "la route du Roi"),
-            "court" => Tr("the King's house", "la casa del Rey", "la maison du Roi"),
-            "hall" => Tr("the long table", "la mesa larga", "la longue table"),
-            "star1" => Tr("the Star Tower", "la Torre de las Estrellas", "la Tour des Étoiles"),
-            "star2" => Tr("Sahar's landing", "el rellano de Sahar", "le palier de Sahar"),
-            "startop" => Tr("the clock of the sky", "el reloj del cielo", "l'horloge du ciel"),
-            "hills" => Tr("the Ironroot Hills", "Raíz de Hierro", "Racine-de-Fer"),
-            "mine" => Tr("the mine", "la mina", "la mine"),
-            "galleries" => Tr("the galleries", "las galerías", "les galeries"),
-            "vein" => Tr("the iron vein", "la veta de hierro", "le filon de fer"),
-            "wood" => Tr("the Whisperwood", "el Bosque Susurrante", "le Bois aux Murmures"),
-            "heart" => Tr("the heart of the wood", "el corazón del bosque", "le coeur du bois"),
-            _ => a
-        };
     }
 
+#if T_FLOORS
+    /// A test scene: every floor's page (Embers' tests/play.sh, floors).
+    public class FloorShow : Scene
+    {
+        int t = -1;
+        PauseMenu page;
+        public override void Update()
+        {
+            if (++t % 20 != 0) return;
+            if (t / 20 == Floors.All.Length) Debug.Stop($"{Floors.All.Length} floors are drawn");
+            string map = Floors.All[t / 20];
+            Area a = Area.Make(map);
+            if (a.W > 64 || a.H > 48) Debug.Stop($"{map} is too big for its map");
+            Floors.Reveal(map);
+            Warp w = a.Warps[0];
+            page = new PauseMenu(new Field(map, w.X, w.Y, Dir.Down), PauseMenu.MapPage);
+        }
+        public override void Draw() { page.Draw(); }
+    }
+#endif
 }

@@ -8,7 +8,7 @@ wants next, and where each change goes in the code.
 
 - **Where this is**: since the evening of 2026-12-24 the game lives in `embers/` of a repository it shares with its prequel, `kindling/`. Paths
   in this file are from `embers/`. `../engine` and `../shared` belong to both games: after a change there, run both games'
-  tests (`make check` at the top). What is still to be shared is in the repository's `README.md`, "Sharing the engine".
+  tests (`make check` at the top). How the shared classes are halved is in the repository's `README.md`, "Sharing the engine".
 - **Attach** the newest archive of the game and of the tools: QASIRA, v32csharp (2026-12-30 or later), v32cc (2026-12-27 or later), v32as, v32opt, v32sim. Unpack
   them side by side (`v32csharp`, `v32cc` ... next to the `QASIRA` folder); `make` in each tool, then put their `bin` folders in `PATH`. v32as needs `flex` to build: without
   network, the source in the v32tools archive (`deps`) builds one.
@@ -42,7 +42,7 @@ Done on 2026-12-21 (each with its tests, all in this archive):
   Since 2026-12-26 the Options page lists its keys only while something is plugged into that port (the author's wish); a v32kbd does not say what it is, so a plain gamepad there counts too.
   The author counts ports from 1, as DesktopEmulator labels them: "port 3 (of 4)" is v32sim's port 2.
 - **Opening vignette**: five illustrated pages after New Game, English and Spanish, 16 s a page once the text is
-  typed; START skips (`src/Vignette.cs`). The story text was a first draft for the author to shape.
+  typed; START skips (`src/Opening.cs`, shown by `../engine/Vignette.cs`). The story text was a first draft for the author to shape.
 - **Chapters**: a list on the title with twenty-one start points (in every cartridge since 2026-12-24; `CHAPTERS=1` is gone)
   (`src/Chapters.cs`, `src/ChapterWalks.cs`). Chapter gear goes up one step every three levels, and the party gets all the gold; the author
   chose to keep it that way.
@@ -142,25 +142,25 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 | `../engine/Checkpoint.cs` | where the party goes on after Continue, a defeat or the bell |
 | `../engine/Stage.cs` | where a battle is fought: the ground, everybody's place, the camera; `../engine/Places.cs` is its test |
 | `../engine/Slots.cs` | the four save slots, and the page that picks one (`SlotMenu`) |
-| `src/Field.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
-| `src/Area.cs` | the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
+| `../engine/Field.cs`, `src/Walks.cs` | walking, followers' trail, the sabre (A) and rod (X), riding Tik on water, pushing, warps, field drawing |
+| `../engine/Area.cs`, `src/Lands.cs` | the list of maps, their titles; the map base: ground kinds, props (rocks, thorns, blocks, plates, locks, gates, tablets, posts), save lanterns (`SaveLamp`), visible map edges (`Edge`), the letter maps of labyrinths (`Letters`) |
 | `src/Maps.cs` | town, rooms (inn/shop/guild, shared by Reedhaven), dunes, cistern, deep |
 | `src/World.cs` | canyon, tower, orrery, marsh, shrine, pool, palace, sun throne |
 | `src/Story.cs`, `src/Quest.cs` | scripts (C# iterators: `yield return` a frame count, `Wait.Talk`, `Wait.Walk`, `Wait.Fade`); `Quest.Hint()` is the Tools page's "what next" |
-| `src/Battle.cs` | battles on the field map, techs, guardians' tricks, victory and defeat |
-| `src/People.cs` | actors, NPCs, foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
-| `src/Party.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3, the Shade 4), items, gear, techs, flags, difficulty, saving (`Version = 0x5147`) |
-| `src/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
+| `../engine/Battle.cs`, `src/Fights.cs` | battles on the field map, techs, guardians' tricks, victory and defeat |
+| `../engine/People.cs`, `src/Folk.cs` | actors, NPCs; foes and their data (`FoeInfo`, `Sheet`, `Row`, `Tint`, `Trick`) |
+| `../engine/Party.cs`, `src/Heroes.cs` | heroes (Rafi 0, Noor 1, Tik 2, Samira 3, the Shade 4), items, gear, techs, flags, difficulty, saving (`Version = 0x5147`; `LayoutOf` says what each older version holds) |
+| `../engine/Scenes.cs` | title, difficulty choice, pause pages, shops, ending |
 | `../engine/Dialog.cs` | text boxes with portraits, paged by whole sentences (`Wrap`); `Tr(en, es, fr)` everywhere for the three languages (`../engine/Lang.cs`) |
 | `src/Credits.cs` | the end credits (`EndScene` in Scenes.cs rolls them): a line each, in three languages; a line that begins with `*` is a gold heading; no count to keep in step |
 | `src/Cast.cs` | the cast, between the ending and the credits: heroes, friends, foes, guardians, each with a name and a word |
 | `../engine/Keys.cs` | the v32kbd keyboard on the third gamepad port (`Keys.Port = 2`): its keys become the pad's buttons for `In` (Bot.cs) and `Pad` (Main.cs); the key list on the Options page |
-| `src/Vignette.cs` | the opening vignette before New Game; its pictures are `art/vignette.py` (gfx/story.png) |
+| `../engine/Vignette.cs`, `src/Opening.cs` | the opening vignette before New Game; its pictures are `art/vignette.py` (gfx/story.png) |
 | `src/Chapters.cs` | the chapters, and the solver that walks the maps (world test, chapters) |
 | `src/Act2.cs` | the second act: Samira's rest, Homecoming, the graveyard, the wilds, the Ironroot Hills and Mine (three floors), the Whisperwood; its scripts first, then its maps |
 | `src/Qamar.cs` | the wick: the Salt, Qamar, the House of Looms; its scripts first, then its maps |
 | `src/Sea.cs` | the oil and the ending: the Shade's lamp, the far shore, Marsa, the Drowned Stair, the Black Water, the bed of the sea; its scripts first, then its maps |
-| `src/Floors.cs` | the map page inside a labyrinth |
+| `../engine/Floors.cs` | the map page inside a labyrinth |
 | `src/Atlas.cs` | the map page: where each open map lies in the land, what has been seen, the marks |
 | `src/ChapterWalks.cs` | made by `tools/chapterwalks.sh`: what the maps before each chapter have opened, so a chapter starts at once; the `chapters` test says when to run it again |
 | `art/*.py` | the code that drew the first pictures; it writes to `obj/art/` only (`art/handmade.py`): `make_tiles.py` (tiles.png, title.png, `../engine/TileIndex.cs`), `make_sprites.py` (actors.png, ui.png, `../engine/SpriteIndex.cs`), `make_sprites2.py` (actors2.png, `../engine/SpriteIndex2.cs`), `make_glow.py`, `vignette.py` (story.png). The pictures in `gfx/` are now the author's, not these scripts' |
@@ -168,7 +168,7 @@ curly quotes, and no `oe` in one letter (it prints as nothing: French writes "co
 
 Rules that matter when you add content:
 
-- **Flags** (`enum Flag` in Party.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95, `French` is 124
+- **Flags** (`enum Flag` in Heroes.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95, `French` is 124
   (neither: English; `Party.IsLanguage` knows both);
   the second act's flags start at 96 (`LampFailed` ... `WickHome`, 123), the oil's at 128 (`ShadeLamp` ... `OneRests`, 144), and `Party.FlagCount = 160` leaves room
   for 125 to 127 and 145 to 159 (then: a new save version). Loops over the flags go to `FlagCount` and skip the language (Bot.Progress, Chapters.Record).
@@ -300,7 +300,7 @@ pose for the fallen (48x36, in the place of the last two cells of a row) and, mo
   player swings the axe at it (`Act2.CutBranch`). Asking the tree where to cut earns some honey.
 - **The Whisperwood's chests** could all be reached, but three of them are seen long before the way round to them is found. Each has a
   short cut now, through one piece of heartwood.
-- **Labyrinth maps** (`src/Floors.cs`): in a labyrinth the map page shows that floor, as far as it was seen, with the ways out and
+- **Labyrinth maps** (`../engine/Floors.cs`): in a labyrinth the map page shows that floor, as far as it was seen, with the ways out and
   on, shut doors, chests and lanterns; A goes to the whole land and back. Kept in the save (0x5145). A new labyrinth: append its
   floors to `Floors.All` and name them in `PlaceName`.
 
@@ -353,7 +353,7 @@ The author asked for the wick next, with a need to become a Magician, and more p
 has seen is kept in cells of 2 by 2 tiles and saved; the rest is bare parchment. A star marks where the story goes
 next (`Goals`, beside `Quest.Hint`) once that spot has been seen; until then a question mark stands just past the last
 known ground in its direction. Small coins are errands. Up and down pick the known places and name them. Labyrinths
-are not drawn there, only their ways in (the Whisperwood, being open, is); each floor has a map of its own, see `src/Floors.cs`.
+are not drawn there, only their ways in (the Whisperwood, being open, is); each floor has a map of its own, see `../engine/Floors.cs`.
 
 ## The oil and the ending (`src/Sea.cs`, 2026-12-24)
 
@@ -449,7 +449,7 @@ lanterns had moved since. Wrong were: the cistern on Normal (past the bronze gat
 - `Party.Info(slot)` reads what the page shows. It counts places from the start of the save, as `Party.Save` writes them: change both together.
 - The tests `slots`, `slotpage` and `slottitle`, in both games. `bot_saves` (Kindling: `bot_es`, `bot_fr`) writes to the four in turn.
 
-**The flicker** (2026-12-26; the author saw it on Kindling's King's Road, and found the cause; both games, `src/Floors.cs`): what the map page keeps of the
+**The flicker** (2026-12-26; the author saw it on Kindling's King's Road, and found the cause; both games, `../engine/Floors.cs`): what the map page keeps of the
   floors was looked up all at once every 16 frames, which took up to 228000 of a frame's 250000 cycles in the open. The frame ended before it was drawn, and the
   treetops and the HUD were missing from it. Now `Floors.Watch`, called every frame, looks at 12 tiles a time (under 21000 cycles, on every floor of both games); `Floors.Look`, all at once,
   is only for coming into a map. The `look` test measures every floor. Average CPU hides such a thing: look at v32sim's `--frame-stats` for frames that end in `b`, or v32emu's "missed WAIT".
@@ -495,7 +495,8 @@ has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32cshar
   which goes on while the screen gets dark, divided by the number of those left on stage: 0. Only START, which leaves in the middle, got past it. The `cast` test
   stopped one step before; now it goes on until the credits are on the screen.
 - **The spark and packs**: X at a pack begins a battle on Easy only (`Field.StartFight`, `fromRod`). On Normal and Hard the spark goes out in a puff of smoke. Lone beasts take
-  its harm as before, on every difficulty. Test: `boss_rod_packs`. (Kindling's rod never begins one.)
+  its harm as before, on every difficulty. Test: `boss_rod_packs`. (In Kindling the spark begins one on every difficulty, as it always has: `SparkBegins` in each game's `src/Walks.cs`.
+  An earlier version of this note said the opposite.)
 - **The ending's scenes** (`Sea.Finale`) were joined by a door's quick fade. Between two of them there is now a page (`Sea.Between`, `Interlude` in `Vignette.cs`; `Field.Curtain`): one of the
   opening's pictures, with what happened in the meantime, between slow fades (`Game.Slow`; every other fade is as fast as it was). One song goes on
   through all of it (`Field.OneSong`). The scene in the square begins at the Lamp, Samira comes into Qamar on foot, and the feast has a last line. The words are Claude's draft.
@@ -507,11 +508,26 @@ has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32cshar
   white there is no ground and no sky at all (`Field.White`) until Rafi sees the wall. `-DT_SEA -DT_SHORE` starts there.
 - From the author, the same day: a portrait for Marsa's innkeeper (`Gfx.MarsaKeeperPortrait`, (400, 192) in `ui.png`).
 
+## One engine (2026-12-31)
+
+Step 4 of "Sharing the engine" (the repository's `README.md`, which has the table of the halves). `Scenes`, `Floors`, `Field`, `Area`, `Battle`, `People`, `Vignette`
+and `Party` were in each game's `src/` and are now in `../engine/`, once; what belongs to a game is in `src/Heroes.cs`, `Fights.cs`, `Walks.cs`, `Folk.cs`, `Lands.cs` and
+`Opening.cs`. Neither game was meant to play differently, and the saves are the same.
+
+- **Differences that are choices** stayed, each in its game's half: whether the rod's spark begins a battle (`SparkBegins`), the battle songs, who gets a class's gifts (`Hero.Sparks`, `Fierce`, `Kind`).
+- **What Kindling got from Embers**, because it was only a newer version of the same thing: a cut at a guardian lets it speak first where the map has words for it; long whispers keep clear of the
+  screen's edges; the list of chapters looks as Embers' does and remembers where it stood. Unused in Kindling so far: the foe that nobody can hurt (`FoeInfo.Calm`), the dark techs, `Lamp.Shadow`.
+- **A new thing for one game only** goes in that game's half. If the engine has to ask for it, the other game needs the member too, if only to answer "no".
+- `tests/textcheck.py` reads both halves (`source("Party.cs", "Heroes.cs")`).
+
+- **Number One's scene in Marsa** (`Sea.TikDecides`; the author met it on 2026-12-31) also began on the harbour's floor, south of the walls round the stair: `Marsa.Step` asked how
+  far south the party stood, and not whether it was past the walls. Fixed; test `sea_behind`.
+
 ## The expansion the author wanted (all done)
 
 Story (the author's idea, to be shaped further with them):
 
-1. **Opening vignette** (done 2026-12-21, `src/Vignette.cs`), before the first scene: the story of the lamps of Qasira, told in a few illustrated screens.
+1. **Opening vignette** (done 2026-12-21, `src/Opening.cs`), before the first scene: the story of the lamps of Qasira, told in a few illustrated screens.
 2. Once the embers are recovered, the lamps still can't be lit. The embers were away from their lamps too long, and
    tending the Shade's needs used up the supplies, so new wick, kindling and oil are needed. The darkness goes on,
    creatures grow bolder, and villages put up defenses.
@@ -536,11 +552,10 @@ All of it is in the game now, items 1 to 7; item 8 is kept to in every line.
 
 ## Where to start next
 
-1. "Sharing the engine", step 4, in the repository's `README.md`: it waited for the author to play the ending, and he has (2026-12-31).
-2. Kindling could take his new pictures of 2026-12-25 over (the fallen pose, for Tik and the townspeople): ask him.
-3. His own pictures for the stand-ins, if he wants them.
-4. Perhaps darker maps as the second act goes on: only Marsa has barricades, and no map gets darker yet.
-5. The unchecked items below.
+1. Kindling could take his new pictures of 2026-12-25 over (the fallen pose, for Tik and the townspeople): ask him.
+2. His own pictures for the stand-ins, if he wants them.
+3. Perhaps darker maps as the second act goes on: only Marsa has barricades, and no map gets darker yet.
+4. The unchecked items below.
 
 ## Not yet checked by a person
 

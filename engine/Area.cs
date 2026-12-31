@@ -1,6 +1,7 @@
 // Area.cs -- a map: built in code from rooms, patches and stamps of tiles into three layers
 // (ground, things under the people, things over them) and a table of where one can walk. The
-// people, foes, chests and ways out that belong to it are lists the field works with.
+// people, foes, chests and ways out that belong to it are lists the field works with. The other half, src/Lands.cs, has a game's
+// own maps: their names, their titles and the classes that build them.
 using System;
 using System.Collections.Generic;
 using Vircon32;
@@ -32,12 +33,14 @@ namespace Qasira
         public int Order;                       // its turn, 1 and up; 0: any time
         // a spool: only a magician's spark turns it. One with a bridge weaves it, for good (Id: Party.IsDone)
         public bool Spool;
+        // a lamp that burns already: the Shade puts it out, and where its light was a bridge of dark holds, for good
+        public bool Shadow;
         public int Id = -1, BX, BY, BW, BH;
     }
 
     /// Fence: thorns that only Samira burns. Tree: heartwood, for the star-iron axe. Knot: cords that only a fighter
-    /// cuts. Stone: a road stone. Note: something to look at that has its picture already (a letter on a table).
-    /// (Knot and Stone are QASIRA's; nothing here uses them yet.)
+    /// cuts. Stone: a road stone, where Rafi changes his class. (Those three are Embers'.) Note: something to look at that has its
+    /// picture already (a letter on a table).
     public enum PropKind { Rock, Thorn, Block, Plate, Lock, Gate, Tablet, Door, Post, Fence, Tree, Knot, Stone, Note }
 
     /// A thing one can do something to: see Field.Act and Area.Remove.
@@ -60,11 +63,6 @@ namespace Qasira
 
     public abstract partial class Area
     {
-        /// Saves keep an area by its place here: only ever append.
-        public static readonly string[] Names = { "workshop", "town", "shop", "dunes", "cellar", "cellar2",
-            "road", "court", "hall", "star1", "star2", "startop",
-            "hills", "mine", "galleries", "vein", "wood", "heart",
-        };
         public static int IndexOf(string name)
         {
             int i = Array.IndexOf(Names, name);
@@ -72,53 +70,10 @@ namespace Qasira
             return i;
         }
 
-        /// What a map is called. (Here, and not in its Build: the page of the save slots names maps without making them, which takes
-        /// up to ten frames.)
-        public static string TitleOf(string name) => name switch {
-            "workshop" => Tr("The Lampwrights' Workshop", "El Taller de los Lampareros", "L'Atelier des Lampistes"),
-            "town" => Tr("Nurabad, a Small Town", "Nurabad, un Pueblo Pequeño", "Nurabad, un Petit Bourg"),
-            "shop" => Tr("Hadi's, Nearly Everything", "Casa Hadi, Casi de Todo", "Chez Hadi, Presque Tout"),
-            "dunes" => Tr("The Near Dunes", "Las Dunas Cercanas", "Les Dunes Proches"),
-            "cellar" => Tr("The Cellar", "El Sótano", "La Cave"),
-            "cellar2" => Tr("The Deep Cellar", "El Sótano Hondo", "La Cave du Fond"),
-            "road" => Tr("The King's Road", "El Camino del Rey", "La Route du Roi"),
-            "court" => Tr("The King's House", "La Casa del Rey", "La Maison du Roi"),
-            "hall" => Tr("The Long Table", "La Mesa Larga", "La Longue Table"),
-            "star1" => Tr("The Star Tower", "La Torre de las Estrellas", "La Tour des Étoiles"),
-            "star2" => Tr("Sahar's Landing", "El Rellano de Sahar", "Le Palier de Sahar"),
-            "startop" => Tr("The Clock of the Sky", "El Reloj del Cielo", "L'Horloge du Ciel"),
-            "hills" => Tr("The Ironroot Hills", "Las Colinas de Raíz de Hierro", "Les Collines de Racine-de-Fer"),
-            "mine" => Tr("The Ironroot Mine", "La Mina de Raíz de Hierro", "La Mine de Racine-de-Fer"),
-            "galleries" => Tr("The Long Galleries", "Las Galerías Largas", "Les Longues Galeries"),
-            "vein" => Tr("The Iron Vein", "La Veta de Hierro", "Le Filon de Fer"),
-            "wood" => Tr("The Whisperwood", "El Bosque Susurrante", "Le Bois aux Murmures"),
-            "heart" => Tr("The Heart of the Wood", "El Corazón del Bosque", "Le Coeur du Bois"),
-            _ => throw new ArgumentException("There is no area called " + name)
-        };
 
         public static Area Make(string name)
         {
-            Area a = name switch {
-                "workshop" => new Workshop(),
-                "town" => new Town(),
-                "shop" => new Shop(),
-                "dunes" => new Dunes(),
-                "cellar" => new Cellar(),
-                "cellar2" => new Cellar2(),
-                "road" => new Road(),
-                "court" => new Court(),
-                "hall" => new Hall(),
-                "star1" => new Star1(),
-                "star2" => new Star2(),
-                "startop" => new StarTop(),
-                "hills" => new Hills(),
-                "mine" => new Mine(),
-                "galleries" => new Galleries(),
-                "vein" => new Vein(),
-                "wood" => new Wood(),
-                "heart" => new Heart(),
-                _ => throw new ArgumentException("There is no area called " + name)
-            };
+            Area a = Of(name);
             a.Name = name;
             a.Title = TitleOf(name);
             a.Build();
@@ -136,8 +91,9 @@ namespace Qasira
         public bool[] Solid;
         public bool[] Wall;                     // a wall, a cliff or a wood, for the map page (Floors.cs)
         public bool[] Water;                    // solid, but Tik can carry the party over it
-        public Tone Song = Music.hearths;
+        public Tone Song = HomeSong;
         public int Tint = Color.White;
+        public int Glare, GlareEast;            // light that the ground throws back (Field.Shine), at the map's west end and its east end
         public bool Wild;                       // foes about: the sabre and the rod may be used
         public bool Dark;                       // light pools show
         public List<Npc> Npcs = new List<Npc>();
@@ -171,13 +127,20 @@ namespace Qasira
         public virtual IEnumerator<int> PlatesDone() => OpenGates('o');
         /// A battle with this pack was won.
         public virtual IEnumerator<int> PackDone(int pack) => OpenGates((char)('0' + pack));
+        public IEnumerator<int> OpenPack(int pack) => OpenGates((char)('0' + pack));
         /// What this map does when one of its things is looked at; null: what everybody does (Quest.Touch).
         public virtual IEnumerator<int> Look(Prop p) => null;
-        public IEnumerator<int> OpenPack(int pack) => OpenGates((char)('0' + pack));
         /// Do this map's spools answer to a magician now?
         public virtual bool SpoolsTurn => true;
+        /// Too deep for light: the rod gives none.
+        public bool NoLight;
         /// The boss lets the party come near.
+        public virtual bool CanFightBoss(Actor player) => true;
+        protected bool BeyondBossGate(Actor player, int x, int y) =>
+            player.Y < y * 32 && !Solid[y * W + x];
         public virtual IEnumerator<int> BossSpeaks(Foe boss) => null;
+        /// Something of this map's own that stands among the people, and is drawn before or behind them; null: nothing.
+        public virtual Actor Tall(int tint) => null;
 
         // ---- building
         protected void Size(int w, int h, char fill)
@@ -263,11 +226,49 @@ namespace Qasira
             int i = y * W + x;
             Solid[i] = true;
             if (Deco[i] >= 0) return;
-            bool up = At(x, y - 1) == 'T', right = At(x + 1, y) == 'T', left = At(x - 1, y) == 'T';
             if (At(x, y + 1) != 'T') { Deco[i] = T.TRUNKS + h % 4; return; }
-            int m = (up ? 1 : 0) | (right ? 2 : 0) | 4 | (left ? 8 : 0);
-            Deco[i] = m == 15 && h % 3 != 0 ? T.LEAVES + h / 3 % 3 : T.TREES_A + m;
+            int m = (At(x, y - 1) == 'T' ? 1 : 0) | (At(x + 1, y) == 'T' ? 2 : 0) |
+                    4 | (At(x - 1, y) == 'T' ? 8 : 0);
+            Deco[i] = CrownTile(m, h);
         }
+
+        bool HasCrown(bool[] caps, int x, int y) =>
+            At(x, y) == 'T' || (x >= 0 && x < W && y >= 0 && y < H && caps[y * W + x]);
+
+        static int CrownTile(int mask, int h) =>
+            mask == 15 && h % 3 != 0 ? T.LEAVES + h / 3 % 3 : T.TREES_A + mask;
+
+        // A trunk above a new crown does not connect to its upper edge.
+        int CrownWithCaps(int x, int y, bool[] caps) =>
+            CrownTile((!caps[y * W + x] && HasCrown(caps, x, y - 1) ? 1 : 0) | (HasCrown(caps, x + 1, y) ? 2 : 0) |
+                      4 | (HasCrown(caps, x - 1, y) ? 8 : 0), Hash(x, y));
+
+        /// A single row of trunks needs a crown above it.
+        void CapTreeTips()
+        {
+            var caps = new bool[W * H];
+            for (int y = 0; y + 1 < H; y++, Game.Breathe())
+                for (int x = 0; x < W; x++) {
+                    int at = y * W + x;
+                    int trunk = Deco[at + W];
+                    if (cells[at] == '"' && !Solid[at] && Deco[at] < 0 && Over[at] < 0 &&
+                        cells[at + W] == 'T' && trunk >= T.TRUNKS && trunk < T.TRUNKS + 4)
+                        caps[at] = true;
+                }
+
+            for (int y = 0; y < H; y++, Game.Breathe())
+                for (int x = 0; x < W; x++) {
+                    int at = y * W + x;
+                    if (caps[at]) {
+                        PutOver(at, CrownWithCaps(x, y, caps), y + 2);
+                        Solid[at] = true;
+                    }
+                    else if (Deco[at] >= T.TREES_A && Deco[at] < T.TRUNKS)
+                        Deco[at] = CrownWithCaps(x, y, caps);
+                }
+        }
+
+        protected virtual bool CapCanopy => false;
 
         /// Turns the kinds of ground into tiles: 'T' a wood, '.' sand, ',' paving, '"' grass, '~' water, '^' a
         /// plateau (its cliff face takes the two rows below), '_' dungeon floor, '=' dark water, '#'
@@ -323,6 +324,7 @@ namespace Qasira
                         Solid[i] = Wall[i] = true;
                     }
                 }
+            if (CapCanopy) CapTreeTips();
             cells = null;                       // the tiles are all the game needs now
         }
 
@@ -470,6 +472,33 @@ namespace Qasira
             return l;
         }
 
+        /// A lamp that keeps a way shut: put out, it leaves a bridge of dark over a drop.
+        protected Lamp AddShadow(int x, int y, int id, int bx, int by, int bw, int bh)
+        {
+            var l = new Lamp { X = x, Y = y, Shadow = true, Lit = true, Id = id, BX = bx, BY = by, BW = bw, BH = bh };
+            Lamps.Add(l);
+            Put(T.BRAZ_L, x, y);
+            Lights.Add(new Light(x * 32 + 16, y * 32 + 8, 2.2f, 0xFF184470));
+            return l;
+        }
+
+        /// The Shade drinks a lamp's light.
+        public void Snuff(Lamp l)
+        {
+            l.Lit = false;
+            Party.SetDone(l.Id);
+            Deco[l.Y * W + l.X] = T.BRAZ;
+            for (int i = Lights.Count - 1; i >= 0; i--) if (Lights[i].X == l.X * 32 + 16 && Lights[i].Y == l.Y * 32 + 8) Lights.RemoveAt(i);
+            for (int y = l.BY; y < l.BY + l.BH; y++)
+                for (int x = l.BX; x < l.BX + l.BW; x++) { Deco[y * W + x] = T.SHADEB; Solid[y * W + x] = false; }
+        }
+
+        // the lamps put out before
+        protected void Darks()
+        {
+            foreach (Lamp l in Lamps) if (l.Shadow && Party.IsDone(l.Id)) Snuff(l);
+        }
+
         // when the ground is there (Painted): the bridges woven before
         protected void Bridges()
         {
@@ -530,14 +559,14 @@ namespace Qasira
                 }
         }
 
+        /// Is this tile a way out?
+        public bool WayOut(int x, int y) => AtWarp(x, y);
+
         bool AtWarp(int x, int y)
         {
             foreach (Warp w in Warps) if (x >= w.X && y >= w.Y && x < w.X + w.W && y < w.Y + w.H) return true;
             return false;
         }
-
-        /// Is this tile a way out? Nobody is put on one in a battle (Battle.Place).
-        public bool WayOut(int x, int y) => AtWarp(x, y);
 
         bool Dry(int px, int py)
         {
@@ -697,7 +726,7 @@ namespace Qasira
 
         /// A map from rows of letters: the kinds of ground of Paint, and things on `floor`:
         /// t torch, I pillar, u rubble, r rock, s jackal, k cobra, O obelisk, q reeds, w lily, p palm, m mangrove;
-        /// K knot, Z road stone, P spool, x lampflax, : salt; a blank is a drop; T a wood; H heartwood, a mushrooms that glow, e flowers;
+        /// D a lamp for the Shade to put out; K knot, Z road stone, P spool, x lampflax, : salt; a blank is a drop; T a wood; H heartwood, a mushrooms that glow, e flowers;
         /// R cracked rock, X thorns, B block, o plate, L lock and G gate (two rows: l, g), b brazier, Y crystal,
         /// * tablet, C chest, S lantern, 1-9 packs of foes, f loners, n people, &lt; and &gt; stairs up and down.
         /// The lists say what each letter is, in reading order.
@@ -714,7 +743,7 @@ namespace Qasira
                     if ("#_.,\"~=^- T:".IndexOf(c) >= 0) cells[y * W + x] = c;
                 }
             }
-            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0, spool = 0;
+            int lamp = 0, gate = 0, tablet = 0, chest = 0, loner = 0, packed = 0, who = 0, stair = 0, spool = 0, dark = 0;
             for (int y = 0; y < H; y++, Game.Breathe()) {
                 string row = rows[y];
                 for (int x = 0; x < W; x++) {
@@ -737,6 +766,7 @@ namespace Qasira
                     case 'K': AddProp(PropKind.Knot, x, y, nextId++); break;
                     case 'Z': AddProp(PropKind.Stone, x, y, 0); break;
                     case 'P': SpoolAt(spool++, x, y, nextId++); break;
+                    case 'D': ShadowAt(dark++, x, y, nextId++); break;
                     case 'x': Flat(T.FLAX, x, y, 1, 1); Lights.Add(new Light(x * 32 + 16, y * 32 + 12, 0.8f, 0xFF604818)); break;
                     case 'a': Put(T.MUSH, x, y); Lights.Add(new Light(x * 32 + 16, y * 32 + 18, 1.1f, 0xFF605820)); break;
                     case 'e': Flat(T.FLOWER, x, y, 1, 1); break;
@@ -787,6 +817,7 @@ namespace Qasira
         protected virtual void Person(int n, int x, int y) { }
         protected virtual void Stair(int n, int x, int y) { }
         protected virtual void SpoolAt(int n, int x, int y, int id) { }
+        protected virtual void ShadowAt(int n, int x, int y, int id) { }
 
         // the braziers burn already when the gate they open is open
         bool LampsStart()

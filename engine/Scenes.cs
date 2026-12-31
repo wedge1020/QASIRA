@@ -1,4 +1,5 @@
-// Scenes.cs -- the title, the pause menu, the shop, the ending.
+// Scenes.cs -- the title, the pause menu, the shop and the credits of both games. What they show of one game comes from its own
+// Chapters (the title's list), Quest (the tools), Atlas (the map page), Credits, and the tables in src/Heroes.cs.
 using System;
 using System.Collections.Generic;
 using Vircon32;
@@ -15,9 +16,10 @@ namespace Qasira
         bool choosing;                          // New Game was picked: how hard?
         int level;
         static bool languageKnown;              // chosen here, or read from the saved game
+        int chapter = -1;                       // a chapter picked (a game's own Chapters.cs), -1: from the start
         const int Rows = 4, ChapterRow = 2, LanguageRow = 3;
         bool listing;                           // Chapters was picked: which one?
-        int chapter;
+        int pick;
 
         public override void Enter()
         {
@@ -42,18 +44,33 @@ namespace Qasira
                 if (Pad.Back) { choosing = false; Synth.Sfx(Music.cancel); return; }
                 if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
+                if (chapter >= 0) {
+                    // the walk through the maps before it takes some seconds in the last chapters: in the dark
+                    int n = chapter;
+                    Difficulty mode = (Difficulty)level;
+                    Game.Blink(() => {
+                        Game.Current = Chapters.Begin(n, mode);
+#if T_MENU
+                        // the test (tests/play.sh, menu): the text screen keeps what nothing draws over
+                        Console.WriteLine($"chapter {n} starts: {Chapters.Name(n)}, level {Party.All[0].Level}");
+                        while (true) Time.EndFrame();
+#endif
+                        Game.Current.Enter();
+                    });
+                    return;
+                }
                 Party.NewGame();
                 Party.Mode = (Difficulty)level;
-                if (chapter > 0) { int n = chapter; Game.Blink(() => { Game.Current = Chapters.Start(n); Game.Current.Enter(); }); }
-                else Game.Go(new VignetteScene());  // the story of the lamps, then the first scene
+                Game.Go(new VignetteScene());       // the opening's pictures, then the first scene
                 return;
             }
             if (listing) {
-                chapter = Pad.Move(chapter, Chapters.Count, 1);
+                pick = Pad.Move(pick, Chapters.Count, 1);
                 if (Pad.Back) { listing = false; Synth.Sfx(Music.cancel); return; }
                 if (!Pad.Ok) return;
                 Synth.Sfx(Music.confirm);
                 listing = false;
+                chapter = pick;
                 choosing = true;
                 level = 1;
                 return;
@@ -64,11 +81,15 @@ namespace Qasira
             if (at == 0) {
                 Synth.Sfx(Music.confirm);
                 choosing = true;
-                chapter = 0;
+                chapter = -1;
                 level = 1;
                 return;
             }
-            if (at == ChapterRow) { Synth.Sfx(Music.confirm); listing = true; chapter = 0; return; }
+            if (at == ChapterRow) {
+                Synth.Sfx(Music.confirm);
+                listing = true;
+                return;
+            }
             if (hasSave) { Synth.Sfx(Music.confirm); SlotMenu.Load(this); return; }
             // nothing to continue: why?
             try { Party.Load(0); }
@@ -102,10 +123,17 @@ namespace Qasira
                 return;
             }
             if (listing) {
-                int top = 341 - Chapters.Count * 22;
-                Gfx.Window(180, top - 11, 290, Chapters.Count * 22 + 20);
-                for (int i = 0; i < Chapters.Count; i++) Gfx.Text(222, top + i * 22, Chapters.Name(i), i == chapter ? Gfx.GoldInk : Gfx.Ink);
-                Gfx.Ui(Gfx.Hand, 216 + (Game.Frame / 12 & 1) * 2, top + 10 + chapter * 22);
+                const int Shown = 14;
+                int n = Math.Min(Chapters.Count, Shown), x = Chapters.ListX, top = 340 - n * 22, first = Math.Clamp(pick - Shown / 2, 0, Chapters.Count - n);
+                Gfx.Window(x, top - 12, Chapters.ListW, n * 22 + 18);
+                if (first > 0) Gfx.Text(x + Chapters.ListW - 20, top, "^", Gfx.GoldInk);
+                if (first + n < Chapters.Count) Gfx.UiZoom(Gfx.Arrow, x + Chapters.ListW - 16, top + n * 22 - 2, 0.6f, 0.6f);
+                for (int j = 0; j < n; j++) {
+                    int i = first + j;
+                    Gfx.Text(x + 44, top + j * 22, Chapters.Name(i), i == pick ? Gfx.GoldInk : Gfx.Ink);
+                    if (Chapters.LevelOf(i) > 0) Gfx.Text(x + 316, top + j * 22, $"{Tr("Lv", "Nv", "Nv")} {Chapters.LevelOf(i)}", Gfx.Dim);
+                }
+                Gfx.Ui(Gfx.Hand, x + 38 + (Game.Frame / 12 & 1) * 2, top + 10 + (pick - first) * 22);
                 return;
             }
             int y0 = 341 - Rows * 22;
@@ -136,7 +164,7 @@ namespace Qasira
         {
             field = f;
             this.page = page;
-            if (page == MapPage) Floors.Open(f);
+            if (page == MapPage) Atlas.Open(f);
         }
 
         public override bool Played => true;
@@ -154,14 +182,16 @@ namespace Qasira
                 page = (page + (Pad.Right ? 1 : Pages - 1)) % Pages;
                 at = scroll = 0;
                 Synth.Sfx(Music.cursor);
-                if (page == MapPage) Floors.Open(field);
+                if (page == MapPage) Atlas.Open(field);
                 return;
             }
-            if (page == MapPage) { Floors.Update(); return; }
+            if (page == MapPage) { Atlas.Update(); return; }
             if (page == ToolPage) {
-                int n = 0;
-                for (int i = 0; i < Quest.Tools.Length; i++) if (Quest.HasTool(i)) n++;
+                int n = 0, pick = -1;
+                for (int i = 0; i < Quest.Tools.Length; i++) if (Quest.HasTool(i)) { if (n == at) pick = i; n++; }
                 at = Pad.Move(at, n, 1);
+                IEnumerator<int> use = Pad.Ok && pick >= 0 ? Quest.UseTool(field, pick) : null;
+                if (use != null) { Game.Current = field; field.Run(use); }
                 return;
             }
             if (page == OptionPage) {
@@ -178,7 +208,7 @@ namespace Qasira
                     if (Party.Bag[at] > 0 && at == (int)Item.Bell) { RingBell(); return; }
                     if (Party.Bag[at] > 0 && at == (int)Item.Soup) {
                         Party.Bag[at]--;
-                        foreach (Hero h in Party.Members) if (h.Hp > 0) h.Heal(120, 0);
+                        Party.EatSoup();
                         Synth.Sfx(Music.heal);
                         return;
                     }
@@ -234,7 +264,7 @@ namespace Qasira
             }
             Gfx.Ui(Gfx.Coin, 552, 32);
             Gfx.Text(564, 22, $"{Party.Gold}", Gfx.GoldInk);
-            if (page == MapPage) { Floors.Draw(); return; }
+            if (page == MapPage) { Atlas.Draw(); return; }
             if (page == ToolPage) { DrawTools(); return; }
             if (page == OptionPage) { DrawOptions(); return; }
             if (page == GearPage) { DrawGear(); return; }
@@ -257,7 +287,7 @@ namespace Qasira
                 if (page == TechPage && i != who) continue;
                 if (page == TechPage) y = 60;
                 Gfx.Window(x, y, w, 94);
-                Gfx.PortraitZoom(h.Portrait, x + 8, y + 8, 0.81f);
+                Gfx.MenuPortrait(h, x + 8, y + 8);
                 int tx = x + 100;
                 Gfx.Text(tx, y + 10, h.Name, Gfx.GoldInk);
                 Gfx.Text(tx + 72, y + 10, h.Trade);
@@ -328,7 +358,7 @@ namespace Qasira
                 Hero h = Party.Members[i];
                 int y = 60 + i * 98;
                 Gfx.Window(16, y, 608, 94);
-                Gfx.PortraitZoom(h.Portrait, 24, y + 8, 0.81f);
+                Gfx.MenuPortrait(h, 24, y + 8);
                 Gfx.Ui(Gfx.Icon + (h.Mage ? 1 : 0), 114, y + 10);
                 Gfx.Text(136, y + 8, Items.Weapon(h, h.Weapon), Gfx.GoldInk);
                 Gfx.Text(330, y + 8, $"{Tr("Attack", "Ataque", "Attaque")} +{h.WeaponAttack}  {Tr("Magic", "Magia", "Magie")} +{h.WeaponMagic}");
@@ -489,8 +519,14 @@ namespace Qasira
         public override void Update()
         {
             t++;
+#if T_CAST
+            if (t == 60) { Console.WriteLine(CastScene.Bowed); while (true) Time.EndFrame(); }      // (only Embers has a cast)
+#endif
 #if T_AUTO
             Console.WriteLine("the ending was reached");
+#if T_BOT
+            if (!Bot.MetEveryGuardian()) Console.WriteLine("a guardian was never fought");      // a short cut past one is a bug
+#endif
 #if T_SAVES
             Console.WriteLine($"{Field.saves} saves, none failed, {MemoryCard.FreeWords()} words free");
 #endif
@@ -505,6 +541,7 @@ namespace Qasira
             Video.SelectTexture(TitleTex);
             Video.SelectRegion(0);
             Video.DrawRegionAt(0, 0);
+            Credits.Lights();
             Video.FillRect(0, 0, 640, 360, 0x60180A10);
             string[] lines = Credits.Lines;
             int up = Math.Min(t / 2, Roll);
@@ -517,7 +554,7 @@ namespace Qasira
                 }
             }
             if (t > Done) {
-                Gfx.Centered(320, 16, $"Samira: {Tr("level", "nivel", "niveau")} {Party.All[0].Level}    {Tr("time", "tiempo", "temps")} {Game.PlayTime()}", Gfx.Dim);
+                Gfx.Centered(320, 16, $"{Party.All[0].Name}: {Tr("level", "nivel", "niveau")} {Party.All[0].Level}    {Tr("time", "tiempo", "temps")} {Game.PlayTime()}", Gfx.Dim);
             }
         }
     }

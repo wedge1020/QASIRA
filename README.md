@@ -26,7 +26,7 @@ It plays the two `.v32z` files as they are committed, so after a change to a gam
 
 | | |
 |---|---|
-| `engine/` | the C# both games share: the frame loop, dialog, drawing, keyboard, languages, the four save slots, where a battle is fought, where things are in the pictures |
+| `engine/` | the C# both games share: the frame loop, dialog, drawing, keyboard, languages, the four save slots, walking, battles, menus, maps, the save file, where things are in the pictures |
 | `shared/` | the tools both share: the cartridge packer, the script that runs v32opt, the song previewer |
 | `embers/`, `kindling/` | each game's own `src`, `gfx`, `music`, `art`, `docs`, `tests` |
 
@@ -40,10 +40,24 @@ that game: its cartridge lines are in `src/Main.cs`, the pictures only it has in
 | 1 | one repository, a folder for each game | done, 2026-12-24 |
 | 2 | what was the same in both: `Keys`, `Lang`, `SpriteIndex`, `SpriteIndex2`, the three tools | done, 2026-12-24 |
 | 3 | what differed by a line or a few: `Dialog`, `TileIndex`, `Gfx`, the frame loop (`Game.cs`, out of `Main.cs`) | done, 2026-12-24 |
-| 4 | what has grown apart: `Scenes`, `Floors`, `Field`, `Area`, `Battle`, `People`, `Vignette`, `Party`. What belongs to one game (its heroes, foes and techs) is parted from the engine first | next: Embers' ending has been played (2026-12-31) |
+| 4 | what has grown apart: `Scenes`, `Floors`, `Field`, `Area`, `Battle`, `People`, `Vignette`, `Party`. What belongs to one game (its heroes, foes and techs) is parted from the engine first | done, 2026-12-31 |
 
-Until step 4, **a fix in one of those eight files has to be made in the other game's too**. Always each game's own: `Story`, `Maps`,
+So **a fix in `engine/` is a fix in both games**: run both games' tests after one (`make check` here). Always each game's own: `Story`, `Maps`,
 `Quest`, `Chapters`, `Credits`, `Debug`, `Bot`, the pictures and the songs.
+
+A class that both games have but fill differently is a `partial class` in two halves. What it does is in `engine/`; who, what and where is
+in the game's `src/`, and the engine calls it from there. Both games need every member that the engine asks for, if only to say "nothing":
+
+| `engine/` | the game's own half, `src/` | what is in that half |
+|---|---|---|
+| `Party.cs` | `Heroes.cs` | the heroes and their stats, techs, gear, the flags of the story (`Flag`), how the saves are laid out (`LayoutOf`) |
+| `Battle.cs` | `Fights.cs` | the battle songs, which foe has an end of its own, how a guardian fights |
+| `Field.cs` | `Walks.cs` | where home is, whether the rod's spark begins a battle, the first swim, what is ridden on water |
+| `People.cs` | `Folk.cs` | the townspeople's rows, the foes (`FoeKind`, `FoeInfo.Of`) |
+| `Area.cs`, `Floors.cs` | `Lands.cs` | the list of maps, their names, which ones have floors on the map page |
+| `Vignette.cs` | `Opening.cs` | the opening's texts, and the lights in its pictures |
+| `Gfx.cs` | `Pictures.cs` | the pictures only this game has |
+| `Scenes.cs` | (none) | asks `Chapters`, `Credits`, `Quest` and `Hero` |
 
 The story both games must agree on is in [embers/docs/PREQUEL.md](embers/docs/PREQUEL.md); Kindling's own is in
 [kindling/docs/STORY.md](kindling/docs/STORY.md).

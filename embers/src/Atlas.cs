@@ -195,6 +195,8 @@ namespace Qasira
             }
         }
 
+        /// Is there a map of the land to go over to, with A?
+        public const bool Land = true;
         static bool floor, indoors;             // the labyrinth's own map is shown; there is one
 
         public static void Update()
@@ -209,7 +211,7 @@ namespace Qasira
         {
             Video.SelectTexture(MapTex);
             Video.SelectRegion(2 + You);
-            Video.DrawRegionAt(x, y);
+            Video.DrawRegionAt(x, y - (Game.Frame / 12 & 1));
         }
         public static void Legend(int y, string s) { Mark(You, y, s); }
 

@@ -247,7 +247,8 @@ namespace Qasira
 
         public static IEnumerator<int> Inn(Field f, Npc keeper)
         {
-            int portrait = keeper.Row == Qamar.Weaver ? Gfx.QamarKeeperPortrait : PKeeper;
+            int portrait = f.Map.Name == "inn4" ? Gfx.MarsaKeeperPortrait
+                : keeper.Row == Qamar.Weaver ? Gfx.QamarKeeperPortrait : PKeeper;
             int price = 4 + Party.All[0].Level * 2;
             yield return Dialog.Ask(Tr("KEEPER", "POSADERA", "AUBERGISTE"), portrait,
                                     Lang.Fr ? $"{f.Map.Title}, bienvenue, mon petit ! Le lit et la soupe aux lentilles, c'est {price} roupies. Et si tu veux, je note ton histoire dans le livre de la maison." : Lang.Es ? $"¡Bienvenido a {f.Map.Title}, cielo! Cama y sopa de lentejas por {price} rupias. Y si quieres, anoto tu historia en el libro de la casa."

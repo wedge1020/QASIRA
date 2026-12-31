@@ -222,7 +222,7 @@ namespace Qasira
                                                         "Vous voyagez, à ce qu'on dit ! Si un jour vous passez l'eau, une certaine Salma fait pousser des figues bleues. Rapportez-m'en un cageot, vous ne le regretterez pas."));
                     break;
                 }
-                yield return Dialog.Say(who, -1, Tr("Figs! Melons! In this light you can't even see the bruises!", "¡Higos! ¡Melones! ¡Con esta luz ni se ven los golpes!",
+                yield return Dialog.Say(who, -1, Tr("Figs! Melons! In this light you can't even see the bruises!", "¡Higos! ¡Melones! ¡Con esta luz ni se les ven los arañazos!",
                                                     "Des figues ! Des melons ! Avec cette lumière, on ne voit même pas les coups !"));
                 break;
             case "driver":

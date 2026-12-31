@@ -22,9 +22,6 @@ namespace Qasira
         /// A lamp that can be put out (Lamp.Shadow) is touched: this story has none.
         IEnumerator<int> PutOut(Lamp l) => null;
 
-        /// Does a spark from the rod begin a battle with this one's pack? Here it does, on every difficulty. (In Embers only on Easy.)
-        static bool SparkBegins(Foe f) => true;
-
         // who rides on Tik in the water; and what carries them without him: nothing yet
         static bool Rides(Actor a) => true;
         static void OwnRaft(int x, int y) { }

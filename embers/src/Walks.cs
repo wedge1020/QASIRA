@@ -30,10 +30,6 @@ namespace Qasira
         /// A lamp that can be put out (Lamp.Shadow) is touched.
         IEnumerator<int> PutOut(Lamp l) => Sea.Snuff(this, l);
 
-        /// Does a spark from the rod begin a battle with this one's pack? Only on Easy: on Normal and Hard one has to walk up to
-        /// them (the author, 2026-12-31). Never with a guardian or Zahir.
-        static bool SparkBegins(Foe f) => Party.Mode == Difficulty.Easy && !f.IsGuardian && f.Kind != FoeKind.Bandit;
-
         // on the water without Tik: the Shade spreads out on it, and keeps an eye on them
         static bool Rides(Actor a) => a.Row != Actor.ShadeRow;
         static void OwnRaft(int x, int y)

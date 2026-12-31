@@ -401,7 +401,9 @@ namespace Qasira
         {
             Song = Music.canyon;
             Tint = 0xFFFFF8F0;                  // so bright that it hurts, and brighter towards the white in the east
-            Glare = 6; GlareEast = 34;
+            Glare = 14; GlareEast = 48;
+            Haze = 105; HazeEast = 210;          // and one doesn't see far: only the Shade never loses his way in it (Sea.cs)
+            if (Party.Is(Flag.ShadeLamp)) HazeClear = 170;
             Size(56, 25, '^');
             Flats(44, 0, 8, 9);                 // down from the wilds
             Flats(30, 4, 22, 8);

@@ -170,9 +170,9 @@ namespace Qasira
             new CastRole(FoeKind.LongVeil, "Nine hundred years of waiting. It was nearly spring.",
                       "Novecientos años de espera. Ya casi era primavera.",
                       "Neuf cents ans d'attente. C'était presque le printemps."),
-            new CastRole(FoeKind.Weeper, "The last of the sea. Has gone out to look at the rain.",
-                      "La última del mar. Ha salido a ver llover.",
-                      "La dernière de la mer. Est sortie voir la pluie."),
+            new CastRole(FoeKind.Weeper, "The last creature of the sea. Has gone out to look at the rain.",
+                      "La última criatura del mar. Ha salido a ver llover.",
+                      "La dernière créature de la mer. Est sortie voir la pluie."),
         };
 
         // ---- the show: act by act, a few at a time

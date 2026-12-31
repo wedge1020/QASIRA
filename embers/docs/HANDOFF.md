@@ -76,7 +76,7 @@ Battles never pause for menus on Hard. Saves from older versions load as Easy.
 
 ## Building and testing
 
-You need the author's v32 tools: v32csharp (`20261230-dev` or newer; see "Micro freezes in battles"), v32cc (`20261227-dev` or newer; `20261224-dev` works, but saving may miss a WAIT), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
+You need the author's v32 tools: v32csharp (`20261231-dev` or newer; see "Micro freezes in battles" and "Missed WAITs, once more"), v32cc (`20261227-dev` or newer; `20261224-dev` works, but saving may miss a WAIT), v32as, v32opt, v32sim, plus python3 with Pillow and numpy for the art.
 
 ```
 make                 # C# -> v32csharp -> C -> v32cc -> asm -> v32opt -O3 -> v32as -> ../shared/pack.py -> bin/EMBERSofQASIRA.v32
@@ -170,7 +170,7 @@ Rules that matter when you add content:
 
 - **Flags** (`enum Flag` in Heroes.cs) are saved by number: only ever append, never reorder. `Spanish` stays 95, `French` is 124
   (neither: English; `Party.IsLanguage` knows both);
-  the second act's flags start at 96 (`LampFailed` ... `WickHome`, 123), the oil's at 128 (`ShadeLamp` ... `OneRests`, 144), and `Party.FlagCount = 160` leaves room
+  the second act's flags start at 96 (`LampFailed` ... `WickHome`, 123), the oil's at 128 (`ShadeLamp` ... `OneRests`, 144), then `YusufTold`, 145, and `Party.FlagCount = 160` leaves room
   for 125 to 127 and 145 to 159 (then: a new save version). Loops over the flags go to `FlagCount` and skip the language (Bot.Progress, Chapters.Record).
 - **Per-map state** (chests, broken rocks, opened locks) uses ids `map number * Party.PerMap + n`; `Party.Maps = 40`.
   Numbers 0 to 7 are the first act's regions, 8 the cistern, 9 the dunes, 10 the wilds, 11, 15 and 12 the mine's
@@ -495,7 +495,7 @@ has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32cshar
   which goes on while the screen gets dark, divided by the number of those left on stage: 0. Only START, which leaves in the middle, got past it. The `cast` test
   stopped one step before; now it goes on until the credits are on the screen.
 - **The spark and packs**: X at a pack begins a battle on Easy only (`Field.StartFight`, `fromRod`). On Normal and Hard the spark goes out in a puff of smoke. Lone beasts take
-  its harm as before, on every difficulty. Test: `boss_rod_packs`. (In Kindling the spark begins one on every difficulty, as it always has: `SparkBegins` in each game's `src/Walks.cs`.
+  its harm as before, on every difficulty. Test: `boss_rod_packs`. (The same in Kindling since 2026-12-31, by the author's wish: test `rod_packs`.
   An earlier version of this note said the opposite.)
 - **The ending's scenes** (`Sea.Finale`) were joined by a door's quick fade. Between two of them there is now a page (`Sea.Between`, `Interlude` in `Vignette.cs`; `Field.Curtain`): one of the
   opening's pictures, with what happened in the meantime, between slow fades (`Game.Slow`; every other fade is as fast as it was). One song goes on
@@ -514,7 +514,7 @@ Step 4 of "Sharing the engine" (the repository's `README.md`, which has the tabl
 and `Party` were in each game's `src/` and are now in `../engine/`, once; what belongs to a game is in `src/Heroes.cs`, `Fights.cs`, `Walks.cs`, `Folk.cs`, `Lands.cs` and
 `Opening.cs`. Neither game was meant to play differently, and the saves are the same.
 
-- **Differences that are choices** stayed, each in its game's half: whether the rod's spark begins a battle (`SparkBegins`), the battle songs, who gets a class's gifts (`Hero.Sparks`, `Fierce`, `Kind`).
+- **Differences that are choices** stayed, each in its game's half: the battle songs, who gets a class's gifts (`Hero.Sparks`, `Fierce`, `Kind`).
 - **What Kindling got from Embers**, because it was only a newer version of the same thing: a cut at a guardian lets it speak first where the map has words for it; long whispers keep clear of the
   screen's edges; the list of chapters looks as Embers' does and remembers where it stood. Unused in Kindling so far: the foe that nobody can hurt (`FoeInfo.Calm`), the dark techs, `Lamp.Shadow`.
 - **A new thing for one game only** goes in that game's half. If the engine has to ask for it, the other game needs the member too, if only to answer "no".
@@ -549,6 +549,18 @@ Story (the author's idea, to be shaped further with them):
    **Read it before writing any line about the past.**
 
 All of it is in the game now, items 1 to 7; item 8 is kept to in every line.
+
+## The author's notes on the last chapter (2026-12-31, evening)
+
+- **Missed WAITs, once more** (he counted 6 from the last chapter's start to the Weeper, 15 by the credits; random play, 9000 frames each from four chapters, missed over 80, and none
+  now but the one of the start-up). Three causes: the collection behind every fade swept all the garbage at once, up to seven frames (`v32.GCIdle` in v32csharp `20261231-dev` stops when the
+  frame is nearly over and is called again in the next: `Game.StepFade`); opening the map page (`Atlas.Open`, `Floors.Open`); beginning a chapter from the title (`Chapters.Apply`, `Atlas.Reveal`).
+  The `waits` test opens the map page behind every door too, and begins every chapter. An older v32csharp still builds the games, and misses WAITs at doors.
+- **The Salt** has a white haze (`Area.Haze`, `HazeEast`, `HazeClear`; `Field.DrawHaze`) that hides what is far from the party, denser to the east. With the Shade's lamp the clearing is
+  wider: they know the way. A third as dense in battle. The far shore has it too, less with every step west.
+- **Yusuf and Samira**: with her in the party she answers "Dead customers never buy anything", once (`Flag.YusufTold`; test `yusuf`). Her words are the author's, Yusuf's reply is Claude's.
+- **Credits**: "Programming and Debugging", "Spanish Dialog Enhancement", and "the Vircon32 fantasy console" spelled out (that one in Kindling too).
+- **The cast**: the Weeper is the last creature *of* the sea, not the last of the sea.
 
 ## Where to start next
 

@@ -52,7 +52,7 @@ in the game's `src/`, and the engine calls it from there. Both games need every 
 |---|---|---|
 | `Party.cs` | `Heroes.cs` | the heroes and their stats, techs, gear, the flags of the story (`Flag`), how the saves are laid out (`LayoutOf`) |
 | `Battle.cs` | `Fights.cs` | the battle songs, which foe has an end of its own, how a guardian fights |
-| `Field.cs` | `Walks.cs` | where home is, whether the rod's spark begins a battle, the first swim, what is ridden on water |
+| `Field.cs` | `Walks.cs` | where home is, the first swim, what is ridden on water |
 | `People.cs` | `Folk.cs` | the townspeople's rows, the foes (`FoeKind`, `FoeInfo.Of`) |
 | `Area.cs`, `Floors.cs` | `Lands.cs` | the list of maps, their names, which ones have floors on the map page |
 | `Vignette.cs` | `Opening.cs` | the opening's texts, and the lights in its pictures |

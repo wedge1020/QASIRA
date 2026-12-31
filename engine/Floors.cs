@@ -127,6 +127,7 @@ namespace Qasira
         // ---- the page
         const int Way = 1, WayOut = 2, Bars = 3, Goods = 4, Lantern = 5;
         static readonly List<int> strips = new List<int>();     // x, y, width, colour
+        static int[] drawn = new int[0];                        // the same: a whole wood has hundreds, and reading a List that often costs a frame
         static readonly List<int> marks = new List<int>();      // x, y, what
         static readonly List<Warp> ways = new List<Warp>();
         static Area map;
@@ -167,7 +168,7 @@ namespace Qasira
             left = 266 - map.W * size / 2;
             top = 176 - map.H * size / 2;
             hereX = (int)f.Player.X / 32; hereY = (int)(f.Player.Y - 4) / 32;
-            for (int y = 0; y < map.H; y++) {
+            for (int y = 0; y < map.H; y++, Game.Breathe()) {
                 int from = 0, tone = 0;
                 for (int x = 0; x <= map.W; x++) {
                     int t = x < map.W && Seen(floorNo, x, y) && Near(map, x, y) ? Tone(map, y * map.W + x) : 0;
@@ -176,17 +177,26 @@ namespace Qasira
                     from = x; tone = t;
                 }
             }
+            drawn = new int[strips.Count];
+            for (int i = 0; i < drawn.Length; i++) {
+                if (i % 256 == 0) Game.Breathe();
+                drawn[i] = strips[i];
+            }
+            Game.Breathe();
             foreach (Prop p in map.Props) {
                 if (p.Gone || !(Seen(floorNo, p.X, p.Y) || (Seen(floorNo, p.X, p.Y + 1) && (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate)))) continue;
                 if (p.Kind == PropKind.Lock || p.Kind == PropKind.Gate || p.Kind == PropKind.Rock || p.Kind == PropKind.Thorn || p.Kind == PropKind.Tree || p.Kind == PropKind.Knot || p.Kind == PropKind.Door) Mark(p.X, p.Y, Bars);
             }
+            Game.Breathe();
             foreach (Chest c in map.Chests) if (!Party.IsChest(c.Id) && Seen(floorNo, c.X, c.Y)) Mark(c.X, c.Y, Goods);
             for (int i = 0; i < map.Deco.Length; i++) if (map.Deco[i] == T.SAVE && Seen(floorNo, i % map.W, i / map.W)) Mark(i % map.W, i / map.W, Lantern);
+            Game.Breathe();
             foreach (Warp w in map.Warps) {
                 if (!Seen(floorNo, w.X + w.W / 2, w.Y + w.H / 2)) continue;
                 ways.Add(w);
                 Mark(w.X + w.W / 2, w.Y + w.H / 2, Back(w) ? WayOut : Way);
             }
+            Game.Breathe(220000);               // drawing it takes most of a frame
         }
 
         static void Mark(int x, int y, int what) { marks.Add(x); marks.Add(y); marks.Add(what); }
@@ -212,8 +222,9 @@ namespace Qasira
             Gfx.Window(16, 56, 500, 240);
             Gfx.Window(522, 56, 102, 240);
             Gfx.Window(16, 300, 608, 56);
-            for (int i = 0; i < strips.Count; i += 4)
-                Video.FillRect(left + strips[i] * size, top + strips[i + 1] * size, strips[i + 2] * size, size, strips[i + 3]);
+            int[] s = drawn;
+            int l = left, t = top, z = size;
+            for (int i = 0; i < s.Length; i += 4) Video.FillRect(l + s[i] * z, t + s[i + 1] * z, s[i + 2] * z, z, s[i + 3]);
             for (int i = 0; i < marks.Count; i += 3) Dot(MidX(marks[i]), MidY(marks[i + 1]), marks[i + 2], marks[i + 2] == Way || marks[i + 2] == WayOut ? 4 : 2);
             if (at > 0 && at <= ways.Count) {
                 Warp w = ways[at - 1];

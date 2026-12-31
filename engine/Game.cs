@@ -51,8 +51,7 @@ namespace Qasira
                 else if (next != null) { Current = next; next = null; Current.Enter(); }
                 // black is the moment to collect: the old map is garbage and nobody sees a pause
                 Breathe();
-                v32.GCIdle(20000);
-                Breathe();
+                while (v32.GCIdle(20000)) Breathe(250000);      // so much in each frame as there is room for
             } else if (fade <= 0) {
                 fade = 0;
                 fadeDir = 0;

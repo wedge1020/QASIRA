@@ -279,7 +279,22 @@ namespace Qasira
 #elif T_INN
             Grow(3);
             Game.Current = new Field("inn", 9, 6, Dir.Right);
+#elif T_YUSUF
+            // what Yusuf says after the shop, without Samira, with her, and once more
+            var sh = new Field("shop", 7, 6, Dir.Up);
+            string words = "";
+            for (int i = 0; i < 3; i++) {
+                if (i == 1) Party.Join(3);
+                IEnumerator<int> talk = Story.Shop(sh);
+                int steps = 0;
+                while (talk.MoveNext()) { steps++; Dialog.Picked = 0; }
+                words += " " + steps;
+            }
+            Stop("steps of the talk:" + words);
 #elif T_SHOP
+#if T_SAMIRA
+            Party.Join(3);
+#endif
             Grow(3);
             Game.Current = new Field("shop", 7, 6, Dir.Up);
 #elif T_GUILD

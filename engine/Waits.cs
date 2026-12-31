@@ -17,7 +17,7 @@ namespace Qasira
 
         // through every door of the game; behind each the story is saved, loaded, and goes on there
         static List<Warp> doors;
-        static int door, turn, before, bad;
+        static int door, turn, before, bad, chapter;
         static string what = "";
 
         public static Field Start()
@@ -47,18 +47,32 @@ namespace Qasira
             before = Missed;
         }
 
+        static void TellOf(string did)
+        {
+            if (Missed == before) return;
+            if (++bad < 12) what += $"{did}: {Missed - before} missed\n";
+            before = Missed;
+        }
+
         public static void Step()
         {
             if (left > 0 && --left == 0) Debug.Stop($"{Missed - before} WAITs missed, {(v32.GCCount() > collections ? "garbage collected" : "nothing collected")}");
             if (doors == null || Game.Fading) return;
             turn++;
-            if (door == doors.Count) Debug.Stop(what + (bad == 0 ? $"no WAIT is missed ({door} doors)" : $"WAITs are missed {bad} times"));
+            if (door == doors.Count) {
+                // then every chapter is begun from the title's list
+                if (turn == 10 && chapter < Chapters.Count) Game.Blink(() => { Game.Current = Chapters.Begin(chapter, Difficulty.Normal); });
+                if (turn == 20) { TellOf($"chapter {chapter}"); chapter++; turn = 0; }
+                if (chapter == Chapters.Count) Debug.Stop(what + (bad == 0 ? $"no WAIT is missed ({door} doors, {chapter} chapters)" : $"WAITs are missed {bad} times"));
+                return;
+            }
             Warp w = doors[door];
             if (turn == 10) Game.Blink(() => { Field.Now.Enter(w.To, w.ToX, w.ToY, w.Dir); Field.Now.Run(null); });
             else if (turn == 20) { Tell("the door", w); Floors.Reveal(w.To); Party.Rest(w.To, Checkpoint.Under(Field.Now.Player)); Party.Save(w.To, door % Slots.Count); }
             else if (turn == 23) { Tell("saving", w); Party.Load(door % Slots.Count); }
             else if (turn == 26) { Tell("loading", w); Checkpoint.GoOn(w.To, Party.RestSpot); }
-            else if (turn == 27) { Tell("going on", w); Field.Now.Run(null); turn = 0; door++; }
+            else if (turn == 27) { Tell("going on", w); Field.Now.Run(null); Game.Current = new PauseMenu(Field.Now, PauseMenu.MapPage); }
+            else if (turn == 30) { Tell("the map", w); Game.Current = Field.Now; turn = 0; door++; }
         }
     }
 #endif

@@ -136,10 +136,12 @@ namespace Qasira
                 foreach (Flag f in All[i].Flags) Party.Set(f);
                 foreach (string a in All[i].Done) done.Add(a);
                 if (All[i].Bag != null) bag = All[i].Bag;
+                Game.Breathe();
             }
             foreach (Hero h in Party.Members) {
                 while (h.Level < c.Level) h.Gain(Hero.XpFor(h.Level) - h.Xp);
                 h.Weapon = h.Armor = Math.Min(c.Tier, Items.BestTier);
+                Game.Breathe();
             }
             if (Party.Is(Flag.MetSamira)) Party.All[1].Weapon = Items.SamirasRod;   // Samira's Rod
             if (Party.Is(Flag.NoorStays)) Party.All[1].Weapon = Items.SamirasRod - 1;
@@ -151,9 +153,12 @@ namespace Qasira
             // what the maps before it have opened: the walk takes seconds in the last chapters, so it was
             // made ahead of time (ChapterWalks.cs, tools/chapterwalks.sh); the test "chapters" checks that
             // it is still what Solver.Walk gives
+            Game.Breathe();
             int[] walk = Solve ? null : Recorded(n);
+            Game.Breathe();
             if (walk == null) Solver.Walk(done);
             else Replay(walk);
+            Game.Breathe();
             Party.RestAll();
             Party.Rest(c.Rested, -1);
             Party.AreaName = c.Area;

@@ -739,7 +739,9 @@ namespace Qasira
                 if (f.Pack != pack || f.Dead) continue;
                 if (f.IsGuardian && !Map.CanFightBoss(Player)) return false;
                 // Check the whole pack: a shot at a boss's escort must not skip the encounter.
-                if (fromRod && !SparkBegins(f)) return false;
+                // A spark begins a battle only on Easy: on Normal and Hard one has to walk up to them (the author, 2026-12-31, for both
+                // games). Never with a guardian, nor with one who has a talk before (Zahir).
+                if (fromRod && (Party.Mode != Difficulty.Easy || f.IsGuardian || f.Info.Stays)) return false;
                 foes.Add(f);
             }
             if (foes.Count == 0) return false;
@@ -817,6 +819,37 @@ namespace Qasira
             }
         }
 
+        // what the white leaves to be seen, so many times 8 pixels away from the party: a bell curve, 256 is all
+        static readonly int[] clear = new int[96];
+        int hazeNow = -1;
+        static int clearOf;                     // the Map.HazeClear that it was made for
+
+        /// The white in the air (Area.Haze, the Salt): one sees the ground close by, and farther off less and less. Bands across and bands
+        /// down, each clear by a bell curve: where two cross, what is left is a round clearing.
+        void DrawHaze(int cx, int cy)
+        {
+            int haze = Map.Haze + (int)((Map.HazeEast - Map.Haze) * Math.Clamp((cx + 320f) / (Map.W * 32), 0, 1));
+            if (White > 0) haze = 0;
+            if (Fight != null) haze /= 3;       // whom one fights, one sees
+            hazeNow = hazeNow < 0 ? haze : hazeNow + Math.Clamp(haze - hazeNow, -4, 4);       // it draws back, and comes again
+            haze = hazeNow;
+            if (haze <= 0) return;
+            haze = Math.Min(250, haze + (int)(Math.Sin(Game.Frame * 0.02) * 8));       // it shimmers
+            if (clearOf != Map.HazeClear) {
+                clearOf = Map.HazeClear;
+                for (int i = 0; i < clear.Length; i++) { float d = i * 8f / clearOf; clear[i] = (int)(256 * Math.Exp(-d * d / 2)); }
+            }
+            int x0 = (int)Player.X - cx, y0 = (int)Player.Y - cy - 20;
+            for (int y = 0; y < 360; y += 8) {
+                int a = haze * (256 - clear[Math.Min(clear.Length - 1, Math.Abs(y + 4 - y0) / 8)]) >> 8;
+                if (a > 2) Video.FillRect(0, y, 640, 8, a << 24 | 0xFFFFFF);
+            }
+            for (int x = 0; x < 640; x += 8) {
+                int a = haze * (256 - clear[Math.Min(clear.Length - 1, Math.Abs(x + 4 - x0) / 8)]) >> 8;
+                if (a > 2) Video.FillRect(x, 0, 8, 360, a << 24 | 0xFFFFFF);
+            }
+        }
+
         public override void Draw()
         {
             if (Curtain != null) { Curtain.Draw(); return; }
@@ -877,6 +910,7 @@ namespace Qasira
                     int rx = (i * 97 + Game.Frame * 3) % 680 - 20, ry = (i * 53 + Game.Frame * 11) % 380 - 10;
                     Video.FillRect(640 - rx, ry, 2, 16, 0xA0F8E8D8);
                 }
+            if (Map.Haze + Map.HazeEast > 0) DrawHaze(cx, cy);
             foreach (Spark s in sparks) {
                 Gfx.Glow((int)s.X - cx, (int)s.Y - cy, 0.6f, 0xFF306090);
                 Gfx.Ui(Gfx.Bolt + (Game.Frame / 4 & 1), (int)s.X - cx, (int)s.Y - cy);

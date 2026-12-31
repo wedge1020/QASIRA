@@ -40,7 +40,7 @@ namespace Qasira
         {
             int m = IndexOf(map);
             if (m < 0) return;
-            for (int y = Y[m] / Cell; y < (Y[m] + MH[m] + 1) / Cell; y++)
+            for (int y = Y[m] / Cell; y < (Y[m] + MH[m] + 1) / Cell; y++, Game.Breathe())
                 for (int x = X[m] / Cell; x < (X[m] + MW[m]) / Cell; x++) seen[y * W + x] = true;
         }
 
@@ -169,8 +169,9 @@ namespace Qasira
             at = 0;
             floor = indoors = Floors.Has(f.Map.Name);
             if (floor) Floors.Open(f);
+            Game.Breathe();
             runs.Clear(); goals.Clear(); marks.Clear(); known.Clear();
-            for (int y = 0; y < H; y++) {
+            for (int y = 0; y < H; y++, Game.Breathe()) {
                 int from = -1;
                 for (int x = 0; x <= W; x++) {
                     bool on = x < W && seen[y * W + x];
@@ -183,6 +184,7 @@ namespace Qasira
                 Place(placeOn[i], placeX[i], placeY[i], out int wx, out int wy);
                 if (Seen(wx, wy)) known.Add(i);
             }
+            Game.Breathe();
             Goals(goals);
             for (int i = 0; i < goals.Count; i += 2) {
                 int gx = goals[i], gy = goals[i + 1];
@@ -193,6 +195,7 @@ namespace Qasira
                 far = Math.Min(far + 5, len);
                 marks.Add((int)(hereX + dx / len * far)); marks.Add((int)(hereY + dy / len * far)); marks.Add(Unknown);
             }
+            Game.Breathe(220000);
         }
 
         /// Is there a map of the land to go over to, with A?

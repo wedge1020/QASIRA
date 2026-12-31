@@ -47,6 +47,8 @@ scene places 60000 "" "everybody has a place" -DDEBUGSTART -DT_PLACES
 # the time played goes on in the menus too: 900 frames, 700 of them in the pause menu
 scene clock 1000 "START@200-202,LEFT@230-232" "played 0:00:15" -DDEBUGSTART -DT_TOWN -DT_CLOCK
 scene fall 1500 "A@200-202,A@260-262,A@320-322" "workshop gold 60" -DDEBUGSTART -DT_FALL
+# the rod's spark begins a battle on Easy only, as in Embers
+scene rod_packs 240 "" "by difficulty: 2 no 1 no 0 yes" -DDEBUGSTART -DT_ROD_PACKS
 # a battle won on the stairs does not send the party up them, and back into the same battle
 scene stairs 9000 "" "the stairs wait" -DDEBUGSTART -DT_STAIRS -DT_AUTO
 # the test player, from the title to the credits; and again in Spanish and French, saving at every door

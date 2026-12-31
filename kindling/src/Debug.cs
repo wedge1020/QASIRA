@@ -491,6 +491,17 @@ namespace Qasira
 #elif T_SLOTS
             // the four slots (../engine/Slots.cs)
             Stop(Slots.Try("workshop"));
+#elif T_ROD_PACKS
+            // the rod's spark: does it begin a battle with a pack, on Hard, Normal, Easy? (the first foe of the road)
+            var kr = new Field("road", 24, 3, Dir.Down);
+            string began = "";
+            int pack = 0;
+            while (kr.Map.Foes[pack].Pack == 0 || kr.Map.Foes[pack].IsGuardian || kr.Map.Foes[pack].Info.Stays) pack++;
+            for (int m = 2; m >= 0; m--) {
+                Party.Mode = (Difficulty)m;
+                began += $" {m} {(kr.StartFight(kr.Map.Foes[pack].Pack, true, fromRod: true) ? "yes" : "no")}";
+            }
+            Stop("a spark begins a battle, by difficulty:" + began);
 #elif T_WAITS && !T_SLOTPAGE
             // no WAIT is missed at any door, nor in saving, loading and going on (../engine/Waits.cs)
             Game.Current = Waits.Start();

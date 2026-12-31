@@ -93,6 +93,8 @@ namespace Qasira
         public bool[] Water;                    // solid, but Tik can carry the party over it
         public Tone Song = HomeSong;
         public int Tint = Color.White;
+        public int Haze, HazeEast;              // how much the white in the air hides, far from the party (Field.DrawHaze): 0 nothing, 255 all; west and east
+        public int HazeClear = 130;             // how far one sees in it, in pixels
         public int Glare, GlareEast;            // light that the ground throws back (Field.Shine), at the map's west end and its east end
         public bool Wild;                       // foes about: the sabre and the rod may be used
         public bool Dark;                       // light pools show

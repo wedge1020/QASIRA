@@ -739,7 +739,8 @@ namespace Qasira
         {
             Song = Music.canyon;
             Tint = 0xFFFFF4EC;
-            Glare = 28; GlareEast = 0;          // less and less, towards the harbour
+            Glare = 40; GlareEast = 0;          // less and less, towards the harbour
+            Haze = 190; HazeEast = 0; HazeClear = 170;
             Size(26, 30, '^');
             Flats(0, 14, 9, 7);
             Flats(6, 9, 9, 16);

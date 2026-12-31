@@ -306,6 +306,15 @@ namespace Qasira
                 yield return 2;
                 yield return Yusuf("Come back alive! Dead customers never buy anything.", "¡Vuelve con vida! Los muertos no compran nada.",
                                    "Reviens vivant ! Les clients morts n'achètent jamais rien.");
+                // (the author's idea)
+                if (Party.All[3].Joined && !Party.Is(Flag.YusufTold)) {
+                    Party.Set(Flag.YusufTold);
+                    foreach (Actor a in f.Walkers) if (a.Row == Act2.SamiraRow) a.Dir = Dir.Up;
+                    yield return 30;
+                    yield return Dialog.Say("SAMIRA", 22, Tr("About that, dear...", "Sobre eso, cielo...", "À ce propos, mon cher..."));
+                    yield return 50;
+                    yield return Yusuf("...For madam, Yusuf makes an exception.", "...Con la señora, Yusuf hace una excepción.", "...Pour madame, Yusuf fait une exception.");
+                }
             }
         }
 

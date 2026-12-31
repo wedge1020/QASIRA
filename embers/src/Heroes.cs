@@ -123,7 +123,9 @@ namespace Qasira
         French,
         // the oil (Sea.cs): the Shade's small lamp, the far side of the Salt, and what is under it. 128 on: 0x5146
         ShadeLamp = 128, SeenWhite, SeenShore, SiegeLifted, SeenMarsa, MetOne, TikStays, ShadeJoined, SeenStair, SeenBlack, SeenSeabed,
-        BeastCalm, Oil, OilHome, Spring, ShadeSwam, OneRests
+        BeastCalm, Oil, OilHome, Spring, ShadeSwam, OneRests,
+        // 145
+        YusufTold
     }
 
     public static partial class Party

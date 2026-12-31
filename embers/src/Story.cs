@@ -16,7 +16,7 @@ namespace Qasira
         static int Noor(string en, string es, string fr) => Dialog.Say("NOOR", PNoor, Tr(en, es, fr));
         static int Tik(string en, string es, string fr) => Party.Is(Flag.TikStays) ? 0 : Dialog.Say("TIK", PTik, Tr(en, es, fr));
         static int Elder(string en, string es, string fr) => Dialog.Say(Tr("ELDER", "ANCIANO", "ANCIEN"), PElder, Tr(en, es, fr));
-        static int Keeper(string en, string es, string fr) => Dialog.Say(Tr("KEEPER", "POSADERA", "AUBERGISTE"), PKeeper, Tr(en, es, fr));
+        static int Keeper(int portrait, string en, string es, string fr) => Dialog.Say(Tr("KEEPER", "POSADERA", "AUBERGISTE"), portrait, Tr(en, es, fr));
         static int Yusuf(string en, string es, string fr) => Dialog.Say("YUSUF", PMerch, Tr(en, es, fr));
         static int Safa(string en, string es, string fr) => Dialog.Say(Tr("MASTER SAFA", "MAESTRA SAFA", "MAÎTRESSE SAFA"), PMaster, Tr(en, es, fr));
         static int Shade(string en, string es, string fr) => Dialog.Say(Tr("SHADE", "SOMBRA", "OMBRE"), PShade, Tr(en, es, fr));
@@ -245,16 +245,17 @@ namespace Qasira
             }
         }
 
-        public static IEnumerator<int> Inn(Field f)
+        public static IEnumerator<int> Inn(Field f, Npc keeper)
         {
+            int portrait = keeper.Row == Qamar.Weaver ? Gfx.QamarKeeperPortrait : PKeeper;
             int price = 4 + Party.All[0].Level * 2;
-            yield return Dialog.Ask(Tr("KEEPER", "POSADERA", "AUBERGISTE"), PKeeper,
+            yield return Dialog.Ask(Tr("KEEPER", "POSADERA", "AUBERGISTE"), portrait,
                                     Lang.Fr ? $"{f.Map.Title}, bienvenue, mon petit ! Le lit et la soupe aux lentilles, c'est {price} roupies. Et si tu veux, je note ton histoire dans le livre de la maison." : Lang.Es ? $"¡Bienvenido a {f.Map.Title}, cielo! Cama y sopa de lentejas por {price} rupias. Y si quieres, anoto tu historia en el libro de la casa."
                                             : $"Welcome to {f.Map.Title}, dear! A bed and lentil soup is {price} rupees. And I can write your story in the house book, if you like.",
                                     Tr("Sleep and save", "Dormir y guardar", "Dormir et sauvegarder"), Tr("Just save", "Solo guardar", "Juste sauvegarder"), Tr("Not tonight", "Esta noche no", "Pas ce soir"));
             if (Dialog.Picked == 2) yield break;
             if (Dialog.Picked == 0) {
-                if (Party.Gold < price) { Synth.Sfx(Music.buzz); yield return Keeper("Oh, dear, that's not quite enough. Come back when you've had better luck out there.", "Ay, cielo, no te llega. Vuelve cuando hayas tenido más suerte ahí fuera.",
+                if (Party.Gold < price) { Synth.Sfx(Music.buzz); yield return Keeper(portrait, "Oh, dear, that's not quite enough. Come back when you've had better luck out there.", "Ay, cielo, no te llega. Vuelve cuando hayas tenido más suerte ahí fuera.",
                                                             "Oh, mon petit, ça ne fait pas le compte. Reviens quand tu auras eu plus de chance dehors."); yield break; }
                 Party.Gold -= price;
                 Synth.Play(Music.rest);
@@ -269,7 +270,7 @@ namespace Qasira
             if (SlotMenu.Picked < 0) yield break;
             Party.Save(f.Map.Name, SlotMenu.Picked);
             Synth.Sfx(Music.save);
-            yield return Keeper("There, all written down. Mind the step on your way out!", "Listo, todo anotado. ¡Cuidado con el escalón al salir!",
+            yield return Keeper(portrait, "There, all written down. Mind the step on your way out!", "Listo, todo anotado. ¡Cuidado con el escalón al salir!",
                                 "Voilà, tout est noté. Attention à la marche en sortant !");
         }
 

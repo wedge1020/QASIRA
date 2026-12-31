@@ -9,8 +9,9 @@ namespace Qasira
         public const int People4 = 450, Small4 = 486;
         // Actors2Tex: the Weeper, and the oil's tools (art/sea_art.py)
         public const int Boss4 = 176, Tool3 = 180, MenuPort = 184;
-        // UiTex: Number One's portrait
-        public const int PortOne = 80;
+        // UiTex: Number One and the Qamar innkeeper
+        public const int PortOne = 80, PortQamarKeeper = 81;
+        public const int QamarKeeperPortrait = 9;
         // TilesTex: the complete mangrove at the heart of the forest.
         public const int HeartTree = 513;
 
@@ -30,6 +31,7 @@ namespace Qasira
             Matrix(MenuPort, 640, 480, 39, 39, 0, 0, 5, 1);
             Video.SelectTexture(UiTex);
             Matrix(PortOne, 400, 288, 96, 96, 0, 0, 1, 1);
+            Matrix(PortQamarKeeper, 400, 384, 96, 96, 0, 0, 1, 1);
             // the map page (Atlas.cs): 0 the empty sheet, 1 a strip of the drawn one, 2 and up the marks
             Video.SelectTexture(MapTex);
             Video.SelectRegion(0);
@@ -66,11 +68,11 @@ namespace Qasira
             Video.DrawRegionZoomedAt(x - 1, y);
         }
 
-        /// Portrait 8: Number One.
+        /// Embers-specific dialogue portraits.
         static void OwnFace(int p)
         {
             Video.SelectTexture(UiTex);
-            Video.SelectRegion(PortOne);
+            Video.SelectRegion(p == QamarKeeperPortrait ? PortQamarKeeper : PortOne);
         }
 
         /// Tools 16 and up: the small lamp, the tear.

@@ -154,7 +154,7 @@ namespace Qasira
             Put(T.PLANT, 12, 8); Put(T.TABLE, 10, 7, 2, 1, 0, 1);
             AddNpc("keeper", marsa ? Sea.Keeper : qamar ? Qamar.Weaver : 4, 10, 3, Dir.Down);
         }
-        public override IEnumerator<int> Talk(Npc n) => Story.Inn(Field.Now);
+        public override IEnumerator<int> Talk(Npc n) => Story.Inn(Field.Now, n);
     }
 
     public class Shop : Room

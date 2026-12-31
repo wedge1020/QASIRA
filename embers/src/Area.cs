@@ -313,11 +313,49 @@ namespace Qasira
             int i = y * W + x;
             Solid[i] = true;
             if (Deco[i] >= 0) return;
-            bool up = At(x, y - 1) == 'T', right = At(x + 1, y) == 'T', left = At(x - 1, y) == 'T';
             if (At(x, y + 1) != 'T') { Deco[i] = T.TRUNKS + h % 4; return; }
-            int m = (up ? 1 : 0) | (right ? 2 : 0) | 4 | (left ? 8 : 0);
-            Deco[i] = m == 15 && h % 3 != 0 ? T.LEAVES + h / 3 % 3 : T.TREES_A + m;
+            int m = (At(x, y - 1) == 'T' ? 1 : 0) | (At(x + 1, y) == 'T' ? 2 : 0) |
+                    4 | (At(x - 1, y) == 'T' ? 8 : 0);
+            Deco[i] = CrownTile(m, h);
         }
+
+        bool HasCrown(bool[] caps, int x, int y) =>
+            At(x, y) == 'T' || (x >= 0 && x < W && y >= 0 && y < H && caps[y * W + x]);
+
+        static int CrownTile(int mask, int h) =>
+            mask == 15 && h % 3 != 0 ? T.LEAVES + h / 3 % 3 : T.TREES_A + mask;
+
+        // A trunk above a new crown does not connect to its upper edge.
+        int CrownWithCaps(int x, int y, bool[] caps) =>
+            CrownTile((!caps[y * W + x] && HasCrown(caps, x, y - 1) ? 1 : 0) | (HasCrown(caps, x + 1, y) ? 2 : 0) |
+                      4 | (HasCrown(caps, x - 1, y) ? 8 : 0), Hash(x, y));
+
+        /// A single row of trunks needs a crown above it.
+        void CapTreeTips()
+        {
+            var caps = new bool[W * H];
+            for (int y = 0; y + 1 < H; y++, Game.Breathe())
+                for (int x = 0; x < W; x++) {
+                    int at = y * W + x;
+                    int trunk = Deco[at + W];
+                    if (cells[at] == '"' && !Solid[at] && Deco[at] < 0 && Over[at] < 0 &&
+                        cells[at + W] == 'T' && trunk >= T.TRUNKS && trunk < T.TRUNKS + 4)
+                        caps[at] = true;
+                }
+
+            for (int y = 0; y < H; y++, Game.Breathe())
+                for (int x = 0; x < W; x++) {
+                    int at = y * W + x;
+                    if (caps[at]) {
+                        PutOver(at, CrownWithCaps(x, y, caps), y + 2);
+                        Solid[at] = true;
+                    }
+                    else if (Deco[at] >= T.TREES_A && Deco[at] < T.TRUNKS)
+                        Deco[at] = CrownWithCaps(x, y, caps);
+                }
+        }
+
+        protected virtual bool CapCanopy => false;
 
         /// Turns the kinds of ground into tiles: 'T' a wood, '.' sand, ',' paving, '"' grass, '~' water, '^' a
         /// plateau (its cliff face takes the two rows below), '_' dungeon floor, '=' dark water, '#'
@@ -373,6 +411,7 @@ namespace Qasira
                         Solid[i] = Wall[i] = true;
                     }
                 }
+            if (CapCanopy) CapTreeTips();
             cells = null;                       // the tiles are all the game needs now
         }
 

@@ -1088,6 +1088,7 @@ namespace Qasira
     public class Wood : Drawn
     {
         public Wood() : base(16) { }
+        protected override bool CapCanopy => true;
 
         protected override void Build()
         {
@@ -1104,7 +1105,7 @@ namespace Qasira
                 "TT\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"\"H\"\"\"\"\"\"\"\"\"\"\"\"T",
                 "TT\"\"\"\"T\"T\"\"\"*TTT\"\"\"\"T\"T\"\"\"2TTT\"\"\"\"TTT\"\"\"\"TTT\"\"\"6TTT\"\"\"\"T",
                 "TTTTTTT\"TT\"\"TTTTT\"\"TTTTTTT\"TTTT\"\"TTTTT\"\"TTTTTTT\"TTTT\"\"TT",
-                "TTTTTTTTT\"HH\"\"TTT\"\"TTTTTTTTTTTT\"\"TTTTT\"\"TTTTTTTTTTT\"\"\"TT",
+                "TTTTTTTTT\"HHTTTTT\"\"TTTTTTTTTTTT\"\"TTTTT\"\"TTTTTTTTTTT\"\"\"TT",
                 "TTT\"TTTTTT\"\"TTTTT\"\"TTTTTTTTTTTT\"\"TTTTT\"\"TTTTTTTTTTTT\"\"TT",
                 "TT\"\"\"\"TTTa\"\"\"TTT\"\"\"\"TTTa\"\"\"TTT\"\"\"\"TTT\"\"\"CTTT\"\"\"\"TTT\"\"\"\"T",
                 "TT\"1\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"TTT\"\"\"\"\"\"\"\"\"\"\"\"TT\"\"\"\"TTT\"\"\"\"\"\"\"\"\"f\"T",
@@ -1189,6 +1190,7 @@ namespace Qasira
     {
         public Heart() : base(17) { }
         protected override bool StartSave => true;
+        protected override bool CapCanopy => true;
 
         protected override void Build()
         {

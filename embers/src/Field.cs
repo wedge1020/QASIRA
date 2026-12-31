@@ -812,6 +812,10 @@ namespace Qasira
                 gate.Tint = tint;
                 n = Sort(gate, n);
             }
+            if (Map is Heart heart) {
+                heart.ElderTree.Tint = tint;
+                n = Sort(heart.ElderTree, n);
+            }
             foreach (Npc a in Map.Npcs) n = Sort(a, n);
             foreach (Foe f in Map.Foes) if (!f.Hidden) n = Sort(f, n);
             for (int i = Afloat && Fight == null ? 0 : Walkers.Count - 1; i >= 0; i--) n = Sort(Walkers[i], n);

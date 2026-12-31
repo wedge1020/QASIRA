@@ -11,9 +11,13 @@ namespace Qasira
         public const int Boss4 = 176, Tool3 = 180, MenuPort = 184;
         // UiTex: Number One's portrait
         public const int PortOne = 80;
+        // TilesTex: the complete mangrove at the heart of the forest.
+        public const int HeartTree = 513;
 
         static void OwnRegions()
         {
+            Video.SelectTexture(TilesTex);
+            Matrix(HeartTree, T.MANGRO % 32 * 32, T.MANGRO / 32 * 32, 96, 96, 48, 95, 1, 1);
             Video.SelectTexture(ActorsTex);
             Matrix(People4, 640, 576, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 12, 3);
             Matrix(Small4, 640, 720, 48, 48, 24, 44, 6, 3);

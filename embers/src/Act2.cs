@@ -1188,6 +1188,31 @@ namespace Qasira
     /// The heart of the wood: the oldest tree, and what sleeps round it.
     public class Heart : Drawn
     {
+        const int TreeX = 16, TreeY = 1;
+        public readonly TreePicture ElderTree = new TreePicture();
+
+        public sealed class TreePicture : Actor
+        {
+            public int Tint;
+
+            public TreePicture()
+            {
+                X = TreeX * 32 + 48;
+                Y = TreeY * 32 + 95;
+            }
+
+            public override void Draw(int camX, int camY)
+            {
+                int x = (int)X - camX, y = (int)Y - camY;
+                if (x + 48 <= 0 || x - 48 >= 640 || y < 0 || y - 95 >= 360) return;
+                Video.SelectTexture(TilesTex);
+                Video.SelectRegion(Gfx.HeartTree);
+                Video.SetMultiplyColor(Tint);
+                Video.DrawRegionAt(x, y);
+                Video.SetMultiplyColor(Color.White);
+            }
+        }
+
         public Heart() : base(17) { }
         protected override bool StartSave => true;
         protected override bool CapCanopy => true;
@@ -1236,7 +1261,7 @@ namespace Qasira
                 "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
                 "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
             });
-            Put(T.MANGRO, 16, 1, 3, 3, 2, 1);
+            Block(TreeX, TreeY + 2, 3, 1);
             Lights.Add(new Light(17 * 32 + 16, 3 * 32, 4f, 0xFF204030));
             Deco[32 * W + 17] = -1;             // the way back is a gap in the trees, not a stair
             Lights.Add(new Light(17 * 32 + 16, 33 * 32, 1.6f, 0xFF306030));

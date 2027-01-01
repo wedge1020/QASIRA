@@ -48,6 +48,7 @@ Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guar
 
 - **Hours**: `Story.Hour` (0 before breakfast, 1 noon, 2 evening, 3 night) follows the flags, and tints every map.
 - **Looking at things**: `PropKind.Note` is an unseen prop on something that has its picture; `Area.Look` answers for one with an `Id`.
+- **Who wrote a note or a sign**: on a line of its own after the quotation, `\n-S.`; the dialog window shows it in bold gold (`Dialog.Signature`, both games).
 - **Saves**: version 0x4C02 (the resting spot); 0x4C01 still loads. Flags are kept by number: append only. A new map: append to `Area.Names`, name it in `Area.TitleOf` and build it in `Area.Of` (all in `src/Lands.cs`), give it a `Number` (18 is the next; small keys: 0 the cellar, 1 the tower, 2 the mine). `Flag.Never` is for a way that is shut for good. Saves from the end of chapter two go on with chapter three (tried).
 - **People** are `gfx/cast.png`: rows Samira, Yunus, Dalila, Omar, the King's man, Number One, Zara, the King, Sahar (one more is free), faces at (640, 0), numbers 40 and up (one free).
   Things that stand still (`Npc.Pic`): Samira asleep in her bed, the glass on Dalila's bench. `Npc.Statue` is a guardian's picture in stone.

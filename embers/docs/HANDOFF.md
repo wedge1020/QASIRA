@@ -69,7 +69,7 @@ Difficulty (chosen after New Game; can be changed under Start, Options):
 | a friend who fell, after a battle won | gets up with 1/3 HP | stays down until Phoenix Ash (battle or bag) or a rest; Rafi gets up with 1 HP | as Normal |
 | gold lost when the party falls | 1/4 | 1/3 | 1/2 |
 | the rod's orbs (X) | 1 MP per 100 shots | 1 MP per 10 | 1 MP per shot |
-| a spark from the rod at a pack | begins the battle, with the first move | goes out: walk up to them, or cut first | as Normal |
+| a spark from the rod at a pack (never at a boss) | begins the battle, with the first move | as Easy | as Easy |
 | save lanterns | everywhere they were placed | one at the start of each labyrinth (and of each floor of the House of Looms), on the Salt, and before the Iron Warden and the Old Root | none: inns only |
 
 Battles never pause for menus on Hard. Saves from older versions load as Easy.
@@ -494,9 +494,12 @@ has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32cshar
 - **The crash after the cast** (DivideByZeroException): when the last two guardians had walked off, `CastScene.Update` moved `first` past the end of the act, and `Draw`,
   which goes on while the screen gets dark, divided by the number of those left on stage: 0. Only START, which leaves in the middle, got past it. The `cast` test
   stopped one step before; now it goes on until the credits are on the screen.
-- **The spark and packs**: X at a pack begins a battle on Easy only (`Field.StartFight`, `fromRod`). On Normal and Hard the spark goes out in a puff of smoke. Lone beasts take
-  its harm as before, on every difficulty. Test: `boss_rod_packs`. (The same in Kindling since 2026-12-31, by the author's wish: test `rod_packs`.
-  An earlier version of this note said the opposite.)
+- **The spark and packs**: X at an ordinary pack begins a battle, with the first move, on every difficulty (the author, 2027-01-01; for a day it did so on Easy only, which left
+  packs impervious to sparks). Never with a boss, his escort, or Zahir, who talks first: there the spark goes out in a puff of smoke (`Field.StartFight`, `fromRod`). Lone beasts take
+  its harm as before. Tests: `boss_gates`, `boss_rod`, `boss_rod_packs`; in Kindling, `rod_packs`.
+- **Who wrote it** (both games, the author's wish, 2027-01-01): the lampwrights' tablets and notes ended in an initial inside the quotation marks (`... Y."`), which somebody who has not
+  played Kindling can take for a word: Y and O are words in Spanish, and Y sounds like "why". The name now stands under the quotation, on a line of its own, `\n-Y.`, which
+  `Dialog.Draw` shows in bold gold, as names are (`Dialog.Signature`: a line that begins with a dash and a capital). Write new ones so.
 - **The ending's scenes** (`Sea.Finale`) were joined by a door's quick fade. Between two of them there is now a page (`Sea.Between`, `Interlude` in `Vignette.cs`; `Field.Curtain`): one of the
   opening's pictures, with what happened in the meantime, between slow fades (`Game.Slow`; every other fade is as fast as it was). One song goes on
   through all of it (`Field.OneSong`). The scene in the square begins at the Lamp, Samira comes into Qamar on foot, and the feast has a last line. The words are Claude's draft.

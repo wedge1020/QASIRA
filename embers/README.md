@@ -79,7 +79,7 @@ prompt. The keyboard is read in `../engine/Keys.cs`, which turns its keys into t
 - **Difficulty**: Easy is for the story: a new level heals the one who gains it, and a friend who fell gets up after a
   battle won. In Normal and Hard a new level only adds to the maximum, the damage stays, and a friend who fell stays
   down until Phoenix Ash (in battle or from the bag) or a rest; Rafi, who walks in front, gets up with 1 HP. In Normal foes hit harder and last longer, the rod's sparks cost a point of
-  MP every ten shots (every hundred in Easy) and no longer start a battle with a pack, and there is one lantern at the start of each dungeon. In Hard foes are
+  MP every ten shots (every hundred in Easy), and there is one lantern at the start of each dungeon. In Hard foes are
   stronger still, time does not wait, every spark costs a point, and only the inns save.
 - **Techs** reach by position: one foe, a circle, a line, or all. **Dual techs** (green in the list) need
   both friends ready.

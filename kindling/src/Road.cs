@@ -36,7 +36,7 @@ namespace Qasira
             for (int i = 0; i < 3; i++) AddProp(PropKind.Thorn, 56 + i, 9, 6 * Party.PerMap + 8 + i);
             AddProp(PropKind.Post, 29, 19, 0).Text = Tr("THE KING'S ROAD. West: the King. East: closed (rocks). It goes round by the north, so as not to pass anything ordinary.",
                 "EL CAMINO DEL REY. Oeste: el Rey. Este: cerrado (rocas). Da la vuelta por el norte, para no pasar por delante de nada corriente.", "LA ROUTE DU ROI. Ouest : le Roi. Est : fermé (rochers). Elle fait le tour par le nord, pour ne passer devant rien d'ordinaire.");
-            AddProp(PropKind.Post, 53, 12, 0).Text = Tr("THE STAR TOWER. Closed by order. Under it, in another hand: \"Knock loudly. S.\"", "LA TORRE DE LAS ESTRELLAS. Cerrada por orden. Debajo, con otra letra: \"Llamad fuerte. S.\"", "LA TOUR DES ÉTOILES. Fermée par ordre. Dessous, d'une autre main : « Frappez fort. S. »");
+            AddProp(PropKind.Post, 53, 12, 0).Text = Tr("THE STAR TOWER. Closed by order. Under it, in another hand: \"Knock loudly.\"\n-S.", "LA TORRE DE LAS ESTRELLAS. Cerrada por orden. Debajo, con otra letra: \"Llamad fuerte.\"\n-S.", "LA TOUR DES ÉTOILES. Fermée par ordre. Dessous, d'une autre main : « Frappez fort. »\n-S.");
             SaveLamp(36, 13, true);
             Scatter(T.ROCK, 53, 9, true);
             Scatter(T.BUSH, 83, 4, true);

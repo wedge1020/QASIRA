@@ -901,11 +901,11 @@ namespace Qasira
             else AddShadow(x, y, id, 25, 13, 4, 2);
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"Forty jars, two hands to a jar. Count the jars going up. Count the hands. OMAR\"", "\"Cuarenta tinajas, dos manos por tinaja. Contad las tinajas al subir. Contad las manos. OMAR\"",
-               "« Quarante jarres, deux mains par jarre. Comptez les jarres en remontant. Comptez les mains. OMAR »"),
+            Tr("\"Forty jars, two hands to a jar. Count the jars going up. Count the hands.\"\n-OMAR", "\"Cuarenta tinajas, dos manos por tinaja. Contad las tinajas al subir. Contad las manos.\"\n-OMAR",
+               "« Quarante jarres, deux mains par jarre. Comptez les jarres en remontant. Comptez les mains. »\n-OMAR"),
             Tr("\"KEEP TO THE LAMPS. Where the lamps stop, you stop.\"", "\"NO OS ALEJÉIS DE LAS LÁMPARAS. Donde acaban las lámparas, paráis.\"", "« RESTEZ PRÈS DES LAMPES. Où s'arrêtent les lampes, vous vous arrêtez. »"),
-            Tr("Scratched very small: \"The dark holds, where no light falls on it. I stood on it. Nobody believes me. Y.\"", "Rayado, en letra muy pequeña: \"La oscuridad aguanta, donde no le da la luz. Me puse de pie encima. Nadie me cree. Y.\"",
-               "Gravé tout petit : « Le noir porte, là où aucune lumière ne tombe. Je me suis tenu dessus. Personne ne me croit. Y. »") };
+            Tr("Scratched very small: \"The dark holds, where no light falls on it. I stood on it. Nobody believes me.\"\n-Y.", "Rayado, en letra muy pequeña: \"La oscuridad aguanta, donde no le da la luz. Me puse de pie encima. Nadie me cree.\"\n-Y.",
+               "Gravé tout petit : « Le noir porte, là où aucune lumière ne tombe. Je me suis tenu dessus. Personne ne me croit. »\n-Y.") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "marsa", 13, 22, Dir.Up);
@@ -968,11 +968,11 @@ namespace Qasira
             });
         }
         protected override string[] Tablets() => new[] {
-            Tr("\"Here the lamps won't burn. We tried nine. Go back. OMAR\"", "\"Aquí no arden las lámparas. Probamos nueve. Volved. OMAR\"", "« Ici, les lampes ne brûlent pas. Nous en avons essayé neuf. Faites demi-tour. OMAR »"),
-            Tr("\"It isn't angry. Y.\"", "\"No está enfadada. Y.\"", "« Elle n'est pas en colère. Y. »"),
+            Tr("\"Here the lamps won't burn. We tried nine. Go back.\"\n-OMAR", "\"Aquí no arden las lámparas. Probamos nueve. Volved.\"\n-OMAR", "« Ici, les lampes ne brûlent pas. Nous en avons essayé neuf. Faites demi-tour. »\n-OMAR"),
+            Tr("\"It isn't angry.\"\n-Y.", "\"No está enfadada.\"\n-Y.", "« Elle n'est pas en colère. »\n-Y."),
             Tr("\"It looked at the lamp, and it wept, and what it wept burned. They were so pleased. I wish I hadn't told them.\"", "\"Miró la lámpara, y lloró, y lo que lloró ardía. Qué contentos se pusieron. Ojalá no se lo hubiera contado.\"",
                "« Elle a regardé la lampe, et elle a pleuré, et ce qu'elle pleurait brûlait. Ils étaient si contents. Si seulement je ne leur avais rien dit. »"),
-            Tr("\"Somebody should come back and put them out. Y.\"", "\"Alguien debería volver a apagarlas. Y.\"", "« Quelqu'un devrait revenir les éteindre. Y. »") };
+            Tr("\"Somebody should come back and put them out.\"\n-Y.", "\"Alguien debería volver a apagarlas.\"\n-Y.", "« Quelqu'un devrait revenir les éteindre. »\n-Y.") };
         protected override void Stair(int n, int x, int y)
         {
             if (n == 0) AddWarp(x, y, 1, 1, "stair", 34, 35, Dir.Left);

@@ -173,6 +173,10 @@ namespace Qasira
             options = null;
         }
 
+        /// A line of its own that begins with a dash and a capital is who wrote the text above it ("...\"\n-Y."): gold and bold, as names are, or
+        /// a lone initial reads as a word (Y and O are words in Spanish, and Y sounds like "why").
+        static bool Signature(string line) => line.Length > 2 && line[0] == '-' && line[1] >= 'A' && line[1] <= 'Z';
+
         public static void Draw()
         {
             int x = 20, y = 236, tx = x + 20;
@@ -192,7 +196,9 @@ namespace Qasira
                 if (left <= 0) break;
                 if (left < s.Length) s = s.Substring(0, left);
                 left -= lines[top + i].Length;
-                Gfx.Text(tx, y + 14 + i * 21, s);
+                if (!Signature(lines[top + i])) { Gfx.Text(tx, y + 14 + i * 21, s); continue; }
+                Gfx.Text(tx + 40, y + 14 + i * 21, s, Gfx.GoldInk);
+                Gfx.Text(tx + 41, y + 14 + i * 21, s, Gfx.GoldInk);         // twice: the font has no bold
             }
             if (typed < PageLetters()) return;
             if (LastPage && options != null) {

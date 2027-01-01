@@ -79,8 +79,8 @@ scene world 60000 "" "the world is whole" -DT_WORLD
 # the four hall bosses wait for the party to cross their open gate
 scene boss_gates 240 "" "all four bosses wake inside their halls" -DT_BOSS_GATES
 scene boss_rod 240 "X@25-26" "the rod did not wake the Shade" -DT_BOSS_ROD
-# (and only on Easy does it begin a battle with a pack)
-scene boss_rod_packs 240 "" "by difficulty: 2 no 1 no 0 yes" -DT_BOSS_ROD_PACKS
+# (but it begins a battle with an ordinary pack, on every difficulty)
+scene boss_rod_packs 240 "" "by difficulty: 2 yes 1 yes 0 yes" -DT_BOSS_ROD_PACKS
 # Samira has something to say to Yusuf in his shop, once
 scene yusuf 100 "" "steps of the talk: 3 7 3" -DT_YUSUF
 scene boss_sword 3600 "$(mash a 3500 1)" "dialogue before combat" -DT_BOSS_SWORD

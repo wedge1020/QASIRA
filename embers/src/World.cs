@@ -521,8 +521,8 @@ namespace Qasira
             Tr("\"The King rose low in the west of this hall, and climbed. Then low in the east, and climbed again. Light his way.\"",
                "\"El Rey se alzó, bajo, en el oeste de esta sala, y subió. Luego, bajo, en el este, y volvió a subir. Ilumina su camino.\"",
                "« Le Roi se leva bas, à l'ouest de cette salle, et monta. Puis bas, à l'est, et monta encore. Éclairez son chemin. »"),
-            Tr("\"We made one great light, and to make it we swept up every small one. S.\"", "\"Hicimos una gran luz, y para hacerla barrimos todas las pequeñas. S.\"",
-               "« Nous avons fait une seule grande lumière et, pour la faire, nous avons balayé toutes les petites. S. »") };
+            Tr("\"We made one great light, and to make it we swept up every small one.\"\n-S.", "\"Hicimos una gran luz, y para hacerla barrimos todas las pequeñas.\"\n-S.",
+               "« Nous avons fait une seule grande lumière et, pour la faire, nous avons balayé toutes les petites. »\n-S.") };
         // (when the King has gone to bed she goes too: Act2.SamiraRests)
         protected override void Person(int n, int x, int y) { if (!Party.Is(Flag.SealSun)) AddNpc("samira", Actor.NewRows + 2, x, y, Dir.Down); }
         protected override void Stair(int n, int x, int y) { AddWarp(x, y, 1, 1, "palace", 17, 5, Dir.Down); }

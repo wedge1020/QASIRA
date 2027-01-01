@@ -66,9 +66,9 @@ namespace Qasira
             Put(T.BED, 2, 7, 1, 2, 0, 2);
             Put(T.CRATE, 2, 10); Put(T.SACK, 3, 10); Put(T.BARREL, 16, 10); Put(T.POT, 15, 10); Put(T.STOOL, 5, 7);
             Put(T.STAIRS_D, 15, 4, 1, 1, 0, 0);
-            AddProp(PropKind.Note, 8, 6, 0).Text = Tr("A letter from Qamar, read so often that it is coming apart at the folds. \"The flax is up. The bed is made. Come in the spring. H.\"",
-                "Una carta de Qamar, leída tantas veces que se deshace por los dobleces. \"El lino ha brotado. La cama está hecha. Ven en primavera. H.\"",
-                "Une lettre de Qamar, lue si souvent qu'elle se défait aux plis. « Le lin a levé. Le lit est fait. Viens au printemps. H. »");
+            AddProp(PropKind.Note, 8, 6, 0).Text = Tr("A letter from Qamar, read so often that it is coming apart at the folds. \"The flax is up. The bed is made. Come in the spring.\"\n-H.",
+                "Una carta de Qamar, leída tantas veces que se deshace por los dobleces. \"El lino ha brotado. La cama está hecha. Ven en primavera.\"\n-H.",
+                "Une lettre de Qamar, lue si souvent qu'elle se défait aux plis. « Le lin a levé. Le lit est fait. Viens au printemps. »\n-H.");
             AddProp(PropKind.Note, 6, 6, 0).Text = Tr("Drawings of a tortoise, front, back and upside down. In the corner, very small: \"What if he didn't just do things?\"",
                 "Dibujos de una tortuga, por delante, por detrás y boca arriba. En la esquina, muy pequeño: \"¿Y si no se limitara a hacer cosas?\"",
                 "Des dessins de tortue, de face, de dos et à l'envers. Dans un coin, tout petit : « Et s'il ne faisait pas que faire des choses ? »");
@@ -350,8 +350,8 @@ namespace Qasira
             SaveLamp(9, 3, true);
         }
         protected override string[] Tablets() => new[] {
-            Tr("Chalked on a slate: \"IF A LAMP GOES OUT, LIGHT IT. If you don't know why it went out, light it anyway. S.\"", "Con tiza, en una pizarra: \"SI UNA LÁMPARA SE APAGA, ENCIÉNDELA. Si no sabes por qué se ha apagado, enciéndela igual. S.\"",
-               "À la craie, sur une ardoise : « SI UNE LAMPE S'ÉTEINT, RALLUME-LA. Si tu ne sais pas pourquoi elle s'est éteinte, rallume-la quand même. S. »"),
+            Tr("Chalked on a slate: \"IF A LAMP GOES OUT, LIGHT IT. If you don't know why it went out, light it anyway.\"\n-S.", "Con tiza, en una pizarra: \"SI UNA LÁMPARA SE APAGA, ENCIÉNDELA. Si no sabes por qué se ha apagado, enciéndela igual.\"\n-S.",
+               "À la craie, sur une ardoise : « SI UNE LAMPE S'ÉTEINT, RALLUME-LA. Si tu ne sais pas pourquoi elle s'est éteinte, rallume-la quand même. »\n-S."),
             Tr("\"Two stones on two plates, and the grating goes up. Omar tried it with one stone and his foot. It works until you want your foot back.\"", "\"Dos piedras en dos placas, y la reja sube. Omar probó con una piedra y un pie. Funciona hasta que quieres recuperar el pie.\"",
                "« Deux pierres sur deux plaques, et la grille se lève. Omar a essayé avec une pierre et son pied. Ça marche jusqu'à ce qu'on veuille récupérer son pied. »") };
         protected override void Stair(int n, int x, int y)

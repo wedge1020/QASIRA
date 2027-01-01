@@ -559,7 +559,7 @@ namespace Qasira
                     gone = true;
                     if (e.Pack != 0) {
                         if (StartFight(e.Pack, true, fromRod: true)) return;
-                        Burst(Gfx.Smoke, 4, s.X, s.Y, 4);           // it goes out, and nobody has minded
+                        Burst(Gfx.Smoke, 4, s.X, s.Y, 4);           // a boss: it goes out, and nobody has minded
                         break;
                     }
                     int power = Party.All[0].Magic;
@@ -739,9 +739,9 @@ namespace Qasira
                 if (f.Pack != pack || f.Dead) continue;
                 if (f.IsGuardian && !Map.CanFightBoss(Player)) return false;
                 // Check the whole pack: a shot at a boss's escort must not skip the encounter.
-                // A spark begins a battle only on Easy: on Normal and Hard one has to walk up to them (the author, 2026-12-31, for both
-                // games). Never with a guardian, nor with one who has a talk before (Zahir).
-                if (fromRod && (Party.Mode != Difficulty.Easy || f.IsGuardian || f.Info.Stays)) return false;
+                // A spark begins a battle with any ordinary pack, on every difficulty (the author, 2027-01-01, for both games).
+                // Never with a guardian, nor with one who has a talk before (Zahir).
+                if (fromRod && (f.IsGuardian || f.Info.Stays)) return false;
                 foes.Add(f);
             }
             if (foes.Count == 0) return false;

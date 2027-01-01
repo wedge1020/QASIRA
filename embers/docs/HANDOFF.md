@@ -496,7 +496,8 @@ has come, and fails if a WAIT is missed (`Waits.Watch`); with the older v32cshar
   which goes on while the screen gets dark, divided by the number of those left on stage: 0. Only START, which leaves in the middle, got past it. The `cast` test
   stopped one step before; now it goes on until the credits are on the screen.
 - **The spark and packs**: X at an ordinary pack begins a battle, with the first move, on every difficulty (the author, 2027-01-01; for a day it did so on Easy only, which left
-  packs impervious to sparks). Never with a boss, his escort, or Zahir, who talks first: there the spark goes out in a puff of smoke (`Field.StartFight`, `fromRod`). Lone beasts take
+  packs impervious to sparks). Never with a guardian or his escort: there the spark goes out in a puff of smoke (`Field.StartFight`, `fromRod`). Zahir counts as a pack (a play
+  tester's wish, the same day: he stands in the open, with no door and no talk before his battle). Lone beasts take
   its harm as before. Tests: `boss_gates`, `boss_rod`, `boss_rod_packs`; in Kindling, `rod_packs`.
 - **Who wrote it** (both games, the author's wish, 2027-01-01): the lampwrights' tablets and notes ended in an initial inside the quotation marks (`... Y."`), which somebody who has not
   played Kindling can take for a word: Y and O are words in Spanish, and Y sounds like "why". The name now stands under the quotation, on a line of its own, `\n-Y.`, which

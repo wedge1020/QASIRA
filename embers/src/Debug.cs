@@ -432,7 +432,7 @@ namespace Qasira
             Game.Current = shade;
 #elif T_BOSS_ROD_PACKS
             var dunes = new Field("dunes", 51, 21, Dir.Up);
-            if (dunes.StartFight(5, true, fromRod: true)) Stop("a rod shot started Zahir's fight");
+            if (!dunes.StartFight(5, true, fromRod: true)) Stop("a rod shot did not start Zahir's fight");
             string began = "";
             for (int m = 2; m >= 0; m--) {
                 Party.Mode = (Difficulty)m;

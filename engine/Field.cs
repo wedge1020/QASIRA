@@ -740,8 +740,8 @@ namespace Qasira
                 if (f.IsGuardian && !Map.CanFightBoss(Player)) return false;
                 // Check the whole pack: a shot at a boss's escort must not skip the encounter.
                 // A spark begins a battle with any ordinary pack, on every difficulty (the author, 2027-01-01, for both games).
-                // Never with a guardian, nor with one who has a talk before (Zahir).
-                if (fromRod && (f.IsGuardian || f.Info.Stays)) return false;
+                // Never with a guardian. (Zahir is none: he stands in the open, and nothing is said before his battle.)
+                if (fromRod && f.IsGuardian) return false;
                 foes.Add(f);
             }
             if (foes.Count == 0) return false;

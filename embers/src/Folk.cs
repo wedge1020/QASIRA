@@ -9,7 +9,7 @@ namespace Qasira
     public partial class Actor
     {
         public const int ShadeRow = 44, OneRow = 45;    // the Shade as a hero, and Tik's eldest brother (art/sea_art.py)
-        public const int ShortRows = 50;        // people of Marsa, with the walking cells only
+        public const int ShortRows = 50;        // people of Marsa, with separate walking and cheer cells
         public const int LoomRow = 60, MothRow = 61;    // the great loom, which stands still; the hurt moth
         public const int WeeperRow = 62;        // the Weeper at peace
 
@@ -30,7 +30,10 @@ namespace Qasira
         static bool OwnCell(int row, int cell, int x, int y)
         {
             if (row < ShortRows) return false;
-            Gfx.Actor(Gfx.People4 + (row - ShortRows) * 12 + (cell < 12 ? cell : 0), x, y);
+            int person = row - ShortRows;
+            int region = cell == Cheer ? Gfx.People4Cheer + person
+                : Gfx.People4 + person * 12 + (cell < 12 ? cell : 0);
+            Gfx.Actor(region, x, y);
             return true;
         }
     }

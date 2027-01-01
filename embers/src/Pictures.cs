@@ -5,8 +5,8 @@ namespace Qasira
 {
     public static partial class Gfx
     {
-        // ActorsTex: people of Marsa (12 cells each), foes of the deep (art/sea_art.py)
-        public const int People4 = 450, Small4 = 486;
+        // ActorsTex: people of Marsa (12 walking cells each), foes of the deep, and Marsa's cheers
+        public const int People4 = 450, Small4 = 486, People4Cheer = 504;
         // Actors2Tex: the Weeper, and the oil's tools (art/sea_art.py)
         public const int Boss4 = 176, Tool3 = 180, MenuPort = 184, CrocFill = 189;     // CrocFill: art/croc_fill.py
         // UiTex: Number One and the innkeepers of Qamar and Marsa
@@ -22,6 +22,7 @@ namespace Qasira
             Video.SelectTexture(ActorsTex);
             Matrix(People4, 640, 576, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 12, 3);
             Matrix(Small4, 640, 720, 48, 48, 24, 44, 6, 3);
+            Matrix(People4Cheer, 640, 864, S.PEOPLE_W, S.PEOPLE_H, S.PEOPLE_W / 2, S.PEOPLE_H - 4, 3, 1);
             PronePoses(People, 0, 0, 11);
             PronePoses(People3, 704, 720, 6);
             Video.SelectTexture(Actors2Tex);

@@ -906,9 +906,14 @@ namespace Qasira
 
             if (Map.NoLight) Gfx.Glow((int)Player.X - cx, (int)Player.Y - cy - 16, 2.6f, 0xFF483828);
             if (Rain)
-                for (int i = 0; i < 110; i++) {
-                    int rx = (i * 97 + Game.Frame * 3) % 680 - 20, ry = (i * 53 + Game.Frame * 11) % 380 - 10;
-                    Video.FillRect(640 - rx, ry, 2, 16, 0xA0F8E8D8);
+                for (int i = 0; i < 40; i++) {
+                    // Jitter one drop per cell, leaving room between streaks even at the wrap.
+                    int jitter = (i * 197 + 101) * (i * 157 + 29);
+                    jitter ^= jitter >> 11;
+                    int rx = 648 - (i % 8 * 82 + 4 + jitter % 74 + Game.Frame * 3) % 656;
+                    int ry = (i / 8 * 76 + 8 + (jitter >> 8) % 60 + Game.Frame * 11) % 380 - 16;
+                    for (int part = 0; part < 3; part++)
+                        Video.FillRect(rx - part, ry + part * 3, 2, 8, 0xB3F8E8D8);
                 }
             if (Map.Haze + Map.HazeEast > 0) DrawHaze(cx, cy);
             foreach (Spark s in sparks) {

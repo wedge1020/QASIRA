@@ -91,8 +91,8 @@ scene look 200000 "" "looking round costs little" -DT_LOOK
 # every chapter (Chapters.cs): the rest of the game can be played from it, the party stands where it can walk,
 # and the field runs
 scene chapters 120000 "" "all 21 chapters start" -DT_CHAPTERS
-# the title's Chapters list, with the pad: Chapters, the sixth, Normal
-scene menu 600 "DOWN@60-62,DOWN@70-72,A@80-82,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DT_MENU
+# the title's Chapters list, with the pad: the code that opens it (and START, which picks nothing just then), Chapters, the sixth, Normal
+scene menu 600 "UP@40-41,UP@44-45,DOWN@48-49,DOWN@52-53,LEFT@56-57,RIGHT@60-61,LEFT@64-65,RIGHT@68-69,B@72-73,A@76-77,START@80-81,A@90-92,DOWN@100-102,DOWN@110-112,DOWN@120-122,DOWN@130-132,DOWN@140-142,A@160-162,A@190-192" "chapter 5 starts" -DT_MENU
 # the test player from a chapter to the end: bot_ch1 ... bot_ch20 (by name in SCENES only; bot covers them)
 for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     case " $SCENES " in *" bot_ch$n "*) scene "bot_ch$n" 320000 "" "the ending was reached" -DT_BOT -DT_AUTO -DT_CHAPTER -DT_CH$n;; esac
@@ -100,8 +100,8 @@ done
 # the opening vignette, from the title's New Game: paged with A, in Spanish, and skipped with START
 taps() { i=$1; out=; while [ $i -lt $2 ]; do out="$out,A@$i-$((i + 1))"; i=$((i + 30)); done; echo "${out#,}"; }
 scene vignette 1500 "$(taps 60 1400)" "the vignette was told, 5 of 5 pages, in English" -DT_VIGNETTE
-scene vignette_es 1500 "DOWN@40-41,DOWN@44-45,DOWN@48-49,A@55-56,UP@62-63,UP@66-67,UP@70-71,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in Spanish" -DT_VIGNETTE
-scene vignette_fr 1500 "DOWN@40-41,DOWN@44-45,DOWN@48-49,LEFT@55-56,UP@62-63,UP@66-67,UP@70-71,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in French" -DT_VIGNETTE
+scene vignette_es 1500 "DOWN@40-41,DOWN@44-45,A@55-56,UP@62-63,UP@66-67,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in Spanish" -DT_VIGNETTE
+scene vignette_fr 1500 "DOWN@40-41,DOWN@44-45,LEFT@55-56,UP@62-63,UP@66-67,$(taps 100 1400)" "the vignette was told, 5 of 5 pages, in French" -DT_VIGNETTE
 scene vignette_skip 400 "A@60-61,A@100-101,START@200-201" "the vignette was told, 1 of 5 pages" -DT_VIGNETTE
 # Bot.cs plays the whole game with the pad, from the title to the ending (some minutes)
 scene bot 400000 "" "the ending was reached" -DT_BOT -DT_AUTO

@@ -119,7 +119,8 @@ builds again by itself. `make tools` lists the tools a build would use, with the
 
 ### Starting later in the story
 
-**Chapters**, between Continue and the language on the title screen, is for whoever only wants to sample the game. Pick a chapter, then the
+**Chapters**, between Continue and the language on the title screen, is for whoever only wants to sample the game. It is hidden until a certain
+old code, the one that thirty lives made famous, is entered there on the pad; a fanfare says that it worked, and it stays until the console is turned off. Pick a chapter, then the
 difficulty, and the game starts there with what the story would have given the party by then: who has joined, their
 levels and gear, gold and items, the tools, the story so far (who was met, which seals are set), and the maps already
 played through, with their chests opened and their locks and gates open. The last chapters take a few seconds to set

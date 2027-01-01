@@ -26,6 +26,7 @@ It plays the two `.v32z` files as they are committed, so after a change to a gam
 
 | | |
 |---|---|
+| `VERSION` | the version of the whole repository, `YYYYMMDD-release`, as the v32 tools write theirs. (Each cartridge's own number is `#version` in its `src/Main.cs`) |
 | `engine/` | the C# both games share: the frame loop, dialog, drawing, keyboard, languages, the four save slots, walking, battles, menus, maps, the save file, where things are in the pictures |
 | `shared/` | the tools both share: the cartridge packer, the script that runs v32opt, the song previewer |
 | `embers/`, `kindling/` | each game's own `src`, `gfx`, `music`, `art`, `docs`, `tests` |

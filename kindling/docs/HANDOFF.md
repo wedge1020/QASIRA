@@ -38,7 +38,7 @@ Help goes first (`Battle.Line`): on Easy and Normal an item, a healing or a guar
 | `src/Maps.cs` | the workshop, Nurabad, Hadi's shop, the near dunes, two cellar floors |
 | `src/Story2.cs`, `src/Road.cs` | chapter two: its scenes; the road, the court, the hall, the three floors of the tower |
 | `src/Story3.cs`, `src/Iron.cs`, `src/Wood.cs` | chapter three: its scenes; the Ironroot Hills and the mine (laid out as in QASIRA: it is the same mine); the Whisperwood and the clearing |
-| `src/Chapters.cs` | the chapter list on the title: one entry, one state of the party, for each new chapter |
+| `src/Chapters.cs` | the chapter list on the title (hidden until the Konami code is entered there, as in Embers: `TitleScene.CodeDone`): one entry, one state of the party, for each new chapter |
 | `src/Pictures.cs` | the pictures only this game has (`gfx/cast.png`): the other half of `../engine/Gfx.cs` |
 | `src/Quest.cs` | things carried, "what next", what one touches |
 | `src/Debug.cs` | scenes to start in the middle (`-DDEBUGSTART -DT_AT_TIK` ...), and the test that walks every map |

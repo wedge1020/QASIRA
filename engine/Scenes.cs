@@ -17,7 +17,13 @@ namespace Qasira
         int level;
         static bool languageKnown;              // chosen here, or read from the saved game
         int chapter = -1;                       // a chapter picked (a game's own Chapters.cs), -1: from the start
-        const int Rows = 4, ChapterRow = 2, LanguageRow = 3;
+        static bool opened;                     // the code was entered since power-on: the menu has Chapters
+        static readonly Button[] code = { Button.Up, Button.Up, Button.Down, Button.Down, Button.Left, Button.Right, Button.Left, Button.Right, Button.B, Button.A };
+        int entered;                            // how much of it, so far
+        int fanfare;                            // frames until the title's song goes on
+        const int ChapterRow = 2, FanfareTime = 200;
+        static int Rows => opened ? 4 : 3;
+        static int LanguageRow => Rows - 1;
         bool listing;                           // Chapters was picked: which one?
         int pick;
 
@@ -34,11 +40,24 @@ namespace Qasira
 #endif
         }
 
+        /// Follows the code, button by button; true when its last one has just been pressed.
+        bool CodeDone()
+        {
+            for (int b = 0; b < 11; b++) {
+                if (!In.IsPressed((Button)b)) continue;
+                if ((Button)b == code[entered]) entered++;
+                else entered = (Button)b != Button.Up ? 0 : entered == 2 ? 2 : 1;      // one Up too many is still two
+                if (entered == code.Length) { entered = 0; return true; }
+            }
+            return false;
+        }
+
         public override void Update()
         {
             t++;
             if (noteTime > 0) noteTime--;
             if (t < 30 || Game.Fading) return;
+            if (fanfare > 0 && --fanfare == 0) Synth.Play(Music.title);
             if (choosing) {
                 level = Pad.Move(level, 3, 1);
                 if (Pad.Back) { choosing = false; Synth.Sfx(Music.cancel); return; }
@@ -75,9 +94,19 @@ namespace Qasira
                 level = 1;
                 return;
             }
+            if (!opened && CodeDone()) {
+                // (the A that ends it picks nothing)
+                opened = true;
+                at = ChapterRow;
+                Synth.Play(Music.tool);
+                fanfare = FanfareTime;
+                note = Tr("The chapters are open!", "¡Los capítulos están abiertos!", "Les chapitres sont ouverts !");
+                noteTime = FanfareTime;
+                return;
+            }
             at = Pad.Move(at, Rows, 1);
             if (at == LanguageRow && (Pad.Ok || Pad.Left || Pad.Right)) { Turn(Pad.Left ? -1 : 1); Synth.Sfx(Music.confirm); return; }
-            if (!Pad.Ok && !In.IsPressed(Button.Start)) return;
+            if (!Pad.Ok && (fanfare > 0 || !In.IsPressed(Button.Start))) return;       // many end the code with START: not a pick
             if (at == 0) {
                 Synth.Sfx(Music.confirm);
                 choosing = true;
@@ -85,7 +114,7 @@ namespace Qasira
                 level = 1;
                 return;
             }
-            if (at == ChapterRow) {
+            if (opened && at == ChapterRow) {
                 Synth.Sfx(Music.confirm);
                 listing = true;
                 return;
@@ -113,6 +142,10 @@ namespace Qasira
                 int x = (i * 197 + 41) % 640, y = (i * 53 + 17) % 110;
                 if ((t / 9 + i * 5) % 23 < 2) Gfx.Glow(x, y, 0.12f, 0xFFB0A0A0);
             }
+            // ... and all of it does for the fanfare
+            if (fanfare > 0)
+                for (int i = 0; i < 48; i++)
+                    if ((t / 4 + i * 7) % 12 < 4) Gfx.Glow((i * 211 + 29) % 640, (i * 67 + 11) % 190, 0.2f, 0xFF90E0FF);
             Gfx.Ui(Gfx.Logo, 320, 22 - Math.Max(0, 40 - t));
             if (choosing) {
                 Gfx.Window(100, 240, 440, 112);
@@ -140,7 +173,7 @@ namespace Qasira
             Gfx.Window(212, y0 - 11, 216, Rows * 22 + 20);
             Gfx.Text(256, y0, Tr("New Game", "Nueva partida", "Nouvelle partie"), at == 0 ? Gfx.GoldInk : Gfx.Ink);
             Gfx.Text(256, y0 + 22, Tr("Continue", "Continuar", "Continuer"), !hasSave ? Gfx.Dim : at == 1 ? Gfx.GoldInk : Gfx.Ink);
-            Gfx.Text(256, y0 + ChapterRow * 22, Tr("Chapters", "Capítulos", "Chapitres"), at == ChapterRow ? Gfx.GoldInk : Gfx.Ink);
+            if (opened) Gfx.Text(256, y0 + ChapterRow * 22, Tr("Chapters", "Capítulos", "Chapitres"), at == ChapterRow ? Gfx.GoldInk : Gfx.Ink);
             Gfx.Text(256, y0 + LanguageRow * 22, Tr("< English >", "< Español >", "< Français >"), at == LanguageRow ? Gfx.GoldInk : Gfx.Ink);
             Gfx.Ui(Gfx.Hand, 250 + (Game.Frame / 12 & 1) * 2, y0 + 10 + at * 22);
             if (noteTime > 0) Gfx.Centered(320, y0 - 37, note, Gfx.Ink);

@@ -115,7 +115,8 @@ ask first.
 - `bot` plays the whole game through the pad (`-DT_BOT -DT_AUTO`). It knows the route, so a new region means new
   steps in `Bot.cs` (in the second act: `Story` and `links`). This test is the slowest (several minutes in `v32sim --fast`), but it is the one that found the
   real bugs.
-- **Chapters** (`src/Chapters.cs`): **Chapters** is on the title, between Continue and the language. Pick one
+- **Chapters** (`src/Chapters.cs`): **Chapters** is on the title, between Continue and the language, once the Konami code has been entered there (both
+  games, the author's wish, 2027-01-01: up up down down left right left right B A; `TitleScene.CodeDone`). The `tool` fanfare plays; it lasts until power-off and is not saved. Pick one
   of twenty-one points in the story (the dunes, the cistern, the Red Canyon, the Reed Sea, the buried palace, the great
   door, the deep, the Shade, Homecoming, the Lampwrights' Rest, the wilds, the mine, the Whisperwood, its heart, the Salt, the House of Looms, Halim's room, an old acquaintance, over the white, the Drowned Stair, the bed of the sea), then the difficulty, and play from there with the party, levels, gear,
   tools and flags the story gives by then, and the maps before it played through (chests opened, locks and gates
